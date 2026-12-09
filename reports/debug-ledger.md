@@ -364,3 +364,35 @@ specific analytical motion-guard contract and preserve the SDF error contract
 with an additional genuinely edited-box case, which is ineligible for the
 analytical certificate. This is a test-path correction within attempt 1, not
 a new physical repair or relaxed tolerance. Archive and rerun the full suite.
+
+The final attempt-1 suite passes at `6d853fe` with unchanged production physics
+from `14669aa` (`cycle3-attempt1-suite-final.*`). The unchanged 216-body gate
+then FAILS: 28 completed ticks, exception during tick 29 for pair 72/108:
+`MANIFOLD_PENETRATING_BUCKET_OVERFLOW: required=9 capacity=8`. The nine active
+penetrating buckets are 0, 1, 3, 4, 5, 8, 9, 12 and 13. No bucket minimum is
+silently evicted to continue. This is the first measured physical failure of
+Cycle 3 and consumes attempt 1. Two physical fixes remain authorized.
+
+The completed prefix already exceeds independent overlap tolerance: 32.301441
+mm at tick 28, pair 55/91. Maximum covered-floor intrusion is 17.065920 mm;
+maximum retained-contact residual is 12.557928 mm. Zero bodies sleep at tick 28;
+five-second sleeping and six-second persistence are unmeasured. Prefix state is
+finite with no recorded full-floor crossing or pad escape. Reset is exact in
+0.026369 ms and all 28 completed replay hashes match. This is not a 360-tick
+replay pass.
+
+Completed-prefix median/P99/max physics: 0.321095 / 23.329293 / 23.329293 ms.
+Eighteen of 28 ticks have no contacts. The ten contact-bearing ticks have median
+8.699102 ms, and the six dynamic-contact ticks have median 13.154541 ms.
+Narrowphase occupies 86.744064% of aggregate physics time. CPU is EPYC 9V74,
+different from Cycle 2's final run; these are not a controlled speedup measure.
+Peak contacts 528; engine memory 58,896,496 bytes; process RSS 60,616,704 bytes.
+There are two full discoveries per completed tick, 754,209 SDF probes, 120,416
+analytical evaluations (6,600 refresh evaluations included), 2,627 analytical
+discovery rows, and 33 discovery-envelope excesses. Aborted-tick work is outside
+these completed-tick counters. Full evidence is `cycle3-attempt1-gate1.*`.
+
+Next work is read-only diagnosis of the new pair overflow and preceding
+independent overlap. Two agents share a frozen replay and must match all 28
+hashes and the exact exception before interpreting their instrumentation. No
+second physical hypothesis has been selected or implemented yet.
