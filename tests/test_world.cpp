@@ -106,6 +106,38 @@ void explicitFailures() {
     }
     require(rejected,"unsupported embedded contact reports SDF failure instead of losing response");
 }
+void missingContactRediscovery() {
+    // Recorded fix2 seed 0x564f5849, tick31, original body IDs106/142.
+    // The old manifold had one separated feature; the eventual penetrating
+    // feature was absent. Re-querying that old row alone cannot solve this case.
+    WorldConfig config;config.friction=.7;World world(config);
+    BrickMap map_a({5,5,5},.1);
+    const std::uint32_t masks_a[5]={0x6fbbc0U,0x1ffffffU,0x1fffffeU,0x1efffefU,0xefffeeU};
+    for(int z=0;z<5;++z)for(int y=0;y<5;++y)for(int x=0;x<5;++x)
+        if(masks_a[z]&(1U<<(x+5*y)))map_a.setVoxel(x,y,z,1);
+    const auto id_a=world.addBody(std::move(map_a),{{2.065650911477629,0.9780893648863584,3.5534720130058775},{0.995201425751442,-0.014134021944809798,0.0915615217943884,0.03147760049076874}},false,{-0.1939937010891404,0.4336047543515147,-0.13375728772736567},{-2.0720706473181645,-0.9508332313084524,0.5522508317626192});
+    BrickMap map_b({5,5,5},.1);
+    const std::uint32_t masks_b[5]={0xcfbfeeU,0x1ffffeeU,0x1ffffffU,0xefffffU,0x2ffdceU};
+    for(int z=0;z<5;++z)for(int y=0;y<5;++y)for(int x=0;x<5;++x)
+        if(masks_b[z]&(1U<<(x+5*y)))map_b.setVoxel(x,y,z,1);
+    const auto id_b=world.addBody(std::move(map_b),{{2.03218473834624,1.6046745161211067,3.5331212070752858},{0.9937124589488416,0.037235955806352396,0.08738479505180624,-0.059269976537772766}},false,{0.0,-4.905000000000005,0.0},{0.0,0.0,0.0});
+
+    world.captureBaseline();
+    const double free_fall_velocity=world.body(id_b).linear_velocity.y+config.gravity.y*config.fixed_dt;
+    const auto m=world.step();
+    const auto state=world.stateHash();
+    const Body& a=world.body(id_a);const Body& b=world.body(id_b);
+    NarrowphaseStats stats;
+    const auto fresh=collide({a.shape.get(),a.gridTransform()},{b.shape.get(),b.gridTransform()},.025,stats);
+    double penetration=0;
+    for(unsigned i=0;i<fresh.count;++i)penetration=std::max(penetration,-fresh.contacts[i].separation);
+    require(penetration<=.025,"newly active surface features receive position correction");
+    require(std::abs(m.max_penetration-penetration)<1e-12,"reported residual matches a fresh final SDF manifold");
+    require(b.linear_velocity.y>free_fall_velocity+1e-6,"previously missing collision transfers momentum");
+    require(!a.sleeping && !b.sleeping,"moving collision cannot be concealed by sleep");
+    world.resetBaseline();world.step();
+    require(world.stateHash()==state,"rediscovered contact state replays exactly");
+}
 void contactAndSleep() {
     WorldConfig config;
     config.friction=.7;
@@ -182,7 +214,7 @@ void contactAndSleep() {
 
 int main() {
     try {
-        freeFall(); impulseAndAngularMomentum(); resetAndEvents(); explicitFailures(); contactAndSleep();
+        freeFall(); impulseAndAngularMomentum(); resetAndEvents(); explicitFailures(); missingContactRediscovery(); contactAndSleep();
         std::cout<<"PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake\n";
         return 0;
     } catch(const std::exception& e) {

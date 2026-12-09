@@ -1,0 +1,49 @@
+{
+  "diagnostic_only": true,
+  "engine_source_commit": "bc3705c2b57833a8491a374fec8af9d65bf2dc65",
+  "command": [
+    "/tmp/voxics_diagnose_gate1_fix2",
+    "32",
+    "reports/fix2-repro"
+  ],
+  "source_sha256": {
+    "src/world.cpp": "df799ca5c8811f00cd4cccc74df6eb07335944adaf1de4ec9dd6c70718ef5a58",
+    "src/collision.cpp": "478156cafadf462638cb5e83375c5d76c3713d280a2530945c7f2879098ff863",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "apps/diagnose_gate1.cpp": "082f56f6b3cddf8dd5ae41f17fa9998d10bb4eb94f533b4ee7bb9c3de39cd191",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "binary_sha256": "82d24c0de06743261bb5ae459fc94cdd244dc26516bbbccc6e5ec2dba98edfaf",
+  "verification": [
+    {
+      "file": "reports/fix2-repro-first-deep-pair.json",
+      "tick": 25,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    },
+    {
+      "file": "reports/fix2-repro-first-pair.json",
+      "tick": 25,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    },
+    {
+      "file": "reports/fix2-repro-pair.json",
+      "tick": 31,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    },
+    {
+      "file": "reports/fix2-repro-tick-25.json",
+      "tick": 25,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    },
+    {
+      "file": "reports/fix2-repro-tick-31.json",
+      "tick": 31,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    }
+  ]
+}

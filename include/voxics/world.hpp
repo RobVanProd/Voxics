@@ -62,8 +62,11 @@ struct StepMetrics {
     std::uint64_t candidate_pairs{};
     std::uint64_t dynamic_contact_pairs{};
     std::uint64_t dynamic_impulse_pairs{};
-    std::uint64_t raw_contacts{};
-    std::uint64_t contacts{};
+    std::uint64_t raw_contacts{}; // Total candidates processed across geometry passes.
+    std::uint64_t contacts{}; // Peak simultaneous manifold rows, not the pass sum.
+    std::uint64_t geometry_refreshes{};
+    std::uint64_t total_contact_rows{};
+    std::uint64_t position_sdf_queries{};
     std::uint64_t sdf_queries{};
     std::uint64_t invalid_gradients{};
     std::uint64_t saturated_queries{};

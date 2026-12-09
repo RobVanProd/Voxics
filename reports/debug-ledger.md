@@ -60,4 +60,35 @@ change, geometry offset or acceptance relaxation is introduced.
 One-body/one-tick result: actual floor penetration 0.042059812 m -> 0.000194335 m;
 raw candidates 104 -> 53; retained contacts 8 -> 4; omitted normal groups 1 -> 0.
 
-Full fixture result: pending (`fix2`).
+Full fixture result: FAIL (`fix2`). 261 ticks completed; 4/216 bodies asleep at
+termination (9 at tick 240). Median 8.086854 ms, P99 17.779856 ms, max 89.058053 ms.
+Peak simultaneous contacts fell from 2,961 to 1,706. Maximum independent overlap
+was 0.098475446 m, while the solver's maximum cached residual was 0.015989870 m.
+Covered-floor intrusion reached 0.056410111 m; no complete floor crossing was
+detected. Bodies escaped the finite pad and body 199 later exceeded the unchanged
+travel limit. Exact reset and all 261 completed replay hashes passed.
+
+## Fix attempt 3 of 3 — rediscover contacts as the poses advance
+
+Direct evidence is in `fix2-repro-notes.md`, `fix2-repro-tick-25.json`, and
+`fix2-repro-tick-31.json`; every exported state matches the recorded run hash.
+
+At tick 31, pair 106/142 has only one admitted old contact. At the final poses,
+that very source point still has positive SDF distance (+33.0932 mm), while
+newly discovered features have -55.9734 mm distance. At tick 25, all four old
+features still have positive distance while new features reach -50.6900 mm.
+Updating the normals of the old rows cannot recover an absent feature.
+
+The final candidate regenerates full SDF manifolds at each substep start and
+before each of the existing two position sweeps. Positional constraint visits
+re-query their physical source points; a final fresh narrowphase supplies
+residuals, contact links and sleep eligibility. Actual broadphase bounds update
+for the new poses. This may require seven geometry passes per outer tick.
+
+The two substeps, six velocity iterations, two position iterations, material,
+travel bounds, sleep thresholds, fixture and acceptance values stay fixed.
+No additional physical warm-start application or velocity damping is allowed.
+The performance cost must be measured, and general CCD remains unproved.
+
+Full fixture result: pending (`fix3`). If it fails, engine development stops
+under the user's explicit three-fix limit; only reporting and delivery continue.

@@ -106,8 +106,9 @@ separation**. Each sample stores the accumulated six-bit mask of its incident
 exposed-face directions. The negative target SDF normal, transformed to source
 coordinates, must lie within five degrees of the cone spanned by those incident
 directions. Projection into this axis-aligned cone is a sign restriction on each
-component. The response normal still comes from the target SDF. Genuine
-penetrating candidates bypass the filter and remain available to reduction.
+component. The response normal still comes from the target SDF. Candidates with
+nonpositive SDF separation bypass the filter and remain available to reduction.
+That sign refers to the sampled field, not an exact voxel-intersection oracle.
 
 The five-degree value is an explicit compatibility approximation, exposed as
 `CollisionShape::speculative_normal_cone_tolerance_degrees`. It is neither a
@@ -115,6 +116,21 @@ proved SDF quantization bound nor a changed acceptance tolerance. At concave
 features the conic hull can admit extra directions. The filter therefore does
 not establish complete or exact future-contact coverage. Rejected speculative
 directions are counted in `rejected_speculative_normals`.
+
+**Observed limitation:** this filter is not conservative for future dynamic
+contacts. In fix 2 at tick 31, pair 106/142 lost 143 speculative candidates and
+retained only one feature at +113.788 mm. After the tick that same retained
+feature still had fresh SDF separation +33.093 mm, while different surface
+features reached -55.973 mm. At tick 25, all four old selected features also
+remained outside the opposing SDF while unselected features reached -50.690 mm.
+The filter's success on the flat-floor reproduction therefore does not establish
+safe general speculative discovery. Preserving already negative samples cannot
+prevent an omitted future feature from crossing before rediscovery.
+
+Re-querying only the retained features cannot fix this demonstrated loss: fresh
+manifold discovery is necessary. Even repeated discrete discovery is not a
+proof of continuous collision completeness. These observations are recorded in
+`reports/fix2-repro-tick-25.json` and `reports/fix2-repro-tick-31.json`.
 
 ### Reduction and identity
 
@@ -211,8 +227,9 @@ one run, not evidence of a speedup. Full-gate evaluation remains separate.
   drop with no observed tunneling proves only that measured scene and envelope.
 - Quantization and interpolation smooth some corners. Reverse-direction samples
   can produce diagonal normals near rounded field corners. Fix 2 rejects
-  incompatible positive-separation cases, but deliberately preserves penetrating
-  ones. The rubble benchmark must expose any remaining settling effect.
+  incompatible positive-separation cases, but deliberately preserves negative
+  SDF separations. The observed speculative-contact loss described above remains
+  a coverage limitation; it must not be presented as solved by more substeps.
 - Capping a nonconvex pair at eight contacts may discard necessary independent
   constraints. The omission counter and adversarial concave fixtures must expose
   this approximation.

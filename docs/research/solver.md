@@ -35,9 +35,11 @@ known limits, not claims that the 216-body acceptance gate has passed.
 
 `World` advances 60 Hz integer ticks, normally with two equal substeps. Each
 substep applies gravity, warm starts contact impulses, performs six velocity
-sweeps, integrates poses, and performs two nonlinear position sweeps. Local
-anchors update separation as the substeps move bodies. Full world-space inverse
-inertia contributes to every contact and friction effective mass.
+sweeps, integrates poses, and performs two nonlinear position sweeps. The initial
+version reused local anchors across the outer tick. The third bounded fix now
+rediscovers geometry at each substep and before each position sweep, as described
+below. Full world-space inverse inertia contributes to every contact and friction
+effective mass.
 
 The normal points from B toward A. With lever arms rA and rB, the normal inverse
 effective mass is
@@ -73,7 +75,7 @@ normals or the complete collision surface. These named settings are reported
 and remain unchanged across scenes.
 
 Swept broadphase and speculative contacts include linear motion, angular
-surface-speed bounds and gravity over a complete tick. Surface travel above two
+surface-speed bounds and gravity over the next substep. Surface travel above two
 voxels per substep raises `CCD_BUDGET_EXCEEDED`; it never silently clamps body
 speed. Relevant invalid SDF gradients raise a narrowphase failure. This is a
 bounded speculative path, **not a general continuous-collision guarantee**.
@@ -101,6 +103,9 @@ point velocities do not jump. Fracture connectivity and blasts belong to later
 gates; deleting the final voxel currently raises an explicit unsupported-action
 exception. No scripted collapse exists.
 
+The final freshly queried SDF contacts, rather than corrected old contact planes,
+now determine penetration residuals, contact links and sleep eligibility.
+
 State hashing serializes fields rather than object padding and excludes timings.
 Same-build bit replay is tested, including real contacts and sleeping. Cross-CPU
 or cross-compiler bit identity is not yet certified.
@@ -118,3 +123,55 @@ remain acceptance requirements, not estimates inferred from this design.
 The first implementation uses one deterministic solver thread. Parallelization,
 extra iterations, altered contact reduction, or shock-propagation approximations
 must follow measured failures and the root-owned three-fix limit.
+
+## Third bounded fix: rediscover contacts after pose changes
+
+The second full candidate still missed newly active contact features. At tick31
+in `reports/fix2-repro-tick-31.json`, pair106/142 had only one old selected feature.
+Its fresh distance at the final pose remained positive, +33.093mm. A newly found
+feature penetrated by 55.973mm; the independent voxel SAT oracle measured
+98.475mm. At tick25, all four old selected features remained separated while a
+new feature penetrated by 50.690mm. Re-querying only the old rows cannot recover
+these contacts.
+
+The third attempt changes geometric freshness, while keeping two substeps,
+six velocity sweeps, two position sweeps, friction, inertia, motion bounds and
+acceptance tolerances unchanged:
+
+1. Rebuild swept broadphase and full narrowphase at each substep start.
+2. Warm start once, solve velocity constraints, and integrate poses.
+3. Before each of the existing two position sweeps, rebuild broadphase at the
+   current poses and regenerate complete manifolds, including new features.
+4. Immediately before each positional row is applied, re-query its immutable
+   source sample in the target's current SDF. Earlier rows can change either
+   body's pose. Use the newly returned distance, normal and projected target
+   anchor; the source sample remains fixed in its own body coordinates.
+5. After the final position sweep, regenerate geometry once more. This final
+   residual drives reported penetration, contact links and sleep eligibility.
+
+This makes seven full geometry passes per tick, plus per-row position queries.
+Actual velocity impulses are remembered only after velocity solves and applied
+only once per substep. Geometry-only refreshes never apply a warm-start impulse,
+and position impulses remain unaccumulated. Sleeping islands retain their cached
+support links and impulses while neither partner moves.
+
+`contacts` measures peak simultaneous manifold rows. `raw_contacts` and
+`sdf_queries` sum work across the tick. `geometry_refreshes`,
+`total_contact_rows` and `position_sdf_queries` expose the additional work.
+Broadphase and narrowphase times accumulate across passes; position-query time
+is subtracted from the position solver interval to keep stage timings separate.
+The complete measured tick still includes all work.
+
+The standalone `reports/repro_missing_contact.cpp` restores the recorded pair
+before tick31 and runs one tick. With this candidate, the fresh SDF penetration
+is 5.348mm and exactly matches the reported residual; independent SAT overlap is
+9.913mm. The upper body changes vertical velocity from -4.905 to -3.0234m/s,
+showing a real collision response. Reset and replay match exactly. This case is
+also part of `test_world`. These measurements validate the targeted correction,
+not the full 216-body gate or its timing budget.
+
+Full rediscovery costs more. It does not eliminate the rounded-corner error of
+the interpolated SDF, prove arbitrary-motion CCD, or make the speculative normal
+filter conservative. The independent oracle and final full benchmark must keep
+those remaining failures visible. No fourth engine fix is authorized by the
+current three-attempt mandate.

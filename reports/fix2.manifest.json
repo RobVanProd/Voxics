@@ -1,0 +1,41 @@
+{
+  "label": "fix2",
+  "source_commit": "bc3705c2b57833a8491a374fec8af9d65bf2dc65",
+  "branch": "research/gate1-baseline",
+  "worktree_status": "",
+  "binary_sha256": "909a9d0529873a3bdc7a7809ce7c94ea1aa84410cc2d1781613ae79c5af3138c",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "81d3e6af94469adeb23cf8b5e0c7955c6f1de39dba341464cdce49f56de2984e",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "43ab91ce28101efcdb4e0bad3a83aeac743bf6e13b5ecb6cfa293ea76fbae49b",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "478156cafadf462638cb5e83375c5d76c3713d280a2530945c7f2879098ff863",
+    "src/world.cpp": "df799ca5c8811f00cd4cccc74df6eb07335944adaf1de4ec9dd6c70718ef5a58",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "tests/test_brickmap.cpp": "2a11a1549349ba6eb4d2355f28cca15bc5f57a9d4385bb2491cdc73ea4dddf73",
+    "tests/test_collision.cpp": "31261402bed7b52934019cdc542f0082edc0b53c72056e1326d7e0e6bb614f92",
+    "tests/test_math.cpp": "8f7031d58b1169c2aaf81d8ac7793d99553bb5dae943dc194a27aaf10e94dc76",
+    "tests/test_overlap.cpp": "e10f06decfaea7e57ec211586a3b1df5958ebcae814c0735b8829f46e91b9787",
+    "tests/test_world.cpp": "1037e213fca4241becccfd32ae1bb75a6861e563d6d99592ce89fd7044a85ba7",
+    "apps/diagnose_gate1.cpp": "cdcc8e6897f4a0050568ad52da4e22ebe348843124b02407deaf8ed41cd7ef14",
+    "apps/gate1_bench.cpp": "333d780343fbcf498aef0065be4a7ee009223eadcf92d656f3f6e8df86994a4e"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/gate1_bench",
+    "--output",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/fix2",
+    "--count",
+    "216",
+    "--frames",
+    "360",
+    "--seed",
+    "1448040521"
+  ],
+  "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+  "start_utc": "2026-12-09T07:57:48Z",
+  "exit_code": 1,
+  "wall_s": 7.46873842199966,
+  "end_utc": "2026-12-09T07:57:55Z"
+}

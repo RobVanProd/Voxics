@@ -1,0 +1,5 @@
+tick=60 sleeping=0/216 physics_ms=7.77597 contacts=1192 penetration_m=0.0126271
+tick=120 sleeping=0/216 physics_ms=7.57013 contacts=1182 penetration_m=0.0125092
+tick=180 sleeping=0/216 physics_ms=10.031 contacts=1218 penetration_m=0.0132833
+tick=240 sleeping=9/216 physics_ms=8.18886 contacts=1184 penetration_m=0.0125
+FAIL Gate 1: completed=261 all_sleep_tick=-1 p99_ms=17.7799 max_ms=89.0581 replay=0 fault=CCD_BUDGET_EXCEEDED: body 199 surface travel=2.007908 voxels/substep; limit=2.000000

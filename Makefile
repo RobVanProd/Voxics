@@ -6,7 +6,7 @@ SRC := src/brickmap.cpp src/collision.cpp src/world.cpp
 OBJ := $(SRC:src/%.cpp=build/%.o)
 TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/repro_floor
 
-.PHONY: all test gate1 clean sanitize
+.PHONY: all test gate1 repro clean sanitize
 all: $(TESTS) build/gate1_bench
 
 build:
@@ -24,6 +24,9 @@ build/gate1_bench: apps/gate1_bench.cpp $(OBJ) $(wildcard include/voxics/*.hpp) 
 build/repro_floor: reports/repro_floor.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
+build/repro_missing_contact: reports/repro_missing_contact.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+
 build/diagnose_gate1: apps/diagnose_gate1.cpp $(OBJ) tests/overlap_oracle.hpp | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
@@ -32,6 +35,10 @@ test: $(TESTS)
 
 gate1: build/gate1_bench
 	./build/gate1_bench --output reports/gate1
+
+repro: build/repro_floor build/repro_missing_contact
+	./build/repro_floor
+	./build/repro_missing_contact
 
 sanitize:
 	$(MAKE) clean

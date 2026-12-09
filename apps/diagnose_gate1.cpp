@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -76,7 +77,8 @@ void writeContacts(std::ostream& out,const Body& a,const Body& b,const Transform
     NarrowphaseStats stats;
     const auto manifold=collide({a.shape.get(),ta},{b.shape.get(),tb},margin,stats);
     out<<"{\"margin\":"<<margin<<",\"candidates\":"<<stats.candidate_contacts<<",\"omitted_normal_groups\":"
-       <<stats.omitted_normal_groups<<",\"invalid_gradients\":"<<stats.invalid_gradients<<",\"contacts\":[";
+       <<stats.omitted_normal_groups<<",\"rejected_speculative_normals\":"<<stats.rejected_speculative_normals
+       <<",\"invalid_gradients\":"<<stats.invalid_gradients<<",\"contacts\":[";
     for(unsigned i=0;i<manifold.count;++i) {
         if(i)out<<',';
         const Contact& c=manifold.contacts[i];
@@ -102,21 +104,56 @@ void writeRawSdf(std::ostream& out,const Body& source,const Body& target) {
        <<",\"source_local_point\":";vector(out,source_point);out<<",\"target_local_point\":";vector(out,target_point);
     out<<",\"target_normal\":";vector(out,normal);out<<",\"feature_id\":\""<<feature<<"\"}";
 }
+void writeSelectedFeatureSdf(std::ostream& out,const Body& a,const Body& b,const Pose& old_a,const Pose& old_b,double margin) {
+    NarrowphaseStats stats;
+    const auto old=collide({a.shape.get(),old_a.grid},{b.shape.get(),old_b.grid},margin,stats);
+    double minimum_sdf=std::numeric_limits<double>::infinity();
+    double minimum_projection=std::numeric_limits<double>::infinity();
+    out<<"{\"features\":[";
+    for(unsigned i=0;i<old.count;++i) {
+        const Contact& c=old.contacts[i];
+        const bool reverse=(c.feature_id&(std::uint64_t{1}<<63))!=0;
+        const Body& source=reverse?b:a;
+        const Body& target=reverse?a:b;
+        const Vec3 local_source=reverse?c.local_b:c.local_a;
+        const Vec3 query=target.gridTransform().inverse(source.gridTransform().apply(local_source));
+        const auto current=target.shape->querySdf(query);
+        const Vec3 old_delta=old_a.grid.apply(c.local_a)-old_b.grid.apply(c.local_b);
+        const Vec3 new_delta=a.gridTransform().apply(c.local_a)-b.gridTransform().apply(c.local_b);
+        const double projected=c.separation+dot(new_delta-old_delta,c.normal);
+        if(current.status==SdfStatus::Valid)minimum_sdf=std::min(minimum_sdf,current.distance);
+        minimum_projection=std::min(minimum_projection,projected);
+        if(i)out<<',';
+        out<<"{\"feature_id\":\""<<c.feature_id<<"\",\"source_body\":"<<source.id
+           <<",\"before_sdf\":"<<c.separation<<",\"after_old_normal_projection\":"<<projected
+           <<",\"after_fresh_sdf\":"<<current.distance<<",\"sdf_status\":"<<static_cast<unsigned>(current.status)
+           <<",\"source_local\":";vector(out,local_source);out<<'}';
+    }
+    out<<"],\"minimum_fresh_sdf\":";
+    if(std::isfinite(minimum_sdf))out<<minimum_sdf;else out<<"null";
+    out<<",\"minimum_old_normal_projection\":";
+    if(std::isfinite(minimum_projection))out<<minimum_projection;else out<<"null";
+    out<<'}';
+}
 void dump(const std::string& path,const World& world,const std::vector<Pose>& before,const StepMetrics& metrics,
           const VoxelOverlapStats& overlap) {
-    const Body& a=world.body(overlap.max_overlap_body_a);const Body& b=world.body(overlap.max_overlap_body_b);
+    // World generates/reduces each pair in ascending BodyId order. Preserve
+    // that order here, since reducer normal buckets use A's local frame.
+    const Body& a=world.body(std::min(overlap.max_overlap_body_a,overlap.max_overlap_body_b));
+    const Body& b=world.body(std::max(overlap.max_overlap_body_a,overlap.max_overlap_body_b));
     const auto worst=worstVoxel(a,b);
     const auto& config=world.config();
     const double margin=config.contact_margin_voxels*std::min(a.map.voxelSize(),b.map.voxelSize());
     const double wide=margin+travel(a,before[a.id],config)+travel(b,before[b.id],config);
     std::ofstream out(path);if(!out)throw std::runtime_error("cannot open pair diagnostic report");out<<std::setprecision(17);
-    out<<"{\n\"diagnostic_only\":true,\"tick\":"<<world.tick()<<",\"seed\":1448040521,\"state_hash\":\""<<world.stateHash()
+    out<<"{\n\"diagnostic_only\":true,\"pair_order\":\"ascending_body_id\",\"tick\":"<<world.tick()<<",\"seed\":1448040521,\"state_hash\":\""<<world.stateHash()
        <<"\",\"sat_voxel_overlap_m\":"<<worst.depth<<",\"global_solver_reported_penetration_m\":"<<metrics.max_penetration
        <<",\"global_omitted_normal_groups\":"<<metrics.omitted_normal_groups<<",\"worst_voxel_a\":";integerVector(out,worst.a);
     out<<",\"worst_voxel_b\":";integerVector(out,worst.b);out<<",\n\"body_a\":";writeBody(out,a,before[a.id]);
     out<<",\n\"body_b\":";writeBody(out,b,before[b.id]);
     out<<",\n\"before_manifold_with_original_speculative_margin\":";writeContacts(out,a,b,before[a.id].grid,before[b.id].grid,wide);
     out<<",\n\"fresh_after_manifold_with_contact_margin\":";writeContacts(out,a,b,a.gridTransform(),b.gridTransform(),margin);
+    out<<",\n\"after_sdf_at_before_selected_features\":";writeSelectedFeatureSdf(out,a,b,before[a.id],before[b.id],wide);
     out<<",\n\"after_all_surface_sdf_a_into_b\":";writeRawSdf(out,a,b);
     out<<",\n\"after_all_surface_sdf_b_into_a\":";writeRawSdf(out,b,a);out<<"\n}\n";
     std::cout<<"dump="<<path<<" tick="<<world.tick()<<" pair="<<a.id<<','<<b.id<<" SAT="<<worst.depth
@@ -126,7 +163,12 @@ void dump(const std::string& path,const World& world,const std::vector<Pose>& be
 
 int main(int argc,char** argv) {
     try {
+        if(argc>3)throw std::invalid_argument("usage: diagnose_gate1 [TICKS [OUTPUT_PREFIX]]");
         const int ticks=argc>1?std::stoi(argv[1]):48;
+        if(ticks<1)throw std::invalid_argument("ticks must be positive");
+        const std::string prefix=argc>2?argv[2]:"reports/diagnostic-current";
+        const std::filesystem::path output_path(prefix);
+        if(!output_path.parent_path().empty())std::filesystem::create_directories(output_path.parent_path());
         WorldConfig config;config.friction=.7;config.restitution=0;
         World world(config);
         BrickMap floor({48,4,48},.15);
@@ -148,9 +190,13 @@ int main(int argc,char** argv) {
             std::vector<Pose> before;before.reserve(world.bodies().size());for(const Body& b:world.bodies())before.push_back(pose(b));
             const auto metrics=world.step();
             const auto overlap=validateDynamicOverlap(world);
-            if(overlap.max_overlap>.025&&!first){dump("reports/repro-first-pair.json",world,before,metrics,overlap);first=true;}
-            if(overlap.max_overlap>.05&&!deep){dump("reports/repro-first-deep-pair.json",world,before,metrics,overlap);deep=true;}
-            if(overlap.max_overlap>maximum){maximum=overlap.max_overlap;dump("reports/repro-pair.json",world,before,metrics,overlap);}
+            if(overlap.max_overlap>.025&&!first){dump(prefix+"-first-pair.json",world,before,metrics,overlap);first=true;}
+            if(overlap.max_overlap>.05&&!deep){dump(prefix+"-first-deep-pair.json",world,before,metrics,overlap);deep=true;}
+            if(overlap.max_overlap>maximum){maximum=overlap.max_overlap;dump(prefix+"-pair.json",world,before,metrics,overlap);}
+            // Fixed diagnostic checkpoints compare the first impact discrepancy
+            // and fix2's peak. They do not change simulation or gate acceptance.
+            if(overlap.max_overlap>0&&(tick+1==25||tick+1==31))
+                dump(prefix+"-tick-"+std::to_string(tick+1)+".json",world,before,metrics,overlap);
         }
         return 0;
     } catch(const std::exception& e){std::cerr<<"DIAGNOSTIC FAILURE: "<<e.what()<<'\n';return 1;}
