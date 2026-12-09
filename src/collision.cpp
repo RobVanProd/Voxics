@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -13,6 +14,7 @@ namespace voxics {
 namespace {
 
 int floorDiv8(int x) { return x >= 0 ? x / 8 : -((-x + 7) / 8); }
+int floorDiv2(int x) { return x >= 0 ? x / 2 : -((-x + 1) / 2); }
 std::size_t index3(IVec3 p, IVec3 dimensions) {
     return static_cast<std::size_t>(p.x) + static_cast<std::size_t>(dimensions.x)
         * (static_cast<std::size_t>(p.y) + static_cast<std::size_t>(dimensions.y) * static_cast<std::size_t>(p.z));
@@ -161,20 +163,29 @@ double hullArea(std::array<Point2,4> p) {
 
 void CollisionShape::rebuild(const BrickMap& map) {
     h_=map.voxelSize();
+    field_spacing_=0.5*h_;
     dimensions_=map.dimensions();
     revision_=map.revision();
-    table_dimensions_=map.brickDimensions()+IVec3{2,2,2};
+    // Six physical voxels span twelve field cells. Two exterior field bricks
+    // on either side preserve that band; halos supply derivative stencils.
+    table_dimensions_={floorDiv8(2*dimensions_.x+12)+3,
+                       floorDiv8(2*dimensions_.y+12)+3,
+                       floorDiv8(2*dimensions_.z+12)+3};
+    occupancy_table_dimensions_=map.brickDimensions()+IVec3{2,2,2};
     const std::size_t table_size=static_cast<std::size_t>(table_dimensions_.x)
         *static_cast<std::size_t>(table_dimensions_.y)*static_cast<std::size_t>(table_dimensions_.z);
     sdf_table_.assign(table_size,-1);
-    occupancy_table_.assign(table_size,-1);
+    occupancy_table_.assign(static_cast<std::size_t>(occupancy_table_dimensions_.x)
+        *static_cast<std::size_t>(occupancy_table_dimensions_.y)
+        *static_cast<std::size_t>(occupancy_table_dimensions_.z),-1);
     occupancy_.clear();
     sdf_bricks_.clear();
     samples_.clear();
     groups_.clear();
+    patches_.clear();
     bounds_=Aabb{};
     for(const IVec3 b:map.allocatedBricks()) {
-        occupancy_table_[index3(b+IVec3{1,1,1},table_dimensions_)]=static_cast<std::int32_t>(occupancy_.size());
+        occupancy_table_[index3(b+IVec3{1,1,1},occupancy_table_dimensions_)]=static_cast<std::int32_t>(occupancy_.size());
         occupancy_.push_back(map.occupancyWords(b));
     }
 
@@ -188,10 +199,10 @@ void CollisionShape::rebuild(const BrickMap& map) {
         bounds_.include(lo+Vec3{h_,h_,h_});
         // Core fields within six voxels of any exposed voxel, plus the separate
         // two-sample per-brick halo, cover the documented speculative envelope.
-        const IVec3 first{floorDiv8(p.x-6),floorDiv8(p.y-6),floorDiv8(p.z-6)};
-        const IVec3 last{floorDiv8(p.x+6),floorDiv8(p.y+6),floorDiv8(p.z+6)};
+        const IVec3 first{floorDiv8(2*p.x-12),floorDiv8(2*p.y-12),floorDiv8(2*p.z-12)};
+        const IVec3 last{floorDiv8(2*p.x+14),floorDiv8(2*p.y+14),floorDiv8(2*p.z+14)};
         for(int z=first.z;z<=last.z;++z)for(int y=first.y;y<=last.y;++y)for(int x=first.x;x<=last.x;++x)
-            sdf_table_[index3(IVec3{x+1,y+1,z+1},table_dimensions_)]=-2;
+            sdf_table_[index3(IVec3{x+2,y+2,z+2},table_dimensions_)]=-2;
         for(std::size_t f=0;f<neighbors.size();++f) {
             if(map.occupied(p+neighbors[f])) continue;
             const int axis=static_cast<int>(f/2);
@@ -206,6 +217,13 @@ void CollisionShape::rebuild(const BrickMap& map) {
             center[static_cast<std::size_t>(axis)]=2*p[static_cast<std::size_t>(axis)]+(positive?2:0);
             const auto face_bit=static_cast<std::uint8_t>(1U<<f);
             unique_samples[center]|=face_bit;
+            SurfacePatch patch;
+            patch.origin=face.bounds.min;
+            patch.edge_u[static_cast<std::size_t>(u)]=h_;
+            patch.edge_v[static_cast<std::size_t>(v)]=h_;
+            patch.feature_id=sampleId(center,dimensions_);
+            patch.incident_normal_mask=face_bit;
+            patches_.push_back(patch);
             for(int i=0;i<4;++i) {
                 auto corner=center;
                 corner[static_cast<std::size_t>(u)]=2*p[static_cast<std::size_t>(u)]+((i&1)?2:0);
@@ -234,6 +252,13 @@ void CollisionShape::rebuild(const BrickMap& map) {
         for(const SurfaceSample& p:points) { group.bounds.include(p.local_position); samples_.push_back(p); }
         groups_.push_back(group);
     }
+    for(auto& patch:patches_) for(unsigned corner=0;corner<4;++corner) {
+        const Vec3 point=patch.origin+patch.edge_u*((corner&1)?1.0:0.0)
+            +patch.edge_v*((corner&2)?1.0:0.0);
+        const std::array<int,3> doubled{static_cast<int>(std::llround(2*point.x/h_)),
+            static_cast<int>(std::llround(2*point.y/h_)),static_cast<int>(std::llround(2*point.z/h_))};
+        patch.corner_masks[corner]=unique_samples.at(doubled);
+    }
 
     BoundaryDistanceTree tree(std::move(faces));
     const std::size_t allocated=static_cast<std::size_t>(std::count(sdf_table_.begin(),sdf_table_.end(),-2));
@@ -246,10 +271,10 @@ void CollisionShape::rebuild(const BrickMap& map) {
         sdf_bricks_.push_back({});
         auto& values=sdf_bricks_.back().values;
         for(int k=0;k<12;++k)for(int j=0;j<12;++j)for(int i=0;i<12;++i) {
-            const IVec3 cell{(x-1)*8+i-2,(y-1)*8+j-2,(z-1)*8+k-2};
-            const Vec3 point{(cell.x+0.5)*h_,(cell.y+0.5)*h_,(cell.z+0.5)*h_};
+            const IVec3 cell{(x-2)*8+i-2,(y-2)*8+j-2,(z-2)*8+k-2};
+            const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
             double distance=tree.distance(point,16*h_);
-            if(occupied(cell)) distance=-distance;
+            if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
             const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
             values[static_cast<std::size_t>(i+12*(j+12*k))]=static_cast<std::int8_t>(quantized);
         }
@@ -259,7 +284,7 @@ void CollisionShape::rebuild(const BrickMap& map) {
 bool CollisionShape::occupied(IVec3 p) const {
     if(p.x<0||p.y<0||p.z<0||p.x>=dimensions_.x||p.y>=dimensions_.y||p.z>=dimensions_.z) return false;
     const IVec3 b{p.x/8+1,p.y/8+1,p.z/8+1};
-    const auto id=occupancy_table_[index3(b,table_dimensions_)];
+    const auto id=occupancy_table_[index3(b,occupancy_table_dimensions_)];
     if(id<0) return false;
     const int i=(p.x&7)+8*((p.y&7)+8*(p.z&7));
     return (occupancy_[static_cast<std::size_t>(id)][static_cast<std::size_t>(i/64)]&(std::uint64_t{1}<<(i%64)))!=0;
@@ -268,49 +293,64 @@ bool CollisionShape::occupied(IVec3 p) const {
 SdfQuery CollisionShape::querySdf(Vec3 p) const {
     if(!finite(p)) throw std::invalid_argument("nonfinite SDF query");
     // Queries outside the finite grid cannot participate in the supported band.
-    const Vec3 u=p/h_-Vec3{0.5,0.5,0.5};
-    if(u.x<-9||u.y<-9||u.z<-9||u.x>dimensions_.x+9||u.y>dimensions_.y+9||u.z>dimensions_.z+9)
-        return {16*h_,{},SdfStatus::OutsideBand};
+    const Vec3 u=p/field_spacing_;
+    if(u.x<-32||u.y<-32||u.z<-32||u.x>2*dimensions_.x+32||u.y>2*dimensions_.y+32||u.z>2*dimensions_.z+32)
+        return {16*h_,{},SdfStatus::OutsideBand,16*h_,{},false};
     const IVec3 cell{static_cast<int>(std::floor(u.x)),static_cast<int>(std::floor(u.y)),static_cast<int>(std::floor(u.z))};
     const IVec3 raw_brick{floorDiv8(cell.x),floorDiv8(cell.y),floorDiv8(cell.z)};
-    const IVec3 b=raw_brick+IVec3{1,1,1};
+    const IVec3 b=raw_brick+IVec3{2,2,2};
     if(b.x<0||b.y<0||b.z<0||b.x>=table_dimensions_.x||b.y>=table_dimensions_.y||b.z>=table_dimensions_.z)
-        return {16*h_,{},SdfStatus::OutsideBand};
+        return {16*h_,{},SdfStatus::OutsideBand,16*h_,{},false};
     const auto id=sdf_table_[index3(b,table_dimensions_)];
     if(id<0) {
         const IVec3 physical_cell{static_cast<int>(std::floor(p.x/h_)),static_cast<int>(std::floor(p.y/h_)),static_cast<int>(std::floor(p.z/h_))};
         const bool inside=occupied(physical_cell);
-        return {inside?-16*h_:16*h_,{},inside?SdfStatus::SaturatedInterior:SdfStatus::OutsideBand};
+        return {inside?-16*h_:16*h_,{},inside?SdfStatus::SaturatedInterior:SdfStatus::OutsideBand,
+            inside?-16*h_:16*h_,{},false};
     }
     const auto& values=sdf_bricks_[static_cast<std::size_t>(id)].values;
     const IVec3 local{cell.x-raw_brick.x*8+2,cell.y-raw_brick.y*8+2,cell.z-raw_brick.z*8+2};
     const Vec3 f{u.x-cell.x,u.y-cell.y,u.z-cell.z};
     double value=0;
-    Vec3 grad{};
+    Vec3 grad{},central{};
     for(int z=0;z<2;++z)for(int y=0;y<2;++y)for(int x=0;x<2;++x) {
         const double weight=(x?f.x:1-f.x)*(y?f.y:1-f.y)*(z?f.z:1-f.z);
         const int offset=local.x+x+12*(local.y+y+12*(local.z+z));
         const auto at=[&values](int i) { return static_cast<double>(values[static_cast<std::size_t>(i)]); };
         value+=weight*at(offset);
-        grad.x+=weight*(at(offset+1)-at(offset-1));
-        grad.y+=weight*(at(offset+12)-at(offset-12));
-        grad.z+=weight*(at(offset+144)-at(offset-144));
+        grad.x+=(x?1.0:-1.0)*(y?f.y:1-f.y)*(z?f.z:1-f.z)*at(offset);
+        grad.y+=(x?f.x:1-f.x)*(y?1.0:-1.0)*(z?f.z:1-f.z)*at(offset);
+        grad.z+=(x?f.x:1-f.x)*(y?f.y:1-f.y)*(z?1.0:-1.0)*at(offset);
+        central.x+=weight*(at(offset+1)-at(offset-1));
+        central.y+=weight*(at(offset+12)-at(offset-12));
+        central.z+=weight*(at(offset+144)-at(offset-144));
     }
     value*=0.25*h_;
+    grad*=0.25*h_/field_spacing_;
+    central*=0.25*h_/(2*field_spacing_);
     const double g2=lengthSquared(grad);
-    if(g2<1e-24) {
-        if(value<=-16*h_+1e-12*h_) return {value,{},SdfStatus::SaturatedInterior};
-        if(value>=16*h_-1e-12*h_) return {value,{},SdfStatus::OutsideBand};
-        return {value,{},SdfStatus::DegenerateGradient};
+    const double c2=lengthSquared(central);
+    // At an exactly reconstructed sharp boundary, the multilinear scalar can
+    // have a zero derivative. Only there, a nonzero symmetric FIELD derivative
+    // defines a boundary normal; C=0 so this adds no positional correction.
+    if(std::abs(value)<=1e-12*h_ && g2<1e-24 && c2>=1e-24)
+        return {0,central/std::sqrt(c2),SdfStatus::Valid,value,grad,true};
+    // Preserve explicit stationary medial-axis handling rather than using the
+    // arbitrary one-sided derivative selected by a field-cell boundary.
+    if(g2<1e-24 || (value<0 && c2<1e-24)) {
+        if(value<=-16*h_+1e-12*h_) return {value,{},SdfStatus::SaturatedInterior,value,grad,false};
+        if(value>=16*h_-1e-12*h_) return {value,{},SdfStatus::OutsideBand,value,grad,false};
+        return {value,{},SdfStatus::DegenerateGradient,value,grad,false};
     }
-    return {value,grad/std::sqrt(g2),SdfStatus::Valid};
+    const double magnitude=std::sqrt(g2);
+    return {value/magnitude,grad/magnitude,SdfStatus::Valid,value,grad,false};
 }
 
 std::size_t CollisionShape::memoryBytes() const {
     return sizeof(*this)+sdf_table_.capacity()*sizeof(std::int32_t)
         +sdf_bricks_.capacity()*sizeof(SdfBrick)+samples_.capacity()*sizeof(SurfaceSample)
         +groups_.capacity()*sizeof(SurfaceSampleGroup)+occupancy_table_.capacity()*sizeof(std::int32_t)
-        +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>);
+        +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch);
 }
 
 ContactManifold reduceContacts(const std::vector<Contact>& candidates,const Transform& ta,NarrowphaseStats& stats) {
@@ -396,52 +436,108 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
         const Aabb target_bounds=target.shape->localBounds().expanded(margin);
         const Aabb region=transformed(target_bounds,target_in_source);
         const auto& samples=source.shape->surfaceSamples();
+        const auto query=[&](Vec3 target_point) {
+            ++stats.sdf_queries;
+            const SdfQuery q=target.shape->querySdf(target_point);
+            if(q.boundary_normal) ++stats.boundary_normal_queries;
+            return q;
+        };
+        const auto emit=[&](const SurfaceSample& sample,Vec3 target_point,const SdfQuery& q) {
+            if(q.distance>margin) return;
+            if(q.status!=SdfStatus::Valid) {
+                if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries==0) {
+                    stats.first_invalid_feature=sample.feature_id;
+                    stats.first_invalid_query=target_point;
+                    stats.first_invalid_distance=q.distance;
+                    stats.first_invalid_status=q.status;
+                    stats.first_invalid_reverse=reverse;
+                }
+                if(q.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
+                else if(q.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
+                else ++stats.outside_band_queries;
+                return;
+            }
+            const Vec3 n=rotate(target.transform.rotation,q.normal_local);
+            if(q.distance>0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
+                ++stats.rejected_speculative_normals;
+                return;
+            }
+            Contact contact;
+            contact.separation=q.distance;
+            contact.feature_id=sample.feature_id|(reverse?(std::uint64_t{1}<<63):0);
+            if(reverse) {
+                contact.local_a=target_point-q.normal_local*q.distance;
+                contact.local_b=sample.local_position;
+                contact.normal=-n;
+            } else {
+                contact.local_a=sample.local_position;
+                contact.local_b=target_point-q.normal_local*q.distance;
+                contact.normal=n;
+            }
+            candidates.push_back(contact);
+        };
         for(const SurfaceSampleGroup& group:source.shape->surfaceGroups()) {
             if(!group.bounds.overlaps(region)) continue;
             for(std::size_t i=group.first;i<group.first+group.count;++i) {
                 const SurfaceSample& sample=samples[i];
                 const Vec3 target_point=relative.apply(sample.local_position);
                 if(!target_bounds.contains(target_point)) continue;
-                ++stats.sdf_queries;
-                const SdfQuery q=target.shape->querySdf(target_point);
-                if(q.distance>margin) continue;
-                if(q.status!=SdfStatus::Valid) {
-                    if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries==0) {
-                        stats.first_invalid_feature=sample.feature_id;
-                        stats.first_invalid_query=target_point;
-                        stats.first_invalid_distance=q.distance;
-                        stats.first_invalid_status=q.status;
-                        stats.first_invalid_reverse=reverse;
-                    }
-                    if(q.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
-                    else if(q.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
-                    else ++stats.outside_band_queries;
-                    continue;
-                }
-                const Vec3 n=rotate(target.transform.rotation,q.normal_local);
-                // Positive-separation candidates can be ghost contacts on a
-                // source feature whose outward normal cannot oppose the target
-                // normal. Such contacts previously displaced real planar
-                // supports during manifold reduction. Preserve ALL penetrating
-                // candidates: cone incompatibility cannot excuse real overlap.
-                if(q.distance>0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
-                    ++stats.rejected_speculative_normals;
-                    continue;
-                }
-                Contact contact;
-                contact.separation=q.distance;
-                contact.feature_id=sample.feature_id|(reverse?(std::uint64_t{1}<<63):0);
-                if(reverse) {
-                    contact.local_a=target_point-q.normal_local*q.distance;
-                    contact.local_b=sample.local_position;
-                    contact.normal=-n;
-                } else {
-                    contact.local_a=sample.local_position;
-                    contact.local_b=target_point-q.normal_local*q.distance;
-                    contact.normal=n;
-                }
-                candidates.push_back(contact);
+                emit(sample,target_point,query(target_point));
             }
+        }
+        // Local projected descent over an exposed rectangle also searches its
+        // boundary edges. Five deterministic seeds select the initial point.
+        // This bounded local method does NOT certify a global minimum/CCD.
+        for(const SurfacePatch& patch:source.shape->surfacePatches()) {
+            const Aabb bounds{patch.origin,patch.origin+patch.edge_u+patch.edge_v};
+            if(!bounds.overlaps(region)) continue;
+            const Vec3 origin=relative.apply(patch.origin);
+            const Vec3 edge_u=rotate(relative.rotation,patch.edge_u);
+            const Vec3 edge_v=rotate(relative.rotation,patch.edge_v);
+            double best_u=0.5,best_v=0.5;
+            SdfQuery best=query(origin+edge_u*best_u+edge_v*best_v);
+            for(unsigned corner=0;corner<4;++corner) {
+                const double u=(corner&1)?1.0:0.0,v=(corner&2)?1.0:0.0;
+                const SdfQuery q=query(origin+edge_u*u+edge_v*v);
+                if(q.field_value<best.field_value) { best=q;best_u=u;best_v=v; }
+            }
+            ++stats.optimized_patches;
+            bool terminated=false;
+            for(unsigned iteration=0;iteration<8;++iteration) {
+                if(best.status!=SdfStatus::Valid) { terminated=true;break; }
+                const double du=dot(best.field_gradient,edge_u),dv=dot(best.field_gradient,edge_v);
+                double alpha=1.0/source.shape->voxelSize();
+                bool accepted=false;
+                for(unsigned backtrack=0;backtrack<8;++backtrack) {
+                    const double u=std::clamp(best_u-alpha*du,0.0,1.0);
+                    const double v=std::clamp(best_v-alpha*dv,0.0,1.0);
+                    const double delta_u=u-best_u,delta_v=v-best_v;
+                    if(delta_u*delta_u+delta_v*delta_v<1e-16) { terminated=true;break; }
+                    const SdfQuery q=query(origin+edge_u*u+edge_v*v);
+                    if(q.field_value<=best.field_value+1e-4*(du*delta_u+dv*delta_v)) {
+                        best=q;best_u=u;best_v=v;accepted=true;break;
+                    }
+                    alpha*=0.5;
+                }
+                if(terminated) break;
+                if(!accepted) { ++stats.patch_search_limit_hits;terminated=true;break; }
+            }
+            if(!terminated) ++stats.patch_search_limit_hits;
+            const Vec3 position=patch.origin+patch.edge_u*best_u+patch.edge_v*best_v;
+            // Exact position bits prevent warm-start reuse after an optimized
+            // witness slides along its patch. The original samples keep IDs.
+            std::uint64_t hash=1469598103934665603ULL;
+            for(const std::uint64_t word:{patch.feature_id,std::bit_cast<std::uint64_t>(position.x),
+                    std::bit_cast<std::uint64_t>(position.y),std::bit_cast<std::uint64_t>(position.z)}) {
+                hash^=word;hash*=1099511628211ULL;
+            }
+            const std::uint64_t id=(std::uint64_t{1}<<62)|(hash&((std::uint64_t{1}<<62)-1));
+            std::uint8_t mask=patch.incident_normal_mask;
+            if(best_u==0) mask|=patch.corner_masks[0]&patch.corner_masks[2];
+            if(best_u==1) mask|=patch.corner_masks[1]&patch.corner_masks[3];
+            if(best_v==0) mask|=patch.corner_masks[0]&patch.corner_masks[1];
+            if(best_v==1) mask|=patch.corner_masks[2]&patch.corner_masks[3];
+            emit({position,id,mask},relative.apply(position),best);
         }
     };
     directional(a,b,false);

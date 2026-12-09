@@ -34,12 +34,11 @@ void fieldTests() {
             near(q.normal_local.y,1,1e-12,"flat plane normal upward");
             near(q.normal_local.z,0,1e-12,"flat plane has no z seam normal");
         }
-    // At the medial plane, the two adjacent samples both equal -0.15 m;
-    // interpolation does not reconstruct the unsampled -0.20 m minimum.
-    near(shape.querySdf({0.8,0.2,0.8}).distance,-0.15,1e-12,"touching bricks have no internal zero surface");
+    // The boundary-aligned half-spacing field now samples the medial plane.
+    near(shape.querySdf({0.8,0.2,0.8}).field_value,-0.2,1e-12,"touching bricks have no internal zero surface");
     const Vec3 p{1.65,0.45,0.65};
     const double exact=std::sqrt(0.05*0.05+0.05*0.05);
-    require(std::abs(shape.querySdf(p).distance-exact)<=0.0125+1e-12,
+    require(std::abs(shape.querySdf(p).field_value-exact)<=0.0125+1e-12,
             "quantization error at a grid sample is at most h/8");
 
     const std::uint64_t revision=shape.revision();
@@ -54,6 +53,30 @@ void fieldTests() {
     try { (void)shape.querySdf({std::numeric_limits<double>::quiet_NaN(),0,0}); }
     catch(const std::invalid_argument&) { threw=true; }
     require(threw,"nonfinite SDF query fails explicitly");
+}
+
+void boundaryFieldTests() {
+    const CollisionShape cube(box({1,1,1}));
+    for(const Vec3 p:{Vec3{0,0,0},Vec3{0,0,0.05},Vec3{0,0.05,0.05},Vec3{0.1,0.1,0.1}}) {
+        const auto q=cube.querySdf(p);
+        near(q.field_value,0,1e-12,"physical cube boundary is on the field zero surface");
+        require(q.status==SdfStatus::Valid,"sharp boundary has an explicit field-derived normal");
+        near(length(q.normal_local),1,1e-12,"boundary normal is normalized");
+    }
+    require(cube.querySdf({0.002,0.004,0.005}).field_value<0,"inside corner keeps negative field sign");
+    require(cube.querySdf({-0.002,0.004,0.005}).field_value>0,"outside corner keeps positive field sign");
+    const Vec3 p{0.012,0.018,0.027};
+    const auto q=cube.querySdf(p);
+    require(q.status==SdfStatus::Valid,"off-medial corner query is valid");
+    constexpr double epsilon=1e-7;
+    for(std::size_t axis=0;axis<3;++axis) {
+        Vec3 plus=p,minus=p;
+        plus[axis]+=epsilon;minus[axis]-=epsilon;
+        const double derivative=(cube.querySdf(plus).field_value-cube.querySdf(minus).field_value)/(2*epsilon);
+        near(q.field_gradient[axis],derivative,1e-9,"optimizer derivative matches the interpolated scalar");
+    }
+    near(q.distance,q.field_value/length(q.field_gradient),1e-12,
+        "response length is the explicit local field linearization");
 }
 
 void contactTests() {
@@ -214,6 +237,7 @@ void constructionMeasurement() {
 int main() {
     try {
         fieldTests();
+        boundaryFieldTests();
         contactTests();
         reductionTests();
         degeneracyTests();

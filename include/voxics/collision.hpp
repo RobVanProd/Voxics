@@ -16,9 +16,13 @@ enum class SdfStatus : std::uint8_t {
 };
 
 struct SdfQuery {
+    // Linearized normal length phi / |grad(phi)|, not an exact distance bound.
     double distance{};
     Vec3 normal_local{};
     SdfStatus status{SdfStatus::OutsideBand};
+    double field_value{};
+    Vec3 field_gradient{};
+    bool boundary_normal{};
 };
 
 struct SurfaceSample {
@@ -35,9 +39,17 @@ struct SurfaceSampleGroup {
     std::size_t count{};
 };
 
+struct SurfacePatch {
+    Vec3 origin{}, edge_u{}, edge_v{};
+    std::uint64_t feature_id{};
+    std::uint8_t incident_normal_mask{};
+    std::array<std::uint8_t,4> corner_masks{};
+};
+
 // An immutable collision representation between voxel edits. SDF samples are
-// signed int8 at h/4 increments, clamped to [-16h,+16h]. Each surface-band brick
-// owns an 8^3 core and a two-sample halo (12^3 bytes total).
+// signed int8 at h/4 increments, clamped to [-16h,+16h]. Field nodes have spacing
+// h/2 and align with voxel boundaries. Each FIELD brick owns an 8^3 core and a
+// two-sample halo; geometric occupancy bricks remain 8^3 VOXELS.
 class CollisionShape {
 public:
     explicit CollisionShape(const BrickMap& map) { rebuild(map); }
@@ -50,6 +62,7 @@ public:
     std::size_t sdfBrickCount() const { return sdf_bricks_.size(); }
     const std::vector<SurfaceSample>& surfaceSamples() const { return samples_; }
     const std::vector<SurfaceSampleGroup>& surfaceGroups() const { return groups_; }
+    const std::vector<SurfacePatch>& surfacePatches() const { return patches_; }
     static constexpr double reliable_band_voxels = 6.0;
     static constexpr double quantization_voxels = 0.25;
     // Explicit compatibility approximation; not a bound on SDF quantization error.
@@ -58,14 +71,17 @@ public:
 private:
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
     double h_{};
+    double field_spacing_{};
     std::uint64_t revision_{};
     IVec3 dimensions_{};
     IVec3 table_dimensions_{};
+    IVec3 occupancy_table_dimensions_{};
     Aabb bounds_{};
     std::vector<std::int32_t> sdf_table_;
     std::vector<SdfBrick> sdf_bricks_;
     std::vector<SurfaceSample> samples_;
     std::vector<SurfaceSampleGroup> groups_;
+    std::vector<SurfacePatch> patches_;
     // Copied occupancy supplies only the sign of saturated/unallocated queries.
     // It never supplies contact normals.
     std::vector<std::int32_t> occupancy_table_;
@@ -101,6 +117,9 @@ struct NarrowphaseStats {
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
     std::uint64_t rejected_speculative_normals{};
+    std::uint64_t optimized_patches{};
+    std::uint64_t patch_search_limit_hits{};
+    std::uint64_t boundary_normal_queries{};
     std::uint64_t first_invalid_feature{};
     Vec3 first_invalid_query{};
     double first_invalid_distance{};

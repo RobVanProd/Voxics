@@ -1,0 +1,8 @@
+Command: ./build/test_collision
+Exit code: 1
+Captured stdout/stderr from the first attempt-1 collision suite run:
+FAIL collision: normal consistently B to A
+
+The new boundary-sign and finite-difference derivative tests ran before this
+existing planar support assertion and did not throw. No algorithm change or
+second gate candidate followed this failure.

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -55,13 +56,48 @@ void boundaryAndPlanarSupport() {
         if(c.separation<=0&&c.normal.y>.5)supports.push_back(a.transform.apply(c.local_a));
     }
     require(supports.size()>=3,"broad flat patch lacks three valid upward support contacts");
+    Aabb footprint;
+    for(Vec3 p:supports)footprint.include(p);
+    near(footprint.min.x,.55,1e-9,"flat patch lost its minimum x support extent");
+    near(footprint.max.x,.95,1e-9,"flat patch lost its maximum x support extent");
+    near(footprint.min.z,.55,1e-9,"flat patch lost its minimum z support extent");
+    near(footprint.max.z,.95,1e-9,"flat patch lost its maximum z support extent");
     double double_area=0;
     for(std::size_t i=0;i<supports.size();++i)for(std::size_t j=i+1;j<supports.size();++j)
         for(std::size_t k=j+1;k<supports.size();++k) {
             const Vec3 u=supports[j]-supports[i],v=supports[k]-supports[i];
             double_area=std::max(double_area,std::abs(u.x*v.z-u.z*v.x));
         }
-    require(double_area>1e-8,"flat-patch support contacts are coincident or collinear");
+    require(double_area>=.08-1e-12,"flat-patch support triangle covers too little of the known footprint");
+}
+struct ContactDistances {
+    double linearized_penetration{};
+    double minimum_raw_phi=std::numeric_limits<double>::infinity();
+    std::uint64_t source_requeries{};
+};
+ContactDistances measureContactDistances(const World& world,BodyId a,BodyId b,const ContactManifold& manifold) {
+    ContactDistances result;
+    for(unsigned i=0;i<manifold.count;++i) {
+        const Contact& c=manifold.contacts[i];
+        result.linearized_penetration=std::max(result.linearized_penetration,-c.separation);
+        // The top bit identifies the physical source point. The opposing
+        // projected anchor is not generally on the nonlinear field isosurface.
+        const bool reverse=(c.feature_id>>63)!=0;
+        const Body& source=world.body(reverse?b:a);
+        const Body& target=world.body(reverse?a:b);
+        const Vec3 source_local=reverse?c.local_b:c.local_a;
+        const Vec3 p=target.gridTransform().inverse(source.gridTransform().apply(source_local));
+        const auto q=target.shape->querySdf(p);
+        require(q.status==SdfStatus::Valid&&std::isfinite(q.field_value)&&finite(q.field_gradient),
+                "retained contact source has an invalid raw field query");
+        result.minimum_raw_phi=std::min(result.minimum_raw_phi,q.field_value);
+        ++result.source_requeries;
+    }
+    return result;
+}
+void printRawPhi(const ContactDistances& distances) {
+    if(distances.source_requeries)std::cout<<distances.minimum_raw_phi;
+    else std::cout<<"null";
 }
 void fixedPairRecovery() {
     using namespace cycle2_fixture;
@@ -85,6 +121,7 @@ void fixedPairRecovery() {
     NarrowphaseStats initial_stats;
     const auto initial_manifold=fresh(initial_stats);
     validManifold(initial_manifold,initial_stats);
+    const auto initial_distances=measureContactDistances(world,a,b,initial_manifold);
     const auto initial_hash=world.stateHash();
     world.captureBaseline();
     std::vector<std::uint64_t> hashes;
@@ -115,16 +152,22 @@ void fixedPairRecovery() {
     if(final_manifold.count)validManifold(final_manifold,final_stats);
     else require(final_stats.invalid_gradients==0&&final_stats.saturated_queries==0&&final_stats.outside_band_queries==0,
                  "invalid final SDF query concealed by empty manifold");
-    double initial_sdf_penetration=0,final_sdf_penetration=0;
-    for(unsigned i=0;i<initial_manifold.count;++i)initial_sdf_penetration=std::max(initial_sdf_penetration,-initial_manifold.contacts[i].separation);
-    for(unsigned i=0;i<final_manifold.count;++i)final_sdf_penetration=std::max(final_sdf_penetration,-final_manifold.contacts[i].separation);
+    const auto final_distances=measureContactDistances(world,a,b,final_manifold);
     std::sort(timings.begin(),timings.end());
     std::cout<<std::setprecision(17)
        <<"cycle2_pair initial_sat_m="<<initial_sat<<" tick1_sat_m="<<sat_tick1<<" tick60_sat_m="<<final_sat
-       <<" max_sat_m="<<max_sat<<" first_within_25mm_tick="<<first_within
+       <<" max_sat_including_initial_m="<<max_sat<<" first_within_25mm_tick="<<first_within
        <<" max_sat_after_reaching_m="<<max_after_reaching
        <<" initial_contact_count="<<unsigned(initial_manifold.count)<<" final_contact_count="<<unsigned(final_manifold.count)
-       <<" initial_sdf_penetration_m="<<initial_sdf_penetration<<" final_sdf_penetration_m="<<final_sdf_penetration
+       <<" initial_raw_candidate_count="<<initial_stats.candidate_contacts<<" final_raw_candidate_count="<<final_stats.candidate_contacts
+       <<" initial_sdf_query_count="<<initial_stats.sdf_queries<<" final_sdf_query_count="<<final_stats.sdf_queries
+       <<" initial_linearized_constraint_penetration_m="<<initial_distances.linearized_penetration
+       <<" final_linearized_constraint_penetration_m="<<final_distances.linearized_penetration
+       <<" initial_raw_field_min_phi_m=";
+    printRawPhi(initial_distances);
+    std::cout<<" final_raw_field_min_phi_m=";
+    printRawPhi(final_distances);
+    std::cout<<" initial_source_requeries="<<initial_distances.source_requeries<<" final_source_requeries="<<final_distances.source_requeries
        <<" peak_rows="<<peak_rows<<" max_geometry_passes="<<max_passes
        <<" physics_median_ms="<<timings[timings.size()/2]<<'\n';
     require(first_within>=1&&final_sat<=acceptance_overlap_limit+1e-12,
