@@ -134,3 +134,29 @@ cost change. Physical qualification remains a separate, still-failing question.
 The benchmark also exports the sampled peak SAT pair and floor body, outside
 physics timing, with their exact occupancy and poses. Those exports reproduce
 static geometry, not the full surrounding warm dynamic island.
+
+## Attempt 3: consistent contact-based wake closure
+
+Attempt 2 preserves all 360 physical hashes and 21,960 non-cost observations,
+reducing median physics time to160.020804ms but leaving Gate1 failed. The final
+candidate addresses a verified separate sleep-policy defect from the frozen
+six-body diagnostic. Expanded-AABB proximity currently wakes quiet bodies even
+when discovery returns no dynamic contact.
+
+Use two graphs inside the single discovery. A conservative query graph includes
+potential dynamic pairs and prior dynamic links, seeded by awake bodies; it
+selects all pairs to query once, including sleeping supports. Stage each reduced
+manifold in sorted pair order. A separate wake graph includes only nonempty
+current dynamic manifolds and the same awake seeds. Wake this contact closure,
+then discard rows with only static/sleeping endpoints. Hydrate surviving rows
+and assert all their dynamic endpoints are awake. Static floors do not connect
+islands. Count all real query work, but solver-row and residual metrics include
+only submitted rows. Include the staged-manifold capacity in named memory.
+
+This changes no contact geometry, solver constant, sleep threshold or motion
+guard. Positive speculative rows must participate if they can be solved. It
+does not prove that an impact stays inside a previously sleeping body's initial
+discovery envelope; the existing diagnostics and guard remain. The contact
+coherence concerns found in the frozen regular and irregular columns remain
+unresolved and explicitly outside this final candidate. No fourth physical
+revision is authorized if the third candidate fails.

@@ -626,3 +626,62 @@ change in this candidate. Require representative query equivalence and all 360
 physical state hashes to match Attempt 1, alongside the component suite and
 full acceptance report. If equivalence fails, report it explicitly; no hidden
 physics revision is allowed. Source will be frozen before its first execution.
+
+Attempt 2 result: **FAIL Gate 1; PASS exact cost-change equivalence**, measured
+source `804f7cdb0f1cd9e32ac71fc3e98c18ff235ad013`. All 17 component executables
+pass, including 1,724 differential query checks, 777 independent physical
+interior distance/anchor checks, ordered errors and edit/reset coverage.
+The full fixture completes 360/360 ticks with exact reset (0.057827 ms) and
+360/360 matching replay hashes. Against Attempt 1, all 360 state hashes and
+all 21,960 checked non-cost CSV observations match exactly. SAT, floor intrusion,
+sleeping, contact rows and motion diagnostics are therefore unchanged.
+
+Physics midpoint median/P99/maximum are 160.020804 / 198.580491 / 219.776201 ms;
+narrowphase is 95.844997% of aggregate physics time. Runtime field probes fall
+from 545,196,802 to 363,334,624. The immutable cache owns 1,706,688 bytes for
+132,048 certified boundary tiles and takes 462.031852 ms to build across the
+216 shapes, included in 7,377.006632 ms total setup. Engine-accounted memory
+peaks at 57,208,140 bytes; process RSS at 60,215,296 bytes. Cached candidate
+visits and old dense tile tests have different meanings and are not treated as
+an equivalent work counter. Evidence: `cycle4-attempt2-{suite,gate1}.*` and
+`cycle4-attempt2-equivalence.json`.
+
+The new sidecars reproduce Attempt 1's exact peak state hashes, occupancy and
+poses: SAT tick339/pair64/100 and floor tick332/Body25. These are sampled static
+geometric reproductions, not full warm dynamic islands.
+
+### Attempt 3 of 3 — wake through discovered contacts, preserve support queries
+
+Frozen six-body diagnostics prove a separate false-wake defect: two quiet,
+noncontacting bodies repeatedly wake each other because their expanded AABBs
+overlap. The actual 5.519578 mm gap is above the 5 mm contact margin; the bodies'
+poses remain unchanged and their velocities are approximately 1e-18. Their
+sleep timers reset after sleeping at ticks344/347. This is a wake-policy error,
+not a reason to relax speed thresholds or force sleep.
+
+The final candidate separates conservative query components from actual wake
+components inside the existing discovery. Query each eligible pair once,
+including sleeping supports in a potentially active component, and stage its
+at-most-eight rows. Then propagate waking only through nonempty reduced dynamic
+manifolds connected to an originally awake body. Speculative rows participate
+because they may receive impulses. Static floors never join dynamic islands.
+Filter untouched sleeping pairs before hydration, solver metrics and residual
+collection; assert no submitted row has a sleeping dynamic endpoint. Preserve
+pair/row order and account for staging allocation explicitly.
+
+No geometry, contact normal, velocity/position solver setting, sleep threshold,
+motion guard or acceptance limit changes. The newly awakened body's initial
+travel envelope has the same documented limitation as before; retain its
+diagnostic and the actual-motion guard. New tests cover empty broadphase pairs,
+shared-floor isolation, a speculative impact with an earlier floor-support
+pair, exact replay and the one-discovery contract.
+
+The diagnostics also expose an unresolved contact-model concern: the regular
+stack's captured pair has five lateral penetrating rows and only three vertical
+supports. Those five side rows fail the existing source-cone compatibility
+check when evaluated on negative gaps, which currently bypasses that check.
+This observation is not proof that pruning all such rows is safe. The irregular
+column also remains physically unconverged. Do not claim the wake fix repairs
+those problems or add an unmeasured sweep-order/geometry change. This is the
+third and final authorized candidate; freeze before any execution and stop
+physical revisions afterward if the gate still fails.

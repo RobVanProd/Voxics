@@ -1,0 +1,65 @@
+{
+  "regular": {
+    "completed_ticks": 360,
+    "sleeping_at_300": 0,
+    "final_sleeping": 4,
+    "max_sat_m": 0.04147153169025482,
+    "max_floor_intrusion_m": 0.014762954434126951,
+    "max_sat_tick": "245",
+    "final_max_linear_speed_m_s": 1.245653460271122e-18,
+    "final_max_angular_speed_rad_s": 3.8789596144488635e-18,
+    "final_physical_quiet_bodies": 6,
+    "physics_median_ms": 17.587876,
+    "physics_p99_ms": 24.241111,
+    "warm_hit_ratio": 0.6026135096539447,
+    "observed_optimized_contacts": 2842,
+    "tick_to_tick_optimized_ID_matches": 0,
+    "query_scope": "Fresh 5 mm post-tick manifolds observed outside physics, not substep solver rows."
+  },
+  "irregular": {
+    "completed_ticks": 360,
+    "sleeping_at_300": 0,
+    "final_sleeping": 0,
+    "max_sat_m": 0.012636106345481929,
+    "max_floor_intrusion_m": 0.008587156798863455,
+    "max_sat_tick": "122",
+    "final_max_linear_speed_m_s": 0.2788634611839367,
+    "final_max_angular_speed_rad_s": 0.19612688464648603,
+    "final_physical_quiet_bodies": 1,
+    "physics_median_ms": 12.3870975,
+    "physics_p99_ms": 24.204226,
+    "warm_hit_ratio": 0.7154322831118411,
+    "observed_optimized_contacts": 2980,
+    "tick_to_tick_optimized_ID_matches": 0,
+    "query_scope": "Fresh 5 mm post-tick manifolds observed outside physics, not substep solver rows."
+  },
+  "provenance": {
+    "engine_commit": "49cec93cf706625f66e5d4b007020b1d49ae5080",
+    "source_export": "git archive 49cec93; separate /tmp build, no engine edits",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+    "observer_sha256": "aaf45cd37dbe2eb209feb74b009ae454b022447739cb8254b32d068dd4a2d493",
+    "binary_sha256": "5feaa60ef18ac0bc5e05119a413cd939126fee4a132eb3fb584469cdfcde94be",
+    "engine_files_sha256": {
+      "src/world.cpp": "0f6dcc7ed79e4945e1e3b58fc3ce9b35ed470df69ea770db88e6008e30f20f1b",
+      "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+      "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+      "src/collision.cpp": "bf2b026f450525846fa73d1566f9bbf86f09deb8de479dc1f7ba8bfc15cebd94",
+      "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+      "include/voxics/world.hpp": "372489c4cd0a27b828a9e5b59e13284020bdb1ec4db38d761bea1861ff9126a9",
+      "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+      "include/voxics/collision.hpp": "77a49c6db897280d5bd32e845903dd27a61472e84bca8109b6f85859779f92fd",
+      "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd"
+    },
+    "solver_config": "Exact frozen benchmark values: default 49cec93 WorldConfig, friction .7, restitution 0, sleep enabled. No parameter variants."
+  },
+  "geometric_repro": {
+    "source_sha256": "ee193911bc11a25e26eb66efa82edc91a260505399b35b63213445be2394ab0e",
+    "binary_sha256": "c1148e21a920d50c09e917c9dce1ed3512a6f38c6fd7042fe645b2189374d1b7",
+    "contacts": 8,
+    "vertical_contacts": 3,
+    "candidate_contacts": 170,
+    "SAT_overlap_m": 0.003644401626361135,
+    "step_called": false
+  }
+}

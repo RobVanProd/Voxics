@@ -398,32 +398,30 @@ StepMetrics World::step() {
             }
         }
         std::sort(pairs.begin(),pairs.end());
-        // Broadphase is rebuilt at each substep's current poses. Conservative
-        // waking precedes inactive-pair filtering so a newly awakened pile
-        // retains its real support contacts in this discovery.
-        UnionFind wake_uf(count);
+        // A conservative QUERY graph selects the one set of geometry queries.
+        // It does not wake bodies: expanded AABBs can overlap without a contact.
+        // Include all supports in an awake component before sorted pair queries,
+        // so a late impact cannot wake a sleeper whose floor pair was skipped.
+        UnionFind query_uf(count);
         for(const auto& l:links_)
-            if(!bodies_[l.a].is_static && !bodies_[l.b].is_static)wake_uf.join(l.a,l.b);
+            if(!bodies_[l.a].is_static && !bodies_[l.b].is_static)query_uf.join(l.a,l.b);
         for(const auto& l:pairs)
-            if(!bodies_[l.a].is_static && !bodies_[l.b].is_static)wake_uf.join(l.a,l.b);
-        std::vector<bool> moving_root(count,false);
+            if(!bodies_[l.a].is_static && !bodies_[l.b].is_static)query_uf.join(l.a,l.b);
+        std::vector<bool> query_active_root(count,false);
         for(const Body& b:bodies_)
-            if(!b.is_static && !b.sleeping)moving_root[wake_uf.root(b.id)]=true;
-        for(Body& b:bodies_)
-            if(!b.is_static && b.sleeping && moving_root[wake_uf.root(b.id)]) {
-                b.sleeping=false;b.sleep_timer=0;
-            }
+            if(!b.is_static && !b.sleeping)query_active_root[query_uf.root(b.id)]=true;
         pairs.erase(std::remove_if(pairs.begin(),pairs.end(),[&](const Link& l) {
-            return (bodies_[l.a].is_static || bodies_[l.a].sleeping)
-                && (bodies_[l.b].is_static || bodies_[l.b].sleeping);
+            const BodyId dynamic=bodies_[l.a].is_static?l.b:l.a;
+            return !query_active_root[query_uf.root(dynamic)];
         }),pairs.end());
         metrics.candidate_pairs=std::max<std::uint64_t>(metrics.candidate_pairs,pairs.size());
         metrics.broadphase_ms+=elapsed(broad_start);
 
         const auto narrow_start=Clock::now();
-        std::vector<Constraint> result;
-        result.reserve(pairs.size()*4);
-        std::uint64_t dynamic_pairs=0;
+        struct StagedPair { Link pair; ContactManifold manifold; };
+        std::vector<StagedPair> staged;
+        staged.reserve(pairs.size());
+        UnionFind wake_uf(count);
         for(const Link& pair:pairs) {
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
@@ -463,13 +461,48 @@ StepMetrics World::step() {
                 throw std::runtime_error(error.str());
             }
             if(manifold.count>8)throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
-            if(manifold.count && !a.is_static && !b.is_static)++dynamic_pairs;
             for(unsigned i=0;i<manifold.count;++i) {
                 const Contact& c=manifold.contacts[i];
                 if(!finite(c.normal) || !std::isfinite(c.separation)
                     || !finite(c.local_a) || !finite(c.local_b)
                     || std::abs(lengthSquared(c.normal)-1)>1e-6)
                     throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
+            }
+            // Every retained solver row matters, including speculative rows:
+            // warm starting or the coupled solve can apply a positive impulse.
+            // Static supports never connect otherwise independent islands.
+            if(manifold.count && !a.is_static && !b.is_static)wake_uf.join(a.id,b.id);
+            staged.push_back({pair,manifold});
+        }
+        metrics.staged_manifold_peak_bytes=std::max(metrics.staged_manifold_peak_bytes,
+                                                    staged.capacity()*sizeof(StagedPair));
+        std::vector<bool> awake_root(count,false);
+        for(const Body& b:bodies_)
+            if(!b.is_static && !b.sleeping)awake_root[wake_uf.root(b.id)]=true;
+        for(Body& b:bodies_)
+            if(!b.is_static && b.sleeping && awake_root[wake_uf.root(b.id)]) {
+                b.sleeping=false;b.sleep_timer=0;++metrics.contact_wake_events;
+            }
+
+        std::vector<Constraint> result;
+        result.reserve(pairs.size()*4);
+        std::uint64_t dynamic_pairs=0;
+        for(const auto& entry:staged) {
+            const Link& pair=entry.pair;
+            const ContactManifold& manifold=entry.manifold;
+            const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
+            if((a.is_static || a.sleeping) && (b.is_static || b.sleeping)) {
+                metrics.discarded_sleeping_contact_rows+=manifold.count;
+                continue;
+            }
+            if(manifold.count && ((!a.is_static && a.sleeping)||(!b.is_static && b.sleeping)))
+                throw std::runtime_error("SLEEPING_DYNAMIC_SOLVER_ENDPOINT");
+            if(manifold.count && !a.is_static && !b.is_static)++dynamic_pairs;
+            const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
+                (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
+            const double margin=config_.contact_margin_voxels*unit;
+            for(unsigned i=0;i<manifold.count;++i) {
+                const Contact& c=manifold.contacts[i];
                 Constraint row;
                 row.key={a.id,b.id,a.map.revision(),b.map.revision(),c.feature_id,c.kind};
                 row.contact=c;row.slop=config_.penetration_slop_m;row.margin=margin;
@@ -717,7 +750,9 @@ StepMetrics World::step() {
     if(metrics.geometry_refreshes!=config_.substeps || metrics.candidate_refresh_passes
        || metrics.position_sdf_queries || metrics.final_sdf_queries || metrics.analytic_refresh_queries)
         throw std::runtime_error("SINGLE_DISCOVERY_ARCHITECTURE_VIOLATION");
-    metrics.memory_bytes=memoryBytes();
+    // Report this named transient allocation as well as persistent engine data.
+    // Other general allocator overhead remains observable through process RSS.
+    metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes;
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }

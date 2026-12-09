@@ -1,0 +1,6 @@
+regular tick=60 sleep=0 v=0.091652 w=0.0409221 sat=0.00994381 floor=0.00659603 warm=104/176
+regular tick=120 sleep=0 v=0.0690341 w=0.0335953 sat=0.0036444 floor=0.002811 warm=126/176
+regular tick=180 sleep=0 v=0.331759 w=0.161527 sat=0.0176008 floor=0.00744878 warm=83/176
+regular tick=240 sleep=0 v=1.03076 w=0.553168 sat=0.0382863 floor=0.0108044 warm=93/176
+regular tick=300 sleep=0 v=6.80728 w=4.95563 sat=0 floor=0.00149904 warm=64/94
+regular tick=360 sleep=4 v=1.24565e-18 w=3.87896e-18 sat=0 floor=0.0015 warm=32/32

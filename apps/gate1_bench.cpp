@@ -220,7 +220,7 @@ int main(int argc,char** argv) {
            ||std::filesystem::exists(opt.output+"-peak-sat.json")||std::filesystem::exists(opt.output+"-peak-floor.json"))
             throw std::runtime_error("output prefix already contains evidence; choose a new prefix");
         std::ofstream csv(opt.output+".csv");
-        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok\n";
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -294,6 +294,8 @@ int main(int argc,char** argv) {
         int max_floor_tick=-1,max_voxel_tick=-1;
         std::int64_t max_floor_body=-1,max_voxel_body_a=-1,max_voxel_body_b=-1;
         std::uint64_t total_position_anchor_updates=0,total_final_anchor_updates=0,total_position_corrections=0;
+        std::uint64_t total_contact_wake_events=0,total_discarded_sleeping_rows=0;
+        std::size_t peak_staged_manifold_bytes=0;
         double max_position_correction=0,max_position_surface_motion=0,max_position_rotation=0;
         double max_position_linear_rate=0,max_position_angular_rate=0;
         std::string peak_sat_snapshot,peak_floor_snapshot;
@@ -349,6 +351,9 @@ int main(int argc,char** argv) {
                 total_position_anchor_updates+=metrics.position_anchor_updates;
                 total_final_anchor_updates+=metrics.final_anchor_updates;
                 total_position_corrections+=metrics.position_correction_count;
+                total_contact_wake_events+=metrics.contact_wake_events;
+                total_discarded_sleeping_rows+=metrics.discarded_sleeping_contact_rows;
+                peak_staged_manifold_bytes=std::max(peak_staged_manifold_bytes,metrics.staged_manifold_peak_bytes);
                 max_position_correction=std::max(max_position_correction,metrics.max_position_correction_m);
                 max_position_surface_motion=std::max(max_position_surface_motion,metrics.max_position_surface_motion_m);
                 max_position_rotation=std::max(max_position_rotation,metrics.max_position_rotation_rad);
@@ -416,7 +421,8 @@ int main(int argc,char** argv) {
                     <<metrics.position_correction_count<<','<<metrics.max_position_correction_m<<','
                     <<metrics.max_position_surface_motion_m<<','<<metrics.max_position_rotation_rad<<','
                     <<metrics.max_position_linear_rate<<','<<metrics.max_position_angular_rate<<','
-                    <<geometry_budget_ok<<','<<correction_caps_ok<<'\n';
+                    <<geometry_budget_ok<<','<<correction_caps_ok<<','<<metrics.contact_wake_events<<','
+                    <<metrics.discarded_sleeping_contact_rows<<','<<metrics.staged_manifold_peak_bytes<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -508,6 +514,11 @@ int main(int argc,char** argv) {
             <<",\n  \"narrowphase_percent\": "<<(total_tick_ms>0?100*total_narrowphase_ms/total_tick_ms:0)
             <<",\n  \"architecture_pass\": "<<architecture_pass
             <<",\n  \"geometry_pass_contract\": \"one discovery per substep; zero geometry/candidate refresh inside position or final loops\""
+            <<",\n  \"wake_contract\": \"broadphase components select queries; retained constraints select wake closure; no sleeping dynamic solver endpoint\""
+            <<",\n  \"total_contact_wake_events\": "<<total_contact_wake_events
+            <<",\n  \"total_discarded_sleeping_contact_rows\": "<<total_discarded_sleeping_rows
+            <<",\n  \"peak_staged_manifold_bytes\": "<<peak_staged_manifold_bytes
+            <<",\n  \"engine_memory_scope\": \"persistent engine allocations plus named peak staged-manifold capacity; process RSS also includes other temporaries and allocator overhead\""
             <<",\n  \"position_correction_caps_pass\": "<<position_caps_pass
             <<",\n  \"total_position_anchor_updates\": "<<total_position_anchor_updates
             <<",\n  \"total_final_anchor_updates\": "<<total_final_anchor_updates

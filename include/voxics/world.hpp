@@ -73,6 +73,11 @@ struct StepMetrics {
     std::uint64_t raw_contacts{}; // Total candidates processed across geometry passes.
     std::uint64_t contacts{}; // Peak simultaneous manifold rows, not the pass sum.
     std::uint64_t geometry_refreshes{}; // Exactly one discovery per configured substep.
+    // Discovery stages at most eight rows per queried pair before contact-based
+    // wake closure. Broadphase-only proximity never changes a sleep flag.
+    std::uint64_t contact_wake_events{};
+    std::uint64_t discarded_sleeping_contact_rows{};
+    std::size_t staged_manifold_peak_bytes{};
     // Retired Cycle 3 work counters remain visible as hard zero architecture checks.
     std::uint64_t candidate_refresh_passes{};
     std::uint64_t candidate_refresh_evaluations{};
