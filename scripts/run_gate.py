@@ -67,7 +67,8 @@ def main():
     manifest["wall_s"] = time.monotonic() - started
     manifest["end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     output.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"Evidence: {output.relative_to(ROOT)}.{{json,csv,log,manifest.json}}", flush=True)
+    available = [str(path.relative_to(ROOT)) for path in sorted(output.parent.glob(output.name + ".*"))]
+    print("Evidence: " + ", ".join(available), flush=True)
     return result
 
 

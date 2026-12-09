@@ -131,11 +131,14 @@ int main(int argc,char** argv) {
             const Quat q=normalized(axisAngle({0,1,0},rng.signedUnit()*0.24)*
                                     axisAngle({1,0,0},rng.signedUnit()*0.12)*
                                     axisAngle({0,0,1},rng.signedUnit()*0.12));
-            const Transform pose{{x*0.70,0.55+y*0.75,z*0.70},q};
+            const Vec3 center{x*0.70+0.25,0.80+y*0.75,z*0.70+0.25};
+            const Transform pose{center-rotate(q,{0.25,0.25,0.25}),q};
             dynamic_ids.push_back(world.addBody(std::move(map),pose));
         }
         const auto initial_overlap=validateDynamicOverlap(world);
-        if(initial_overlap.max_overlap>1e-9)throw std::runtime_error("fixture starts with occupied voxel overlap");
+        if(initial_overlap.max_overlap>1e-9)throw std::runtime_error("fixture starts with occupied voxel overlap: pair="+
+            std::to_string(initial_overlap.max_overlap_body_a)+","+std::to_string(initial_overlap.max_overlap_body_b)+
+            " penetration_m="+std::to_string(initial_overlap.max_overlap));
         world.captureBaseline();
         const auto initial_hash=world.stateHash();
         const double setup_ms=std::chrono::duration<double,std::milli>(Clock::now()-setup_start).count();
