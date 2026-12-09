@@ -458,7 +458,10 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
                 return;
             }
             const Vec3 n=rotate(target.transform.rotation,q.normal_local);
-            if(q.distance>0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
+            // Nonpenetrating candidates include exact boundary zeros. Their
+            // source normal cone must oppose the target normal; every strictly
+            // negative field constraint remains admitted without this filter.
+            if(q.distance>=0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
                 ++stats.rejected_speculative_normals;
                 return;
             }

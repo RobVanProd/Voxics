@@ -159,6 +159,10 @@ void fixedPairRecovery() {
        <<" max_sat_including_initial_m="<<max_sat<<" first_within_25mm_tick="<<first_within
        <<" max_sat_after_reaching_m="<<max_after_reaching
        <<" initial_contact_count="<<unsigned(initial_manifold.count)<<" final_contact_count="<<unsigned(final_manifold.count)
+       <<" initial_optimized_patches="<<initial_stats.optimized_patches
+       <<" initial_patch_search_limit_hits="<<initial_stats.patch_search_limit_hits
+       <<" initial_boundary_normal_queries="<<initial_stats.boundary_normal_queries
+       <<" final_patch_search_limit_hits="<<final_stats.patch_search_limit_hits
        <<" initial_raw_candidate_count="<<initial_stats.candidate_contacts<<" final_raw_candidate_count="<<final_stats.candidate_contacts
        <<" initial_sdf_query_count="<<initial_stats.sdf_queries<<" final_sdf_query_count="<<final_stats.sdf_queries
        <<" initial_linearized_constraint_penetration_m="<<initial_distances.linearized_penetration

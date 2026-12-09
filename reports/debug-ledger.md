@@ -135,6 +135,28 @@ bounded continuous face/edge witness search. No acceptance or fixture changes.
 The unchanged static SAT overlap must remain unchanged; an isolated normal
 solver run measures whether the new contacts actually reduce overlap.
 
-Status: implementation in progress. Full-pile run prohibited until the isolated
-geometry/response checks and preserved component regressions pass. Reducing
-geometry discovery is conditional on those checks, not an assumed speedup.
+Result: FAIL at source `1a194b7`. The corrected cube boundary and scalar-gradient
+checks passed, but the existing collision suite rejected horizontal normals in
+the flat-support case. The independent Cycle 2 regression also failed because
+the broad planar patch lacked three upward support contacts. Neither check
+reached the moving two-body test, and no full-pile run occurred.
+
+Read-only contact export (`cycle2-attempt1-planar-audit.*`) found 139 candidates
+reduced to eight rows: exact-zero horizontal/diagonal contacts occupied multiple
+normal buckets and displaced floor supports. The old compatibility filter ran
+only at positive separation; newly exact-zero field contacts bypassed it.
+The candidate and local-check source/binary hashes are preserved in
+`cycle2-attempt1-local.manifest.json`. No post-failure method change was hidden
+inside attempt 1.
+
+### Cycle 2, attempt 2 of 3 — validate zero-gap contact compatibility
+
+Extend the existing source normal-cone check from strictly positive separation
+to all nonpenetrating separation (`q.distance >= 0`). Preserve every negative
+contact, the same cone angle, field representation, search bounds, contact cap,
+solver settings, and acceptance thresholds. No epsilon or geometry padding is
+introduced. This is counted as the second distinct fix, before any pile run.
+
+Status: implementation in progress. The local geometry/response regression runs
+first, followed by the existing collision and world regressions. Discovery-pass
+reduction and the full pile remain conditional on passing those checks.

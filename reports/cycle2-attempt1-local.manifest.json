@@ -1,0 +1,35 @@
+{
+  "label": "cycle2-attempt1-local",
+  "source_commit": "1a194b7293f75ede60ef823b19d9719c18e91404",
+  "worktree_status": "",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "91d2fa0d098c8060483f8b87a5598241056e6f3dcb9377979769c979a1c5dc15",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "4c8d858a12455f4e0de8530b09fb1006f8c1d680e7d24f676292e67a8a89a6f6",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "b0d70d6bab8283fdd3a472f0159e43d4dfe5cfa6df7b86da983b752d83488893",
+    "src/world.cpp": "71cca3b790953dfe27435a7b918e35ec407247c7330fa55925f4982e2eb7b856",
+    "tests/fixtures/cycle2_pair.hpp": "5fe44bc334d1fc6524c2abe9ff084d5038eb17a596a4b14b209b38b278ee92a1",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "tests/test_brickmap.cpp": "2a11a1549349ba6eb4d2355f28cca15bc5f57a9d4385bb2491cdc73ea4dddf73",
+    "tests/test_collision.cpp": "4842079e122f7277dfa395d7c2984fb4d1da86857d7f8f906c929ee0ae63c1e2",
+    "tests/test_cycle2_geometry.cpp": "265a3095d16417b89fac035e527da4d804f77efa4d6c8613810b8ec7a008f347",
+    "tests/test_math.cpp": "8f7031d58b1169c2aaf81d8ac7793d99553bb5dae943dc194a27aaf10e94dc76",
+    "tests/test_overlap.cpp": "e10f06decfaea7e57ec211586a3b1df5958ebcae814c0735b8829f46e91b9787",
+    "tests/test_world.cpp": "4928961a6b1c232b30195ffaf744b8b7abd026307dc047e7e2083f6951276a5c",
+    "apps/audit_cycle2_geometry.cpp": "4f53f21da000f7accbf73b5cd81771d5927686600acec04f39fa2398a5051629",
+    "apps/diagnose_gate1.cpp": "082f56f6b3cddf8dd5ae41f17fa9998d10bb4eb94f533b4ee7bb9c3de39cd191",
+    "apps/gate1_bench.cpp": "e43ee61f6a2e69fcafb306bb63742a10f808c5ef5ccb6d89d9678cffe0933613",
+    "scripts/run_check.py": "82a64cf433b9780a064f4ed2351b5c8d28ef24845ad18588812247a588867fdf",
+    "scripts/run_gate.py": "0ad964cf7c90d483e8625a8084d6fd0cd58cbf20e3629286e73add38700344ce"
+  },
+  "binary_sha256": "1693643502d3da8662d86938dcbd6b89494d8b505c771e6509d25b39a259a35b",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/test_cycle2_geometry"
+  ],
+  "start_utc": "2026-12-09T14:05:54Z",
+  "exit_code": 1,
+  "wall_s": 0.15455856800008405,
+  "end_utc": "2026-12-09T14:05:54Z"
+}
