@@ -115,3 +115,22 @@ All chosen values are hypotheses. Do not alter physics after the first measured
 execution without charging the next authorized attempt. Tests that encoded old
 literal pass counts/slop are updated to the user-authorized contract; independent
 SAT, floor penetration, reset, momentum and stability checks remain intact.
+
+## Attempt 2: preserve geometry while caching boundary certificates
+
+Attempt 1 completes the full fixture with exact replay but fails overlap,
+sleeping and timing. Its immutable evidence is recorded in the attempt ledger.
+Attempt 2 addresses the measured dominant projection work. It precomputes the
+same quantized-field zero-tile certificates once per immutable shape, including
+unavailable-sign failure tiles, and visits eligible entries in the original
+axis/plane/row order. The closest-point arithmetic, tie comparison, first-exit
+seed, final exit and anchor verification remain unchanged. Edits rebuild the
+cache; snapshots share immutable shapes; memory accounting includes the cache.
+
+This candidate changes no solver setting or physical acceptance limit. It
+conservatively consumes the second attempt. Query equivalence tests and exact
+360-tick state-hash comparisons against Attempt 1 must establish that this is a
+cost change. Physical qualification remains a separate, still-failing question.
+The benchmark also exports the sampled peak SAT pair and floor body, outside
+physics timing, with their exact occupancy and poses. Those exports reproduce
+static geometry, not the full surrounding warm dynamic island.

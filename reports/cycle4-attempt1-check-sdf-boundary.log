@@ -1,0 +1,6 @@
+sdf_boundary case=convex_corner_nearest_face status=0 distance_m=-0.012 expected_distance_m=-0.012 normal=-1,0,0 field_probes=12 projection_probes=11 face_tests=1
+sdf_boundary case=field_brick_seam status=0 distance_m=-0.019000000000000017 expected_distance_m=-0.019000000000000017 normal=0,1,0 field_probes=16 projection_probes=15 face_tests=5
+sdf_boundary case=reentrant_edge status=0 distance_m=-0.022360679774997904 expected_distance_m=-0.022360679774997904 normal=0.89442719099991586,0.44721359549995821,0 field_probes=26 projection_probes=25 face_tests=9
+sdf_boundary case=reentrant_corner status=0 distance_m=-0.037416573867739417 expected_distance_m=-0.037416573867739417 normal=0.5345224838248489,0.26726124191242462,0.80178372573727308 field_probes=49 projection_probes=48 face_tests=24
+sdf_boundary case=frozen_oblique_support status=0 distance_m=-0.00097656694244885323 expected_distance_m=-0.00097656694244885323 normal=0,1,0 field_probes=12 projection_probes=11 face_tests=1
+PASS sdf_boundary: exact independent distances, planar normals, reentrant cones, field seams, frozen oblique support

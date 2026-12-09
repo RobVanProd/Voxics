@@ -129,6 +129,69 @@ GroundObservation observeGround(const Body& b,const Body& floor) {
 bool finiteBody(const Body& b) {
     return finite(b.position)&&finite(b.orientation)&&finite(b.linear_velocity)&&finite(b.angular_velocity);
 }
+void snapshotVector(std::ostream& out,Vec3 value) {
+    out<<'['<<value.x<<','<<value.y<<','<<value.z<<']';
+}
+void snapshotQuaternion(std::ostream& out,Quat value) {
+    out<<'['<<value.w<<','<<value.x<<','<<value.y<<','<<value.z<<']';
+}
+void snapshotBody(std::ostream& out,const Body& body) {
+    const bool voxel=body.kind==BodyKind::Voxel;
+    const Transform grid=body.gridTransform();
+    out<<"{\"id\":"<<body.id<<",\"kind\":\""<<(voxel?"Voxel":"InfinitePlane")
+       <<"\",\"static\":"<<body.is_static<<",\"sleeping\":"<<body.sleeping
+       <<",\"sleep_timer_s\":"<<body.sleep_timer<<",\"grid_transform\":{\"position\":";
+    snapshotVector(out,grid.position);out<<",\"rotation_wxyz\":";snapshotQuaternion(out,grid.rotation);
+    out<<"},\"position_com\":";snapshotVector(out,body.position);
+    out<<",\"orientation_wxyz\":";snapshotQuaternion(out,body.orientation);
+    out<<",\"local_com\":";snapshotVector(out,body.local_com);
+    out<<",\"linear_velocity\":";snapshotVector(out,body.linear_velocity);
+    out<<",\"angular_velocity\":";snapshotVector(out,body.angular_velocity);
+    out<<",\"mass_kg\":"<<body.mass<<",\"inverse_mass\":"<<body.inv_mass<<",\"inertia_local\":[";
+    for(std::size_t i=0;i<body.inertia_local.a.size();++i) {
+        if(i)out<<',';
+        out<<body.inertia_local.a[i];
+    }
+    out<<"],\"voxel_size_m\":";
+    if(voxel)out<<body.map.voxelSize();else out<<"null";
+    out<<",\"voxel_dimensions\":";
+    if(voxel) {
+        const auto dims=body.map.dimensions();out<<'['<<dims.x<<','<<dims.y<<','<<dims.z<<']';
+    } else out<<"null";
+    out<<",\"voxel_revision\":\""<<body.map.revision()<<"\",\"material_1_density_kg_m3\":";
+    if(voxel)out<<body.map.material(1).density;else out<<"null";
+    // The benchmark's immutable maps use material1 only. Preserve each packed
+    // value as well as coordinates so the recorded occupancy is self-contained.
+    out<<",\"occupied_voxel_fields\":[\"x\",\"y\",\"z\",\"packed_value\"],\"occupied_voxels\":[";
+    bool first=true;
+    for(IVec3 p:body.map.solidVoxels()) {
+        if(!first)out<<',';
+        first=false;
+        out<<'['<<p.x<<','<<p.y<<','<<p.z<<','<<body.map.voxel(p)<<']';
+    }
+    out<<"]}";
+}
+std::string peakSnapshot(const World& world,const std::string& fixture,std::uint64_t state_hash,
+                         const char* kind,double depth,const std::vector<BodyId>& ids) {
+    std::ostringstream out;out<<std::boolalpha<<std::setprecision(17);
+    out<<"{\"captured\":true,\"peak_kind\":\""<<kind<<"\",\"fixture\":\""<<escaped(fixture)
+       <<"\",\"tick\":"<<world.tick()<<",\"state_hash\":\""<<state_hash<<"\",\"depth_m\":"<<depth
+       <<",\"scope\":\"static geometric reproduction only; impulse cache and surrounding bodies not captured\""
+       <<",\"pair_order\":\"ascending original body IDs\",\"fresh_collision_queries_performed\":false,\"bodies\":[";
+    for(std::size_t i=0;i<ids.size();++i) {
+        if(i)out<<',';
+        snapshotBody(out,world.body(ids[i]));
+    }
+    out<<"]}\n";return out.str();
+}
+void savePeakSnapshot(const std::string& path,const std::string& snapshot,const char* kind) {
+    std::ofstream out(path);
+    if(!out)throw std::runtime_error("cannot create sampled peak snapshot: "+path);
+    if(snapshot.empty())out<<"{\"captured\":false,\"peak_kind\":\""<<kind
+        <<"\",\"reason\":\"no positive sampled depth in completed ticks\"}\n";
+    else out<<snapshot;
+    if(!out)throw std::runtime_error("cannot write sampled peak snapshot: "+path);
+}
 } // namespace
 
 int main(int argc,char** argv) {
@@ -153,7 +216,8 @@ int main(int argc,char** argv) {
         const bool infinite_floor=opt.fixture=="infinite-plane-v2";
         const std::filesystem::path prefix(opt.output);
         if(!prefix.parent_path().empty())std::filesystem::create_directories(prefix.parent_path());
-        if(std::filesystem::exists(opt.output+".csv")||std::filesystem::exists(opt.output+".json"))
+        if(std::filesystem::exists(opt.output+".csv")||std::filesystem::exists(opt.output+".json")
+           ||std::filesystem::exists(opt.output+"-peak-sat.json")||std::filesystem::exists(opt.output+"-peak-floor.json"))
             throw std::runtime_error("output prefix already contains evidence; choose a new prefix");
         std::ofstream csv(opt.output+".csv");
         csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok\n";
@@ -189,6 +253,17 @@ int main(int argc,char** argv) {
         if(initial_overlap.max_overlap>1e-9)throw std::runtime_error("fixture starts with occupied voxel overlap: pair="+
             std::to_string(initial_overlap.max_overlap_body_a)+","+std::to_string(initial_overlap.max_overlap_body_b)+
             " penetration_m="+std::to_string(initial_overlap.max_overlap));
+        ProjectionCacheStats cache_setup;
+        for(const Body& body:world.bodies())if(body.shape) {
+            const auto cache=body.shape->projectionCacheStats();
+            cache_setup.considered_tiles+=cache.considered_tiles;
+            cache_setup.field_node_reads+=cache.field_node_reads;
+            cache_setup.scalar_queries+=cache.scalar_queries;
+            cache_setup.boundary_tiles+=cache.boundary_tiles;
+            cache_setup.unavailable_sign_tiles+=cache.unavailable_sign_tiles;
+            cache_setup.owned_capacity_bytes+=cache.owned_capacity_bytes;
+            cache_setup.build_ms+=cache.build_ms;
+        }
         world.captureBaseline();
         const auto initial_hash=world.stateHash();
         const double setup_ms=std::chrono::duration<double,std::milli>(Clock::now()-setup_start).count();
@@ -221,6 +296,7 @@ int main(int argc,char** argv) {
         std::uint64_t total_position_anchor_updates=0,total_final_anchor_updates=0,total_position_corrections=0;
         double max_position_correction=0,max_position_surface_motion=0,max_position_rotation=0;
         double max_position_linear_rate=0,max_position_angular_rate=0;
+        std::string peak_sat_snapshot,peak_floor_snapshot;
         std::size_t last_sleeping=0;
         for(int step=0;step<opt.frames;++step) {
             try {
@@ -233,6 +309,9 @@ int main(int argc,char** argv) {
                 if(overlap.max_overlap>max_voxel_overlap) {
                     max_voxel_overlap=overlap.max_overlap;max_voxel_tick=step+1;
                     max_voxel_body_a=overlap.max_overlap_body_a;max_voxel_body_b=overlap.max_overlap_body_b;
+                    peak_sat_snapshot=peakSnapshot(world,opt.fixture,hash,"independent_voxel_sat",overlap.max_overlap,
+                        {std::min(overlap.max_overlap_body_a,overlap.max_overlap_body_b),
+                         std::max(overlap.max_overlap_body_a,overlap.max_overlap_body_b)});
                 }
                 times.push_back(metrics.tick_ms);
                 if(metrics.active_bodies>0)active_times.push_back(metrics.tick_ms);
@@ -249,6 +328,8 @@ int main(int argc,char** argv) {
                     }
                     if(ground.penetration>max_floor_penetration) {
                         max_floor_penetration=ground.penetration;max_floor_tick=step+1;max_floor_body=id;
+                        peak_floor_snapshot=peakSnapshot(world,opt.fixture,hash,"occupied_corner_floor_intrusion",ground.penetration,
+                            {std::min(floor_id,id),std::max(floor_id,id)});
                     }
                     tunneled=tunneled||ground.below_floor_inside_footprint;
                     if(ground.center_outside_pad)++centers_outside_pad;
@@ -341,6 +422,10 @@ int main(int argc,char** argv) {
             } catch(const std::exception& e) { fault=e.what();break; }
         }
         csv.close();
+        // Serialization above and these writes are observers outside World::step.
+        // Save the sampled peak geometry once, before reset destroys that state.
+        savePeakSnapshot(opt.output+"-peak-sat.json",peak_sat_snapshot,"independent_voxel_sat");
+        savePeakSnapshot(opt.output+"-peak-floor.json",peak_floor_snapshot,"occupied_corner_floor_intrusion");
         bool reset_exact=false,replay_identical=false;
         int first_replay_mismatch=-1;
         std::size_t replay_compared_ticks=0;
@@ -445,6 +530,14 @@ int main(int argc,char** argv) {
             <<",\n  \"contact_distance_contract\": \"explicit infinite static plane or certified finite static top; otherwise interior closest certified SDF zero tile and exterior field linearization\""
             <<",\n  \"contact_residual_scope\": \"stored discovery anchors and frozen normals updated algebraically; independent SAT/floor observer measures geometry\""
             <<",\n  \"counter_scope\": \"completed ticks only; fault describes any aborted tick\""
+            <<",\n  \"projection_face_test_scope\": \"cached certificate candidates visited, including radius/depth rejections; not comparable to pre-cache dense tile count\""
+            <<",\n  \"projection_cache_setup\": {\"build_ms\": "<<cache_setup.build_ms
+            <<", \"owned_capacity_bytes\": "<<cache_setup.owned_capacity_bytes
+            <<", \"boundary_tiles\": "<<cache_setup.boundary_tiles
+            <<", \"unavailable_sign_tiles\": "<<cache_setup.unavailable_sign_tiles
+            <<", \"considered_tiles\": "<<cache_setup.considered_tiles
+            <<", \"field_node_reads\": "<<cache_setup.field_node_reads
+            <<", \"scalar_queries\": "<<cache_setup.scalar_queries<<'}'
             <<",\n  \"total_final_sdf_queries\": "<<total_final_sdf_queries
             <<",\n  \"total_final_retained_contacts\": "<<total_final_retained_contacts
             <<",\n  \"total_discovery_envelope_exceedances\": "<<total_envelope_exceedances

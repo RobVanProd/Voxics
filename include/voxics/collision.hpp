@@ -29,7 +29,19 @@ struct SdfQuery {
     bool boundary_normal{};
     std::uint32_t field_probes{1};
     std::uint32_t projection_probes{};
+    // Cached tile candidates evaluated, including radius/depth rejections.
+    // Cached certificates do not count as node reads or scalar field probes.
     std::uint32_t projection_face_tests{};
+};
+
+struct ProjectionCacheStats {
+    std::uint64_t considered_tiles{};
+    std::uint64_t field_node_reads{};
+    std::uint64_t scalar_queries{};
+    std::uint64_t boundary_tiles{};
+    std::uint64_t unavailable_sign_tiles{};
+    std::size_t owned_capacity_bytes{}; // Excludes the embedded vector objects.
+    double build_ms{}; // Measured once at rebuild; never used by physics/hash.
 };
 
 struct SurfaceSample {
@@ -76,6 +88,7 @@ public:
         return {dimensions_.x*h_,dimensions_.y*h_,dimensions_.z*h_};
     }
     std::size_t memoryBytes() const;
+    ProjectionCacheStats projectionCacheStats() const;
     std::size_t sdfBrickCount() const { return sdf_bricks_.size(); }
     const std::vector<SurfaceSample>& surfaceSamples() const { return samples_; }
     const std::vector<SurfaceSampleGroup>& surfaceGroups() const { return groups_; }
@@ -86,12 +99,21 @@ public:
     static constexpr double speculative_normal_cone_tolerance_degrees = 5.0;
 
 private:
+    // Differential reference and malformed-field coverage live only in the
+    // projection-cache test translation unit, never in the production solver.
+    friend struct ProjectionCacheTestAccess;
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
                                    double,NarrowphaseStats&,double,std::vector<Contact>*);
     SdfQuery evaluateField(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
+    std::optional<std::int8_t> fieldNode(IVec3 cell) const;
+    void rebuildProjectionCache();
+    std::size_t projectionCacheBytes() const;
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
+    enum class ProjectionTileKind : std::uint8_t { Boundary, UnavailableSign };
+    struct ProjectionTile { int j{},k{}; ProjectionTileKind kind{}; };
+    struct ProjectionPlane { int plane{}; std::size_t first{},count{}; };
     double h_{};
     double field_spacing_{};
     std::uint64_t revision_{};
@@ -105,6 +127,11 @@ private:
     std::vector<SurfaceSample> samples_;
     std::vector<SurfaceSampleGroup> groups_;
     std::vector<SurfacePatch> patches_;
+    // Strict original order is (axis, plane, j, k), with u=(axis+1)%3 and
+    // v=(axis+2)%3. Unavailable-sign entries preserve ordered query failures.
+    std::array<std::vector<ProjectionTile>,3> projection_tiles_;
+    std::array<std::vector<ProjectionPlane>,3> projection_planes_;
+    ProjectionCacheStats projection_cache_stats_;
     // Copied occupancy supplies only the sign of saturated/unallocated queries.
     // It never supplies contact normals.
     std::vector<std::int32_t> occupancy_table_;

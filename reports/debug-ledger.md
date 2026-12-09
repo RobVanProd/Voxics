@@ -591,3 +591,38 @@ The new plane is an explicit static geometry kind with empty voxel storage;
 ordinary finite editable floors remain finite. The benchmark changes geometry
 by user authorization and records that revision. No Gate2/3 implementation or
 GitHub push is authorized. No modified physics has run at this ledger entry.
+
+Attempt 1 result: **FAIL**, measured source
+`49cec93cf706625f66e5d4b007020b1d49ae5080`. All 16 component executables pass.
+The versioned infinite-plane fixture completes 360/360 ticks, with finite state,
+no complete floor crossing, exact reset in 0.059750 ms, and all 360 replay hashes
+matching. Four discoveries per tick and zero position/final geometry queries or
+candidate refreshes satisfy the architectural contract. Both 5 mm correction
+caps hold; the maximum per-row rotation is 0.008761752 rad.
+
+Independent maximum SAT overlap is 32.460272 mm at tick 339, pair 64/100. Global
+floor intrusion reaches 14.691421 mm at tick 332, Body 25. Only 1/216 bodies sleep
+at tick 300 and 3/216 at tick 360; final maximum physical linear/angular speeds
+are 3.491238 m/s and 7.653828 rad/s. Fixed-anchor residual peaks at 19.674031 mm
+and must not be substituted for independent geometry. Physics midpoint median,
+nearest-rank P99 and maximum are 411.238535, 474.797819 and 729.904341 ms.
+Narrowphase accounts for 98.346803% of total physics wall time. Peak retained
+contacts: 1,533; peak engine memory: 55,458,252 bytes. Full evidence is
+`cycle4-attempt1-{suite,gate1}.*` plus individual check manifests.
+
+### Attempt 2 of 3 — cache immutable quantized-field boundary certificates
+
+The frozen profile identifies repeated interior zero-tile enumeration and
+certification as the dominant CPU cost. Build those same tile certificates once
+after a shape's SDF bake, and index them in the original axis/plane/row order.
+Preserve unavailable-sign failures, exact tie order, both first-exit traces,
+field-derived corner/edge normals and final anchor validation. Include cache
+allocation in memory and count actual work, not simulated old query counts.
+
+This is a semantics-preserving cost hypothesis, not a claim to repair the
+remaining physical failure. It conservatively consumes the second candidate.
+No solver constants, discovery count, contact reducer or acceptance limits may
+change in this candidate. Require representative query equivalence and all 360
+physical state hashes to match Attempt 1, alongside the component suite and
+full acceptance report. If equivalence fails, report it explicitly; no hidden
+physics revision is allowed. Source will be frozen before its first execution.

@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <chrono>
 #include <cmath>
 #include <limits>
 #include <map>
 #include <numeric>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 
 namespace voxics {
@@ -146,6 +148,9 @@ void CollisionShape::rebuild(const BrickMap& map) {
     samples_.clear();
     groups_.clear();
     patches_.clear();
+    for(auto& tiles:projection_tiles_)tiles.clear();
+    for(auto& planes:projection_planes_)planes.clear();
+    projection_cache_stats_={};
     bounds_=Aabb{};
     std::uint64_t cuboid_volume=1;
     solid_cuboid_=true;
@@ -255,6 +260,105 @@ void CollisionShape::rebuild(const BrickMap& map) {
             values[static_cast<std::size_t>(i+12*(j+12*k))]=static_cast<std::int8_t>(quantized);
         }
     }
+    rebuildProjectionCache();
+}
+
+std::optional<std::int8_t> CollisionShape::fieldNode(IVec3 cell) const {
+    const IVec3 raw_brick{floorDiv8(cell.x),floorDiv8(cell.y),floorDiv8(cell.z)};
+    const IVec3 brick=raw_brick+IVec3{2,2,2};
+    if(brick.x<0||brick.y<0||brick.z<0 || brick.x>=table_dimensions_.x
+       ||brick.y>=table_dimensions_.y||brick.z>=table_dimensions_.z)return std::nullopt;
+    const auto id=sdf_table_[index3(brick,table_dimensions_)];
+    if(id<0)return std::nullopt;
+    const IVec3 local{cell.x-raw_brick.x*8+2,cell.y-raw_brick.y*8+2,cell.z-raw_brick.z*8+2};
+    return sdf_bricks_[static_cast<std::size_t>(id)].values[
+        static_cast<std::size_t>(local.x+12*(local.y+12*local.z))];
+}
+
+void CollisionShape::rebuildProjectionCache() {
+    const auto start=std::chrono::steady_clock::now();
+    for(auto& tiles:projection_tiles_)tiles.clear();
+    for(auto& planes:projection_planes_)planes.clear();
+    projection_cache_stats_={};
+    {
+        struct Pending {int plane{},j{},k{};ProjectionTileKind kind{};};
+        std::array<std::vector<Pending>,3> pending;
+        const auto scalar_available=[](const SdfQuery& q) {
+            return q.status!=SdfStatus::OutsideBand && q.status!=SdfStatus::SaturatedInterior;
+        };
+        // Every retained tile has an available base-corner node. Enumerating
+        // allocated owners' 8^3 cores therefore covers the old query domain
+        // exactly, without substituting a neighbor's halo for a missing owner.
+        for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)
+            for(int x=0;x<table_dimensions_.x;++x) {
+                if(sdf_table_[index3({x,y,z},table_dimensions_)]<0)continue;
+                for(int cz=0;cz<8;++cz)for(int cy=0;cy<8;++cy)for(int cx=0;cx<8;++cx) {
+                    const IVec3 base{(x-2)*8+cx,(y-2)*8+cy,(z-2)*8+cz};
+                    for(unsigned axis=0;axis<3;++axis) {
+                        ++projection_cache_stats_.considered_tiles;
+                        const unsigned u=(axis+1)%3,v=(axis+2)%3;
+                        bool zero_face=true;
+                        for(unsigned corner=0;corner<4;++corner) {
+                            IVec3 at=base;at[u]+=(corner&1)?1:0;at[v]+=(corner&2)?1:0;
+                            ++projection_cache_stats_.field_node_reads;
+                            const auto value=fieldNode(at);
+                            if(!value || *value!=0){zero_face=false;break;}
+                        }
+                        if(!zero_face)continue;
+                        const int plane=base[axis],j=base[u],k=base[v];
+                        Vec3 center{};center[axis]=plane*field_spacing_;
+                        center[u]=(j+.5)*field_spacing_;center[v]=(k+.5)*field_spacing_;
+                        Vec3 before=center,after=center;
+                        before[axis]-=.25*field_spacing_;after[axis]+=.25*field_spacing_;
+                        const SdfQuery minus=evaluateField(before),plus=evaluateField(after);
+                        projection_cache_stats_.scalar_queries+=2;
+                        if(!scalar_available(minus)||!scalar_available(plus)) {
+                            // Retain this ordered failure. A nearest-first
+                            // search could otherwise hide it behind a later
+                            // successful tile and change an unsupported query.
+                            pending[axis].push_back({plane,j,k,ProjectionTileKind::UnavailableSign});
+                            ++projection_cache_stats_.unavailable_sign_tiles;
+                            continue;
+                        }
+                        const bool outward_positive=minus.field_value<0 && plus.field_value>0;
+                        const bool outward_negative=minus.field_value>0 && plus.field_value<0;
+                        if(!outward_positive && !outward_negative)continue;
+                        pending[axis].push_back({plane,j,k,ProjectionTileKind::Boundary});
+                        ++projection_cache_stats_.boundary_tiles;
+                    }
+                }
+            }
+        for(unsigned axis=0;axis<3;++axis) {
+            auto& entries=pending[axis];
+            std::sort(entries.begin(),entries.end(),[](const Pending& a,const Pending& b) {
+                return std::tie(a.plane,a.j,a.k)<std::tie(b.plane,b.j,b.k);
+            });
+            auto& tiles=projection_tiles_[axis];auto& planes=projection_planes_[axis];
+            tiles.reserve(entries.size());
+            for(const Pending& entry:entries) {
+                if(planes.empty()||planes.back().plane!=entry.plane)
+                    planes.push_back({entry.plane,tiles.size(),0});
+                tiles.push_back({entry.j,entry.k,entry.kind});
+                ++planes.back().count;
+            }
+        }
+    }
+    projection_cache_stats_.build_ms=std::chrono::duration<double,std::milli>(
+        std::chrono::steady_clock::now()-start).count();
+}
+
+std::size_t CollisionShape::projectionCacheBytes() const {
+    std::size_t bytes=0;
+    for(unsigned axis=0;axis<3;++axis)
+        bytes+=projection_tiles_[axis].capacity()*sizeof(ProjectionTile)
+            +projection_planes_[axis].capacity()*sizeof(ProjectionPlane);
+    return bytes;
+}
+
+ProjectionCacheStats CollisionShape::projectionCacheStats() const {
+    auto stats=projection_cache_stats_;
+    stats.owned_capacity_bytes=projectionCacheBytes();
+    return stats;
 }
 
 bool CollisionShape::occupied(IVec3 p) const {
@@ -394,11 +498,10 @@ SdfQuery CollisionShape::projectInside(Vec3 p,const SdfQuery& raw) const {
     const auto unresolved=[&]() {result.status=SdfStatus::ProjectionUnresolved;return result;};
     if(!(seed_distance>0) || seed_distance>reliable_band_voxels*h_+tolerance)return unresolved();
 
-    // The h/2 field grid aligns with physical voxel boundaries. A half-grid
-    // cell lies entirely in one voxel, so its nonzero nodes have one sign.
-    // A true boundary tile has four zero nodes and changes sign across its
-    // interior. Search these finite FIELD tiles inside the known exit radius;
-    // no occupancy bits or raw voxel-face normals supply the response.
+    // Certificates come from the same four quantized zero nodes and fixed
+    // opposite-sign probes as the original grid search. The immutable shape
+    // builds them once. Keep the original query domain, strict tie order, exit
+    // radius and final verification; no occupancy normal supplies a response.
     const double radius=seed_distance+tolerance;
     const double radius_squared=radius*radius;
     std::array<int,3> first{},last{};
@@ -406,18 +509,6 @@ SdfQuery CollisionShape::projectInside(Vec3 p,const SdfQuery& raw) const {
         first[axis]=static_cast<int>(std::floor((p[axis]-radius)/field_spacing_))-1;
         last[axis]=static_cast<int>(std::ceil((p[axis]+radius)/field_spacing_))+1;
     }
-    const auto node=[&](IVec3 cell)->std::optional<std::int8_t> {
-        ++result.field_probes;++result.projection_probes;
-        const IVec3 raw_brick{floorDiv8(cell.x),floorDiv8(cell.y),floorDiv8(cell.z)};
-        const IVec3 brick=raw_brick+IVec3{2,2,2};
-        if(brick.x<0||brick.y<0||brick.z<0 || brick.x>=table_dimensions_.x
-           ||brick.y>=table_dimensions_.y||brick.z>=table_dimensions_.z)return std::nullopt;
-        const auto id=sdf_table_[index3(brick,table_dimensions_)];
-        if(id<0)return std::nullopt;
-        const IVec3 local{cell.x-raw_brick.x*8+2,cell.y-raw_brick.y*8+2,cell.z-raw_brick.z*8+2};
-        return sdf_bricks_[static_cast<std::size_t>(id)].values[
-            static_cast<std::size_t>(local.x+12*(local.y+12*local.z))];
-    };
     const auto probe=[&](Vec3 point) {
         ++result.field_probes;++result.projection_probes;
         return evaluateField(point);
@@ -430,34 +521,27 @@ SdfQuery CollisionShape::projectInside(Vec3 p,const SdfQuery& raw) const {
     bool found=false;
     for(unsigned axis=0;axis<3;++axis) {
         const unsigned u=(axis+1)%3,v=(axis+2)%3;
-        for(int plane=first[axis];plane<=last[axis];++plane)
-            for(int j=first[u];j<=last[u];++j)
-                for(int k=first[v];k<=last[v];++k) {
-                    IVec3 base{};base[axis]=plane;base[u]=j;base[v]=k;
-                    Vec3 point{};point[axis]=plane*field_spacing_;
-                    point[u]=std::clamp(p[u],j*field_spacing_,(j+1)*field_spacing_);
-                    point[v]=std::clamp(p[v],k*field_spacing_,(k+1)*field_spacing_);
-                    const double squared=lengthSquared(point-p);
-                    if(squared>radius_squared || squared>=best_squared)continue;
-                    ++result.projection_face_tests;
-                    bool zero_face=true;
-                    for(unsigned corner=0;corner<4;++corner) {
-                        IVec3 at=base;at[u]+=(corner&1)?1:0;at[v]+=(corner&2)?1:0;
-                        const auto value=node(at);
-                        if(!value || *value!=0){zero_face=false;break;}
-                    }
-                    if(!zero_face)continue;
-                    Vec3 center{};center[axis]=plane*field_spacing_;
-                    center[u]=(j+.5)*field_spacing_;center[v]=(k+.5)*field_spacing_;
-                    Vec3 before=center,after=center;
-                    before[axis]-=.25*field_spacing_;after[axis]+=.25*field_spacing_;
-                    const SdfQuery minus=probe(before),plus=probe(after);
-                    if(!scalar_available(minus)||!scalar_available(plus))return unresolved();
-                    const bool outward_positive=minus.field_value<0 && plus.field_value>0;
-                    const bool outward_negative=minus.field_value>0 && plus.field_value<0;
-                    if(!outward_positive && !outward_negative)continue;
-                    closest=point;best_squared=squared;found=true;
-                }
+        const auto& planes=projection_planes_[axis];const auto& tiles=projection_tiles_[axis];
+        auto plane_it=std::lower_bound(planes.begin(),planes.end(),first[axis],
+            [](const ProjectionPlane& plane,int value){return plane.plane<value;});
+        for(;plane_it!=planes.end()&&plane_it->plane<=last[axis];++plane_it) {
+            const auto begin=tiles.begin()+static_cast<std::ptrdiff_t>(plane_it->first);
+            const auto end=begin+static_cast<std::ptrdiff_t>(plane_it->count);
+            auto tile_it=std::lower_bound(begin,end,first[u],
+                [](const ProjectionTile& tile,int value){return tile.j<value;});
+            for(;tile_it!=end&&tile_it->j<=last[u];++tile_it) {
+                const int plane=plane_it->plane,j=tile_it->j,k=tile_it->k;
+                if(k<first[v]||k>last[v])continue;
+                ++result.projection_face_tests;
+                Vec3 point{};point[axis]=plane*field_spacing_;
+                point[u]=std::clamp(p[u],j*field_spacing_,(j+1)*field_spacing_);
+                point[v]=std::clamp(p[v],k*field_spacing_,(k+1)*field_spacing_);
+                const double squared=lengthSquared(point-p);
+                if(squared>radius_squared || squared>=best_squared)continue;
+                if(tile_it->kind==ProjectionTileKind::UnavailableSign)return unresolved();
+                closest=point;best_squared=squared;found=true;
+            }
+        }
     }
     if(!found || !(best_squared>0))return unresolved();
     const double distance=std::sqrt(best_squared);
@@ -493,7 +577,8 @@ std::size_t CollisionShape::memoryBytes() const {
     return sizeof(*this)+sdf_table_.capacity()*sizeof(std::int32_t)
         +sdf_bricks_.capacity()*sizeof(SdfBrick)+samples_.capacity()*sizeof(SurfaceSample)
         +groups_.capacity()*sizeof(SurfaceSampleGroup)+occupancy_table_.capacity()*sizeof(std::int32_t)
-        +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch);
+        +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch)
+        +projectionCacheBytes();
 }
 
 ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,

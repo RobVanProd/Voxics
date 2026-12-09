@@ -33,7 +33,9 @@ def main():
         parser.error("build/gate1_bench is missing; run make first")
     output = ROOT / "reports" / args.label
     output.parent.mkdir(parents=True, exist_ok=True)
-    if any(output.with_suffix(suffix).exists() for suffix in (".manifest.json", ".log", ".csv", ".json")):
+    evidence_paths = [output.with_suffix(suffix) for suffix in (".manifest.json", ".log", ".csv", ".json")]
+    evidence_paths += [Path(str(output) + suffix) for suffix in ("-peak-sat.json", "-peak-floor.json")]
+    if any(path.exists() for path in evidence_paths):
         parser.error("this label already has evidence; use a new label")
     source_hashes = {}
     for subdir in ("include", "src", "tests", "apps"):
@@ -71,7 +73,7 @@ def main():
     manifest["wall_s"] = time.monotonic() - started
     manifest["end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     output.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    available = [str(path.relative_to(ROOT)) for path in sorted(output.parent.glob(output.name + ".*"))]
+    available = [str(path.relative_to(ROOT)) for path in sorted(evidence_paths) if path.exists()]
     print("Evidence: " + ", ".join(available), flush=True)
     return result
 
