@@ -1,0 +1,115 @@
+﻿03 - Voxel Physics Engine: Rendering Pipeline, Benchmarks & Implementation Roadmap
+Document Status: Draft v1.0
+Target Graphics API: Vulkan 1.3 (Primary) / DirectX 12 (Compute-First Architecture)
+Target Language: C++20/23 or Rust (Zero-overhead systems core)
+1. Core Rendering Principle: Why Raymarching Beats Greedy Meshing
+In static voxel games (Minecraft), converting chunks into triangle meshes via greedy meshing works well because edits are infrequent (1–10 voxels/sec). In explosive voxel demolition, 50,000+ voxels mutate in a single frame across dozens of rotating rigid bodies:
+
+
+* Re-meshing + uploading vertex/index buffers every frame creates severe CPU stalls and GPU memory fragmentation.
+* Millions of micro-debris cubes overwhelm traditional rasterizer triangle-setup throughput (sub-pixel quad overdraw drops GPU occupancy by 4x–8x).
+
+
+Our Core Principle: Render directly from the Two-Level Sparse Brickmap in GPU memory—the exact same occupancy bitmasks updated by the physics engine. Zero meshing step, zero vertex buffer churn, and pixel-perfect voxel silhouettes at any rotation.
+2. Hybrid Raymarched Brickmap Rendering Pipeline
+2.1 Pipeline Overview (8.5 ms GPU Budget at 1440p)
+[Dynamic VoxelBody Transforms + Dirty Bricks]
+                    │
+                    ▼
+  Pass 1: Coarse Visibility / Proxy Rasterization (1.2 ms)
+          - Rasterize tight AABBs of each VoxelBody (back-face culled, Hi-Z occluded)
+          - OR Hardware TLAS Ray Query (VK_KHR_ray_query) for arbitrary rotations
+                    │
+                    ▼
+  Pass 2: Hierarchical 3D DDA Brickmap Traversal -> G-Buffer (2.3 ms)
+          - Step Level 0 (Brick Grid) -> Skip empty bricks in O(1)
+          - Check 64-bit summary_2x2x2 -> Skip empty sub-blocks
+          - Bit-step 8x8x8 occupancy[8] -> Exact voxel hit + face normal + material_id
+          - Output: Depth, MaterialID/Damage, Normal, BodyID, Motion Vectors
+                    │
+                    ▼
+  Pass 3: GPU Micro-Debris Raster / Compute Visibility (0.6 ms)
+          - Render 250k Tier-3 particles into G-Buffer using software compute splatting
+            (for <2px particles) + instanced cube raster (for >2px chunks)
+                    │
+                    ▼
+  Pass 4: Raytraced Sun Shadows + Real-Time GI / AO (2.8 ms)
+          - 1-spp hard/soft sun shadow ray through brickmap TLAS
+          - 1–2 spp cosine-weighted GI bounce rays querying World-Space Radiance Cache
+          - Short-range 4-ray Bent-Normal Ambient Occlusion (crisp rubble crevices)
+                    │
+                    ▼
+  Pass 5: Temporal Reprojection & Spatiotemporal Denoising (SVGF / NRD) (1.2 ms)
+          - Per-body rigid motion vectors (handles rotating falling walls cleanly!)
+          - Disocclusion detection via BodyID + Depth + Normal history rejection
+                    │
+                    ▼
+  Pass 6: Tonemapping, Volumetric Dust Particles & HUD (0.4 ms)
+2.2 Handling Rotating Rigid Bodies Without Artifacts
+A common failure mode in voxel raymarchers is supporting hundreds of arbitrarily rotated dynamic VoxelBody instances:
+
+
+* Acceleration Structure: Build a lightweight Top-Level Acceleration Structure (TLAS / LBVH) on the GPU each frame over the world-space OBBs of all active VoxelBody instances (~0.2 ms for 2,000 bodies).
+* Per-Body Ray Traversal: When a ray enters a body's OBB, transform the ray origin and direction by the body's inverse transform inv(T_body) into body-local integer grid space, then execute standard axis-aligned 3D DDA through that body's brickmap.
+* Per-Body Motion Vectors: Store prev_transform and curr_transform for every VoxelBody. In the G-Buffer pass, compute exact screen-space motion vectors for every pixel on a tumbling wall slab. This allows temporal denoising (SVGF) to stay razor-sharp even during violent collapses—eliminating ghosting trails.
+2.3 Lighting & GI Strategy (Meeting & Exceeding the Reference Visuals)
+To match the crisp daylight shadows, dark interior rooms, and rich bounce light seen in the reference video—and exceed it with dynamic bounce lighting (e.g., fire/explosion flashes illuminating interior walls):
+
+
+* Direct Sun & Sky: Trace 1 shadow ray per pixel against the TLAS + Brickmap using only the 64-byte occupancy[8] pool (never reading material data until a bounce hits). Add slight sun-disk angular jitter for realistic contact-hardening penumbras.
+* World-Space Radiance Cache (Spatial Hash Grid):
+   * Store multi-bounce diffuse radiance in a GPU spatial hash table keyed by quantized world position + normal direction.
+   * When a primary GI ray hits a surface, read cached radiance immediately (giving infinite-bounce GI at 1-bounce cost).
+   * Dynamic Invalidation: Whenever voxels are carved in a brick, invalidate/reset radiance cache cells inside that brick's bounding box so newly exposed interiors light up smoothly within 2–4 frames.
+3. Recommended Tech Stack & Core Tooling
+Layer
+	Recommended Choice
+	Rationale
+	Core Engine Language
+	C++20 (or Rust)
+	Explicit memory layout (alignas(64)), SIMD intrinsics (AVX2/NEON), deterministic control over allocations
+	Graphics & Compute API
+	Vulkan 1.3 (with VK_KHR_ray_query optional fast path)
+	Explicit async compute queues, timeline semaphores, direct descriptor indexing for global BrickPool
+	CPU Job System
+	Custom lock-free work-stealing Fiber/Task Graph (or enkiTS)
+	Sub-microsecond task dispatch for parallel brick carving and island splitting
+	Profiling & Telemetry
+	Tracy Profiler + GPU Timestamp Queries
+	Essential for tracking P99 frame spikes during structural collapses
+	Debug Visualization
+	ImGui + Live Overlay Modes
+	Toggle overlays for: Brick Occupancy, Local SDF slices, Structural Stress heatmap (green->red), Contact Manifolds, Sleeping Islands
+	4. Phased Implementation Roadmap (5 Milestones)
+Build vertically—every milestone produces a runnable, benchmarkable binary. Do not build GI before your brickmap and rigid-body collisions are rock-solid.
+Phase 0: Core Brickmap & GPU DDA Renderer (Weeks 1–3)
+* Deliverables: Two-level sparse brickmap allocator; static .vox (MagicaVoxel) loader; Vulkan compute 3D DDA renderer with sun shadows and basic AO.
+* Exit Gate: Load a 10M-voxel 4-story building; render at >120 FPS at 1440p; VRAM < 250 MB.
+Phase 1: Real-Time Carving, Dirty Streaming & Tier-1 Island Splitting (Weeks 4–6)
+* Deliverables: Interactive tools (remove, cut, explosion sphere carve); async dirty-brick GPU upload; hierarchical brick-level connected-components solver; O(k) incremental mass-property updates.
+* Exit Gate: Punch a hole through a wall and sever the exterior staircase; staircase detaches as a dynamic VoxelBody within 1 frame (< 2.0 ms CPU split time).
+Phase 2: Voxel Rigid Body Physics & Rubble Pile Stabilization (Weeks 7–11)
+* Deliverables: GPU TLAS for rotated VoxelBody raymarching; quantized local SDF generator for dirty bricks; Surface-Voxel vs. SDF narrowphase with contact manifold clustering; TGS/XPBD solver with warm starting and island sleeping.
+* Exit Gate: Drop 500 irregular voxel chunks onto a flat floor; pile settles to complete rest (sleeping) within 5 seconds with zero jitter, zero tunneling, and < 4.5 ms physics step.
+Phase 3: Structural Stress Solver, Occluded Blasts & Re-Fracture (Weeks 12–16)
+* Deliverables: Coarse macro-block structural stress graph (tension/compression/shear); progressive cascading fracture; DDA occluded blast wave + overpressure flood-fill; impact-triggered re-fracture when slabs hit the rubble pile.
+* Exit Gate: Replicate the reference 4-story building demolition sequence: lower-left corner blast triggers realistic gravity-driven shear collapse of the upper wall and roof, which shatter upon hitting the persistent rubble pile.
+Phase 4: Real-Time GI, Tier-3 Micro-Debris & Production Hardening (Weeks 17–20)
+* Deliverables: 250k GPU compute micro-debris particle sim; World-Space Radiance Cache + SVGF temporal denoiser with per-body motion vectors; static rubble baking; deterministic replay harness.
+* Exit Gate: Full 4-story building demolition from intact structure to total rubble pile at P99 frame time <= 16.67 ms (60 FPS) at 1440p.
+5. Verification & Automated Benchmark Suite
+To prevent performance regressions and physics instabilities as features scale, gate every merge on four automated headless/GPU test scenes:
+
+
+1. Benchmark A — "The 4-Story Collapse" (Reference Parity Test):
+   * 5 scripted detonations (staircase, mid-cavity, left-wall punch-through, lower-left load-bearing wall, base topple).
+   * Pass Criteria: P95 frame time <= 14.0 ms, P99 <= 16.67 ms; zero NaN transforms; >95% of rubble bodies reach SLEEPING state within 8 seconds after final blast.
+2. Benchmark B — "Cantilever Stress Test" (Exceeding Connectivity-Only):
+   * Spawn a horizontal 15-meter concrete beam anchored at one end.
+   * Pass Criteria: Beam snaps cleanly near the root due to bending moment exceeding sigma_t without any user explosion.
+3. Benchmark C — "Bunker Occlusion Test" (Exceeding Sphere Carve):
+   * Detonate high-yield charge outside a 0.5m reinforced concrete wall with glass windows behind it.
+   * Pass Criteria: Wall absorbs direct blast with surface pitting; glass directly behind wall survives, while blast wrapping around an adjacent doorway shatters interior glass.
+4. Benchmark D — "10,000-Frame Rubble Soak Test" (Stability & Memory):
+   * Repeatedly drop debris into a pit and trigger static rubble baking.
+   * Pass Criteria: Zero memory leaks, brick pool fragmentation < 25%, energy conservation verified (no spontaneous velocity spikes in sleeping piles).

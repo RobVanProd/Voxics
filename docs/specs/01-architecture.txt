@@ -1,0 +1,157 @@
+﻿01 - Voxel Physics Engine: System Architecture & Data Structures RFC
+Document Status: Draft v1.0
+Target Performance: 60 FPS (16.67 ms/frame) at 1440p on mid-range discrete GPU (e.g., RTX 4060 / RX 7700 XT) + 8-core CPU
+Target Scale: 10M–50M active solid voxels per scene, 1,000+ simultaneous dynamic rigid voxel bodies, 200,000+ micro-debris particles
+1. Reference Benchmark Analysis & "Exceed" Targets
+Analysis of the target reference footage (4-story destructible voxel building with exterior concrete staircase, interior floors/rooms, explosive demolition, and persistent rubble pile) establishes the baseline capabilities we must meet, and identifies architectural gaps where this engine will exceed it:
+
+
+Capability
+	Observed in Reference Footage
+	Our Engine Target (Meet & Exceed)
+	Voxel Resolution
+	Fine-scale (~5–10 cm voxels); crisp window frames, stairs, interior walls
+	Configurable 2.5–10 cm voxels; up to 50M active voxels in <512 MB VRAM
+	Blast Carving
+	Spherical/radial explosive craters (clean circular punch-through on walls)
+	Occluded shockwave propagation with anisotropic material attenuation (blasts wrap around corners and respect reinforced concrete vs. drywall)
+	Structural Failure
+	Disconnected sections detach; load-bearing wall removal triggers roof/facade toppling
+	Dual-tier system: instant topological island splitting + real-time coarse-grid structural stress solver (tension, compression, bending shear, cantilever snapping)
+	Rubble & Debris
+	Large rigid chunks + fine spray that settle into a persistent, shadow-casting rubble pile
+	3-tier LOD debris (re-fracturable rigid bodies -> simplified clusters -> 200k+ GPU micro-debris) with zero-jitter sleeping piles
+	Lighting & Shadows
+	Crisp sun shadows, interior ambient occlusion, bounce lighting in rubble crevices
+	Real-time brickmap raytraced shadows + dynamic world-space radiance cache / GI with instant disocclusion handling when walls vanish
+	Determinism
+	Real-time interactive sandbox
+	Fixed-timestep deterministic physics core (enabling replay, debugging, and networked lockstep)
+	2. Core Architectural Principle: Why Brickmaps Beat SVOs and Flat Grids
+Every design decision in a real-time destructible voxel engine is governed by the Mutation-vs.-Traversal Trade-off:
+
+
+* Flat 3D Arrays give O(1) mutation and trivial indexing, but explode memory bandwidth. A 1024^3 scene at 2 bytes/voxel requires 2 GB of raw data, mostly empty air.
+* Sparse Voxel Octrees (SVOs) / DAGs achieve extreme compression for static scenes, but fail under heavy destruction: carving 50,000 voxels in an explosion triggers pointer-chasing mutations, node splits/merges, and GPU tree-rebuild stalls.
+* Two-Level Sparse Brickmaps (Chosen Architecture) hit the optimal Pareto frontier:
+   * Level 0 (Coarse Grid / Chunk Table): A dense 3D grid per Rigid Body (or world region) where each cell points to an 8x8x8 Brick (or sentinel EMPTY / SOLID_UNIFORM).
+   * Level 1 (8x8x8 Voxel Brick): 512 voxels stored as a contiguous cache-friendly block, paired with a 64-bit Occupancy Summary Bitmask (each bit represents one 2x2x2 sub-cell) and eight 64-bit Exact Occupancy Bitmasks (one bit per voxel).
+   * Why this wins: Voxel edits are O(1) bit-flips with zero pointer reallocation; empty-space skipping in raytracing and collision uses hardware ctz / popcnt instructions; and GPU uploads only stream dirty 8x8x8 bricks (512 bytes–1 KB each).
+3. Core Data Structures & Memory Layout
+All hot-path structures follow Structure-of-Arrays (SoA) or cache-line-aligned (64-byte) layouts to maximize SIMD utilization and minimize GPU memory coalescing stalls.
+3.1 Voxel Material & State Encoding (16-bit per Voxel)
+Instead of storing RGB color per voxel, store an index into a global Material Palette plus per-voxel structural damage:
+
+
+* Bits 0–9 (10 bits): material_id (up to 1,024 materials: concrete, rebar, brick, wood, glass, plaster, steel).
+* Bits 10–13 (4 bits): damage (0–15 integrity degradation; drives darkening/cracking shader and lowers fracture threshold).
+* Bits 14–15 (2 bits): flags (e.g., IS_SURFACE, IS_ANCHORED / grounded to world terrain).
+3.2 Brick Layout (8x8x8 = 512 Voxels)
+struct alignas(64) VoxelBrick {
+    uint64_t occupancy[8];      // 64 bytes: 512 bits (1 bit per voxel, Z-major or Morton)
+    uint64_t summary_2x2x2;     // 8 bytes: 1 bit per 2x2x2 sub-block (fast ray/collision skip)
+    uint16_t solid_count;       // 2 bytes: O(1) check for brick emptiness / uniformity
+    uint16_t dirty_flags;       // 2 bytes: bitmask for GPU upload, SDF rebuild, stress sync
+    uint32_t material_offset;   // 4 bytes: index into separate BrickMaterialPool (512 x uint16_t)
+    uint32_t sdf_offset;        // 4 bytes: index into quantized 8-bit local SDF pool
+    uint32_t pad[3];            // Pad to 96 bytes (or split occupancy vs. metadata SoA)
+};
+
+Key Insight: Separating occupancy[8] (64 bytes, 1 cache line) from material_data (1,024 bytes) means physics narrowphase collision and shadow rays never touch material memory—cutting cache footprint by 16x during physics and shadow passes.
+3.3 Voxel Rigid Body Representation
+Every destructible object—whether the static 4-story building (anchored) or a 30-voxel concrete chunk tumbling down the rubble pile—uses the same unified VoxelBody representation:
+
+
+struct VoxelBody {
+    uint32_t body_id;
+    uint32_t flags;             // STATIC_ANCHORED, DYNAMIC, SLEEPING, RE_FRACTURABLE
+    
+    // Spatial Transform (double precision optional for large worlds; float32 for local)
+    Vec3 position;              // World-space center of mass
+    Quat orientation;
+    Vec3 linear_velocity;
+    Vec3 angular_velocity;
+    
+    // Incremental Mass Properties (updated in O(k) on voxel removal)
+    float mass;
+    float inv_mass;
+    Vec3 local_com;             // Center of mass in body-local voxel coordinates
+    Mat3 inv_inertia_local;
+    
+    // Brickmap Grid Dimensions (in bricks, e.g., 32x32x32 bricks = 256^3 voxels)
+    UVec3 grid_dims;
+    uint32_t* brick_indices;    // Dense local table of uint32_t indices into global BrickPool
+    AABB world_aabb;
+    
+    // Surface Voxel List (for narrowphase collision without scanning interior voxels)
+    uint32_t surface_voxel_offset;
+    uint32_t surface_voxel_count;
+};
+3.4 Global Memory Budget (Target: 50M Active Voxels)
+Assuming a 50M-voxel scene with average brick fill factor of 50% (~200,000 allocated bricks):
+
+
+* Brick Occupancy Pool: 200,000 bricks * 64 B = 12.8 MB
+* Brick Material Pool: 200,000 bricks * 1,024 B = 204.8 MB
+* Quantized Local SDF Pool (8-bit signed distance per voxel, surface bricks only, ~30%): 60,000 * 512 B = 30.7 MB
+* Brick Headers & Grid Tables: ~18 MB
+* GPU Micro-Debris Pool (250,000 particles @ 48 B): 12.0 MB
+* Total Core Voxel Footprint: ~278 MB (comfortably inside a 512 MB VRAM budget with room for GI caches and G-buffers).
+4. Threading Model & 16.67 ms Frame Pipeline
+To sustain 60 FPS during a catastrophic multi-story collapse, simulation and rendering run in a pipelined, double-buffered fiber/job DAG.
+4.1 Frame Execution DAG & Millisecond Budgets
+Stage
+	Subsystem
+	Executor
+	Target Budget
+	Notes
+	1
+	Input, Tool Actions & Blast Queue
+	CPU Main
+	0.2 ms
+	Enqueues explosions, cuts, grabs
+	2
+	Voxel Carving & Material Damage
+	CPU Worker Pool (Parallel per Brick)
+	1.5 ms
+	Bit-flips occupancy, updates solid_count, emits debris spawn list
+	3
+	Incremental Connectivity (Island Split)
+	CPU Worker Pool
+	2.0 ms
+	Runs only on dirty bounding regions; spawns new VoxelBody instances
+	4
+	Structural Stress Solver (Async/Amortized)
+	CPU Background Jobs
+	1.5 ms
+	Coarse macro-block force solver; severs overloaded bonds over 1–3 frames
+	5
+	Rigid Body Broadphase + Narrowphase + XPBD/TGS
+	CPU Worker Pool (Sub-stepped 2x)
+	4.5 ms
+	Surface-voxel vs. SDF contacts, sleeping islands, rubble stabilization
+	6
+	Dirty Brick Staging & Async PCIe Upload
+	CPU -> GPU DMA Queue
+	0.8 ms
+	Streams only modified 64B occupancy + 1KB material bricks + body transforms
+	7
+	GPU Micro-Debris Compute Sim
+	GPU Async Compute
+	0.5 ms
+	250k particles colliding against world brickmap / depth buffer
+	8
+	GPU Primary Raymarch + Shadows + GI + Denoise
+	GPU Graphics/Compute
+	8.5 ms
+	Overlaps with next frame's CPU Stages 1–5 via double-buffered state
+	
+
+Critical Concurrency Rule: The GPU always renders Frame N-1's immutable snapshot of VoxelBody transforms and dirty-brick deltas while the CPU simulates Frame N. This adds 1 frame (16.6 ms) of visual latency in exchange for near-100% CPU/GPU overlap and zero pipeline stalls.
+5. Key Architectural Trade-offs & Risk Mitigation
+* Risk: Fragmentation of the Global Brick Pool during prolonged demolition.
+   * Mitigation: Use a lock-free segmented free-list allocator for bricks, with a background compaction pass only when fragmentation exceeds 30%.
+* Risk: Explosion spikes exceeding the 2.0 ms connectivity budget.
+   * Mitigation: Cap island-splitting work per frame via a priority queue sorted by camera distance and kinetic impact; defer distant micro-splits by 1–2 frames rather than dropping below 60 FPS.
+* Risk: Memory explosion from thousands of tiny 1–8 voxel rigid bodies.
+   * Mitigation: Enforce a strict Minimum Rigid Body Threshold (e.g., <16 voxels automatically demotes to Tier-3 GPU Micro-Debris particles instead of allocating a VoxelBody + brick table).

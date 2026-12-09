@@ -1,0 +1,138 @@
+﻿02 - Voxel Physics Engine: Physics, Structural Integrity & Fracture Spec
+Document Status: Draft v1.0
+Scope: Rigid Body Dynamics, Voxel Narrowphase Collision, Connectivity & Structural Stress Solvers, Occluded Blast Mechanics, and Multi-Scale Debris
+1. Fundamental Physics Principle: Why Standard Mesh Physics Fails Here
+Off-the-shelf rigid body engines (PhysX, Bullet, Jolt) assume static, pre-authored convex hulls or triangle meshes. In high-density voxel destruction:
+
+
+* Rebuilding convex decompositions (V-HACD) for 200 newly fractured chunks in one frame takes hundreds of milliseconds.
+* Triangle-mesh vs. triangle-mesh collisions between jagged voxel slabs generate erratic normals and hundreds of redundant contacts, causing rubble piles to jitter, tunnel, or explode.
+
+
+Our Core Principle: Treat the voxel brickmap itself as the authoritative collision geometry. Combine O(k) incremental mass-property updates, Surface-Voxel vs. Local-SDF narrowphase, XPBD/TGS with Shock Propagation, and a Coarse-Grid Structural Stress Graph.
+2. Incremental Rigid Body Mass Properties (O(k) Mutation)
+When an explosion carves k voxels out of a 200,000-voxel building or wall slab, recomputing mass, center of mass (CoM), and the 3x3 inertia tensor from scratch is O(N) and far too slow. Instead, exploit the additivity of mass moments and the Parallel Axis Theorem:
+
+
+Let a body store its unshifted raw moments in body-local grid coordinates:
+
+
+* M = Σ(m_i)  (Total mass)
+* P = Σ(m_i · r_i)  (First moment vector; CoM is c = P / M)
+* Q = Σ(m_i · (r_i ⊗ r_i))  (Second moment symmetric 3x3 matrix)
+
+
+When voxel i with mass m_i at local position r_i is removed:
+
+
+1. M_new = M - m_i
+2. P_new = P - m_i · r_i
+3. Q_new = Q - m_i · (r_i ⊗ r_i)
+4. Recompute CoM in O(1): c_new = P_new / M_new
+5. Recompute Inertia Tensor around c_new in O(1) using Parallel Axis shift:
+I_cm = (trace(Q_shifted) · I_3x3) - Q_shifted + (M_new · (h² / 6)) · I_3x3
+where Q_shifted = Q_new - M_new · (c_new ⊗ c_new) and h is the voxel edge length.
+
+
+Result: Carving 5,000 voxels updates exact physical inertia for any body in ~0.05 ms with zero full-body scans.
+3. Voxel-Native Collision Detection & Rubble Pile Stability
+3.1 Broadphase
+   * Maintain a Dynamic AABB Tree (BVH) for active rigid bodies plus a static world-grid acceleration structure for anchored terrain/buildings.
+   * Update leaf AABBs lazily with fat bounds (e.g., +2 voxel padding) to avoid tree churn for slow-moving rubble.
+3.2 Narrowphase: Surface-Voxel vs. Quantized Local SDF
+Never test interior voxels. Every VoxelBody maintains a compact list of exposed surface voxels (voxels where at least one of the 6 orthogonal neighbors is empty).
+
+
+For any overlapping body pair (A, B) where A has fewer surface voxels than B:
+
+
+   1. Transform A's overlapping AABB into B's local brickmap space.
+   2. Iterate only over A's surface voxels whose bricks intersect B's AABB.
+   3. For each candidate surface voxel center p_A, transform p_A into B's local coordinates p_B.
+   4. Query B's 8-bit Quantized Local SDF (stored per surface brick, resolution 0.25 voxel units, range -16 to +16):
+   * If sdf(p_B) < 0: penetration depth d = -sdf(p_B).
+   * Contact normal n_B = normalize(grad(sdf(p_B))) via trilinear central differences.
+   * Why SDF beats raw occupancy: Raw voxel occupancy has discontinuous axis-aligned normals (causing boxes sliding on flat floors to snag on internal voxel seams). A smoothed local SDF produces continuous, stable sliding normals while remaining exact at sharp edges.
+   5. Contact Manifold Reduction (Crucial for Performance):
+   * A falling wall slab may generate 800 penetrating surface voxels. Passing 800 contacts to the solver kills performance.
+   * Cluster contacts by quantized normal direction (6–14 buckets) and select at most 4 extremal support contacts per cluster (deepest point + maximum-area polygon vertices), capping total contacts per body pair at 4–8.
+3.3 Constraint Solver & Zero-Jitter Rubble Piles
+In the reference footage, hundreds of irregular voxel chunks pile up and come to a dead stop without vibrating. Achieving this requires:
+
+
+   * Solver Choice: TGS (Temporal Gauss-Seidel) or XPBD (Extended Position Based Dynamics) with 2 sub-steps per 60 Hz frame (120 Hz effective step, 4–6 velocity iterations, 2 position stabilization iterations).
+   * Split Impulse (Baumgarte-free penetration recovery): Resolve deep penetrations via position-level pseudo-velocities so penetrating chunks don't gain artificial explosive bounce energy.
+   * Contact Caching & Warm Starting: Cache accumulated normal and friction impulses across frames keyed by (bodyA, bodyB, local_voxel_hash) so stacked rubble converges in 2–4 iterations.
+   * Island Sleeping & Hysteresis: Group contacting bodies into constraint islands. When max linear velocity < 0.05 m/s and max angular velocity < 0.05 rad/s for 0.4 s, put the entire island to sleep (zero solver cost) until disturbed by a blast or falling chunk.
+4. Two-Tier Structural Integrity & Fracture System
+To match and exceed the reference building's realistic collapse—where a hole can be punched through a wall while the roof stays up, yet blowing out the lower-left load-bearing corner shears off the entire upper facade—we implement a two-tier structural engine:
+4.1 Tier 1: Fast Incremental Connectivity (Island Splitting)
+Triggers immediately whenever voxels are carved or bonds break.
+
+
+   * Problem: Running a naive voxel-level BFS over a 500,000-voxel building every frame takes ~25 ms.
+   * Solution — Hierarchical Brick-Graph Connectivity:
+   1. Each 8x8x8 brick tracks its internal connected components (usually 1, occasionally 2–4 if sliced thin) and a 6-face connectivity bitmask to neighboring bricks.
+   2. Maintain a Brick-Level Spanning Tree / Union-Find rooted at all IS_ANCHORED (ground-contact) bricks.
+   3. On voxel carving, only re-evaluate internal connectivity of the dirty bricks (typically 10–100 bricks).
+   4. If a brick loses its path to an anchored root, run a Brick-Level BFS (100x–500x fewer nodes than voxels) to isolate the disconnected island.
+   5. Extract the disconnected bricks into a new dynamic VoxelBody, compute its O(k) mass properties, inherit velocity, and wake neighboring bodies.
+4.2 Tier 2: Real-Time Structural Stress & Load Solver (Exceeding Reference)
+Connectivity alone allows an absurd 20-meter concrete balcony to hang off a single 5 cm voxel. To prevent "floating pixel" artifacts and produce realistic gravity-driven collapses:
+
+
+   * Macro-Block Structural Graph:
+   * Overlay a coarse structural graph where each node is a connected component inside an 8x8x8 Brick (or 4x4x4 sub-brick).
+   * Edges connect adjacent macro-blocks with cross-sectional contact area A_ij (count of touching voxel faces) and material properties: compressive yield σ_c, tensile yield σ_t, shear yield τ_s, and mass m_i.
+   * Force-Flow / Iterative Static Equilibrium Solver:
+   * Each node carries downward gravity load F_g = m_i · g.
+   * Run an amortized Iterative Relaxation / Conjugate Gradient pass (or Graph Max-Flow / Min-Cut load-path solver) distributing axial force N_ij, shear force V_ij, and bending moment M_ij toward anchored ground nodes.
+   * Failure Criterion (Mohr-Coulomb / Rankine Hybrid for Brittle Materials like Concrete/Brick):
+   * Tensile/Bending failure: (N_ij / A_ij) + (M_ij · y_max / I_section) > σ_t
+   * Shear failure: |V_ij| / A_ij > τ_s
+|---|
+      * Dynamic Fracture Propagation:
+      * When an edge exceeds its yield threshold, sever the voxel faces along that brick boundary (injecting a 1-voxel crack + damage darkening + dust puff) and mark both bricks dirty for Tier-1 Connectivity.
+      * Because stress redistributes to adjacent intact columns on the next step, blowing out a corner column naturally causes a progressive cascading shear failure up the facade and across the roof ridge—exactly like real demolition.
+4.3 Impact Re-Fracture (Falling Slabs Shattering on Ground Impact)
+When a large detached roof or wall section slams into the rubble pile:
+
+
+      * During contact solving, record peak collision impulse J at each contact manifold.
+      * Convert impulse to local impact stress σ_impact = J / (dt · A_contact).
+      * If σ_impact > material.impact_threshold, trigger a localized Voronoi/radial fracture pattern around the contact point, carving micro-cracks, spawning Tier-3 dust/chips, and invoking Tier-1 Island Splitting so the slab breaks realistically into smaller rubble chunks on impact.
+5. Explosions, Occluded Shockwaves & Multi-Scale Debris
+5.1 Occluded Blast Wave Solver (Exceeding Simple Sphere Carve)
+A naive sphere cut (dist < R) punches unnatural circles through solid steel walls and destroys objects hidden behind bunkers. Instead, use Voxel-DDA Energy Attenuation:
+
+
+      1. Cast N Fibonacci-sphere rays (e.g., 512–1,024 rays) outward from detonation center O with initial blast energy E_0.
+      2. Step along each ray through the brickmap using 3D DDA.
+      3. At each solid voxel hit:
+      * Look up material.blast_resistance and material.hardness.
+      * If E_ray > material.fracture_energy: vaporize or eject the voxel, decrement E_ray -= material.absorption, and continue stepping.
+      * Else: apply damage to the voxel (darkening/cracking) and apply an outward blast impulse J = k · E_ray · ray_dir to the owning VoxelBody at the hit point (creating realistic rotational torque that blows walls outward).
+      4. Add a secondary Overpressure Flood-Fill (bounded BFS through air voxels up to radius 1.5 · R) so blast pressure wraps around doorways and blows out interior windows without passing through thick load-bearing walls.
+5.2 Three-Tier Debris LOD System
+To render massive, billowing debris clouds and dense rubble piles at 60 FPS:
+
+
+Tier
+	Size Range
+	Physics Representation
+	Lifespan / Behavior
+	Tier 1: Structural Chunks
+	≥ 64 voxels
+	Full VoxelBody with brickmap + SDF collision + re-fracture
+	Persistent forever; forms primary rubble pile
+	Tier 2: Rubble Stones
+	16–63 voxels
+	Simplified Rigid Body (oriented bounding box or 2-sphere collider) + brick rendering
+	Persistent up to budget (e.g., 2,000 active); oldest sleeping stones merge into static terrain rubble
+	Tier 3: Micro-Debris & Dust
+	1–15 voxels
+	GPU Compute Particle (pos, vel, rot, color, size) colliding against GPU world brickmap
+	200k+ concurrent; settles on ground/rubble or fades after 10–30s; near-zero CPU cost
+	
+
+Static Rubble Baking (Exceeding Long-Session Limits): When Tier-2 sleeping rubble exceeds the active body cap, optionally voxelize sleeping chunks directly into the static world terrain brickmap—preserving the exact physical rubble pile silhouette and shadows forever at zero physics cost.
