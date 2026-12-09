@@ -1,0 +1,857 @@
+{
+  "audit_kind": "offline saved-report arithmetic; no new engine, physics, profiling or test execution",
+  "source_commit": "9fd6f799d169abea537dab08078f99f4d43c4667",
+  "binary_sha256": "4ad01d966bec2f1c5f23b0f5b01f7a95cac63b3c30e0fbad8dc898b01925150e",
+  "input_sha256": {
+    "reports/cycle3-attempt3-gate1.csv": "058862fbf14421d830877f98f66c638f4bd3df63592417943a6d07a70eb95e52",
+    "reports/cycle3-attempt3-gate1.json": "086d7ec4b45875520ed9c14f2bb44945ba37d7b780cd86912b557628107ef3eb",
+    "reports/cycle3-attempt3-gate1.manifest.json": "e100cf29c33c132fc0899e22f9e794f4ec69423bca8e9cf470e7f11a5dcc3e57"
+  },
+  "metric_definition_source_checks": [
+    {
+      "path": "apps/gate1_bench.cpp",
+      "sha256": "3a2c4dd42d7dfd65840c5f3e3363d7f72dc7120ccdadbede4edfd926785ab5d6",
+      "matches_run_manifest": true
+    },
+    {
+      "path": "include/voxics/world.hpp",
+      "sha256": "0e1b3785341878fa8e86ce9f343a5d3a91d8bc0bafe585949b6c91f2c1b2a18a",
+      "matches_run_manifest": true
+    },
+    {
+      "path": "src/world.cpp",
+      "sha256": "041c4e5defa220c5f941b09319bf8116f60748ecef88b1e482e96fc163e56024",
+      "matches_run_manifest": true
+    },
+    {
+      "path": "include/voxics/collision.hpp",
+      "sha256": "01cb893c94da68f6e8183c4cb7669a4e1507ebca022a9e9c388d94cb0de7f89c",
+      "matches_run_manifest": true
+    },
+    {
+      "path": "src/collision.cpp",
+      "sha256": "bf2b026f450525846fa73d1566f9bbf86f09deb8de479dc1f7ba8bfc15cebd94",
+      "matches_run_manifest": true
+    }
+  ],
+  "scope": {
+    "completed_ticks": 260,
+    "requested_ticks": 360,
+    "tick_range": [
+      1,
+      260
+    ],
+    "completed_simulation_s": 4.333333333333333,
+    "requested_simulation_s": 6,
+    "failure_tick": 261,
+    "fault": "CCD_BUDGET_EXCEEDED: body 185 surface travel=2.003869 voxels/substep; limit=2.000000",
+    "aborted_tick_in_csv": false,
+    "aborted_tick_in_aggregates": false,
+    "replay_timing_in_aggregates": false,
+    "sat_oracle_timing_in_physics": false,
+    "single_recorded_forward_prefix": true
+  },
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "compiler": "14.2.0",
+    "threads": 1
+  },
+  "run_environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+    "start_utc": "2026-12-09T21:18:48Z",
+    "end_utc": "2026-12-09T21:23:57Z",
+    "wall_s": 309.2016780009999,
+    "exit_code": 1
+  },
+  "fixture": {
+    "seed": 1448040521,
+    "bodies": 216,
+    "dynamic_voxels": 23368,
+    "min_chunk_voxels": 102,
+    "max_chunk_voxels": 115,
+    "fixed_dt_s": 0.0166666666667,
+    "substeps": 2,
+    "velocity_iterations": 6,
+    "position_iterations": 2,
+    "friction": 0.7,
+    "restitution": 0
+  },
+  "quantiles": {
+    "standard_median": "Middle value for odd n; arithmetic mean of two middle values for even n.",
+    "nearest_rank": "Sorted value at one-based index ceil(p*n); identical to gate1_bench percentile().",
+    "benchmark_json_median_label": "Nearest-rank P50, not the midpoint median for even n.",
+    "cohorts": {
+      "completed": {
+        "predicate": "all CSV rows",
+        "count": 260,
+        "first_tick": 1,
+        "last_tick": 260,
+        "standard_median_ms": 675.371733,
+        "nearest_rank_p50_ms": 674.062237,
+        "nearest_rank_p95_ms": 893.357782,
+        "nearest_rank_p99_ms": 929.219427,
+        "mean_ms": 577.844785323077,
+        "max_ms": 980.8006
+      },
+      "active": {
+        "predicate": "active > 0",
+        "count": 260,
+        "first_tick": 1,
+        "last_tick": 260,
+        "standard_median_ms": 675.371733,
+        "nearest_rank_p50_ms": 674.062237,
+        "nearest_rank_p95_ms": 893.357782,
+        "nearest_rank_p99_ms": 929.219427,
+        "mean_ms": 577.844785323077,
+        "max_ms": 980.8006
+      },
+      "contact_bearing": {
+        "predicate": "contacts > 0; floor or dynamic",
+        "count": 242,
+        "first_tick": 19,
+        "last_tick": 260,
+        "standard_median_ms": 707.5797525,
+        "nearest_rank_p50_ms": 704.501863,
+        "nearest_rank_p95_ms": 897.889549,
+        "nearest_rank_p99_ms": 929.219427,
+        "mean_ms": 620.797262053719,
+        "max_ms": 980.8006
+      },
+      "dynamic_contact_bearing": {
+        "predicate": "dynamic_contact_pairs > 0",
+        "count": 238,
+        "first_tick": 23,
+        "last_tick": 260,
+        "standard_median_ms": 717.149975,
+        "nearest_rank_p50_ms": 712.454474,
+        "nearest_rank_p95_ms": 898.588099,
+        "nearest_rank_p99_ms": 929.219427,
+        "mean_ms": 631.1715868109244,
+        "max_ms": 980.8006
+      },
+      "no_contact": {
+        "predicate": "contacts == 0",
+        "count": 18,
+        "first_tick": 1,
+        "last_tick": 18,
+        "standard_median_ms": 0.2805335,
+        "nearest_rank_p50_ms": 0.277098,
+        "nearest_rank_p95_ms": 1.439531,
+        "nearest_rank_p99_ms": 1.439531,
+        "mean_ms": 0.3725981666666667,
+        "max_ms": 1.439531
+      }
+    }
+  },
+  "timing": {
+    "total_physics_ms": 150239.644184,
+    "partition": {
+      "broadphase": {
+        "total_ms": 62.598626,
+        "percent_of_physics": 0.041665850807883195
+      },
+      "narrowphase": {
+        "total_ms": 149037.5890190022,
+        "percent_of_physics": 99.1999081390757
+      },
+      "solver": {
+        "total_ms": 1099.5581339978073,
+        "percent_of_physics": 0.7318695008696688
+      },
+      "other": {
+        "total_ms": 39.89840500001446,
+        "percent_of_physics": 0.02655650924675413
+      }
+    },
+    "other_definition": "physics minus broadphase, narrowphase, solver totals; unassigned timed overhead",
+    "independent_oracle_total_ms": 558.159623,
+    "first_tick_at_or_over_4_5_ms": 22,
+    "ticks_at_or_over_4_5_ms": 239,
+    "max_physics_tick": 97,
+    "projection_time_fraction": null,
+    "projection_time_fraction_reason": "No dedicated projection clock or per-operation cost is recorded."
+  },
+  "field_work": {
+    "sdf_probes": 516582431,
+    "phase_partition": {
+      "discovery": {
+        "probes": 220336557,
+        "percent_of_sdf_probes": 42.65273919081464
+      },
+      "position": {
+        "probes": 237072685,
+        "percent_of_sdf_probes": 45.8925179745418
+      },
+      "final_reporting": {
+        "probes": 59173189,
+        "percent_of_sdf_probes": 11.454742834643557
+      }
+    },
+    "projection_probes": 374414639,
+    "projection_probe_percent": 72.47916625333315,
+    "nonprojection_probes": 142167792,
+    "projection_face_tests": 63762215,
+    "projection_phase_breakdown": null,
+    "projection_phase_breakdown_reason": "Only total projection probes are recorded; cannot assign this subset to discovery/position/final phases.",
+    "analytic_queries": 4755204,
+    "analytic_refresh_queries": 1581416,
+    "analytic_discovery_queries": 3173788,
+    "probe_unit_warning": "SDF counters mix interpolated-field evaluations and direct int8 node reads; projection is an overlapping subset, not additional work to add to SDF totals. Analytical plane queries are separate."
+  },
+  "candidate_work": {
+    "totals": {
+      "sdf_queries": 516582431,
+      "position_sdf_queries": 237072685,
+      "final_sdf_queries": 59173189,
+      "projection_probes": 374414639,
+      "projection_face_tests": 63762215,
+      "candidate_refresh_passes": 1300,
+      "candidate_refresh_evaluations": 22690634,
+      "candidate_refresh_admitted": 21912738,
+      "candidate_refresh_contacts": 1899595,
+      "total_contact_rows": 2700909,
+      "final_retained_contacts": 380061,
+      "duplicate_contacts": 9588932,
+      "raw_contacts": 9074994,
+      "analytic_queries": 4755204,
+      "analytic_refresh_queries": 1581416,
+      "analytic_pairs": 20457,
+      "analytic_contacts": 79860,
+      "optimized_patches": 11089563,
+      "patch_search_limit_hits": 3044208,
+      "omitted_normal_groups": 37722,
+      "rejected_speculative_normals": 3705723,
+      "discovery_envelope_exceedances": 36037,
+      "geometry_refreshes": 520,
+      "projection_failures": 0,
+      "invalid_gradients": 0,
+      "saturated_queries": 0,
+      "outside_band_queries": 0,
+      "warm_hits": 514579
+    },
+    "maxima": {
+      "contacts": {
+        "value": 1970,
+        "first_max_tick": 160
+      },
+      "raw_contacts": {
+        "value": 49877,
+        "first_max_tick": 90
+      },
+      "peak_candidate_witnesses": {
+        "value": 25332,
+        "first_max_tick": 37
+      },
+      "candidate_pool_peak_bytes": {
+        "value": 2451264,
+        "first_max_tick": 37
+      },
+      "memory_bytes": {
+        "value": 61451056,
+        "first_max_tick": 90
+      },
+      "dynamic_contact_pairs": {
+        "value": 333,
+        "first_max_tick": 195
+      },
+      "dynamic_impulse_pairs": {
+        "value": 232,
+        "first_max_tick": 160
+      },
+      "sleeping": {
+        "value": 4,
+        "first_max_tick": 256
+      },
+      "max_actual_motion_ratio": {
+        "value": 1.9970560876085208,
+        "first_max_tick": 260
+      },
+      "max_discovery_envelope_ratio": {
+        "value": 6.482067125288404,
+        "first_max_tick": 153
+      },
+      "candidate_refresh_passes": {
+        "value": 5,
+        "first_max_tick": 1
+      },
+      "geometry_refreshes": {
+        "value": 2,
+        "first_max_tick": 1
+      },
+      "candidate_refresh_evaluations": {
+        "value": 124671,
+        "first_max_tick": 90
+      },
+      "candidate_refresh_admitted": {
+        "value": 123068,
+        "first_max_tick": 87
+      },
+      "candidate_refresh_contacts": {
+        "value": 9529,
+        "first_max_tick": 125
+      },
+      "projection_face_tests": {
+        "value": 419753,
+        "first_max_tick": 80
+      },
+      "sdf_queries": {
+        "value": 2898818,
+        "first_max_tick": 91
+      },
+      "total_contact_rows": {
+        "value": 13376,
+        "first_max_tick": 131
+      }
+    },
+    "refresh_admission_percent": 96.5717308736283,
+    "refresh_reduced_rows_percent_of_admitted": 8.668907555048575,
+    "discovery_generated_rows": 801314,
+    "patch_search_limit_hit_percent": 27.451108758749104,
+    "row_scope": "Repeated rows generated across two discovery and five stored-witness refresh passes per tick; not distinct contacts. Exact-duplicate reductions include discovery and refresh pools."
+  },
+  "memory": {
+    "engine_recorded_capacity_peak_bytes": 61451056,
+    "engine_recorded_capacity_peak_mib": 58.60429382324219,
+    "engine_peak_tick": 90,
+    "candidate_pool_peak_bytes": 2451264,
+    "candidate_pool_peak_mib": 2.33770751953125,
+    "candidate_pool_peak_tick": 37,
+    "process_peak_rss_bytes": 64561152,
+    "process_peak_rss_mib": 61.5703125,
+    "final_engine_recorded_bytes": 59975008,
+    "capacity_scope": "World owned capacities plus per-tick peak stored candidate pool; omits allocator/node overhead and other transient step workspaces. Pool is already included; do not add it twice.",
+    "rss_scope": "OS process high-water RSS sampled after reset/replay, including setup and replay; no tick attribution and not identical to engine capacity accounting."
+  },
+  "geometry_and_failure": {
+    "independent_sat_peak_m": 0.04064034094060309,
+    "independent_sat_peak_tick": 131,
+    "independent_sat_peak_pair": [
+      24,
+      60
+    ],
+    "first_sat_over_25mm_tick": 62,
+    "sat_over_25mm_tick_count": 169,
+    "admitted_contact_residual_peak_m": 0.03710077825868713,
+    "admitted_contact_residual_peak_tick": 131,
+    "admitted_contact_residual_peak_pair": null,
+    "admitted_contact_residual_scope": "fresh reduced admitted witnesses, not a new full geometry discovery",
+    "covered_floor_peak_m": 0.0288518951987,
+    "covered_floor_peak_tick": null,
+    "covered_floor_peak_body": null,
+    "covered_floor_tick_reason": "No per-tick covered-floor intrusion column exists. CSV minimum y includes corners outside the finite pad, even before any body center escapes.",
+    "floor_tunneling_detected_in_completed_prefix": false,
+    "first_center_escape_tick": 148,
+    "first_center_escape_count": 1,
+    "max_centers_outside_pad": 38,
+    "first_max_centers_outside_tick": 260,
+    "first_corner_escape_tick": null,
+    "all_state_finite_completed_prefix": true,
+    "last_completed_tick": {
+      "tick": 260,
+      "simulation_s": 4.333333333333333,
+      "physics_ms": 262.209076,
+      "broadphase_ms": 0.244649,
+      "narrowphase_ms": 257.78397700000255,
+      "solver_ms": 4.013166999997447,
+      "candidate_pairs": 696,
+      "dynamic_contact_pairs": 260,
+      "raw_contacts": 19760,
+      "contacts": 1469,
+      "sleeping": 0,
+      "active": 216,
+      "max_penetration_m": 0.014182740235095692,
+      "max_linear_m_s": 20.87135441459023,
+      "max_angular_rad_s": 16.097005633454852,
+      "warm_hits": 1712,
+      "memory_bytes": 59975008,
+      "lowest_surface_y_m": -19.79985887947767,
+      "state_hash": 1555334012664001549,
+      "sdf_queries": 1125226,
+      "invalid_gradients": 0,
+      "saturated_queries": 0,
+      "outside_band_queries": 0,
+      "omitted_normal_groups": 226,
+      "max_motion_ratio": 1.9971360860977039,
+      "oracle_max_overlap_m": 0.02376119460280489,
+      "oracle_voxel_pairs": 2739,
+      "oracle_ms": 2.967507,
+      "centers_outside_pad": 38,
+      "dynamic_impulse_pairs": 183,
+      "oracle_body_a": 15,
+      "oracle_body_b": 51,
+      "rejected_speculative_normals": 14860,
+      "geometry_refreshes": 2,
+      "total_contact_rows": 9698,
+      "position_sdf_queries": 329614,
+      "final_sdf_queries": 81687,
+      "final_retained_contacts": 1357,
+      "projection_probes": 493290,
+      "projection_failures": 0,
+      "optimized_patches": 60417,
+      "patch_search_limit_hits": 11724,
+      "boundary_normal_queries": 0,
+      "max_actual_motion_ratio": 1.9970560876085208,
+      "max_discovery_envelope_ratio": 0.9462092141492475,
+      "discovery_envelope_exceedances": 0,
+      "analytic_pairs": 138,
+      "analytic_queries": 30893,
+      "analytic_refresh_queries": 9505,
+      "analytic_contacts": 534,
+      "duplicate_contacts": 20730,
+      "projection_face_tests": 68159,
+      "candidate_refresh_passes": 5,
+      "candidate_refresh_evaluations": 49378,
+      "candidate_refresh_admitted": 46022,
+      "candidate_refresh_contacts": 6778,
+      "peak_candidate_witnesses": 9902,
+      "candidate_pool_peak_bytes": 983952
+    },
+    "last_five_completed_rows": [
+      {
+        "tick": 256,
+        "simulation_s": 4.266666666666667,
+        "physics_ms": 266.984281,
+        "broadphase_ms": 0.246392,
+        "narrowphase_ms": 262.67604100000045,
+        "solver_ms": 3.933714999999531,
+        "candidate_pairs": 701,
+        "dynamic_contact_pairs": 270,
+        "raw_contacts": 20798,
+        "contacts": 1512,
+        "sleeping": 4,
+        "active": 212,
+        "max_penetration_m": 0.014642003618922927,
+        "max_linear_m_s": 20.225250287472303,
+        "max_angular_rad_s": 16.09684214256785,
+        "warm_hits": 1741,
+        "memory_bytes": 60027424,
+        "lowest_surface_y_m": -18.405145059039366,
+        "state_hash": 6510521806181298357,
+        "sdf_queries": 1161594,
+        "invalid_gradients": 0,
+        "saturated_queries": 0,
+        "outside_band_queries": 0,
+        "omitted_normal_groups": 252,
+        "max_motion_ratio": 1.9432938319728454,
+        "oracle_max_overlap_m": 0.024206370699615773,
+        "oracle_voxel_pairs": 2901,
+        "oracle_ms": 2.237105,
+        "centers_outside_pad": 36,
+        "dynamic_impulse_pairs": 199,
+        "oracle_body_a": 15,
+        "oracle_body_b": 51,
+        "rejected_speculative_normals": 14947,
+        "geometry_refreshes": 2,
+        "total_contact_rows": 9914,
+        "position_sdf_queries": 346805,
+        "final_sdf_queries": 86136,
+        "final_retained_contacts": 1375,
+        "projection_probes": 517476,
+        "projection_failures": 0,
+        "optimized_patches": 61053,
+        "patch_search_limit_hits": 12075,
+        "boundary_normal_queries": 0,
+        "max_actual_motion_ratio": 1.9432085974126967,
+        "max_discovery_envelope_ratio": 1.1588565125325607,
+        "discovery_envelope_exceedances": 3,
+        "analytic_pairs": 133,
+        "analytic_queries": 29580,
+        "analytic_refresh_queries": 8972,
+        "analytic_contacts": 507,
+        "duplicate_contacts": 22113,
+        "projection_face_tests": 73252,
+        "candidate_refresh_passes": 5,
+        "candidate_refresh_evaluations": 51965,
+        "candidate_refresh_admitted": 48070,
+        "candidate_refresh_contacts": 6906,
+        "peak_candidate_witnesses": 10429,
+        "candidate_pool_peak_bytes": 1034640
+      },
+      {
+        "tick": 257,
+        "simulation_s": 4.283333333333333,
+        "physics_ms": 278.199794,
+        "broadphase_ms": 0.31768,
+        "narrowphase_ms": 273.95679399999926,
+        "solver_ms": 3.773761000000727,
+        "candidate_pairs": 702,
+        "dynamic_contact_pairs": 267,
+        "raw_contacts": 20315,
+        "contacts": 1495,
+        "sleeping": 0,
+        "active": 216,
+        "max_penetration_m": 0.014524995911972205,
+        "max_linear_m_s": 20.38672911278395,
+        "max_angular_rad_s": 16.096882055751422,
+        "warm_hits": 1736,
+        "memory_bytes": 60008272,
+        "lowest_surface_y_m": -18.755662812207415,
+        "state_hash": 14679163542385634064,
+        "sdf_queries": 1150577,
+        "invalid_gradients": 0,
+        "saturated_queries": 0,
+        "outside_band_queries": 0,
+        "omitted_normal_groups": 218,
+        "max_motion_ratio": 1.9567503965699444,
+        "oracle_max_overlap_m": 0.023918654719290777,
+        "oracle_voxel_pairs": 2863,
+        "oracle_ms": 2.61792,
+        "centers_outside_pad": 36,
+        "dynamic_impulse_pairs": 191,
+        "oracle_body_a": 15,
+        "oracle_body_b": 51,
+        "rejected_speculative_normals": 15011,
+        "geometry_refreshes": 2,
+        "total_contact_rows": 9842,
+        "position_sdf_queries": 342878,
+        "final_sdf_queries": 85473,
+        "final_retained_contacts": 1372,
+        "projection_probes": 513297,
+        "projection_failures": 0,
+        "optimized_patches": 60532,
+        "patch_search_limit_hits": 11969,
+        "boundary_normal_queries": 0,
+        "max_actual_motion_ratio": 1.9566665179064582,
+        "max_discovery_envelope_ratio": 1.177845029003029,
+        "discovery_envelope_exceedances": 2,
+        "analytic_pairs": 136,
+        "analytic_queries": 30160,
+        "analytic_refresh_queries": 9080,
+        "analytic_contacts": 516,
+        "duplicate_contacts": 21546,
+        "projection_face_tests": 71892,
+        "candidate_refresh_passes": 5,
+        "candidate_refresh_evaluations": 50715,
+        "candidate_refresh_admitted": 47315,
+        "candidate_refresh_contacts": 6856,
+        "peak_candidate_witnesses": 10230,
+        "candidate_pool_peak_bytes": 1015776
+      },
+      {
+        "tick": 258,
+        "simulation_s": 4.3,
+        "physics_ms": 276.237032,
+        "broadphase_ms": 0.243367,
+        "narrowphase_ms": 272.1653849999992,
+        "solver_ms": 3.7012600000007856,
+        "candidate_pairs": 700,
+        "dynamic_contact_pairs": 266,
+        "raw_contacts": 20038,
+        "contacts": 1470,
+        "sleeping": 0,
+        "active": 216,
+        "max_penetration_m": 0.014340659979997672,
+        "max_linear_m_s": 20.548239903825504,
+        "max_angular_rad_s": 16.096922600849023,
+        "warm_hits": 1707,
+        "memory_bytes": 59992720,
+        "lowest_surface_y_m": -19.10413842279867,
+        "state_hash": 8597313838006824121,
+        "sdf_queries": 1140510,
+        "invalid_gradients": 0,
+        "saturated_queries": 0,
+        "outside_band_queries": 0,
+        "omitted_normal_groups": 213,
+        "max_motion_ratio": 1.9702096689302575,
+        "oracle_max_overlap_m": 0.024050812425333093,
+        "oracle_voxel_pairs": 2865,
+        "oracle_ms": 2.554174,
+        "centers_outside_pad": 37,
+        "dynamic_impulse_pairs": 193,
+        "oracle_body_a": 15,
+        "oracle_body_b": 51,
+        "rejected_speculative_normals": 14982,
+        "geometry_refreshes": 2,
+        "total_contact_rows": 9820,
+        "position_sdf_queries": 337637,
+        "final_sdf_queries": 84021,
+        "final_retained_contacts": 1380,
+        "projection_probes": 505788,
+        "projection_failures": 0,
+        "optimized_patches": 60607,
+        "patch_search_limit_hits": 11825,
+        "boundary_normal_queries": 0,
+        "max_actual_motion_ratio": 1.9701271142589805,
+        "max_discovery_envelope_ratio": 1.1473111076659412,
+        "discovery_envelope_exceedances": 2,
+        "analytic_pairs": 138,
+        "analytic_queries": 30629,
+        "analytic_refresh_queries": 9241,
+        "analytic_contacts": 523,
+        "duplicate_contacts": 21260,
+        "projection_face_tests": 70295,
+        "candidate_refresh_passes": 5,
+        "candidate_refresh_evaluations": 50052,
+        "candidate_refresh_admitted": 46873,
+        "candidate_refresh_contacts": 6881,
+        "peak_candidate_witnesses": 10062,
+        "candidate_pool_peak_bytes": 999456
+      },
+      {
+        "tick": 259,
+        "simulation_s": 4.316666666666666,
+        "physics_ms": 294.033104,
+        "broadphase_ms": 0.257568,
+        "narrowphase_ms": 290.0872479999961,
+        "solver_ms": 3.5594140000038634,
+        "candidate_pairs": 696,
+        "dynamic_contact_pairs": 261,
+        "raw_contacts": 19852,
+        "contacts": 1464,
+        "sleeping": 0,
+        "active": 216,
+        "max_penetration_m": 0.014217566981624574,
+        "max_linear_m_s": 20.709781912717016,
+        "max_angular_rad_s": 16.09696378948116,
+        "warm_hits": 1714,
+        "memory_bytes": 59978512,
+        "lowest_surface_y_m": -19.450855314101393,
+        "state_hash": 18044948542819934748,
+        "sdf_queries": 1135617,
+        "invalid_gradients": 0,
+        "saturated_queries": 0,
+        "outside_band_queries": 0,
+        "omitted_normal_groups": 204,
+        "max_motion_ratio": 1.983671585854625,
+        "oracle_max_overlap_m": 0.02394579398560759,
+        "oracle_voxel_pairs": 2828,
+        "oracle_ms": 2.623418,
+        "centers_outside_pad": 37,
+        "dynamic_impulse_pairs": 187,
+        "oracle_body_a": 15,
+        "oracle_body_b": 51,
+        "rejected_speculative_normals": 14917,
+        "geometry_refreshes": 2,
+        "total_contact_rows": 9758,
+        "position_sdf_queries": 334024,
+        "final_sdf_queries": 83347,
+        "final_retained_contacts": 1366,
+        "projection_probes": 499752,
+        "projection_failures": 0,
+        "optimized_patches": 60866,
+        "patch_search_limit_hits": 11759,
+        "boundary_normal_queries": 0,
+        "max_actual_motion_ratio": 1.9835903242582769,
+        "max_discovery_envelope_ratio": 1.0027096503795583,
+        "discovery_envelope_exceedances": 1,
+        "analytic_pairs": 138,
+        "analytic_queries": 30733,
+        "analytic_refresh_queries": 9345,
+        "analytic_contacts": 529,
+        "duplicate_contacts": 20945,
+        "projection_face_tests": 69440,
+        "candidate_refresh_passes": 5,
+        "candidate_refresh_evaluations": 49633,
+        "candidate_refresh_admitted": 46427,
+        "candidate_refresh_contacts": 6840,
+        "peak_candidate_witnesses": 9929,
+        "candidate_pool_peak_bytes": 986592
+      },
+      {
+        "tick": 260,
+        "simulation_s": 4.333333333333333,
+        "physics_ms": 262.209076,
+        "broadphase_ms": 0.244649,
+        "narrowphase_ms": 257.78397700000255,
+        "solver_ms": 4.013166999997447,
+        "candidate_pairs": 696,
+        "dynamic_contact_pairs": 260,
+        "raw_contacts": 19760,
+        "contacts": 1469,
+        "sleeping": 0,
+        "active": 216,
+        "max_penetration_m": 0.014182740235095692,
+        "max_linear_m_s": 20.87135441459023,
+        "max_angular_rad_s": 16.097005633454852,
+        "warm_hits": 1712,
+        "memory_bytes": 59975008,
+        "lowest_surface_y_m": -19.79985887947767,
+        "state_hash": 1555334012664001549,
+        "sdf_queries": 1125226,
+        "invalid_gradients": 0,
+        "saturated_queries": 0,
+        "outside_band_queries": 0,
+        "omitted_normal_groups": 226,
+        "max_motion_ratio": 1.9971360860977039,
+        "oracle_max_overlap_m": 0.02376119460280489,
+        "oracle_voxel_pairs": 2739,
+        "oracle_ms": 2.967507,
+        "centers_outside_pad": 38,
+        "dynamic_impulse_pairs": 183,
+        "oracle_body_a": 15,
+        "oracle_body_b": 51,
+        "rejected_speculative_normals": 14860,
+        "geometry_refreshes": 2,
+        "total_contact_rows": 9698,
+        "position_sdf_queries": 329614,
+        "final_sdf_queries": 81687,
+        "final_retained_contacts": 1357,
+        "projection_probes": 493290,
+        "projection_failures": 0,
+        "optimized_patches": 60417,
+        "patch_search_limit_hits": 11724,
+        "boundary_normal_queries": 0,
+        "max_actual_motion_ratio": 1.9970560876085208,
+        "max_discovery_envelope_ratio": 0.9462092141492475,
+        "discovery_envelope_exceedances": 0,
+        "analytic_pairs": 138,
+        "analytic_queries": 30893,
+        "analytic_refresh_queries": 9505,
+        "analytic_contacts": 534,
+        "duplicate_contacts": 20730,
+        "projection_face_tests": 68159,
+        "candidate_refresh_passes": 5,
+        "candidate_refresh_evaluations": 49378,
+        "candidate_refresh_admitted": 46022,
+        "candidate_refresh_contacts": 6778,
+        "peak_candidate_witnesses": 9902,
+        "candidate_pool_peak_bytes": 983952
+      }
+    ],
+    "failed_tick_measurements": null,
+    "failed_tick_scope": "Fault reports the predictive motion guard for body185; no complete tick261 step metrics were returned."
+  },
+  "sleep_and_replay": {
+    "five_second_sleeping_count": null,
+    "five_second_sleeping_percent": null,
+    "five_second_scope": "Tick300 was not reached; -1 in the source JSON is a sentinel, not a count.",
+    "final_sleeping": 0,
+    "final_sleeping_percent": 0.0,
+    "maximum_observed_sleeping": 4,
+    "first_maximum_sleeping_tick": 256,
+    "ticks_with_any_sleeping": [
+      202,
+      227,
+      237,
+      252,
+      256
+    ],
+    "all_sleep_reached": false,
+    "source_sleep_persisted_flag": true,
+    "sleep_persisted_warning": "Vacuously true because all-sleep was never reached; not a stable-pile result.",
+    "reset_ms": 0.079239,
+    "reset_exact": true,
+    "replay_prefix_identical": true,
+    "replay_compared_ticks": 260,
+    "full_requested_replay_pass": false
+  },
+  "validation": {
+    "csv_json_reconciliations": [
+      {
+        "field": "total_sdf_queries",
+        "match": true
+      },
+      {
+        "field": "total_position_sdf_queries",
+        "match": true
+      },
+      {
+        "field": "total_final_sdf_queries",
+        "match": true
+      },
+      {
+        "field": "total_projection_probes",
+        "match": true
+      },
+      {
+        "field": "total_projection_face_tests",
+        "match": true
+      },
+      {
+        "field": "total_candidate_refresh_passes",
+        "match": true
+      },
+      {
+        "field": "total_candidate_refresh_evaluations",
+        "match": true
+      },
+      {
+        "field": "total_candidate_refresh_admitted",
+        "match": true
+      },
+      {
+        "field": "total_candidate_refresh_contacts",
+        "match": true
+      },
+      {
+        "field": "total_contact_rows_generated",
+        "match": true
+      },
+      {
+        "field": "total_final_retained_contacts",
+        "match": true
+      },
+      {
+        "field": "total_duplicate_contacts",
+        "match": true
+      },
+      {
+        "field": "total_analytic_queries",
+        "match": true
+      },
+      {
+        "field": "total_analytic_refresh_queries",
+        "match": true
+      },
+      {
+        "field": "total_analytic_pairs",
+        "match": true
+      },
+      {
+        "field": "total_analytic_contacts",
+        "match": true
+      },
+      {
+        "field": "total_optimized_patches",
+        "match": true
+      },
+      {
+        "field": "total_patch_search_limit_hits",
+        "match": true
+      },
+      {
+        "field": "total_omitted_normal_groups",
+        "match": true
+      },
+      {
+        "field": "total_rejected_speculative_normals",
+        "match": true
+      },
+      {
+        "field": "total_discovery_envelope_exceedances",
+        "match": true
+      },
+      {
+        "field": "total_projection_failures",
+        "match": true
+      },
+      {
+        "field": "total_physics_ms",
+        "match_within_ms": 1e-06,
+        "csv_minus_json_ms": 0.0
+      },
+      {
+        "field": "total_narrowphase_ms",
+        "match_within_ms": 1e-06,
+        "csv_minus_json_ms": 2.1827872842550278e-09
+      },
+      {
+        "field": "independent_oracle_total_ms",
+        "match_within_ms": 1e-06,
+        "csv_minus_json_ms": 0.0
+      }
+    ],
+    "input_rows_finite_and_contiguous": true
+  },
+  "limitations": [
+    "All per-tick timing and counters cover completed ticks1\u2013260 only, not the failed tick261 or a six-second completed benchmark.",
+    "Sleep at5s is unobserved. Prefix replay260/260 does not prove a completed360-tick replay.",
+    "Projection probe share is not projection time share; no projection-only timer exists in these files.",
+    "Memory capacity and process RSS have different accounting and time scopes.",
+    "Covered-floor peak is known only as a prefix aggregate; do not infer its tick from global minimum y.",
+    "The run has both correctness and performance failures; it is not a purely threading-speed gap.",
+    "Cycle2 used AMD EPYC 7763 64-Core Processor; direct timing ratios against this different CPU and different completed trajectory are invalid.",
+    "No threading speedup, later-frame performance, P99 confidence interval or steady-state memory claim is made from this one recorded prefix."
+  ]
+}

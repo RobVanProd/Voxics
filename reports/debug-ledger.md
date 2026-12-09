@@ -501,3 +501,35 @@ The frozen one-body, two-body and four-body regressions, all existing component
 tests and independent SAT thresholds stay unchanged. Run the full pile only if
 all prerequisites pass. If this final physical candidate fails, stop engine
 development and preserve the result under the user's three-attempt mandate.
+
+Attempt 3 measured at `9fd6f79`: all fourteen component executables pass.
+Body 26's isolated floor intrusion is reduced from 37.147117 mm to 12.500000 mm
+after one tick and stays within that bound for sixty ticks. The original
+tick-37 pair has maximum SAT overlap 0.584791 mm over sixty ticks. Pair 55/91,
+pair 72/108 and the floor/36/72/108 column now pass their unchanged small-scene
+criteria, with maximum SAT overlaps 2.100799, 15.094110 and 14.191399 mm. All
+recorded sixty-tick replays match exactly. This qualifies the prerequisites for
+one unchanged full-pile acceptance run, not Gate 1 itself.
+
+The final 216-body run FAILS: 260/360 completed ticks, then the predicted-travel
+guard during tick 261 reports body 185 at 2.003869 voxels/substep against the
+unchanged limit 2. Maximum independent SAT overlap is 40.640341 mm at tick 131,
+pair 24/60. Maximum covered-floor intrusion is 28.851895 mm. Five simulated
+seconds are not reached; zero of 216 bodies sleep at the final completed state
+at 4.333333 seconds. A body center first leaves the finite pad at tick 148.
+Nearest-rank P50/P99 physics times are 674.062237/929.219427 ms; the conventional
+midpoint median is 675.371733 ms. Narrowphase accounts for 99.199908% of the
+completed-prefix physics time. Reset takes 0.079239 ms and restores the exact
+initial state; all 260 completed replay hashes match. The incomplete prefix
+does not qualify the requested 360-tick replay or five-second sleeping result.
+
+Evidence is `cycle3-attempt3-{candidate-pool,incoming,suite,gate1}.*`, with an
+offline counter/timing reconciliation in `cycle3-final-metrics.{md,json}`.
+The measured source and benchmark binary hashes are frozen in the gate manifest.
+This is not a threading-only gap: geometry, containment, completion and sleeping
+remain unqualified. No general performance optimization was attempted.
+
+**STOP: all three authorized Cycle 3 physical fixes are exhausted.** No fourth
+repair, threshold change, Gate 2/3 implementation or GitHub push is authorized.
+Only read-only frozen failure reproduction, documentation and a local/private
+checkpoint continue before asking the user for the next direction.

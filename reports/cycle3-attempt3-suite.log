@@ -1,0 +1,54 @@
+PASS math: full tensor, transforms, angular integration, invalid-normal rejection
+brickmap_benchmark voxels=262144 edits=5000 edit_ms=0.704804 reset_ms=0.001713 dirty_bricks=64 copied_bytes=75264 memory_bytes=689232
+PASS brickmap: occupancy, summary, boundary surface, full inertia, O(k) edits, dirty reset, exact replay, validation
+floor_bake_ms=563.489 voxel_setup_ms=1.09739 sdf_bricks=1280 collision_bytes=3376304 surface_samples=10754
+PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy
+missing_feature retained_constraint_residual_m=0.00799109 fresh_manifold_constraint_residual_m=0.00874701 independent_voxel_overlap_m=0.0118537 full_geometry_passes=2 actual_motion_voxels=0.576648 discovery_envelope_exceedances=2
+stack_no_sleep tail_linear_m_s=1.23236e-06 tail_angular_rad_s=2.57811e-06 lower_drift_m=1.66281e-06
+PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake
+PASS overlap oracle: 15-axis SAT, analytic depth, containment, rotated edge separation, sparse holes, dynamic-only, culling vs brute force
+cycle2_snapshot pre_capture_hash=16904127328021561610 captured_hash=6688044536524588740 immediate_reset_exact=true
+cycle2_pair initial_sat_m=0.038723826412194379 tick1_sat_m=0.012500000000000011 tick60_sat_m=0.012499999999999983 max_sat_including_initial_m=0.038723826412194379 first_within_25mm_tick=1 max_sat_after_reaching_m=0.012500000000000011 initial_contact_count=6 final_contact_count=5 initial_optimized_patches=77 initial_patch_search_limit_hits=17 initial_boundary_normal_queries=0 final_patch_search_limit_hits=14 initial_projection_probes=254 final_projection_probes=104 initial_raw_candidate_count=8 final_raw_candidate_count=8 initial_sdf_query_count=1039 final_sdf_query_count=804 initial_constraint_penetration_m=0.028758448784892865 final_constraint_penetration_m=0.012499999999999963 initial_raw_field_min_phi_m=-0.019025532220619069 final_raw_field_min_phi_m=-0.0061716789712355537 initial_source_requeries=6 final_source_requeries=5 peak_rows=6 max_geometry_passes=2 physics_median_ms=0.50061599999999995
+cycle2_pair exact_reset=true replay_hashes=60/60
+PASS cycle2 local geometry: physical zero surface, planar support, frozen pair recovery, exact replay
+PASS manifold_priority one_penetration_three_speculative
+PASS manifold_priority exact_aliases_preserve_speculative_support
+PASS manifold_priority distinct_geometry_never_merges
+PASS manifold_priority equal_identity_signed_zero_determinism
+PASS manifold_priority far_separated_extremum
+PASS manifold_priority spare_slots
+PASS manifold_priority bucket_minima
+PASS manifold_priority zero_gap_classification
+PASS manifold_priority nine_penetrating_buckets
+PASS manifold_priority deterministic_ties
+PASS manifold_priority nearby_interface_before_far_shoulders
+manifold_priority_summary passed=11 failed=0
+plane_body26 physical_intrusion_m=0.037147117143759401 contacts=4 deepest_retained=1 analytic_queries=154 sdf_queries=0
+PASS plane: frozen deepest corner, physical support area, finite-domain fallback, current-pose refresh, edit invalidation, exact reset
+PASS cycle3_floor initial_intrusion_m=0.037147117143759401 tick1_intrusion_m=0.012499999994291744 maximum_after_tick1_m=0.012499999994291744 tick60_intrusion_m=0.012499873454270616 analytic_queries=28680 analytic_refresh_queries=10200 sdf_queries=0 exact_reset=true replay_hashes=60/60 edit_reset=true
+cycle3_incoming_pair tick=1 initial_sat_m=0 sat_m=0 fresh_depth_m=0 retained_depth_m=0 fresh_contacts=4 actual_motion_voxels=0.63310557145675017 envelope_excesses=2
+cycle3_incoming_pair tick=60 initial_sat_m=0 sat_m=0 fresh_depth_m=0 retained_depth_m=0 fresh_contacts=0 actual_motion_voxels=1.0826340848920806 envelope_excesses=0
+cycle3_incoming_pair max_sat_m=0.00058479142037480558 max_fresh_depth_m=0.00027562771225669858 max_retained_depth_m=0.00027562771225678938 max_actual_motion_voxels=1.0826340848920806 envelope_excesses=2 exact_reset=true replay_hashes=60/60
+PASS cycle3_cluster: captured incoming pair, independent SAT, fresh contacts, finite state, exact reset/replay
+sdf_boundary case=convex_corner_nearest_face status=0 distance_m=-0.012 expected_distance_m=-0.012 normal=-1,0,0 field_probes=12 projection_probes=11 face_tests=1
+sdf_boundary case=field_brick_seam status=0 distance_m=-0.019000000000000017 expected_distance_m=-0.019000000000000017 normal=0,1,0 field_probes=16 projection_probes=15 face_tests=5
+sdf_boundary case=reentrant_edge status=0 distance_m=-0.022360679774997904 expected_distance_m=-0.022360679774997904 normal=0.89442719099991586,0.44721359549995821,0 field_probes=26 projection_probes=25 face_tests=9
+sdf_boundary case=reentrant_corner status=0 distance_m=-0.037416573867739417 expected_distance_m=-0.037416573867739417 normal=0.5345224838248489,0.26726124191242462,0.80178372573727308 field_probes=49 projection_probes=48 face_tests=24
+sdf_boundary case=frozen_oblique_support status=0 distance_m=-0.00097656694244885323 expected_distance_m=-0.00097656694244885323 normal=0,1,0 field_probes=12 projection_probes=11 face_tests=1
+PASS sdf_boundary: exact independent distances, planar normals, reentrant cones, field seams, frozen oblique support
+cycle3_incoming first scene=pair55_91 tick=1 sat_m=0.0021007994122252405 sat_pair=0,1 floor_intrusion_m=0 floor_body=4294967295 fresh_depth_m=0.002100799412225185 fresh_pair=0,1 fresh_rows=4 retained_depth_m=0.0021007994122251997 step_complete=true contacts=7 full_discoveries=2 candidate_refresh_passes=5 candidate_refresh_evaluations=635 candidate_pool_peak_bytes=12240 actual_motion_voxels=0.44466292626248405 envelope_excesses=0 floor_corners_outside_pad=0
+cycle3_incoming worst scene=pair55_91 completed_ticks=60 geometry_measured_ticks=60 fresh_measured_ticks=60 max_sat_m=0.0021007994122252405 sat_tick=1 sat_pair=0,1 max_floor_intrusion_m=0 floor_tick=0 floor_body=4294967295 max_fresh_depth_m=0.002100799412225185 fresh_tick=1 fresh_pair=0,1 max_retained_depth_m=0.0021007994122251997 retained_tick=1 max_actual_motion_voxels=1.0975570711463201 motion_tick=60 envelope_excesses=0 floor_corners_outside_pad=0
+PASS cycle3_incoming scene=pair55_91 initial_sat_m=0 exact_reset=true replay_hashes=60/60
+cycle3_incoming first scene=pair72_108 tick=1 sat_m=0.013973903041477609 sat_pair=0,1 floor_intrusion_m=0 floor_body=4294967295 fresh_depth_m=0.012499956738940055 fresh_pair=0,1 fresh_rows=8 retained_depth_m=0.012499956738940055 step_complete=true contacts=8 full_discoveries=2 candidate_refresh_passes=5 candidate_refresh_evaluations=703 candidate_pool_peak_bytes=13584 actual_motion_voxels=0.85810904468167926 envelope_excesses=2 floor_corners_outside_pad=0
+cycle3_incoming worst scene=pair72_108 completed_ticks=60 geometry_measured_ticks=60 fresh_measured_ticks=60 max_sat_m=0.015094110483986747 sat_tick=5 sat_pair=0,1 max_floor_intrusion_m=0 floor_tick=0 floor_body=4294967295 max_fresh_depth_m=0.012499956738940055 fresh_tick=1 fresh_pair=0,1 max_retained_depth_m=0.012499956738940055 retained_tick=1 max_actual_motion_voxels=1.0513421584085598 motion_tick=60 envelope_excesses=2 floor_corners_outside_pad=0
+PASS cycle3_incoming scene=pair72_108 initial_sat_m=0 exact_reset=true replay_hashes=60/60
+cycle3_incoming first scene=floor36_72_108 tick=1 sat_m=0.01377128327987176 sat_pair=2,3 floor_intrusion_m=0.0028807208830751332 floor_body=1 fresh_depth_m=0.01253488024334426 fresh_pair=2,3 fresh_rows=15 retained_depth_m=0.012499921872609121 step_complete=true contacts=17 full_discoveries=2 candidate_refresh_passes=5 candidate_refresh_evaluations=1470 candidate_pool_peak_bytes=28368 actual_motion_voxels=0.75795381400611717 envelope_excesses=2 floor_corners_outside_pad=0
+cycle3_incoming worst scene=floor36_72_108 completed_ticks=60 geometry_measured_ticks=60 fresh_measured_ticks=60 max_sat_m=0.014191399368040813 sat_tick=3 sat_pair=2,3 max_floor_intrusion_m=0.01249998271667126 floor_tick=60 floor_body=1 max_fresh_depth_m=0.01253488024334426 fresh_tick=1 fresh_pair=2,3 max_retained_depth_m=0.012499999993612732 retained_tick=3 max_actual_motion_voxels=0.75795381400611717 motion_tick=1 envelope_excesses=2 floor_corners_outside_pad=0
+PASS cycle3_incoming scene=floor36_72_108 initial_sat_m=0.0053216614252325767 exact_reset=true replay_hashes=60/60
+PASS cycle3_incoming: both recorded cold pairs and four-body column, independent geometry, fixed motion/discovery budgets, exact reset and replay
+PASS candidate_pool sdf raw=123 reduced=4 sdf_queries=3010
+PASS candidate_pool analytic reverse=0 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool analytic reverse=1 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool empty_sdf empty_plane ineligible_fallback
+PASS candidate_pool: exact output/work equivalence, raw reduction, source identities, empty and fallback semantics
+physical_floor_penetration_m=0.00096590989122950798 solver_reported_penetration_m=0.00096590989122946613 raw=60 contacts=4 omitted_groups=0 v=-0.058564212476155578,0.022468011229411052,0.10767813112968906 w=0.36146526422318026,-0.031507773457055993,0.35099051341699433

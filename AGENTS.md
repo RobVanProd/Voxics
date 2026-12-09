@@ -51,3 +51,17 @@ Do not spend this cycle on general narrowphase micro-optimization or threading.
 If the third physical fix fails, stop, preserve the exact result and reproduction,
 and ask for direction. Gates 2 and 3 remain blocked until their preceding gates
 qualify.
+
+## Cycle 3 stop (current)
+
+Cycle 3 exhausted all three physical fixes. Final measured engine `9fd6f79`
+passes the component suite but fails the frozen 216-body gate: 260 completed
+ticks, then the predicted-travel guard for Body 185 during tick 261. Independent
+SAT reaches 40.640341 mm, covered-floor intrusion 28.851895 mm, and five-second
+sleeping is not reached. Read `docs/cycle3-status.md` and the attempt ledger.
+
+No fourth physical repair, threshold change, general performance work, or Gate
+2/3 implementation is authorized. Read-only failure reproduction, documentation
+and private checkpoint delivery are allowed. Keep the branch LOCAL/PRIVATE;
+do not push. Further engine development requires the user's next direction under
+the three-attempt debugging limit.
