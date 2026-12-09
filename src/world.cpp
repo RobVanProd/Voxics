@@ -301,11 +301,13 @@ StepMetrics World::step() {
     const auto addStats=[&](const NarrowphaseStats& stats) {
         metrics.raw_contacts+=stats.candidate_contacts;
         metrics.sdf_queries+=stats.sdf_queries;
+        metrics.duplicate_contacts+=stats.duplicate_contacts;
         metrics.analytic_pairs+=stats.analytic_pairs;
         metrics.analytic_queries+=stats.analytic_queries;
         metrics.analytic_refresh_queries+=stats.analytic_refresh_queries;
         metrics.analytic_contacts+=stats.analytic_contacts;
         metrics.projection_probes+=stats.projection_probes;
+        metrics.projection_face_tests+=stats.projection_face_tests;
         metrics.projection_failures+=stats.projection_failures;
         metrics.optimized_patches+=stats.optimized_patches;
         metrics.patch_search_limit_hits+=stats.patch_search_limit_hits;
@@ -468,6 +470,7 @@ StepMetrics World::step() {
         if(final_reporting)metrics.final_sdf_queries+=q.field_probes;
         else metrics.position_sdf_queries+=q.field_probes;
         metrics.projection_probes+=q.projection_probes;
+        metrics.projection_face_tests+=q.projection_face_tests;
         if(q.boundary_normal)++metrics.boundary_normal_queries;
         if(q.status==SdfStatus::ProjectionUnresolved)++metrics.projection_failures;
         metrics.narrowphase_ms+=elapsed(query_start);

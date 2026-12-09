@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 #include <vector>
 
 namespace voxics {
@@ -54,12 +56,69 @@ unsigned priorityClass(double separation,double priority_margin) {
     return separation<=priority_margin?1U:2U;
 }
 
+bool sameGeometry(const Contact& a,const Contact& b) {
+    return a.kind==b.kind && a.local_a==b.local_a && a.local_b==b.local_b
+        && a.normal==b.normal && a.separation==b.separation;
+}
+
+std::array<double,10> geometryScalars(const Contact& contact) {
+    return {contact.local_a.x,contact.local_a.y,contact.local_a.z,
+            contact.local_b.x,contact.local_b.y,contact.local_b.z,
+            contact.normal.x,contact.normal.y,contact.normal.z,contact.separation};
+}
+
+bool canonicalAliasBefore(const Contact& a,const Contact& b) {
+    if(a.feature_id!=b.feature_id)return a.feature_id<b.feature_id;
+    // Equal feature IDs and numeric geometry can still differ in zero sign.
+    // Break that representation tie deterministically without changing a value.
+    const auto av=geometryScalars(a),bv=geometryScalars(b);
+    for(std::size_t i=0;i<av.size();++i) {
+        const auto aw=std::bit_cast<std::uint64_t>(av[i]),bw=std::bit_cast<std::uint64_t>(bv[i]);
+        if(aw!=bw)return aw<bw;
+    }
+    return false;
+}
+
+std::uint64_t geometryHash(const Contact& contact) {
+    std::uint64_t hash=1469598103934665603ULL;
+    const auto word=[&](std::uint64_t value){hash^=value;hash*=1099511628211ULL;};
+    word(static_cast<std::uint64_t>(contact.kind));
+    for(const double value:geometryScalars(contact)) {
+        // Numeric exact equality identifies both signs of zero. Hash collisions
+        // still require sameGeometry; no distance or angular tolerance is used.
+        word(std::bit_cast<std::uint64_t>(value==0?0.0:value));
+    }
+    return hash;
+}
+
 } // namespace
 
-ContactManifold reduceContacts(const std::vector<Contact>& candidates,const Transform& ta,
+ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const Transform& ta,
                                NarrowphaseStats& stats,double priority_margin) {
     if(std::isnan(priority_margin)||priority_margin<0)
         throw std::invalid_argument("invalid contact priority margin");
+    // A corner and several patch searches can return exactly the same row.
+    // Count that geometry once, with the lowest feature ID as its stable alias.
+    // Table iteration never determines output order; distinct inputs retain
+    // their first-occurrence order before the existing depth/feature ordering.
+    std::vector<Contact> candidates;
+    candidates.reserve(raw_candidates.size());
+    std::unordered_multimap<std::uint64_t,std::size_t> geometry_indices;
+    geometry_indices.reserve(raw_candidates.size());
+    for(const Contact& contact:raw_candidates) {
+        const auto hash=geometryHash(contact);
+        const auto [first,last]=geometry_indices.equal_range(hash);
+        auto match=last;
+        for(auto it=first;it!=last;++it)
+            if(sameGeometry(candidates[it->second],contact)){match=it;break;}
+        if(match==last) {
+            geometry_indices.emplace(hash,candidates.size());
+            candidates.push_back(contact);
+        } else if(canonicalAliasBefore(contact,candidates[match->second])) {
+            candidates[match->second]=contact;
+        }
+    }
+    stats.duplicate_contacts+=raw_candidates.size()-candidates.size();
     struct Group {
         std::array<std::vector<std::size_t>,3> classes;
         std::array<std::size_t,4> selected{};
@@ -100,9 +159,9 @@ ContactManifold reduceContacts(const std::vector<Contact>& candidates,const Tran
 
     ContactManifold out;
     std::array<bool,14> represented{};
-    // A lower class cannot spend capacity while ANY raw higher-class candidate
-    // remains unselected. This includes candidates omitted by the four-support
-    // sublimit or a zero area gain; they are not silently relabeled ineligible.
+    // A lower class cannot spend capacity while ANY unique higher-class geometry
+    // remains unselected. Exact aliases were counted once above; distinct rows
+    // omitted by the four-support sublimit or zero area gain still block it.
     for(unsigned category=0;category<3&&out.count<8;++category) {
         std::array<std::size_t,14> first_new{};
         std::vector<Group*> active;

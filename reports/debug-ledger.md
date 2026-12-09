@@ -396,3 +396,57 @@ Next work is read-only diagnosis of the new pair overflow and preceding
 independent overlap. Two agents share a frozen replay and must match all 28
 hashes and the exact exception before interpreting their instrumentation. No
 second physical hypothesis has been selected or implemented yet.
+
+### Cycle 3, attempt 2 of 3 — unique constraints and consistent SDF boundary normals
+
+The shared diagnostic replay now matches all 28 state hashes, all archived SAT
+values, and the exact overflow including nine deepest feature IDs. Both overlap
+failures develop during integration, with no preceding position correction on
+either pair. Pair 55/91's four negative rows have exactly identical geometry
+under different IDs; the reducer retains one and then blocks all 123 separated
+supports because three duplicate IDs remain unselected. Pair 72/108 has twelve
+distinct negative geometries, so deduplication alone is not a sufficient repair.
+All nine later overflow features were already admitted with 1.651355–8.902194 mm
+positive gaps and were discarded. The recorded cold two-body inputs and a
+four-body column reproduce the failure with public APIs and exact replay.
+
+The geometry audit finds all 132 negative overflow samples inside real occupied
+voxels and all ray anchors on actual exposed rectangles. The interior field ray
+directions are nevertheless inconsistent with their boundary normals: the
+required bucket minima differ from their exit-face directions by 6.87–44.37
+degrees. This is not a false sign and does not justify deleting negative rows.
+The pre-integration bucket-12 witness already has 44.53-degree target-face
+disagreement. See `cycle3-attempt1-overflow-report.md` and
+`cycle3-attempt1-overflow-world.md` for the full independent diagnosis.
+
+Attempt 2 first canonicalizes exact contact geometry before priority counting:
+same kind, A/B anchors, normal and separation, lowest feature ID wins. No epsilon
+merges; distinct normals or lever arms remain distinct constraints. The original
+raw candidate counter stays raw; a separate duplicate counter reports aliases.
+
+Second, replace the inconsistent interior ray direction by a local closest
+boundary query on the same quantized SDF zero set. Use the existing verified
+first-exit ray as a finite distance upper bound. Enumerate half-grid face tiles
+within that bound, admit only four-zero-node tiles with opposite signed field
+probes across their interiors, and compute the closest point on each finite
+tile. The normal points from the interior query to the closest zero-surface
+point. Sharp-edge normals then follow the point-to-edge direction rather than
+an arbitrary single tangent plane. Recheck the actual emitted anchor and the
+first outward exit along the selected normal. Missing field data, no certified
+tile, inconsistent exit, or a violated reliable band remains an explicit
+ProjectionUnresolved error. Every scalar probe is counted inside narrowphase.
+
+This query uses quantized-field nodes and signs, not occupancy-derived response
+normals or dynamic bounding-box response. The h/2 grid alignment means each
+half-grid cell lies inside one physical voxel; its nonzero samples share a sign
+and its physical boundary consists of zero face tiles. Validation will check
+that assumption against independent exact occupied-face geometry, including a
+reentrant corner, before dynamic tests. A tangent-plane iteration was considered
+but rejected before implementation because a single derivative at a reentrant
+corner need not represent its valid normal cone.
+
+Fourteen buckets, eight-row cap, per-bucket deepest preservation, strict priority
+over unique geometry, four support rows per bucket, solver sweeps, two full
+discoveries, materials, slop and all gate thresholds remain unchanged. Exterior
+field linearization is unchanged. Freeze and test the assembled candidate before
+making any physical follow-up. No attempt-2 physics has run at this entry.

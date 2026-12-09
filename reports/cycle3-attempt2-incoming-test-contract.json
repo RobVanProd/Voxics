@@ -1,0 +1,14 @@
+{
+  "validation": "compile_object_only",
+  "physical_runs": 0,
+  "executable_runs": 0,
+  "command": "g++ -O3 -DNDEBUG -std=c++20 -ffp-contract=off -Wall -Wextra -Wpedantic -Iinclude -Itests -c tests/test_cycle3_incoming.cpp -o /tmp/voxics-test-cycle3-incoming.o",
+  "compiler_exit_code": 0,
+  "warnings": 0,
+  "source_sha256": {
+    "tests/test_cycle3_incoming.cpp": "422d12939f5b833254f78f7cc7faf15f46525c2ef121d5142ca25661d4f159e1",
+    "tests/fixtures/cycle3_attempt1_incoming.hpp": "d3dfb0d276a7c325ff328ef86ee4dea5d3a0a86effec99403eca32116fb6f899"
+  },
+  "object_sha256": "67db3094cb4b8994e60b1de7d817b57e443b450ccc0ed0d6d7eef21ea86860eb",
+  "acceptance": "Three independent scenes; 60 ticks, unchanged25mm SAT/fresh/floor, unchanged2full discoveries/2voxel actual budget, finite state, fixedgeometry revisions, exactreset60hash replay. Execution owned by root."
+}

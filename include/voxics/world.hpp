@@ -70,11 +70,13 @@ struct StepMetrics {
     std::uint64_t final_sdf_queries{}; // Raw probes while refreshing final retained witnesses.
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
+    std::uint64_t duplicate_contacts{};
     std::uint64_t analytic_pairs{};
     std::uint64_t analytic_queries{}; // Direct plane distances, including refresh.
     std::uint64_t analytic_refresh_queries{}; // Subset of analytic_queries.
     std::uint64_t analytic_contacts{}; // Reduced analytical rows at discovery.
     std::uint64_t projection_probes{}; // Subset of all raw field probes.
+    std::uint64_t projection_face_tests{};
     std::uint64_t projection_failures{};
     std::uint64_t optimized_patches{};
     std::uint64_t patch_search_limit_hits{};

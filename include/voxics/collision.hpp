@@ -19,8 +19,8 @@ enum class SdfStatus : std::uint8_t {
 };
 
 struct SdfQuery {
-    // Inside: negative length to the first field-surface EXIT along normal_local.
-    // Outside: linearized phi/|grad(phi)|. Neither is a Euclidean/MTD bound.
+    // Inside: closest certified zero-face tile within a verified exit radius.
+    // Outside: linearized phi/|grad(phi)|. This is not a body-pair MTD bound.
     double distance{};
     Vec3 normal_local{};
     SdfStatus status{SdfStatus::OutsideBand};
@@ -29,6 +29,7 @@ struct SdfQuery {
     bool boundary_normal{};
     std::uint32_t field_probes{1};
     std::uint32_t projection_probes{};
+    std::uint32_t projection_face_tests{};
 };
 
 struct SurfaceSample {
@@ -88,6 +89,7 @@ private:
                                    double,NarrowphaseStats&,double);
     SdfQuery evaluateField(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
+    SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
     double h_{};
     double field_spacing_{};
@@ -135,6 +137,7 @@ struct ContactManifold {
 struct NarrowphaseStats {
     std::uint64_t sdf_queries{};
     std::uint64_t candidate_contacts{};
+    std::uint64_t duplicate_contacts{}; // Exact geometric aliases, before priority accounting.
     std::uint64_t reduced_contacts{};
     std::uint64_t invalid_gradients{};
     std::uint64_t saturated_queries{};
@@ -145,6 +148,7 @@ struct NarrowphaseStats {
     std::uint64_t patch_search_limit_hits{};
     std::uint64_t boundary_normal_queries{};
     std::uint64_t projection_probes{};
+    std::uint64_t projection_face_tests{};
     std::uint64_t projection_failures{};
     std::uint64_t analytic_pairs{}; // Eligible discovery calls, including empty manifolds.
     std::uint64_t analytic_queries{}; // All plane-distance evaluations, including refresh.

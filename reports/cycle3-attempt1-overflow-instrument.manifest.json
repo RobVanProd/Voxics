@@ -1,0 +1,31 @@
+{
+  "diagnostic_only": true,
+  "engine_source_commit": "6d853fe6ba78482283ff48c4901c1ab885fd6423",
+  "copy_root": "/tmp/voxics-cycle3-attempt1-overflow-14669aa",
+  "world_runs": 0,
+  "physical_method_changed": false,
+  "files": {
+    "src/collision.cpp": {
+      "frozen_sha256": "819c1490047763982108a9f42ff8ea107c8b44ec7b0df55c9e20f0ac424b810f",
+      "instrumented_sha256": "fa0e5a1edf57fff78a992646f9521269fa56ec394611af750ad447b450c2a0ae"
+    },
+    "src/manifold.cpp": {
+      "frozen_sha256": "8fe841819d02508dfcdc372b12cdbb52ffd7eb2101c0514ff7f452431a833b6b",
+      "instrumented_sha256": "08afe390e2248f604e9b375e583d1212bdb1417935c82f2e2d95ada28b040bfe"
+    }
+  },
+  "script_sha256": "5d6aa706c99894eafe9b273193023a94671b2316946fe9cbc8b2625fc407a5e3",
+  "hook_header_sha256": "472c3d99869884cf87f7e5ff48ace88e27732b9069aa2b3b964164d003bda29f",
+  "production_source_before": {
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "819c1490047763982108a9f42ff8ea107c8b44ec7b0df55c9e20f0ac424b810f",
+    "src/manifold.cpp": "8fe841819d02508dfcdc372b12cdbb52ffd7eb2101c0514ff7f452431a833b6b",
+    "src/plane.cpp": "078c1bd7f0bb9aaabe36005c8e13673ad1e2257bd473da9ea4920f513cfbb580",
+    "src/world.cpp": "ee33f42fb729f1328e7397ee7f726d7aa6922957652fa4ed9c3210b4e2d10cf2",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "f594749fd39a83d63c2bf6e06b6ea02580b3920840a65fbc642bb293ffd5d211",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "f37c5c92875f8d4141eff58677e75dd314841d44d121a402dac4e76a97bfcb45"
+  },
+  "production_source_unchanged": true
+}

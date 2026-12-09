@@ -1,0 +1,8 @@
+{
+  "diagnostic_only": true,
+  "frozen_engine_commit": "14669aaf16d5705cd33e98774eee512559225ab7",
+  "files": {
+    "src/world.cpp": "81d0c23bc6ed70b4259fd8e5aa1b994a904490bcc9c21ee8942eb319fcbc7c4e",
+    "include/voxics/world.hpp": "794ceb0c705dcc3601e391aa6decb72388377e35fbb050c45c4e761582563d89"
+  }
+}

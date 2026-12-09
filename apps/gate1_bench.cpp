@@ -131,7 +131,7 @@ int main(int argc,char** argv) {
         const std::filesystem::path prefix(opt.output);
         if(!prefix.parent_path().empty())std::filesystem::create_directories(prefix.parent_path());
         std::ofstream csv(opt.output+".csv");
-        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts\n";
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -174,6 +174,7 @@ int main(int argc,char** argv) {
         std::uint64_t total_omitted_normal_groups=0,total_sdf_queries=0;
         std::uint64_t total_analytic_pairs=0,total_analytic_queries=0,total_analytic_refresh_queries=0,total_analytic_contacts=0;
         double total_tick_ms=0,total_narrowphase_ms=0;
+        std::uint64_t total_duplicate_contacts=0,total_projection_face_tests=0;
         std::uint64_t total_rejected_speculative_normals=0;
         std::uint64_t max_geometry_refreshes=0,total_contact_rows=0,total_position_sdf_queries=0;
         std::uint64_t total_projection_probes=0,total_projection_failures=0;
@@ -217,6 +218,8 @@ int main(int argc,char** argv) {
                 total_analytic_queries+=metrics.analytic_queries;
                 total_analytic_refresh_queries+=metrics.analytic_refresh_queries;
                 total_analytic_contacts+=metrics.analytic_contacts;
+                total_duplicate_contacts+=metrics.duplicate_contacts;
+                total_projection_face_tests+=metrics.projection_face_tests;
                 total_tick_ms+=metrics.tick_ms;total_narrowphase_ms+=metrics.narrowphase_ms;
                 total_rejected_speculative_normals+=metrics.rejected_speculative_normals;
                 max_geometry_refreshes=std::max(max_geometry_refreshes,metrics.geometry_refreshes);
@@ -248,7 +251,8 @@ int main(int argc,char** argv) {
                     <<metrics.boundary_normal_queries<<','<<metrics.max_actual_motion_ratio<<','
                     <<metrics.max_discovery_envelope_ratio<<','<<metrics.discovery_envelope_exceedances<<','
                     <<metrics.analytic_pairs<<','<<metrics.analytic_queries<<','
-                    <<metrics.analytic_refresh_queries<<','<<metrics.analytic_contacts<<'\n';
+                    <<metrics.analytic_refresh_queries<<','<<metrics.analytic_contacts<<','
+                    <<metrics.duplicate_contacts<<','<<metrics.projection_face_tests<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -302,6 +306,8 @@ int main(int argc,char** argv) {
             <<",\n  \"total_analytic_queries\": "<<total_analytic_queries
             <<",\n  \"total_analytic_refresh_queries\": "<<total_analytic_refresh_queries
             <<",\n  \"total_analytic_contacts\": "<<total_analytic_contacts
+            <<",\n  \"total_duplicate_contacts\": "<<total_duplicate_contacts
+            <<",\n  \"total_projection_face_tests\": "<<total_projection_face_tests
             <<",\n  \"total_physics_ms\": "<<total_tick_ms
             <<",\n  \"total_narrowphase_ms\": "<<total_narrowphase_ms
             <<",\n  \"total_omitted_normal_groups\": "<<total_omitted_normal_groups
@@ -314,7 +320,7 @@ int main(int argc,char** argv) {
             <<",\n  \"total_optimized_patches\": "<<total_optimized_patches
             <<",\n  \"total_patch_search_limit_hits\": "<<total_patch_search_limit_hits
             <<",\n  \"total_boundary_normal_queries\": "<<total_boundary_normal_queries
-            <<",\n  \"contact_distance_contract\": \"certified finite static top plane; otherwise interior field-normal exit ray and exterior field linearization\""
+            <<",\n  \"contact_distance_contract\": \"certified finite static top plane; otherwise interior closest certified SDF zero tile and exterior field linearization\""
             <<",\n  \"contact_residual_scope\": \"fresh retained witnesses, not a full rediscovery\""
             <<",\n  \"counter_scope\": \"completed ticks only; fault describes any aborted tick\""
             <<",\n  \"total_final_sdf_queries\": "<<total_final_sdf_queries

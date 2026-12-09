@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -66,6 +67,80 @@ void onePenetrationThreeSpeculative() {
     const auto m=reduce(rows);
     require(m.count==4,"one penetration plus three support extrema must retain all four");
     for(std::uint64_t id=1;id<=4;++id)require(contains(m,id),"support extremum lost despite available slots");
+}
+
+void requireSameManifold(const ContactManifold& actual,const ContactManifold& expected,
+                         const std::string& context) {
+    require(actual.count==expected.count,context+": contact count changed");
+    for(unsigned i=0;i<actual.count;++i) {
+        const Contact& a=actual.contacts[i];const Contact& e=expected.contacts[i];
+        require(a.feature_id==e.feature_id && a.kind==e.kind && a.local_a==e.local_a
+                && a.local_b==e.local_b && a.normal==e.normal && a.separation==e.separation,
+                context+": selected geometry, order or canonical feature changed");
+    }
+}
+
+void exactAliasesDoNotStarveSpeculativeSupports() {
+    const Vec3 n{0,1,0};
+    // The frozen pair 55/91 generated one corner plus three patch witnesses
+    // with identical contact geometry. Keep that identity pattern and give
+    // the one independent penetration a simple square of near support points.
+    constexpr std::uint64_t corner=9223372036854775814ULL;
+    const std::vector<Contact> unique{
+        row(corner,{-1,0,-1},n,-.000017787679661119098),
+        row(21,{1,0,-1},n,.002),row(22,{1,0,1},n,.003),row(23,{-1,0,1},n,.004)};
+    NarrowphaseStats unique_stats;
+    const auto expected=reduce(unique,&unique_stats,.025);
+    require(expected.count==4,"single independent penetration needs three available support extrema");
+    require(unique_stats.duplicate_contacts==0,"unique support geometry counted as duplicate");
+    std::vector<Contact> aliases;
+    constexpr std::array<std::uint64_t,4> alias_ids{
+        14514862242504220701ULL,14130759154780364757ULL,15589727894503478031ULL,corner};
+    for(const auto id:alias_ids) {
+        Contact c=unique[0];c.feature_id=id;aliases.push_back(c);
+    }
+    aliases.insert(aliases.end(),unique.begin()+1,unique.end());
+    for(std::size_t permutation=0;permutation<aliases.size();++permutation) {
+        NarrowphaseStats stats;
+        const auto actual=reduce(aliases,&stats,.025);
+        requireSameManifold(actual,expected,"exact duplicate aliases");
+        require(stats.duplicate_contacts==3,"four exact aliases must count as one geometry");
+        require(contains(actual,corner),"lowest-ID exact alias must own the warm identity");
+        std::reverse(aliases.begin(),aliases.end());
+        requireSameManifold(reduce(aliases,nullptr,.025),expected,"reversed duplicate aliases");
+        std::reverse(aliases.begin(),aliases.end());
+        std::rotate(aliases.begin(),aliases.begin()+1,aliases.end());
+    }
+}
+
+void distinctGeometryNeverMerges() {
+    const Contact original=row(1,{1,0,1},{0,1,0},-.01);
+    const std::vector<std::pair<const char*,std::function<void(Contact&)>>> differences{
+        {"A lever arm",[](Contact& c){c.local_a.x=std::nextafter(c.local_a.x,2.0);}},
+        {"B lever arm",[](Contact& c){c.local_b.z=std::nextafter(c.local_b.z,2.0);}},
+        {"normal",[](Contact& c){c.normal.y=std::nextafter(c.normal.y,2.0);}},
+        {"separation",[](Contact& c){c.separation=std::nextafter(c.separation,0.0);}},
+        {"contact kind",[](Contact& c){c.kind=ContactKind::AnalyticTop;}},
+    };
+    for(const auto& [name,change]:differences) {
+        Contact distinct=original;distinct.feature_id=2;change(distinct);
+        NarrowphaseStats stats;
+        (void)reduce({original,distinct},&stats,.025);
+        require(stats.duplicate_contacts==0,std::string(name)+" difference was merged");
+    }
+}
+
+void equalIdentityZeroSignsAreDeterministic() {
+    const Contact original=row(1,{1,0,1},{0,1,0},-.01);
+    Contact signed_zero=original;signed_zero.normal.x=-0.0;
+    NarrowphaseStats stats;
+    const auto forward=reduce({signed_zero,original},&stats);
+    const auto reverse=reduce({original,signed_zero});
+    require(stats.duplicate_contacts==1,"signed zeros must obey numeric exact equality");
+    requireSameManifold(forward,reverse,"equal identity signed-zero aliases");
+    require(std::bit_cast<std::uint64_t>(forward.contacts[0].normal.x)==0
+            &&std::bit_cast<std::uint64_t>(reverse.contacts[0].normal.x)==0,
+            "equal identity signed-zero alias selection changed its bits with input order");
 }
 
 void farSeparatedExtremumCannotEvict() {
@@ -171,6 +246,9 @@ void nearbyInterfaceBeatsFarShoulderArea() {
 int main() {
     const std::vector<std::pair<const char*,std::function<void()>>> checks{
         {"one_penetration_three_speculative",onePenetrationThreeSpeculative},
+        {"exact_aliases_preserve_speculative_support",exactAliasesDoNotStarveSpeculativeSupports},
+        {"distinct_geometry_never_merges",distinctGeometryNeverMerges},
+        {"equal_identity_signed_zero_determinism",equalIdentityZeroSignsAreDeterministic},
         {"far_separated_extremum",farSeparatedExtremumCannotEvict},
         {"spare_slots",spareSlotsDoNotAdmitSeparatedOverUnselectedPenetrations},
         {"bucket_minima",allPenetratingBucketMinimaSurvive},

@@ -1,0 +1,44 @@
+{
+  "diagnostic_only": true,
+  "physical_method_changed": false,
+  "additional_world_runs_for_geometry_audit": 0,
+  "engine_source_commit": "6d853fe6ba78482283ff48c4901c1ab885fd6423",
+  "shared_replay_verification": {
+    "diagnostic_only": true,
+    "hashes_matched": 28,
+    "sat_values_exact": true,
+    "fault_exact": true,
+    "fault": "NARROWPHASE_CONTACT_FAILURE: pair=72,108 MANIFOLD_PENETRATING_BUCKET_OVERFLOW: required=9 capacity=8 deepest_features=0:9223372036854776776,1:474,3:9223372036854776778,4:9223372036854776172,5:9223372036854776784,8:9223372036854776534,9:9223372036854776782,12:1204,13:716",
+    "full_replay_runs": 1
+  },
+  "analytical_geometry_checks": {
+    "cube_has_six_exposed_faces": true,
+    "cube_interior_nearest_face_distance": true,
+    "cube_exterior_corner_distance": true,
+    "cube_face_incident_mask": true,
+    "cube_inside_classification": true,
+    "cube_outside_classification": true,
+    "normal_only_face_stationarity": true,
+    "tangential_face_descent": true,
+    "matching_outward_cone": true,
+    "opposing_outward_cone_rejected": true
+  },
+  "production_source_matches_tested_candidate": {
+    "include/voxics/brickmap.hpp": true,
+    "include/voxics/collision.hpp": true,
+    "include/voxics/math.hpp": true,
+    "include/voxics/world.hpp": true,
+    "src/brickmap.cpp": true,
+    "src/collision.cpp": true,
+    "src/manifold.cpp": true,
+    "src/plane.cpp": true,
+    "src/world.cpp": true
+  },
+  "artifacts_sha256": {
+    "reports/cycle3-attempt1-overflow-analyze.py": "977b4d86564a76bb8ba2f869eefe6d87503e7cf58ecd50801afc08dc3dfba43f",
+    "reports/cycle3-attempt1-overflow-analysis.json": "5aa09778d87b856be7998ecd304cb2b7a6057a1274667ae7dd5ee075b848ffef",
+    "reports/cycle3-attempt1-overflow-raw.jsonl": "90bc7fe733ab458d4ede151c3eb7ad15b6cb186ab34d50a8c5cae1d9d3e4f051",
+    "reports/cycle3-attempt1-overflow-world-maps.json": "dcfd2be18457db5e25734e532c7a3b7bc08897b70d51a41694736e8bef6fe96c",
+    "reports/cycle3-attempt1-overflow-report.md": "b9c7b67cb4140ce5e89ce9c53baa28b45ee7206f2f240b2ba3b89f9003ca481a"
+  }
+}

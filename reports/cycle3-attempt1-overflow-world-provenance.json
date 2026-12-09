@@ -1,0 +1,194 @@
+{
+  "diagnostic_only": true,
+  "engine_commit": "14669aaf16d5705cd33e98774eee512559225ab7",
+  "gate_source_commit": "6d853fe6ba78482283ff48c4901c1ab885fd6423",
+  "all_engine_headers_sources_and_oracle_identical_between_physics_and_gate_commits": true,
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "production_physics_changed": false,
+  "no_threshold_bucket_or_priority_changes": true,
+  "original_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "f594749fd39a83d63c2bf6e06b6ea02580b3920840a65fbc642bb293ffd5d211",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "f37c5c92875f8d4141eff58677e75dd314841d44d121a402dac4e76a97bfcb45",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "819c1490047763982108a9f42ff8ea107c8b44ec7b0df55c9e20f0ac424b810f",
+    "src/manifold.cpp": "8fe841819d02508dfcdc372b12cdbb52ffd7eb2101c0514ff7f452431a833b6b",
+    "src/plane.cpp": "078c1bd7f0bb9aaabe36005c8e13673ad1e2257bd473da9ea4920f513cfbb580",
+    "src/world.cpp": "ee33f42fb729f1328e7397ee7f726d7aa6922957652fa4ed9c3210b4e2d10cf2",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "instrumented_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "f594749fd39a83d63c2bf6e06b6ea02580b3920840a65fbc642bb293ffd5d211",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "794ceb0c705dcc3601e391aa6decb72388377e35fbb050c45c4e761582563d89",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "fa0e5a1edf57fff78a992646f9521269fa56ec394611af750ad447b450c2a0ae",
+    "src/manifold.cpp": "08afe390e2248f604e9b375e583d1212bdb1417935c82f2e2d95ada28b040bfe",
+    "src/plane.cpp": "078c1bd7f0bb9aaabe36005c8e13673ad1e2257bd473da9ea4920f513cfbb580",
+    "src/world.cpp": "81d0c23bc6ed70b4259fd8e5aa1b994a904490bcc9c21ee8942eb319fcbc7c4e",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "build_argv": {
+    "instrumented": [
+      "g++",
+      "-O3",
+      "-DNDEBUG",
+      "-std=c++20",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-I/tmp/voxics-cycle3-attempt1-overflow-14669aa/include",
+      "-I/tmp/voxics-cycle3-attempt1-overflow-14669aa/tests",
+      "-Ireports",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/src/brickmap.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/src/collision.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/src/manifold.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/src/plane.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/src/world.cpp",
+      "reports/cycle3-attempt1-overflow-world-driver.cpp",
+      "-o",
+      "/tmp/voxics-cycle3-attempt1-overflow-14669aa/trace"
+    ],
+    "public": [
+      "g++",
+      "-O3",
+      "-DNDEBUG",
+      "-std=c++20",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-I/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/include",
+      "-I/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/tests",
+      "-Itests",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/src/brickmap.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/src/collision.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/src/manifold.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/src/plane.cpp",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/src/world.cpp",
+      "reports/cycle3-attempt1-overflow-world-public-repro.cpp",
+      "-o",
+      "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/repro"
+    ]
+  },
+  "binary_sha256": {
+    "/tmp/voxics-cycle3-attempt1-overflow-14669aa/trace": "3dabe21b26d5e7d9c1e6df936e2471e55f3236982b772407515cff40de965efc",
+    "/tmp/voxics-cycle3-attempt1-overflow-public-14669aa/repro": "93d4d6590ebb763dba6747143cfa347a1ff7d1deb8ec7b6d84edd32a530de2e0"
+  },
+  "verification": {
+    "diagnostic_only": true,
+    "hashes_matched": 28,
+    "sat_values_exact": true,
+    "fault_exact": true,
+    "fault": "NARROWPHASE_CONTACT_FAILURE: pair=72,108 MANIFOLD_PENETRATING_BUCKET_OVERFLOW: required=9 capacity=8 deepest_features=0:9223372036854776776,1:474,3:9223372036854776778,4:9223372036854776172,5:9223372036854776784,8:9223372036854776534,9:9223372036854776782,12:1204,13:716",
+    "full_replay_runs": 1
+  },
+  "runs": {
+    "shared_full_instrumented_replays": 1,
+    "full_completed_ticks": 28,
+    "full_attempted_ticks": 29,
+    "captured_subset_cases": 36,
+    "subset_attempted_steps": 72,
+    "subset_completed_steps": 63,
+    "public_failure_executable_runs": 1,
+    "public_world_step_calls_including_replays": 8,
+    "public_completed_steps": 6,
+    "public_expected_aborts": 2
+  },
+  "timing_evidence": false,
+  "limitations": [
+    "Warm subset cache is retained in process by verified replay, not serialized in cluster JSON.",
+    "Two-body tick28 extraction is an already-overlapping static overflow repro.",
+    "Public cold-column optimized feature ID differs from frozen warm trajectory due reconstruction/roundoff; required9 failure and replay verified.",
+    "The maps helper additionally provides the captured body19/55 column reconstruction; its dynamic cold control is measured in subset JSON, while the public executable directly exercises both two-body pairs and column72."
+  ],
+  "artifacts": {
+    "reports/cycle3-attempt1-gate1.csv": {
+      "sha256": "b97c1d0ba6834848ad3466348136f31a056e9de645c7eb72f07a80a4c465b3d9",
+      "bytes": 10572
+    },
+    "reports/cycle3-attempt1-gate1.json": {
+      "sha256": "4d10a7d34fba8d7f007f7a0d9e907b0b1bf51de004cda170a712e4ed4bbf5e93",
+      "bytes": 3113
+    },
+    "reports/cycle3-attempt1-overflow-hooks.hpp": {
+      "sha256": "472c3d99869884cf87f7e5ff48ace88e27732b9069aa2b3b964164d003bda29f",
+      "bytes": 7126
+    },
+    "reports/cycle3-attempt1-overflow-instrument.manifest.json": {
+      "sha256": "5a2154d9246ba86cdd778498af90eaac5ce78abefd0faac023c544d1517e4206",
+      "bytes": 1791
+    },
+    "reports/cycle3-attempt1-overflow-instrument.py": {
+      "sha256": "5d6aa706c99894eafe9b273193023a94671b2316946fe9cbc8b2625fc407a5e3",
+      "bytes": 4230
+    },
+    "reports/cycle3-attempt1-overflow-raw.jsonl": {
+      "sha256": "90bc7fe733ab458d4ede151c3eb7ad15b6cb186ab34d50a8c5cae1d9d3e4f051",
+      "bytes": 4265604
+    },
+    "reports/cycle3-attempt1-overflow-world-analysis.json": {
+      "sha256": "80fb74a5356d168bb89acbbf3af7f44c75b0ef4a08b12c6d19577c1998d936b8",
+      "bytes": 170722
+    },
+    "reports/cycle3-attempt1-overflow-world-clusters.json": {
+      "sha256": "d65882f62acb74b6711ecea3647aca5bba9e8d99525e892da5bdc5c0de82bcb1",
+      "bytes": 87312
+    },
+    "reports/cycle3-attempt1-overflow-world-driver.cpp": {
+      "sha256": "f50c94d602b4456a7a049ac2d523049782d083d73081622091951c092346680a",
+      "bytes": 8858
+    },
+    "reports/cycle3-attempt1-overflow-world-hooks.hpp": {
+      "sha256": "5ea72ff2a3edc11ff5afbc28e26f1fe40ed59fbee3d9cea22ea3ee394c5075e2",
+      "bytes": 6947
+    },
+    "reports/cycle3-attempt1-overflow-world-instrument.manifest.json": {
+      "sha256": "9687b08cb34ac5db5836358323b13934f939045bd7bb558bef14abed77e1ecfe",
+      "bytes": 306
+    },
+    "reports/cycle3-attempt1-overflow-world-instrument.py": {
+      "sha256": "24329af60d384cb0ce0a7f2c6ed002dfc2096c2672fe9fa2d8bdf7880724e2d1",
+      "bytes": 5339
+    },
+    "reports/cycle3-attempt1-overflow-world-maps.json": {
+      "sha256": "dcfd2be18457db5e25734e532c7a3b7bc08897b70d51a41694736e8bef6fe96c",
+      "bytes": 95959
+    },
+    "reports/cycle3-attempt1-overflow-world-public-repro.cpp": {
+      "sha256": "a0774d4b1637bbce868d179de25042a111d442c64c147c465744665b426b6ed7",
+      "bytes": 3466
+    },
+    "reports/cycle3-attempt1-overflow-world-public-repro.log": {
+      "sha256": "f86c058efc8623aa5c26f19b20753181bd3eea32ebe23888f09abc4019476aa1",
+      "bytes": 954
+    },
+    "reports/cycle3-attempt1-overflow-world-run.log": {
+      "sha256": "7d55fe65d492a6da6e58b951eba4365d964d88e80c0cc8b5a78ccaae939c0e03",
+      "bytes": 4315
+    },
+    "reports/cycle3-attempt1-overflow-world-states.json": {
+      "sha256": "25ef16b7c0b2d48d37b7fd07842fcd6d185d08e0162a3dabe5431a5009395c6a",
+      "bytes": 17536
+    },
+    "reports/cycle3-attempt1-overflow-world-verification.json": {
+      "sha256": "f0fef6b53ff37a8c5a0ba9b6e99bba3a55974ae864673d466b022961114da304",
+      "bytes": 390
+    },
+    "reports/cycle3-attempt1-overflow-world.jsonl": {
+      "sha256": "670d9ee861287a8775ab8a51ed0691bde2520492adc7f856fe08085ceecbc8a1",
+      "bytes": 115201
+    },
+    "reports/cycle3-attempt1-overflow-world.md": {
+      "sha256": "cdc7b0d90805ac6b55296164e908c813542c4711d440161a657a2f109e37aa71",
+      "bytes": 14489
+    },
+    "tests/fixtures/cycle3_attempt1_incoming.hpp": {
+      "sha256": "d3dfb0d276a7c325ff328ef86ee4dea5d3a0a86effec99403eca32116fb6f899",
+      "bytes": 4063
+    }
+  }
+}
