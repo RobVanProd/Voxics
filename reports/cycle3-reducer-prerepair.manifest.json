@@ -1,0 +1,27 @@
+{
+  "diagnostic_only": true,
+  "prerepair_contract_check": true,
+  "engine_source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "source_sha256": {
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "a165cd6fbc32dfbbab92ff873acff206f7b86eae19461154a27c72ff7118d550"
+  },
+  "test_source": "tests/test_manifold_priority.cpp",
+  "test_source_sha256": "95c94f8fbd85f356e8bdaec3246ef7f84c97f0a0581b5c4abdb8a102b7b3edb3",
+  "binary_sha256": "acccc25c9a7c6cd5e634744568e66af4ec8a82cfffb98f83904bb6ab288e43e9",
+  "compile_flags": [
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-ffp-contract=off"
+  ],
+  "exit_code": 1,
+  "wall_s": 0.0027823448181152344,
+  "output_sha256": "621f2dcc1460f8827001a94e9a96af690dab8c09db731db043348262fcd6b5fb",
+  "world_steps": 0,
+  "production_physics_changed": false
+}

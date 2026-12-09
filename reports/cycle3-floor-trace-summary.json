@@ -1,0 +1,82 @@
+{
+  "diagnostic_only": true,
+  "world_steps": 0,
+  "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "raw_trace_sha256": "5b3dc6ba489040afb75d99a21088a2da7c6de2265cc5ab1aca0e622a992bd0d1",
+  "candidate_count": 121,
+  "penetrating_candidate_count": 118,
+  "nonpenetrating_candidate_count": 3,
+  "active_normal_buckets": [
+    3,
+    12,
+    9,
+    1,
+    0,
+    4
+  ],
+  "retained_contact_count": 8,
+  "retained_nonpenetrating_count": 1,
+  "deepest_floor_corner": {
+    "index": 80,
+    "feature_id": "9223372036854776786",
+    "separation_m": -0.0371471171437594,
+    "bucket": 3,
+    "normal_b_to_a": [
+      0,
+      -1,
+      2.7755575615628914e-17
+    ],
+    "local_a": [
+      2.7924007073115282,
+      0.6,
+      4.870494672430142
+    ],
+    "local_b": [
+      0.5,
+      0,
+      0.4
+    ],
+    "candidate_admitted": true,
+    "depth_rank_in_bucket_one_based": 2,
+    "selected_as_bucket_extremum": false,
+    "retained": false
+  },
+  "retained_separated_vertical": {
+    "index": 33,
+    "feature_id": "9223372036854776050",
+    "separation_m": 0.0018710962396990105,
+    "bucket": 3,
+    "normal_b_to_a": [
+      0,
+      -1,
+      0
+    ],
+    "local_a": [
+      2.362035616340482,
+      0.5999999999999999,
+      4.479005889068669
+    ],
+    "local_b": [
+      0,
+      0,
+      0.1
+    ],
+    "depth_rank_in_bucket_one_based": 115,
+    "extremum_rank_one_based": 2
+  },
+  "bucket_3": {
+    "candidate_count": 115,
+    "penetrating_count": 112,
+    "selected_feature_ids": [
+      "7679688227403642168",
+      "9223372036854776050",
+      "9223372036854776060",
+      "9223372036854777020"
+    ],
+    "deepest_normal_angle_from_floor_degrees": 30.08784581093679
+  },
+  "global_deepest_retained": true,
+  "all_bucket_deepest_retained": true,
+  "penetrating_priority_satisfied": false,
+  "conclusion": "Deepest physical floor corner is admitted, then lost during within-bucket extremal selection; separated point outranks penetrations by area. Per-bucket/global minimum separation is preserved, but that scalar uses varying ray directions and does not preserve the deepest vertical support."
+}

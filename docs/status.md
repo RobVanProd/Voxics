@@ -1,6 +1,7 @@
 # Voxics current status — 9 December 2026
 
-**Gate 1 FAILED Cycle 2. The three authorized fixes are exhausted.** The final
+**Gate 1 remains unqualified. Cycle 3 is now authorized and in progress.**
+The prior Cycle 2 exhausted its three fixes. The final
 measured engine is `95100aeb7142123f23e12d4de225908e1a2c4587`. The archived two-body
 recovery and component tests pass, but the unchanged 216-body pile stops during
 tick 41 after 40 completed ticks. Maximum independent overlap is 48.535154 mm,
@@ -12,7 +13,7 @@ Read the [complete Cycle 2 result and next decision](cycle2-status.md),
 [remaining-failure reproduction](../reports/cycle2-remaining-failure.md).
 The [Cycle 1 report](status-cycle1.md) remains preserved as historical evidence.
 
-Further physics changes require direction under the user's bounded-debugging
-rule. Gates 2 and 3 remain blocked. Documentation and failure exports do not
-constitute another physical fix. GitHub publication is still pending an explicit
-choice after the earlier automatic approval-review rejection.
+The user authorized three new physical fixes focused on contact selection, exact
+floor support and retained-contact validity. Read [the Cycle 3 plan](cycle3-plan.md).
+Gates 2 and 3 remain blocked. The user explicitly selected keep local/private;
+do not push until Gate 1 passes.

@@ -1,0 +1,50 @@
+{
+  "diagnostic_only": true,
+  "world_steps": 0,
+  "physical_method_changed": false,
+  "engine_source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "fixture_sha256": "64424971138400533c15d89de2e2a0ce892dd4b9ef493efde66f50b825361d6d",
+  "frozen_source_sha256": {
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+    "src/world.cpp": "dadd95aea3193a781783c427289bb6cf980c41dddae965954a183adbd4687b28",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "a165cd6fbc32dfbbab92ff873acff206f7b86eae19461154a27c72ff7118d550"
+  },
+  "production_source_before": {
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+    "src/world.cpp": "dadd95aea3193a781783c427289bb6cf980c41dddae965954a183adbd4687b28",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "a165cd6fbc32dfbbab92ff873acff206f7b86eae19461154a27c72ff7118d550"
+  },
+  "production_source_unchanged": true,
+  "driver_sha256": "be954b4929a01c381c60166efedfec3e2a7c411edbceeadc925ec626978b73e9",
+  "instrumented_collision_sha256": "661d56386507bf3dbc31ce73a5d24e058773044d530b5c873377b37734a249f4",
+  "instrumentation": "serialization after reducer selection and before return; adds no contact or physical method changes",
+  "script_sha256": "9bc8c7aee3fa3ede3226c79d94868b9341750ebd2848a605515a24256d5d161e",
+  "binary_sha256": "e8d48e7e657a6df287b68aa3954ee4694da625c1423e698d04703e049d9948a1",
+  "compile_command": [
+    "g++",
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-ffp-contract=off",
+    "-I/tmp/voxics-cycle3-floor-trace-z8kz5vnj/frozen/include",
+    "/tmp/voxics-cycle3-floor-trace-z8kz5vnj/frozen/src/brickmap.cpp",
+    "/tmp/voxics-cycle3-floor-trace-z8kz5vnj/collision_instrumented.cpp",
+    "/tmp/voxics-cycle3-floor-trace-z8kz5vnj/driver.cpp",
+    "-o",
+    "/tmp/voxics-cycle3-floor-trace-z8kz5vnj/trace_floor"
+  ],
+  "run_count": 1,
+  "exit_code": 0,
+  "all_archived_manifold_fields_bit_identical": true,
+  "raw_trace_sha256": "5b3dc6ba489040afb75d99a21088a2da7c6de2265cc5ab1aca0e622a992bd0d1",
+  "log_sha256": "b3ed1ad20fe5a7d1c6daa9c6d3b3bb7a045fe11acbbeadeba3f0fa0bd03d9b41",
+  "wall_s": 5.409255266189575
+}

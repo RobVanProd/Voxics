@@ -301,3 +301,35 @@ on the exported state and source inspection only: no engine queries or steps.
 repair, threshold relaxation, or Gate 2/3 implementation is authorized.** Only
 read-only failure reproduction, documentation and delivery continue. Further
 physics work requires the user's direction under the bounded-debugging mandate.
+
+## Cycle 3 authorization and diagnosis
+
+The user authorized a NEW maximum of three fixes and selected keep local/private,
+with no push until Gate 1 passes. Read `docs/cycle3-plan.md`. Three agents traced
+candidate selection, retained contact identity/motion, and finite analytical
+floor geometry before implementation. The frozen Body 26 trace matches every
+archived manifold field exactly. The floor corner is admitted but loses within
+bucket area selection to a separated extremum. The per-bucket/global minimum
+rules already hold in that pose; penetration priority does not.
+
+The frozen trajectory trace matches all 40 hashes and reproduces the same
+tick-41 guard. Pair 156/192 loses nearby speculative witnesses to distant
+shoulder points before integration. A cold two-body one-tick case reproduces
+zero initial SAT becoming 38.228603 mm, with fresh constraint 45.909657 mm but
+retained residual zero. Nine penetrating buckets also genuinely occur in the
+old trajectory; the new eight-row/deepest-preservation conflict will be explicit.
+
+### Cycle 3, attempt 1 of 3 — contact priority and certified floor support
+
+Hypothesis: penetration first, then candidates inside the unchanged base contact
+margin, then farther motion-envelope candidates. Area selection stays within
+the highest remaining class. Preserve every penetrating bucket minimum/global
+minimum and fail explicitly if more than eight such buckets demand slots.
+Combine this with the user's permitted exact floor-top path inside a certified
+finite static slab domain, preserving analytical refresh, edits and reset.
+
+No solver iterations, material settings, acceptance tolerance, sleeping criteria
+or fixture changes. No general optimization or threading. Keep exactly one full
+world discovery per substep. See the plan for regression order and exact API.
+Status: implementation beginning; measured outcome will be appended without
+changing this hypothesis after a failure.

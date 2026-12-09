@@ -1,0 +1,8 @@
+PASS manifold_priority one_penetration_three_speculative
+FAIL manifold_priority far_separated_extremum: nonpenetrating row displaced a penetrating candidate
+FAIL manifold_priority spare_slots: spare slot used for separation while a penetration remained unselected
+FAIL manifold_priority bucket_minima: nonpenetrating row displaced a penetrating candidate
+PASS manifold_priority zero_gap_classification
+FAIL manifold_priority nine_penetrating_buckets: nine penetrating buckets silently reduced below required minima
+PASS manifold_priority deterministic_ties
+manifold_priority_summary passed=3 failed=4

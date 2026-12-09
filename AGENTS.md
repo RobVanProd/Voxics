@@ -32,3 +32,22 @@ read-only failure reproduction, and checkpoint delivery remain allowed.
 
 Work on the research branch until its status is clear. Commit and push authorized
 completed work and evidence; report the exact branch/commit and remaining gates.
+
+## Current authorization: Cycle 3
+
+The user has authorized Gate 1 Cycle 3 with a NEW maximum of three physical
+fix attempts. This supersedes the historical Cycle 2 stop for that bounded work.
+Read `docs/cycle3-plan.md`. Trace Body 26 at tick 40 and the tick-37/tick-41
+failures on frozen Cycle 2 source before changing physics. Fix and verify the
+small cases before the unchanged 216-body acceptance run. Penetrating contacts
+must take priority, and every active penetrating normal bucket's deepest point
+plus the global deepest point must survive the eight-contact cap; an impossible
+capacity conflict must fail explicitly. The user permits an exact analytical
+flat-floor path, with finite floor geometry and edit semantics preserved.
+
+Keep this work LOCAL/PRIVATE. The user explicitly selected no GitHub push until
+Gate 1 passes. No public writes are authorized during an unqualified Cycle 3.
+Do not spend this cycle on general narrowphase micro-optimization or threading.
+If the third physical fix fails, stop, preserve the exact result and reproduction,
+and ask for direction. Gates 2 and 3 remain blocked until their preceding gates
+qualify.
