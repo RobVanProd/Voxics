@@ -1,0 +1,2 @@
+embedded_actual_error=CCD_BUDGET_EXCEEDED: actual body=1 substep=0 stage=position cumulative_surface_travel=25.5623 voxels/substep; limit=2
+FAIL world: unsupported embedded contact reports SDF failure instead of losing response

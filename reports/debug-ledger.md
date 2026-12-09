@@ -344,3 +344,23 @@ capacity error required by the user's invariant; speculative-only omission
 remains visible and bounded. This changes the asserted contract, not an
 acceptance threshold. No executable test or candidate physics run has happened
 at this checkpoint. The candidate will be committed before validation.
+
+Measured candidate `14669aa`: eight priority properties and the dedicated plane
+suite pass. Body 26 intrusion falls from 37.147117 mm to 12.499987 mm after one
+tick and remains within that bound through 60 ticks; reset/replay is 60/60 exact,
+and the interior floor case uses zero SDF probes. The incoming two-body case has
+zero SAT after its first tick, maximum 0.584692 mm SAT over 60 ticks, maximum
+fresh depth 0.275628 mm, and 60/60 exact replay hashes. The prior Cycle 2 pair
+recovery and independent overlap-oracle tests also pass.
+
+The first `make test` stops at an obsolete error-type assertion: a chunk fully
+embedded in a certified solid 4 m box now reaches the exact analytical path and
+throws `CCD_BUDGET_EXCEEDED: actual ... stage=position` at 25.5623 voxels proposed
+motion, rather than the old SDF `NARROWPHASE_` error. The read-only diagnostic
+copy `cycle3-attempt1-world-error-trace.*` records that exact exception. The
+correction was rejected, so this is not a silent loss of collision response.
+No production method changes follow this result. Update that assertion to the
+specific analytical motion-guard contract and preserve the SDF error contract
+with an additional genuinely edited-box case, which is ineligible for the
+analytical certificate. This is a test-path correction within attempt 1, not
+a new physical repair or relaxed tolerance. Archive and rerun the full suite.

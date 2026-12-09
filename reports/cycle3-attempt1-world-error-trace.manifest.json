@@ -1,0 +1,28 @@
+{
+  "source_commit": "14669aaf16d5705cd33e98774eee512559225ab7",
+  "change": "diagnostic exception printing only; production unchanged",
+  "compile_command": [
+    "g++",
+    "-Iinclude",
+    "-Itests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "reports/cycle3-attempt1-world-error-trace.cpp",
+    "build/brickmap.o",
+    "build/collision.o",
+    "build/manifold.o",
+    "build/plane.o",
+    "build/world.o",
+    "-o",
+    "build/cycle3_world_error_trace"
+  ],
+  "original_test_sha256": "5d51a0dbc52b37fc8e51991379231db0396b6525d35b6c15db1420eef3e356a0",
+  "diagnostic_source_sha256": "cd7f63316db656f87f3319d3cfe66771e8ae9febc5bbb4db4e5a8796af934f07",
+  "binary_sha256": "a004875c96da59789332d4d5b9a95bf9bc4b6602f32d057776a91c7771f715d9",
+  "exit_code": 1
+}

@@ -1,0 +1,7 @@
+PASS math: full tensor, transforms, angular integration, invalid-normal rejection
+brickmap_benchmark voxels=262144 edits=5000 edit_ms=0.673826 reset_ms=0.001753 dirty_bricks=64 copied_bytes=75264 memory_bytes=689232
+PASS brickmap: occupancy, summary, boundary surface, full inertia, O(k) edits, dirty reset, exact replay, validation
+floor_bake_ms=542.136 voxel_setup_ms=1.12231 sdf_bricks=1280 collision_bytes=3376304 surface_samples=10754
+PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy
+FAIL world: unsupported embedded contact reports SDF failure instead of losing response
+make: *** [Makefile:34: test] Error 1

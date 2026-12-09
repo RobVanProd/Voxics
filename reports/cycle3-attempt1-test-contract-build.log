@@ -1,0 +1,1 @@
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_world.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_world

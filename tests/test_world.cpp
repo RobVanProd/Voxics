@@ -121,9 +121,24 @@ void explicitFailures() {
     embedded.addBody(solid({4,4,4}),{{1.8,1.8,1.8},{}});
     rejected=false;
     try { embedded.step(); } catch(const std::runtime_error& e) {
+        const std::string message=e.what();
+        rejected=message.find("CCD_BUDGET_EXCEEDED: actual")!=std::string::npos
+            &&message.find("stage=position")!=std::string::npos;
+    }
+    require(rejected,"deep embedded analytical contact reports its excessive correction instead of losing response");
+
+    // The certified solid slab now has an exact analytical path. Keep the
+    // original narrow-band failure contract covered with a real occupancy edit
+    // that makes that path ineligible, without changing the embedded chunk.
+    World sdf_embedded;
+    auto edited_box=solid({40,40,40});edited_box.setVoxel(0,0,0,0);
+    sdf_embedded.addBody(std::move(edited_box),{{0,0,0},{}},true);
+    sdf_embedded.addBody(solid({4,4,4}),{{1.8,1.8,1.8},{}});
+    rejected=false;
+    try { sdf_embedded.step(); } catch(const std::runtime_error& e) {
         rejected=std::string(e.what()).find("NARROWPHASE_")!=std::string::npos;
     }
-    require(rejected,"unsupported embedded contact reports SDF failure instead of losing response");
+    require(rejected,"unsupported embedded SDF contact reports explicit narrowphase failure");
 }
 void missingContactRediscovery() {
     // Recorded fix2 seed 0x564f5849, tick31, original body IDs106/142.

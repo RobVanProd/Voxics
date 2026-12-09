@@ -1,0 +1,43 @@
+{
+  "label": "cycle3-attempt1-plane",
+  "source_commit": "14669aaf16d5705cd33e98774eee512559225ab7",
+  "worktree_status": "?? reports/cycle3-attempt1-priority.log\n?? reports/cycle3-attempt1-priority.manifest.json",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "f594749fd39a83d63c2bf6e06b6ea02580b3920840a65fbc642bb293ffd5d211",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "f37c5c92875f8d4141eff58677e75dd314841d44d121a402dac4e76a97bfcb45",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "819c1490047763982108a9f42ff8ea107c8b44ec7b0df55c9e20f0ac424b810f",
+    "src/manifold.cpp": "8fe841819d02508dfcdc372b12cdbb52ffd7eb2101c0514ff7f452431a833b6b",
+    "src/plane.cpp": "078c1bd7f0bb9aaabe36005c8e13673ad1e2257bd473da9ea4920f513cfbb580",
+    "src/world.cpp": "ee33f42fb729f1328e7397ee7f726d7aa6922957652fa4ed9c3210b4e2d10cf2",
+    "tests/fixtures/cycle2_pair.hpp": "5fe44bc334d1fc6524c2abe9ff084d5038eb17a596a4b14b209b38b278ee92a1",
+    "tests/fixtures/cycle3_floor.hpp": "29b989196e946692a278c3518a2b1bc6272f86e86131649deccdd8db0899a2e7",
+    "tests/fixtures/cycle3_incoming_pair.hpp": "c381a33332530b158c30f48a16b2d0e86f79f5de264446723ace2d4c143ab772",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "tests/test_brickmap.cpp": "2a11a1549349ba6eb4d2355f28cca15bc5f57a9d4385bb2491cdc73ea4dddf73",
+    "tests/test_collision.cpp": "58c30c5fd31584ced8e51a60f9e7faaec8d0c57d234367ea3284a3af866d6bb6",
+    "tests/test_cycle2_geometry.cpp": "982b9065bee4afddf38b30be2fcba57b59a84e4a2a6f4f5bcaa466ed0909eca4",
+    "tests/test_cycle3_cluster.cpp": "45bbe0570b7f81bc2bbd6cff684db67b2d1fcd95293a3e3d9b3bb88c10177ab3",
+    "tests/test_cycle3_floor.cpp": "4bf3e5896d6afffdbfca8abd988cd485cb5244707dfa178e53efbb158d7a8727",
+    "tests/test_manifold_priority.cpp": "1ef31e6a8f9899e21470203edcf008c145fbb9495184ccbcae9aed76e8a6615c",
+    "tests/test_math.cpp": "8f7031d58b1169c2aaf81d8ac7793d99553bb5dae943dc194a27aaf10e94dc76",
+    "tests/test_overlap.cpp": "e10f06decfaea7e57ec211586a3b1df5958ebcae814c0735b8829f46e91b9787",
+    "tests/test_plane.cpp": "33a667da54721d5b4416f6561287d194bf5c7937693c25c0699026b863e2d2c8",
+    "tests/test_world.cpp": "5d51a0dbc52b37fc8e51991379231db0396b6525d35b6c15db1420eef3e356a0",
+    "apps/audit_cycle2_geometry.cpp": "b9e049f9a5a21912cb2f3ac24f710074e3e5d20c176378ebd9ecc0391efbd515",
+    "apps/diagnose_gate1.cpp": "082f56f6b3cddf8dd5ae41f17fa9998d10bb4eb94f533b4ee7bb9c3de39cd191",
+    "apps/gate1_bench.cpp": "a09bc10b3deb3b8c9fe5616e2ec686213b2fd45be54c9f453dd35fdf09e302b8",
+    "scripts/run_check.py": "82a64cf433b9780a064f4ed2351b5c8d28ef24845ad18588812247a588867fdf",
+    "scripts/run_gate.py": "0ad964cf7c90d483e8625a8084d6fd0cd58cbf20e3629286e73add38700344ce"
+  },
+  "binary_sha256": "6cc5ef13da1a6c0100a424b12852c44ce7b248c8401d1bf9eded7af445f2885c",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/test_plane"
+  ],
+  "start_utc": "2026-12-09T20:45:38Z",
+  "exit_code": 0,
+  "wall_s": 1.0303314970001338,
+  "end_utc": "2026-12-09T20:45:39Z"
+}

@@ -1,0 +1,9 @@
+PASS manifold_priority one_penetration_three_speculative
+PASS manifold_priority far_separated_extremum
+PASS manifold_priority spare_slots
+PASS manifold_priority bucket_minima
+PASS manifold_priority zero_gap_classification
+PASS manifold_priority nine_penetrating_buckets
+PASS manifold_priority deterministic_ties
+PASS manifold_priority nearby_interface_before_far_shoulders
+manifold_priority_summary passed=8 failed=0
