@@ -291,6 +291,12 @@ alone has not been shown sufficient to restore coupled convergence, though
 missed earlier contacts could still cause the final residual. No physical change
 follows this diagnosis.
 
+The final read-only `cycle2-floor-support-audit.{md,json}` also records an absent
+deepest floor corner and a final vertical support with positive separation,
+despite zero omitted normal groups. Candidate admission before reduction was
+not captured, so the exact selection stage remains a hypothesis. This is algebra
+on the exported state and source inspection only: no engine queries or steps.
+
 **STOP: Cycle 2's three distinct fix attempts are exhausted. No fourth physical
 repair, threshold relaxation, or Gate 2/3 implementation is authorized.** Only
 read-only failure reproduction, documentation and delivery continue. Further

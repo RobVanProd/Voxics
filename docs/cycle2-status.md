@@ -217,6 +217,16 @@ It does not establish when the deeper feature appeared or why an earlier
 manifold failed to retain adequate constraints; tracing the coupled correction
 remains the next required investigation.
 
+A separate [static floor-support audit](../reports/cycle2-floor-support-audit.md)
+finds that body 26's deepest occupied corner, 37.147117 mm below the floor top,
+is absent from its fresh reduced manifold. The only exactly vertical retained
+floor normal has positive separation, +1.871096 mm. That query reports zero
+omitted normal groups, which does not establish that it preserved the needed
+support extrema within each group. The pre-reduction candidate list was not
+captured, so the precise admission or discard stage remains unproved. This audit
+uses only exported geometry and source inspection; it performs no world steps
+or engine queries.
+
 Field-exit direction, contact reduction, local-search coverage, changing source
 features and correction coupling remain distinct hypotheses to test.
 
