@@ -1,0 +1,15 @@
+{
+  "measured_engine_commit": "9fd6f799d169abea537dab08078f99f4d43c4667",
+  "branch": "research/gate1-baseline",
+  "source_files_matched": 30,
+  "source_mismatches": [],
+  "gate_binary_sha256": "4ad01d966bec2f1c5f23b0f5b01f7a95cac63b3c30e0fbad8dc898b01925150e",
+  "gate_binary_matches_measured_manifest": true,
+  "implementation_build_and_test_files_unchanged_since_measured_commit": true,
+  "verification_scope": "Hash and Git comparison only; no additional physics execution.",
+  "cycle3_physics_fixes_used": 3,
+  "gate1_pass": false,
+  "github_push_performed": false,
+  "diagnostic_provenance_source_hashes_matched": 10,
+  "diagnostic_artifact_hashes_matched": 21
+}

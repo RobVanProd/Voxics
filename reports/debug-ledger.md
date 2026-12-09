@@ -533,3 +533,29 @@ remain unqualified. No general performance optimization was attempted.
 repair, threshold change, Gate 2/3 implementation or GitHub push is authorized.
 Only read-only frozen failure reproduction, documentation and a local/private
 checkpoint continue before asking the user for the next direction.
+
+Read-only final diagnosis: the separate instrumented replay persisted 248
+exactly validated ticks before an external execution interruption. It was not
+restarted. Its complete tick-130/131 contact trace survives. All fourteen
+recorded reductions obey the protected-minimum, priority and capacity rules.
+In the final sweep, floor corrections change the selected corner's normal from
+vertical to lateral and make a previously omitted, already admitted vertical
+point deepest. The pair does not reselect before its turn. Upper-neighbor
+corrections deepen it further. Final reporting reselects the 37.100778 mm point
+after the last correction, with SAT overlap 40.640341 mm. Fresh full geometry
+finds 36.960487 mm, so missing pool coverage does not explain this peak.
+
+A public static two-body pose reproduces those SAT/fresh values exactly. Cold
+two/four-body continuations from ticks 129/130 recover or remain below 25 mm;
+they do not reproduce the full warm dynamic peak. Original impulse-cache state
+and omitted Body 102 remain unresolved context. This limit is explicit in the
+contact and world reports rather than treated as a passing minimal dynamic repro.
+
+Body 185 leaves the finite pad and has no final links with gravity-only linear
+motion from ticks 176 through 248. A single-body continuation from that captured
+state completes twelve ticks and repeats the exact 2.003869-voxel predicted guard
+at equivalent tick 261/substep zero. Reset repeats all twelve hashes and the
+exception. The original production run's 260/260 replay remains separate valid
+evidence; the interrupted diagnostic is not reported as a full 260-tick replay.
+The peak covered-floor body/tick attribution was not persisted and is explicitly
+unavailable. No production source or threshold changed during this diagnosis.

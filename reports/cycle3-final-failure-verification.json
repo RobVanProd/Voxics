@@ -1,0 +1,20 @@
+{
+  "diagnostic_only": true,
+  "physics": "9fd6f79",
+  "full_replay_runs_started": 1,
+  "full_replay_runs_completed": 0,
+  "process_lost_after_external_interruption": true,
+  "full_replay_restarted": false,
+  "persisted_verified_prefix_ticks": 248,
+  "last_stdout_progress_tick": 240,
+  "verification_basis": "Each complete body185 history row is emitted only after exact archived state hash, SAT, ground minimum and escaped-center count checks pass.",
+  "final_guard_observed_in_instrumented_full_run": false,
+  "production_benchmark_completed_ticks": 260,
+  "production_benchmark_replay_compared_ticks": 260,
+  "production_benchmark_fault": "CCD_BUDGET_EXCEEDED: body 185 surface travel=2.003869 voxels/substep; limit=2.000000",
+  "covered_floor_peak_m_from_production": 0.0288518951987,
+  "covered_floor_peak_body": null,
+  "covered_floor_peak_tick": null,
+  "floor_attribution_unavailable_reason": "Peak witness metadata remained in the lost process memory; the partial stdout confirms the same rounded peak by tick180.",
+  "small_reproductions_completed": true
+}

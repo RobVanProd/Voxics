@@ -7,8 +7,8 @@ blocked. The branch stays local/private; nothing from Cycle 3 was pushed.
 Final measured engine: `9fd6f79` on `research/gate1-baseline`. Later commits
 preserve its evidence and reproduction. The complete component suite passes,
 including all isolated failures identified before this cycle. The unchanged
-216-body acceptance fixture still fails completion, penetration, sleeping and
-timing requirements.
+216-body acceptance fixture still fails completion, penetration and timing
+requirements; five-second sleeping remains unqualified.
 
 ## Acceptance result
 
@@ -26,7 +26,7 @@ Source evidence: [raw result](../reports/cycle3-attempt3-gate1.json),
 | Final admitted-pool penetration maximum | 37.100778 mm at tick 131 | FAIL |
 | Sleeping by tick 300 / five seconds | Not reached; zero of 216 asleep at tick 260 | UNMEASURED / unqualified |
 | Sleeping persists through tick 360 | Not reached | UNMEASURED |
-| Full physics P50 / P99 / maximum, benchmark convention | 674.062237 / 929.219427 / 980.800600 ms | FAIL against 4.5 ms |
+| Completed-prefix physics P50 / P99 / maximum, benchmark convention | 674.062237 / 929.219427 / 980.800600 ms | FAIL against 4.5 ms |
 | Finite body state | All 260 completed states finite | Prefix only |
 | Complete slab crossing while over the pad | None observed in completed prefix | Prefix only |
 | Remain inside the finite pad | A body center first exits at tick 148 | FAIL |
@@ -175,10 +175,104 @@ was attempted during the user's correctness-focused Cycle 3.
 
 The refresh pool cannot recover source features or body pairs absent from the
 initial discovery. Its final sweep observes residuals without another correction.
-The measured 37.100778 mm admitted-pool residual at the worst frame also shows
-that a low retained-contact metric no longer explains every failure. Further
-work must distinguish missing coverage, reduction loss, and insufficient
-coupled nonlinear convergence with a frozen reproduction.
+These remain general limits; the frozen trace below distinguishes the dominant
+mechanism at the measured worst frame.
+
+## Frozen worst-frame trace: selection becomes stale within a sweep
+
+Detailed evidence is in the [contact diagnosis](../reports/cycle3-final-contact-report.md)
+and [world/reproduction report](../reports/cycle3-final-failure.md), with
+[source and artifact provenance](../reports/cycle3-final-failure-provenance.json).
+
+The read-only trace of tick 131, pair 24/60, identifies the same pair as the
+source of the 37.100778 mm final pool residual. The trace queries unchanged
+production geometry after individual position corrections; these extra
+observations are not included in the benchmark timings above.
+
+All fourteen recorded reductions for this pair retain the global and each
+penetrating bucket's deepest point, obey the eight-per-pair/four-per-bucket caps,
+and satisfy strict priority over distinct contact geometries. The failure occurs
+after those selections: subsequent body motion changes which point is deepest.
+
+| Tick 131, second substep, final position sweep | Independent SAT overlap | Deepest stored-pool query | Deepest query among selected rows |
+|---|---:|---:|---:|
+| At the sweep's pool refresh | 25.730359 mm | 23.731296 mm | 23.731296 mm |
+| After the floor corrects Body 24 | 38.341542 mm | 34.864067 mm | 20.792542 mm |
+| After the selected 24/60 rows are corrected | 37.568581 mm | 34.327132 mm | 16.516549 mm |
+| After corrections between Bodies 60/96 | 40.640341 mm | 37.100778 mm | 18.307351 mm |
+| Final reporting refresh, with no subsequent correction | 40.640341 mm | 37.100778 mm | 37.100778 mm |
+
+A full fresh geometry query at the final pose finds 36.960487 mm penetration.
+The existing pool therefore already contains a witness deeper than that fresh
+query. Missing pool coverage is not needed to explain this peak. The floor and
+upper-neighbor corrections change which source point is deepest after the sweep
+has already selected its rows. Requerying only those selected rows updates their
+own geometry but cannot switch to the newly deepest point until the next pool
+reduction. The final refresh detects it after the last correction opportunity.
+
+The originally protected corner changes its closest-boundary normal from
+vertical to lateral after the floor moves the body. The selected vertical rows
+then lie inside the unchanged 12.5 mm slop or become separated, while the omitted
+vertical point is more than 34 mm deep. The pair's applied corrections during
+that final sweep are lateral. The contact report preserves the exact feature
+IDs and normal changes.
+
+This establishes within-sweep selection staleness and coupled correction order
+as concrete remaining defects for this case. It does not establish that one
+change to refresh scheduling will fix the entire pile or its performance. A
+further physical method requires a new authorized cycle and a small recorded
+cluster before another full acceptance run.
+
+The later instrumented diagnostic run was interrupted by the workspace after
+248 fully written, validated ticks. It had matched each of those archived body
+state hashes, SAT overlaps, ground minima and escaped-center counts. The complete
+tick-130/131 contact records survived; the partial diagnostic files are preserved
+with their interruption marked. This is separate from the original completed
+benchmark and its independently saved 260/260 matching replay hashes. No second
+full diagnostic run was started to replace the interruption.
+
+### Small reproductions and their limits
+
+The public-API diagnostic reconstructs the captured voxel maps and body states
+against unchanged production source. At the frozen tick-131 pose, a static query
+of just Bodies 24/60 reproduces **40.640340941 mm SAT overlap** and
+**36.960487275 mm fresh SDF depth**. No World step is needed for that exact
+geometric reproduction.
+
+Dynamic scenes with cleared contact caches do not reproduce the same peak.
+From completed tick 130, the pair starts at 24.229580 mm SAT overlap and reaches
+14.012885 mm after one tick. The floor/24/60/96 column reaches 24.887153 mm.
+Their reset/replay checks pass, but they omit the full world's cached impulses
+and some neighboring contacts, including Body 102. They are diagnostic controls,
+not a validated minimal dynamic reproduction of the 40.640341 mm event. A next
+cycle must preserve the needed warm-contact and neighbor state before choosing
+a coupled-solver repair.
+
+### Body 185: the late guard has a one-body reproduction
+
+The saved history shows Body 185's first corner leaving the finite pad at tick
+146, its center at tick 156, and its entire projected bounds at tick 164. Its
+last recorded contact link is with Body 149 at tick 175. Ticks 176 through 248
+have no contact links and linear velocity changes agree with gravity alone to
+within 1e-12 m/s. Angular velocity follows the engine's angular-momentum update.
+
+A single-body continuation from the recorded tick-248 state completes twelve
+ticks, then reproduces the exact **2.003869 voxels/substep** exception at
+equivalent tick 261, substep 0. The rejecting check leaves its state unchanged.
+All twelve completed replay hashes and the exception match. The body ID is zero
+in this one-body scene; the equivalent full-scene body is 185.
+
+The guard's voxel-travel terms are 1.739279535 linear + 0.257777252 angular +
+0.006812500 gravity. The resulting linear speed at equivalent tick 260 is
+20.871354415 m/s, matching the archived full run's maximum. Thus the final abort
+can be reproduced by an escaped body continuing to fall; it does not require
+a new contact explosion at tick 261. The earlier interaction that drove its
+escape remains unresolved. Increasing the travel limit would not establish
+containment, sleeping, or acceptable overlap.
+
+The full run's 28.851895 mm maximum covered-floor intrusion remains a separate
+measured failure. Its exact body/tick attribution was not written before the
+diagnostic interruption and is not inferred from off-pad fall coordinates.
 
 ## Build and reproduce
 
@@ -194,10 +288,35 @@ CMake definitions were updated but CMake execution remains unverified in this
 sandbox. The supplied tests and benchmark need no API key or external physics
 engine. Evidence labels cannot overwrite an existing archived run.
 
+To build the captured-pose and single-body diagnostics, use the unchanged
+production sources. Run the executable in a new output directory to preserve
+the archived result, since its output filename is fixed:
+
+```sh
+g++ -O3 -DNDEBUG -std=c++20 -ffp-contract=off -Wall -Wextra -Wpedantic \
+  -Iinclude -Itests -Ireports \
+  src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp \
+  reports/cycle3-final-failure-public-repro.cpp \
+  -o /tmp/voxics-cycle3-final-public-repro
+voxics_repro_dir=$(mktemp -d)
+mkdir "$voxics_repro_dir/reports"
+(cd "$voxics_repro_dir" && /tmp/voxics-cycle3-final-public-repro)
+```
+
+The diagnostic's successful exit means its captured measurements, resets and
+guard replay match. Its static tick-131 pose deliberately remains above the
+acceptance tolerance, and this executable does not qualify Gate 1.
+
 ## Stop and next decision
 
 The user's three-attempt limit requires a stop here. Only read-only failure
 reproduction, documentation and private checkpoint delivery continue. No fourth
 repair, Gate 2/3 work, or public push is authorized by this cycle. The final
-failure exports will supply the concrete next debugging decision; approval for
-another bounded cycle must precede any new physical method.
+failure exports now supply the next decision. A proposed new bounded cycle
+would first preserve the original warm cache and necessary neighboring loads
+in a small dynamic reproduction. It would then target contact reselection after
+shared-body motion and convergence of the coupled island's residual, keeping
+the existing caps, geometry and acceptance limits. The off-pad escape remains
+a separate completion/sleeping issue. General performance work cannot qualify
+the remaining correctness failures. Approval for another cycle must precede
+any new physical method.

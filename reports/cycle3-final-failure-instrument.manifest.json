@@ -1,0 +1,29 @@
+{
+  "diagnostic_only": true,
+  "frozen_engine_commit": "9fd6f799d169abea537dab08078f99f4d43c4667",
+  "destination": "/tmp/voxics-cycle3-final-9fd6f79",
+  "original_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "01cb893c94da68f6e8183c4cb7669a4e1507ebca022a9e9c388d94cb0de7f89c",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "0e1b3785341878fa8e86ce9f343a5d3a91d8bc0bafe585949b6c91f2c1b2a18a",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "bf2b026f450525846fa73d1566f9bbf86f09deb8de479dc1f7ba8bfc15cebd94",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ae4c717cc3acf55f4a4363b89feb12d007b3c2ae81aa3ad8735ae06613bb00e3",
+    "src/world.cpp": "041c4e5defa220c5f941b09319bf8116f60748ecef88b1e482e96fc163e56024",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "instrumented_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "01cb893c94da68f6e8183c4cb7669a4e1507ebca022a9e9c388d94cb0de7f89c",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "6d4de4d8481d308f2c3b0570869149615b31782374d690d944eabc9e6b6402e1",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "bf2b026f450525846fa73d1566f9bbf86f09deb8de479dc1f7ba8bfc15cebd94",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ae4c717cc3acf55f4a4363b89feb12d007b3c2ae81aa3ad8735ae06613bb00e3",
+    "src/world.cpp": "a52a79414fabfd2081c04e86197b0b282e3254d73c17522c316f2f573e37e2b6",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  }
+}

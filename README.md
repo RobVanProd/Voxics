@@ -33,7 +33,7 @@ and [Cycle 1 report](docs/status-cycle1.md) remain preserved as historical evide
 | Physics midpoint median / nearest-rank P99 | 675.372 / 929.219 ms, completed-prefix statistics — fail |
 | Narrowphase share of physics time | 99.200% |
 | Exact reset / replay | 0.079239 ms; 260/260 completed hashes match; full replay unqualified |
-| Peak process memory | 61.570 MiB |
+| Peak process RSS | 61.570 MiB |
 
 These are one-thread GCC/Linux measurements on an AMD EPYC 9V74 in a shared
 sandbox. The archived benchmark reports nearest-rank P50 as 674.062 ms; the
