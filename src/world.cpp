@@ -350,6 +350,7 @@ StepMetrics World::step() {
     metrics.saturated_queries = stats.saturated_queries;
     metrics.outside_band_queries = stats.outside_band_queries;
     metrics.omitted_normal_groups = stats.omitted_normal_groups;
+    metrics.rejected_speculative_normals = stats.rejected_speculative_normals;
     if (stats.invalid_gradients) throw std::runtime_error("NARROWPHASE_INVALID_GRADIENT: "
         + std::to_string(stats.invalid_gradients) + " relevant samples");
     if (stats.saturated_queries) throw std::runtime_error("NARROWPHASE_SATURATED_INTERIOR: "

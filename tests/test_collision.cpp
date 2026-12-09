@@ -149,6 +149,55 @@ void degeneracyTests() {
     require(collide({&air,{}},a,0.02,empty_stats).count==0,"empty body remains empty");
 }
 
+void speculativeNormalConeTests() {
+    // Exact body-7 geometry and tick-21 pose from the first gate failure. A
+    // smaller floor preserves the original .15 m lattice phase and top plane.
+    const BrickMap floor=box({16,4,16},0.15);
+    BrickMap chunk({5,5,5},0.1);
+    constexpr std::array<std::uint64_t,2> bits{0xfffdffffdeafffecULL,0x04f7beefffffffffULL};
+    for(int i=0;i<125;++i) if((bits[static_cast<std::size_t>(i/64)]&(std::uint64_t{1}<<(i%64)))!=0)
+        chunk.setVoxel(i%5,(i/5)%5,i/25,1);
+    const CollisionShape ground(floor),body(chunk);
+    const CollisionBodyView a{&ground,{{-0.4,-0.6,-0.4},{}}};
+    const CollisionBodyView b{&body,{{0.018857905765099686,-0.0011253597698490658,0.69854685721756904},
+        {0.99980512218050277,-0.0057403138359443306,-0.018407819763687095,0.0042330403072104632}}};
+    constexpr double margin=0.090924787771545584;
+    NarrowphaseStats stats;
+    const auto contacts=collide(a,b,margin,stats);
+    require(stats.rejected_speculative_normals>0,"incompatible speculative source normals counted");
+    require(contacts.count==4,"ghost normal groups no longer displace four floor supports");
+    require(stats.omitted_normal_groups==0,"flat support no longer overflows normal groups");
+    bool retained_opposite_corner=false;
+    for(std::size_t i=0;i<contacts.count;++i) {
+        const auto& c=contacts.contacts[i];
+        near(c.normal.x,0,1e-12,"floor support normal x remains SDF-derived zero");
+        near(c.normal.y,-1,1e-12,"floor-A normal points B to A");
+        near(c.normal.z,0,1e-12,"floor support normal z remains SDF-derived zero");
+        if(c.feature_id==((std::uint64_t{1}<<63)|978)) retained_opposite_corner=true;
+    }
+    require(retained_opposite_corner,"opposite corner that penetrated 42 mm is represented before impact");
+
+    // The cone check takes place in source-local coordinates, so it must work
+    // for a rotated supporting plane without any world-up special case.
+    const Transform common{{0.35,0.2,-0.15},axisAngle({1,0,1},0.43)};
+    const auto moved=[&](const CollisionBodyView& view) {
+        return CollisionBodyView{view.shape,{common.apply(view.transform.position),common.rotation*view.transform.rotation}};
+    };
+    NarrowphaseStats rotated_stats;
+    const auto rotated=collide(moved(a),moved(b),margin,rotated_stats);
+    require(rotated.count==4,"rotated plane retains four supports");
+    const Vec3 expected_normal=rotate(common.rotation,{0,-1,0});
+    for(std::size_t i=0;i<rotated.count;++i)
+        require(length(rotated.contacts[i].normal-expected_normal)<1e-12,"normal-cone validation is rotation covariant");
+
+    auto penetrated=b;
+    penetrated.transform.position.y-=0.05;
+    NarrowphaseStats penetration_stats;
+    const auto real_overlap=collide(a,penetrated,0,penetration_stats);
+    require(real_overlap.count>0 && penetration_stats.candidate_contacts>8,"real penetrating candidates remain available");
+    require(penetration_stats.rejected_speculative_normals==0,"source cone never rejects a genuine penetrating candidate");
+}
+
 void constructionMeasurement() {
     const auto start=std::chrono::steady_clock::now();
     BrickMap floor=box({48,4,48},0.15);
@@ -168,6 +217,7 @@ int main() {
         contactTests();
         reductionTests();
         degeneracyTests();
+        speculativeNormalConeTests();
         constructionMeasurement();
         std::cout<<"PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy\n";
         return 0;

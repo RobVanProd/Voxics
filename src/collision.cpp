@@ -6,7 +6,6 @@
 #include <limits>
 #include <map>
 #include <numeric>
-#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -105,6 +104,21 @@ std::uint64_t sampleId(const std::array<int,3>& doubled, IVec3 dims) {
            (static_cast<std::uint64_t>(doubled[1])+sy*static_cast<std::uint64_t>(doubled[2]));
 }
 
+bool sourceConeCompatible(const SurfaceSample& sample,Vec3 outward_source_normal) {
+    // The cone is the conic hull of the incident axis-aligned exposed-face
+    // normals. Projection is a component-wise sign restriction. At nonconvex
+    // corners this hull is conservative and can admit too many directions.
+    Vec3 projected{};
+    for(std::size_t axis=0;axis<3;++axis) {
+        const unsigned direction=static_cast<unsigned>(2*axis)+(outward_source_normal[axis]>=0?0U:1U);
+        if((sample.incident_normal_mask&(1U<<direction))!=0)
+            projected[axis]=outward_source_normal[axis];
+    }
+    const double cosine=std::cos(CollisionShape::speculative_normal_cone_tolerance_degrees
+        *3.14159265358979323846/180.0);
+    return lengthSquared(projected)>=cosine*cosine;
+}
+
 int normalBucket(Vec3 n) {
     constexpr double c = 0.57735026918962576451;
     constexpr std::array<Vec3,14> directions{{
@@ -165,7 +179,7 @@ void CollisionShape::rebuild(const BrickMap& map) {
     }
 
     std::vector<BoundaryFace> faces;
-    std::set<std::array<int,3>> unique_samples;
+    std::map<std::array<int,3>,std::uint8_t> unique_samples;
     const auto& surface=map.surfaceVoxels();
     faces.reserve(surface.size()*3);
     for(const IVec3 p:surface) {
@@ -190,12 +204,13 @@ void CollisionShape::rebuild(const BrickMap& map) {
             faces.push_back(face);
             std::array<int,3> center{2*p.x+1,2*p.y+1,2*p.z+1};
             center[static_cast<std::size_t>(axis)]=2*p[static_cast<std::size_t>(axis)]+(positive?2:0);
-            unique_samples.insert(center);
+            const auto face_bit=static_cast<std::uint8_t>(1U<<f);
+            unique_samples[center]|=face_bit;
             for(int i=0;i<4;++i) {
                 auto corner=center;
                 corner[static_cast<std::size_t>(u)]=2*p[static_cast<std::size_t>(u)]+((i&1)?2:0);
                 corner[static_cast<std::size_t>(v)]=2*p[static_cast<std::size_t>(v)]+((i&2)?2:0);
-                unique_samples.insert(corner);
+                unique_samples[corner]|=face_bit;
             }
         }
     }
@@ -205,9 +220,9 @@ void CollisionShape::rebuild(const BrickMap& map) {
     }
 
     std::map<std::array<int,3>,std::vector<SurfaceSample>> grouped;
-    for(const auto& p:unique_samples) {
+    for(const auto& [p,normal_mask]:unique_samples) {
         const std::array<int,3> b{p[0]/16,p[1]/16,p[2]/16};
-        grouped[b].push_back({Vec3{p[0]*h_*0.5,p[1]*h_*0.5,p[2]*h_*0.5},sampleId(p,dimensions_)});
+        grouped[b].push_back({Vec3{p[0]*h_*0.5,p[1]*h_*0.5,p[2]*h_*0.5},sampleId(p,dimensions_),normal_mask});
     }
     samples_.reserve(unique_samples.size());
     groups_.reserve(grouped.size());
@@ -404,6 +419,15 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
                     continue;
                 }
                 const Vec3 n=rotate(target.transform.rotation,q.normal_local);
+                // Positive-separation candidates can be ghost contacts on a
+                // source feature whose outward normal cannot oppose the target
+                // normal. Such contacts previously displaced real planar
+                // supports during manifold reduction. Preserve ALL penetrating
+                // candidates: cone incompatibility cannot excuse real overlap.
+                if(q.distance>0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
+                    ++stats.rejected_speculative_normals;
+                    continue;
+                }
                 Contact contact;
                 contact.separation=q.distance;
                 contact.feature_id=sample.feature_id|(reverse?(std::uint64_t{1}<<63):0);

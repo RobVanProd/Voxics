@@ -69,6 +69,7 @@ struct StepMetrics {
     std::uint64_t saturated_queries{};
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
+    std::uint64_t rejected_speculative_normals{};
     std::uint64_t warm_hits{};
     std::uint64_t sleeping_bodies{};
     std::uint64_t active_bodies{};

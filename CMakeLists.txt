@@ -24,6 +24,12 @@ endforeach()
 add_executable(gate1_bench apps/gate1_bench.cpp)
 target_link_libraries(gate1_bench PRIVATE voxics)
 target_include_directories(gate1_bench PRIVATE tests)
+add_executable(repro_floor reports/repro_floor.cpp)
+target_link_libraries(repro_floor PRIVATE voxics)
+add_test(NAME floor_regression COMMAND repro_floor)
+add_executable(diagnose_gate1 EXCLUDE_FROM_ALL apps/diagnose_gate1.cpp)
+target_link_libraries(diagnose_gate1 PRIVATE voxics)
+target_include_directories(diagnose_gate1 PRIVATE tests)
 add_custom_target(gate1
     COMMAND gate1_bench --output ${CMAKE_CURRENT_SOURCE_DIR}/reports/gate1
     DEPENDS gate1_bench WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

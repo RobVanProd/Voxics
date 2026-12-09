@@ -101,6 +101,21 @@ the body's center of mass correctly.
 The caller chooses a speculative margin. `collide` does not silently insert a
 time step, alter motion, or snap a body to the floor.
 
+Fix attempt 2 adds a source-feature compatibility check **only for positive
+separation**. Each sample stores the accumulated six-bit mask of its incident
+exposed-face directions. The negative target SDF normal, transformed to source
+coordinates, must lie within five degrees of the cone spanned by those incident
+directions. Projection into this axis-aligned cone is a sign restriction on each
+component. The response normal still comes from the target SDF. Genuine
+penetrating candidates bypass the filter and remain available to reduction.
+
+The five-degree value is an explicit compatibility approximation, exposed as
+`CollisionShape::speculative_normal_cone_tolerance_degrees`. It is neither a
+proved SDF quantization bound nor a changed acceptance tolerance. At concave
+features the conic hull can admit extra directions. The filter therefore does
+not establish complete or exact future-contact coverage. Rejected speculative
+directions are counted in `rejected_speculative_normals`.
+
 ### Reduction and identity
 
 Candidates enter one of 14 normal-direction buckets (six axes, eight diagonals).
@@ -151,6 +166,40 @@ used `ASAN_OPTIONS=detect_leaks=0`; it retained address and undefined-behavior
 checks and makes no leak-detector claim. Instrumented timings are not release
 physics performance measurements.
 
+### Fix attempt 2: measured support starvation and correction
+
+The first full gate run supplied a concrete failure at tick 21, body 7. Its
+pre-step floor manifold contained 104 candidates and selected eight: one true
+vertical support and seven diagonal speculative floor-to-chunk candidates with
+positive gaps of roughly 22–72 mm. One additional normal group was omitted. The
+diagonal candidate normals were incompatible with the source floor's planar
+normal cone. Their slots displaced the other support corners. The missing
+opposite corner penetrated 41.9955 mm during the full scene's next step while
+the cached solver contact metric reported only 3.4982 mm globally.
+
+An independent one-body / one-tick reproduction in `reports/repro_floor.cpp`
+isolates the defect without any other chunks or a warm-start cache. The source
+cone change leaves the SDF, reducer, solver settings, gravity and fixture intact:
+
+| One-tick reproduction | Before fix 2 | After fix 2 |
+|---|---:|---:|
+| Physical floor penetration | 42.0598 mm | 0.194335 mm |
+| Solver-reported penetration | 0 mm | 0.0275751 mm |
+| Candidate contacts admitted to reduction | 104 | 53 |
+| Selected contacts | 8 | 4 |
+| Omitted normal groups | 1 | 0 |
+
+The four retained support points include feature `978` from the chunk, the
+opposite corner missing from the old manifold. Targeted regressions check that
+exact pose and occupancy, repeat the contact under a shared arbitrary rotation
+(no world-up special case), and confirm genuine penetrating candidates are never
+rejected by the new filter. The complete collision component suite passes.
+
+The new mask increases `SurfaceSample` storage. A post-fix release construction
+run measured 89.3331 ms for the same 48×4×48 floor bake, with 770,936 collision
+bytes, 192 field bricks and 10,754 samples. That timing is an observation from
+one run, not evidence of a speedup. Full-gate evaluation remains separate.
+
 ## Remaining coverage and performance limits
 
 - Finite physical samples can miss an intersection between samples, especially
@@ -161,8 +210,9 @@ physics performance measurements.
   The solver's declared motion envelope must be enforced and reported. A rubble
   drop with no observed tunneling proves only that measured scene and envelope.
 - Quantization and interpolation smooth some corners. Reverse-direction samples
-  can produce diagonal normals near rounded field corners; the rubble benchmark
-  must expose whether this harms settling.
+  can produce diagonal normals near rounded field corners. Fix 2 rejects
+  incompatible positive-separation cases, but deliberately preserves penetrating
+  ones. The rubble benchmark must expose any remaining settling effect.
 - Capping a nonconvex pair at eight contacts may discard necessary independent
   constraints. The omission counter and adversarial concave fixtures must expose
   this approximation.

@@ -24,6 +24,9 @@ struct SdfQuery {
 struct SurfaceSample {
     Vec3 local_position{};
     std::uint64_t feature_id{};
+    // Incident exposed voxel-face directions: +X,-X,+Y,-Y,+Z,-Z. This is
+    // used to validate a speculative source feature, never as its response normal.
+    std::uint8_t incident_normal_mask{};
 };
 
 struct SurfaceSampleGroup {
@@ -49,6 +52,8 @@ public:
     const std::vector<SurfaceSampleGroup>& surfaceGroups() const { return groups_; }
     static constexpr double reliable_band_voxels = 6.0;
     static constexpr double quantization_voxels = 0.25;
+    // Explicit compatibility approximation; not a bound on SDF quantization error.
+    static constexpr double speculative_normal_cone_tolerance_degrees = 5.0;
 
 private:
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
@@ -95,6 +100,7 @@ struct NarrowphaseStats {
     std::uint64_t saturated_queries{};
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
+    std::uint64_t rejected_speculative_normals{};
     std::uint64_t first_invalid_feature{};
     Vec3 first_invalid_query{};
     double first_invalid_distance{};

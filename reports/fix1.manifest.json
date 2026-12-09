@@ -1,0 +1,40 @@
+{
+  "label": "fix1",
+  "source_commit": "8af3b8dbacdc039a38d40ab9ecbcf6725440ba0b",
+  "branch": "research/gate1-baseline",
+  "worktree_status": "",
+  "binary_sha256": "fd3b613cb40ab88c751da0b9c0ace0a15ce4602ae87d232b6bb9459b522de39e",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "f1b50b9c1fc5947cf142300785b98da687f4104f7bec7928cf21face450bfa6c",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "be99d03ece3e9c777cc24ef8822bd7f43d0616b61df8998d02306fc0ae7f1982",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "de96d89478c7d1e941c846fe3a6d1a4caf2d83f8aab07c1528250595a0061d42",
+    "src/world.cpp": "0f80f1428c0e2a4dc313f489dcde90645d8550962b4b163804672ca4ad6baff3",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "tests/test_brickmap.cpp": "2a11a1549349ba6eb4d2355f28cca15bc5f57a9d4385bb2491cdc73ea4dddf73",
+    "tests/test_collision.cpp": "571805b39d8174e7359eb77af596b8a895f7735554ce66ebc0f9fcefd5860e93",
+    "tests/test_math.cpp": "8f7031d58b1169c2aaf81d8ac7793d99553bb5dae943dc194a27aaf10e94dc76",
+    "tests/test_overlap.cpp": "e10f06decfaea7e57ec211586a3b1df5958ebcae814c0735b8829f46e91b9787",
+    "tests/test_world.cpp": "1037e213fca4241becccfd32ae1bb75a6861e563d6d99592ce89fd7044a85ba7",
+    "apps/gate1_bench.cpp": "412ce466508d3a9a8e2585c148d5d8533983f40674c1ad5ed2ca6462ddb5452c"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/gate1_bench",
+    "--output",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/fix1",
+    "--count",
+    "216",
+    "--frames",
+    "360",
+    "--seed",
+    "1448040521"
+  ],
+  "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+  "start_utc": "2026-12-09T07:49:37Z",
+  "exit_code": 1,
+  "wall_s": 8.552365087998623,
+  "end_utc": "2026-12-09T07:49:45Z"
+}
