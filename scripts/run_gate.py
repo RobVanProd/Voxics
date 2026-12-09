@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Run one explicit Gate 1 experiment and retain reproducible evidence."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--label", required=True)
+    parser.add_argument("--count", type=int, default=216)
+    parser.add_argument("--frames", type=int, default=360)
+    parser.add_argument("--seed", type=int, default=0x564F5849)
+    parser.add_argument("--no-sleep", action="store_true")
+    args = parser.parse_args()
+    if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
+        parser.error("label must contain lowercase letters, digits, hyphens or underscores")
+    binary = ROOT / "build/gate1_bench"
+    if not binary.is_file():
+        parser.error("build/gate1_bench is missing; run make first")
+    output = ROOT / "reports" / args.label
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.with_suffix(".manifest.json").exists():
+        parser.error("this label already has evidence; use a new label")
+    source_hashes = {}
+    for subdir in ("include", "src", "tests", "apps"):
+        for path in sorted((ROOT / subdir).rglob("*")):
+            if path.is_file():
+                source_hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    command = [str(binary), "--output", str(output), "--count", str(args.count),
+               "--frames", str(args.frames), "--seed", str(args.seed)]
+    if args.no_sleep:
+        command.append("--no-sleep")
+    manifest = {
+        "label": args.label,
+        "source_commit": git("rev-parse", "HEAD"),
+        "branch": git("branch", "--show-current"),
+        "worktree_status": git("status", "--porcelain"),
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        "source_sha256": source_hashes,
+        "platform": platform.platform(),
+        "command": command,
+        "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+        "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    started = time.monotonic()
+    with output.with_suffix(".log").open("w") as log:
+        process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True)
+        for line in process.stdout:
+            log.write(line)
+            log.flush()
+            print(line, end="", flush=True)
+        result = process.wait()
+    manifest["exit_code"] = result
+    manifest["wall_s"] = time.monotonic() - started
+    manifest["end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    output.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"Evidence: {output.relative_to(ROOT)}.{{json,csv,log,manifest.json}}", flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    sys.exit(main())

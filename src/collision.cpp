@@ -1,0 +1,429 @@
+#include "voxics/collision.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
+#include <map>
+#include <numeric>
+#include <set>
+#include <stdexcept>
+#include <utility>
+
+namespace voxics {
+namespace {
+
+int floorDiv8(int x) { return x >= 0 ? x / 8 : -((-x + 7) / 8); }
+std::size_t index3(IVec3 p, IVec3 dimensions) {
+    return static_cast<std::size_t>(p.x) + static_cast<std::size_t>(dimensions.x)
+        * (static_cast<std::size_t>(p.y) + static_cast<std::size_t>(dimensions.y) * static_cast<std::size_t>(p.z));
+}
+
+double boundsDistanceSquared(const Aabb& bounds, Vec3 p) {
+    const Vec3 d = max(max(bounds.min - p, p - bounds.max), Vec3{});
+    return lengthSquared(d);
+}
+
+struct BoundaryFace { Aabb bounds; };
+struct DistanceNode {
+    Aabb bounds{};
+    std::size_t begin{}, count{};
+    int left{-1}, right{-1};
+};
+
+// This tree exists only while rebuilding the quantized field. It searches exact
+// exposed voxel-face rectangles, never internal faces of touching voxels.
+class BoundaryDistanceTree {
+public:
+    explicit BoundaryDistanceTree(std::vector<BoundaryFace> faces) : faces_(std::move(faces)) {
+        nodes_.reserve(faces_.size() * 2);
+        if (!faces_.empty()) build(0, faces_.size());
+    }
+
+    double distance(Vec3 p, double clamp_distance) const {
+        double best = clamp_distance * clamp_distance;
+        if (!nodes_.empty()) nearest(0, p, best);
+        return std::sqrt(best);
+    }
+
+private:
+    int build(std::size_t begin, std::size_t count) {
+        const int id = static_cast<int>(nodes_.size());
+        nodes_.push_back({});
+        Aabb bounds;
+        for (std::size_t i=begin; i<begin+count; ++i) {
+            bounds.include(faces_[i].bounds.min);
+            bounds.include(faces_[i].bounds.max);
+        }
+        nodes_[static_cast<std::size_t>(id)].bounds = bounds;
+        if (count <= 8) {
+            nodes_[static_cast<std::size_t>(id)].begin = begin;
+            nodes_[static_cast<std::size_t>(id)].count = count;
+            return id;
+        }
+        const Vec3 extent = bounds.max - bounds.min;
+        int axis = extent.y > extent.x ? 1 : 0;
+        if (extent.z > extent[static_cast<std::size_t>(axis)]) axis = 2;
+        std::stable_sort(faces_.begin()+static_cast<std::ptrdiff_t>(begin),
+                         faces_.begin()+static_cast<std::ptrdiff_t>(begin+count),
+                         [axis](const BoundaryFace& a, const BoundaryFace& b) {
+            const auto k = static_cast<std::size_t>(axis);
+            return a.bounds.min[k]+a.bounds.max[k] < b.bounds.min[k]+b.bounds.max[k];
+        });
+        const std::size_t half = count/2;
+        const int left = build(begin,half);
+        const int right = build(begin+half,count-half);
+        nodes_[static_cast<std::size_t>(id)].left = left;
+        nodes_[static_cast<std::size_t>(id)].right = right;
+        return id;
+    }
+
+    void nearest(int node_id, Vec3 p, double& best) const {
+        const DistanceNode& node = nodes_[static_cast<std::size_t>(node_id)];
+        if (boundsDistanceSquared(node.bounds,p) >= best) return;
+        if (node.left < 0) {
+            for (std::size_t i=node.begin; i<node.begin+node.count; ++i)
+                best = std::min(best,boundsDistanceSquared(faces_[i].bounds,p));
+            return;
+        }
+        const double dl = boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.left)].bounds,p);
+        const double dr = boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.right)].bounds,p);
+        if (dl<=dr) { nearest(node.left,p,best); nearest(node.right,p,best); }
+        else { nearest(node.right,p,best); nearest(node.left,p,best); }
+    }
+
+    std::vector<BoundaryFace> faces_;
+    std::vector<DistanceNode> nodes_;
+};
+
+constexpr std::array<IVec3,6> neighbors{{{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}}};
+
+std::uint64_t sampleId(const std::array<int,3>& doubled, IVec3 dims) {
+    const std::uint64_t sx = static_cast<std::uint64_t>(dims.x)*2+1;
+    const std::uint64_t sy = static_cast<std::uint64_t>(dims.y)*2+1;
+    return static_cast<std::uint64_t>(doubled[0]) + sx *
+           (static_cast<std::uint64_t>(doubled[1])+sy*static_cast<std::uint64_t>(doubled[2]));
+}
+
+int normalBucket(Vec3 n) {
+    constexpr double c = 0.57735026918962576451;
+    constexpr std::array<Vec3,14> directions{{
+        {1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1},
+        {c,c,c},{c,c,-c},{c,-c,c},{c,-c,-c},
+        {-c,c,c},{-c,c,-c},{-c,-c,c},{-c,-c,-c}}};
+    int best=0;
+    double score=dot(n,directions[0]);
+    for(int i=1;i<14;++i) {
+        const double d=dot(n,directions[static_cast<std::size_t>(i)]);
+        if(d>score) { score=d; best=i; }
+    }
+    return best;
+}
+
+struct Point2 { double x{},y{}; };
+double cross2(Point2 a,Point2 b,Point2 c) {
+    return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+}
+double hullArea(std::array<Point2,4> p) {
+    std::sort(p.begin(),p.end(),[](Point2 a,Point2 b) { return a.x!=b.x?a.x<b.x:a.y<b.y; });
+    std::array<Point2,8> h{};
+    std::size_t k=0;
+    for(const auto& q:p) {
+        while(k>=2 && cross2(h[k-2],h[k-1],q)<=0) --k;
+        h[k++]=q;
+    }
+    const std::size_t lower=k+1;
+    for(int i=2;i>=0;--i) {
+        const Point2 q=p[static_cast<std::size_t>(i)];
+        while(k>=lower && cross2(h[k-2],h[k-1],q)<=0) --k;
+        h[k++]=q;
+    }
+    double area=0;
+    for(std::size_t i=1;i<k;++i) area+=h[i-1].x*h[i].y-h[i-1].y*h[i].x;
+    return std::abs(area)*0.5;
+}
+
+} // namespace
+
+void CollisionShape::rebuild(const BrickMap& map) {
+    h_=map.voxelSize();
+    dimensions_=map.dimensions();
+    revision_=map.revision();
+    table_dimensions_=map.brickDimensions()+IVec3{2,2,2};
+    const std::size_t table_size=static_cast<std::size_t>(table_dimensions_.x)
+        *static_cast<std::size_t>(table_dimensions_.y)*static_cast<std::size_t>(table_dimensions_.z);
+    sdf_table_.assign(table_size,-1);
+    occupancy_table_.assign(table_size,-1);
+    occupancy_.clear();
+    sdf_bricks_.clear();
+    samples_.clear();
+    groups_.clear();
+    bounds_=Aabb{};
+    for(const IVec3 b:map.allocatedBricks()) {
+        occupancy_table_[index3(b+IVec3{1,1,1},table_dimensions_)]=static_cast<std::int32_t>(occupancy_.size());
+        occupancy_.push_back(map.occupancyWords(b));
+    }
+
+    std::vector<BoundaryFace> faces;
+    std::set<std::array<int,3>> unique_samples;
+    const auto& surface=map.surfaceVoxels();
+    faces.reserve(surface.size()*3);
+    for(const IVec3 p:surface) {
+        const Vec3 lo{p.x*h_,p.y*h_,p.z*h_};
+        bounds_.include(lo);
+        bounds_.include(lo+Vec3{h_,h_,h_});
+        // Core fields within six voxels of any exposed voxel, plus the separate
+        // two-sample per-brick halo, cover the documented speculative envelope.
+        const IVec3 first{floorDiv8(p.x-6),floorDiv8(p.y-6),floorDiv8(p.z-6)};
+        const IVec3 last{floorDiv8(p.x+6),floorDiv8(p.y+6),floorDiv8(p.z+6)};
+        for(int z=first.z;z<=last.z;++z)for(int y=first.y;y<=last.y;++y)for(int x=first.x;x<=last.x;++x)
+            sdf_table_[index3(IVec3{x+1,y+1,z+1},table_dimensions_)]=-2;
+        for(std::size_t f=0;f<neighbors.size();++f) {
+            if(map.occupied(p+neighbors[f])) continue;
+            const int axis=static_cast<int>(f/2);
+            const bool positive=(f%2)==0;
+            const int u=(axis+1)%3,v=(axis+2)%3;
+            BoundaryFace face{{lo,lo+Vec3{h_,h_,h_}}};
+            const double plane=(p[static_cast<std::size_t>(axis)]+(positive?1:0))*h_;
+            face.bounds.min[static_cast<std::size_t>(axis)]=plane;
+            face.bounds.max[static_cast<std::size_t>(axis)]=plane;
+            faces.push_back(face);
+            std::array<int,3> center{2*p.x+1,2*p.y+1,2*p.z+1};
+            center[static_cast<std::size_t>(axis)]=2*p[static_cast<std::size_t>(axis)]+(positive?2:0);
+            unique_samples.insert(center);
+            for(int i=0;i<4;++i) {
+                auto corner=center;
+                corner[static_cast<std::size_t>(u)]=2*p[static_cast<std::size_t>(u)]+((i&1)?2:0);
+                corner[static_cast<std::size_t>(v)]=2*p[static_cast<std::size_t>(v)]+((i&2)?2:0);
+                unique_samples.insert(corner);
+            }
+        }
+    }
+    if(surface.empty()) {
+        bounds_={{0,0,0},{0,0,0}};
+        return;
+    }
+
+    std::map<std::array<int,3>,std::vector<SurfaceSample>> grouped;
+    for(const auto& p:unique_samples) {
+        const std::array<int,3> b{p[0]/16,p[1]/16,p[2]/16};
+        grouped[b].push_back({Vec3{p[0]*h_*0.5,p[1]*h_*0.5,p[2]*h_*0.5},sampleId(p,dimensions_)});
+    }
+    samples_.reserve(unique_samples.size());
+    groups_.reserve(grouped.size());
+    for(const auto& [coord, points]:grouped) {
+        (void)coord;
+        SurfaceSampleGroup group;
+        group.first=samples_.size();
+        group.count=points.size();
+        for(const SurfaceSample& p:points) { group.bounds.include(p.local_position); samples_.push_back(p); }
+        groups_.push_back(group);
+    }
+
+    BoundaryDistanceTree tree(std::move(faces));
+    const std::size_t allocated=static_cast<std::size_t>(std::count(sdf_table_.begin(),sdf_table_.end(),-2));
+    sdf_bricks_.reserve(allocated);
+    for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x) {
+        const IVec3 b{x,y,z};
+        auto& id=sdf_table_[index3(b,table_dimensions_)];
+        if(id!=-2) continue;
+        id=static_cast<std::int32_t>(sdf_bricks_.size());
+        sdf_bricks_.push_back({});
+        auto& values=sdf_bricks_.back().values;
+        for(int k=0;k<12;++k)for(int j=0;j<12;++j)for(int i=0;i<12;++i) {
+            const IVec3 cell{(x-1)*8+i-2,(y-1)*8+j-2,(z-1)*8+k-2};
+            const Vec3 point{(cell.x+0.5)*h_,(cell.y+0.5)*h_,(cell.z+0.5)*h_};
+            double distance=tree.distance(point,16*h_);
+            if(occupied(cell)) distance=-distance;
+            const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
+            values[static_cast<std::size_t>(i+12*(j+12*k))]=static_cast<std::int8_t>(quantized);
+        }
+    }
+}
+
+bool CollisionShape::occupied(IVec3 p) const {
+    if(p.x<0||p.y<0||p.z<0||p.x>=dimensions_.x||p.y>=dimensions_.y||p.z>=dimensions_.z) return false;
+    const IVec3 b{p.x/8+1,p.y/8+1,p.z/8+1};
+    const auto id=occupancy_table_[index3(b,table_dimensions_)];
+    if(id<0) return false;
+    const int i=(p.x&7)+8*((p.y&7)+8*(p.z&7));
+    return (occupancy_[static_cast<std::size_t>(id)][static_cast<std::size_t>(i/64)]&(std::uint64_t{1}<<(i%64)))!=0;
+}
+
+SdfQuery CollisionShape::querySdf(Vec3 p) const {
+    if(!finite(p)) throw std::invalid_argument("nonfinite SDF query");
+    // Queries outside the finite grid cannot participate in the supported band.
+    const Vec3 u=p/h_-Vec3{0.5,0.5,0.5};
+    if(u.x<-9||u.y<-9||u.z<-9||u.x>dimensions_.x+9||u.y>dimensions_.y+9||u.z>dimensions_.z+9)
+        return {16*h_,{},SdfStatus::OutsideBand};
+    const IVec3 cell{static_cast<int>(std::floor(u.x)),static_cast<int>(std::floor(u.y)),static_cast<int>(std::floor(u.z))};
+    const IVec3 raw_brick{floorDiv8(cell.x),floorDiv8(cell.y),floorDiv8(cell.z)};
+    const IVec3 b=raw_brick+IVec3{1,1,1};
+    if(b.x<0||b.y<0||b.z<0||b.x>=table_dimensions_.x||b.y>=table_dimensions_.y||b.z>=table_dimensions_.z)
+        return {16*h_,{},SdfStatus::OutsideBand};
+    const auto id=sdf_table_[index3(b,table_dimensions_)];
+    if(id<0) {
+        const IVec3 physical_cell{static_cast<int>(std::floor(p.x/h_)),static_cast<int>(std::floor(p.y/h_)),static_cast<int>(std::floor(p.z/h_))};
+        const bool inside=occupied(physical_cell);
+        return {inside?-16*h_:16*h_,{},inside?SdfStatus::SaturatedInterior:SdfStatus::OutsideBand};
+    }
+    const auto& values=sdf_bricks_[static_cast<std::size_t>(id)].values;
+    const IVec3 local{cell.x-raw_brick.x*8+2,cell.y-raw_brick.y*8+2,cell.z-raw_brick.z*8+2};
+    const Vec3 f{u.x-cell.x,u.y-cell.y,u.z-cell.z};
+    double value=0;
+    Vec3 grad{};
+    for(int z=0;z<2;++z)for(int y=0;y<2;++y)for(int x=0;x<2;++x) {
+        const double weight=(x?f.x:1-f.x)*(y?f.y:1-f.y)*(z?f.z:1-f.z);
+        const int offset=local.x+x+12*(local.y+y+12*(local.z+z));
+        const auto at=[&values](int i) { return static_cast<double>(values[static_cast<std::size_t>(i)]); };
+        value+=weight*at(offset);
+        grad.x+=weight*(at(offset+1)-at(offset-1));
+        grad.y+=weight*(at(offset+12)-at(offset-12));
+        grad.z+=weight*(at(offset+144)-at(offset-144));
+    }
+    value*=0.25*h_;
+    const double g2=lengthSquared(grad);
+    if(g2<1e-24) {
+        if(value<=-16*h_+1e-12*h_) return {value,{},SdfStatus::SaturatedInterior};
+        if(value>=16*h_-1e-12*h_) return {value,{},SdfStatus::OutsideBand};
+        return {value,{},SdfStatus::DegenerateGradient};
+    }
+    return {value,grad/std::sqrt(g2),SdfStatus::Valid};
+}
+
+std::size_t CollisionShape::memoryBytes() const {
+    return sizeof(*this)+sdf_table_.capacity()*sizeof(std::int32_t)
+        +sdf_bricks_.capacity()*sizeof(SdfBrick)+samples_.capacity()*sizeof(SurfaceSample)
+        +groups_.capacity()*sizeof(SurfaceSampleGroup)+occupancy_table_.capacity()*sizeof(std::int32_t)
+        +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>);
+}
+
+ContactManifold reduceContacts(const std::vector<Contact>& candidates,const Transform& ta,NarrowphaseStats& stats) {
+    struct Group {
+        std::vector<std::size_t> indices;
+        std::array<std::size_t,4> selected{};
+        std::size_t count{};
+        int bucket{};
+    };
+    std::array<Group,14> groups;
+    for(std::size_t i=0;i<groups.size();++i) groups[i].bucket=static_cast<int>(i);
+    for(std::size_t i=0;i<candidates.size();++i)
+        groups[static_cast<std::size_t>(normalBucket(candidates[i].normal))].indices.push_back(i);
+    std::vector<Group*> active;
+    for(auto& group:groups) {
+        if(group.indices.empty()) continue;
+        std::stable_sort(group.indices.begin(),group.indices.end(),[&candidates](std::size_t a,std::size_t b) {
+            if(candidates[a].separation!=candidates[b].separation) return candidates[a].separation<candidates[b].separation;
+            return candidates[a].feature_id<candidates[b].feature_id;
+        });
+        group.selected[0]=group.indices[0];
+        group.count=1;
+        const Vec3 n=candidates[group.indices[0]].normal;
+        const Vec3 axis=std::abs(n.x)<0.7?Vec3{1,0,0}:Vec3{0,1,0};
+        const Vec3 u=normalized(cross(n,axis)),v=cross(n,u);
+        const auto plane_point=[&](std::size_t id) {
+            const Vec3 p=ta.apply(candidates[id].local_a);
+            return Point2{dot(p,u),dot(p,v)};
+        };
+        while(group.count<4) {
+            double best=1e-18;
+            std::size_t selected=std::numeric_limits<std::size_t>::max();
+            for(std::size_t candidate:group.indices) {
+                bool duplicate=false;
+                for(std::size_t i=0;i<group.count;++i) if(group.selected[i]==candidate) duplicate=true;
+                if(duplicate) continue;
+                const Point2 p=plane_point(candidate),p0=plane_point(group.selected[0]);
+                double score=0;
+                if(group.count==1) score=(p.x-p0.x)*(p.x-p0.x)+(p.y-p0.y)*(p.y-p0.y);
+                else if(group.count==2) score=std::abs(cross2(p0,plane_point(group.selected[1]),p));
+                else score=hullArea({p0,plane_point(group.selected[1]),plane_point(group.selected[2]),p})
+                    -std::abs(cross2(p0,plane_point(group.selected[1]),plane_point(group.selected[2])))*0.5;
+                if(score>best) { best=score; selected=candidate; }
+            }
+            if(selected==std::numeric_limits<std::size_t>::max()) break;
+            group.selected[group.count++]=selected;
+        }
+        active.push_back(&group);
+    }
+    std::stable_sort(active.begin(),active.end(),[&candidates](const Group* a,const Group* b) {
+        const double da=candidates[a->selected[0]].separation,db=candidates[b->selected[0]].separation;
+        return da!=db?da<db:a->bucket<b->bucket;
+    });
+    if(active.size()>8) { stats.omitted_normal_groups+=active.size()-8; active.resize(8); }
+    ContactManifold out;
+    // Preserve a deepest contact from every retained normal group before filling
+    // the remaining slots with the extremal support points of each group.
+    for(std::size_t rank=0;rank<4 && out.count<8;++rank)
+        for(const Group* group:active) {
+            if(rank>=group->count) continue;
+            out.contacts[out.count++]=candidates[group->selected[rank]];
+            if(out.count==8) break;
+        }
+    stats.reduced_contacts+=out.count;
+    return out;
+}
+
+ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,NarrowphaseStats& stats) {
+    if(!a.shape||!b.shape) throw std::invalid_argument("null collision shape");
+    if(!std::isfinite(margin)||margin<0) throw std::invalid_argument("invalid contact margin");
+    if(margin>CollisionShape::reliable_band_voxels*std::min(a.shape->voxelSize(),b.shape->voxelSize()))
+        throw std::invalid_argument("contact margin exceeds reliable six-voxel SDF band");
+    if(a.shape->surfaceSamples().empty()||b.shape->surfaceSamples().empty()) return {};
+    if(!transformed(a.shape->localBounds(),a.transform).expanded(margin).overlaps(
+            transformed(b.shape->localBounds(),b.transform))) return {};
+    std::vector<Contact> candidates;
+    candidates.reserve(64);
+    const auto directional=[&](const CollisionBodyView& source,const CollisionBodyView& target,bool reverse) {
+        const Transform relative{target.transform.inverse(source.transform.position),
+            conjugate(target.transform.rotation)*source.transform.rotation};
+        const Transform target_in_source{source.transform.inverse(target.transform.position),
+            conjugate(source.transform.rotation)*target.transform.rotation};
+        const Aabb target_bounds=target.shape->localBounds().expanded(margin);
+        const Aabb region=transformed(target_bounds,target_in_source);
+        const auto& samples=source.shape->surfaceSamples();
+        for(const SurfaceSampleGroup& group:source.shape->surfaceGroups()) {
+            if(!group.bounds.overlaps(region)) continue;
+            for(std::size_t i=group.first;i<group.first+group.count;++i) {
+                const SurfaceSample& sample=samples[i];
+                const Vec3 target_point=relative.apply(sample.local_position);
+                if(!target_bounds.contains(target_point)) continue;
+                ++stats.sdf_queries;
+                const SdfQuery q=target.shape->querySdf(target_point);
+                if(q.distance>margin) continue;
+                if(q.status!=SdfStatus::Valid) {
+                    if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries==0) {
+                        stats.first_invalid_feature=sample.feature_id;
+                        stats.first_invalid_query=target_point;
+                        stats.first_invalid_distance=q.distance;
+                        stats.first_invalid_status=q.status;
+                        stats.first_invalid_reverse=reverse;
+                    }
+                    if(q.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
+                    else if(q.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
+                    else ++stats.outside_band_queries;
+                    continue;
+                }
+                const Vec3 n=rotate(target.transform.rotation,q.normal_local);
+                Contact contact;
+                contact.separation=q.distance;
+                contact.feature_id=sample.feature_id|(reverse?(std::uint64_t{1}<<63):0);
+                if(reverse) {
+                    contact.local_a=target_point-q.normal_local*q.distance;
+                    contact.local_b=sample.local_position;
+                    contact.normal=-n;
+                } else {
+                    contact.local_a=sample.local_position;
+                    contact.local_b=target_point-q.normal_local*q.distance;
+                    contact.normal=n;
+                }
+                candidates.push_back(contact);
+            }
+        }
+    };
+    directional(a,b,false);
+    directional(b,a,true);
+    stats.candidate_contacts+=candidates.size();
+    return reduceContacts(candidates,a.transform,stats);
+}
+
+} // namespace voxics

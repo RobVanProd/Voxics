@@ -69,6 +69,13 @@ separately so sleeping frames cannot conceal expensive impact frames.
 
 Record raw per-tick times, counts, penetration, sleep population and memory.
 Require body-body contacts so a set of isolated floor drops cannot pass this gate.
+An independent 15-axis separating-axis reference checks occupied voxel cubes
+between dynamic bodies after each tick. It does not use SDF results or feed any
+collision response back into the engine. Its cost is reported separately from
+the timed engine tick. More than 0.025 m of floor, solver-reported, or independently
+measured voxel penetration fails this fixture. This is a test tolerance, not a
+claim that h/4 quantization bounds all trilinear spatial error. Discrete overlap
+checks do not constitute a universal continuous-collision proof.
 Continue for 60 ticks to test persistent sleep. Independent tests cover no-sleep
 stability, perturbation wake, floor seams, thin obstacles, mass and reset.
 Replay compares canonical full-state hashes on every tick using the same build.

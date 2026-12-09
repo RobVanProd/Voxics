@@ -1,0 +1,622 @@
+#include "voxics/world.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <chrono>
+#include <cmath>
+#include <limits>
+#include <numeric>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <tuple>
+
+namespace voxics {
+namespace {
+using Clock = std::chrono::steady_clock;
+double elapsed(Clock::time_point t) {
+    return std::chrono::duration<double, std::milli>(Clock::now() - t).count();
+}
+struct UnionFind {
+    std::vector<std::size_t> parent;
+    explicit UnionFind(std::size_t n) : parent(n) { std::iota(parent.begin(), parent.end(), 0); }
+    std::size_t root(std::size_t i) {
+        while (parent[i] != i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+        return i;
+    }
+    void join(std::size_t a, std::size_t b) {
+        a = root(a); b = root(b);
+        if (a != b) parent[std::max(a, b)] = std::min(a, b);
+    }
+};
+void hashWord(std::uint64_t& hash, std::uint64_t value) {
+    for (unsigned i = 0; i < 8; ++i) { hash ^= (value >> (8 * i)) & 255; hash *= 1099511628211ULL; }
+}
+void hashDouble(std::uint64_t& hash, double value) { hashWord(hash, std::bit_cast<std::uint64_t>(value)); }
+void hashVec(std::uint64_t& hash, Vec3 v) { hashDouble(hash, v.x); hashDouble(hash, v.y); hashDouble(hash, v.z); }
+void hashQuat(std::uint64_t& hash, Quat q) {
+    hashDouble(hash, q.w); hashDouble(hash, q.x); hashDouble(hash, q.y); hashDouble(hash, q.z);
+}
+double radius(const Body& b) {
+    const Aabb bounds = b.shape->localBounds();
+    return length(max(abs(bounds.min - b.local_com), abs(bounds.max - b.local_com)));
+}
+double inverseEffectiveMass(const Body& a, const Body& b, Vec3 ra, Vec3 rb, Vec3 n,
+                            const Mat3& ia, const Mat3& ib) {
+    const Vec3 an = cross(ra, n), bn = cross(rb, n);
+    return a.inv_mass + b.inv_mass + dot(an, ia * an) + dot(bn, ib * bn);
+}
+void impulse(Body& a, Body& b, Vec3 ra, Vec3 rb, Vec3 j, const Mat3& ia, const Mat3& ib) {
+    if (!a.is_static) {
+        a.linear_velocity += j * a.inv_mass;
+        a.angular_velocity += ia * cross(ra, j);
+    }
+    if (!b.is_static) {
+        b.linear_velocity -= j * b.inv_mass;
+        b.angular_velocity -= ib * cross(rb, j);
+    }
+}
+Vec3 relativeVelocity(const Body& a, const Body& b, Vec3 ra, Vec3 rb) {
+    return a.linear_velocity + cross(a.angular_velocity, ra)
+         - b.linear_velocity - cross(b.angular_velocity, rb);
+}
+std::pair<Vec3, Vec3> tangents(Vec3 n) {
+    const Vec3 axis = std::abs(n.x) < 0.5773502691896258 ? Vec3{1, 0, 0}
+                    : (std::abs(n.y) < 0.5773502691896258 ? Vec3{0, 1, 0} : Vec3{0, 0, 1});
+    const Vec3 t = normalized(cross(n, axis));
+    return {t, cross(n, t)};
+}
+} // namespace
+
+Transform Body::gridTransform() const { return {position - rotate(orientation, local_com), orientation}; }
+Mat3 Body::worldInverseInertia() const {
+    if (is_static) return {};
+    const Mat3 r = rotationMatrix(orientation);
+    return r * inv_inertia_local * transpose(r);
+}
+
+World::World(WorldConfig config) : config_(config) {
+    const bool finite_settings=std::isfinite(config_.friction) && std::isfinite(config_.restitution)
+        && std::isfinite(config_.max_motion_voxels_per_substep)
+        && std::isfinite(config_.penetration_slop_voxels) && std::isfinite(config_.contact_margin_voxels)
+        && std::isfinite(config_.sleep_linear_speed) && std::isfinite(config_.sleep_angular_speed)
+        && std::isfinite(config_.sleep_quiet_time);
+    if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
+        || config_.velocity_iterations == 0 || config_.position_iterations == 0
+        || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
+        || !(config_.max_motion_voxels_per_substep > 0) || !finite(config_.gravity)
+        || !(config_.penetration_slop_voxels >= 0) || !(config_.contact_margin_voxels > 0)
+        || !(config_.sleep_linear_speed >= 0) || !(config_.sleep_angular_speed >= 0)
+        || !(config_.sleep_quiet_time > 0) || !finite_settings) {
+        throw std::invalid_argument("invalid WorldConfig");
+    }
+}
+
+BodyId World::addBody(BrickMap map, Transform pose, bool is_static, Vec3 linear, Vec3 angular) {
+    if (!finite(pose.position) || !finite(pose.rotation) || !finite(linear) || !finite(angular))
+        throw std::invalid_argument("nonfinite initial body state");
+    if (bodies_.size() >= std::numeric_limits<BodyId>::max()) throw std::overflow_error("body id exhaustion");
+    const MassProperties m = map.massProperties();
+    if (!(m.mass > 0)) throw std::invalid_argument("cannot add empty body");
+    if (is_static && (lengthSquared(linear) != 0 || lengthSquared(angular) != 0))
+        throw std::invalid_argument("static body cannot have velocity");
+    Body b;
+    b.id = static_cast<BodyId>(bodies_.size());
+    b.map = std::move(map);
+    b.shape = std::make_shared<CollisionShape>(b.map);
+    b.orientation = normalized(pose.rotation);
+    b.local_com = m.center;
+    b.position = pose.position + rotate(b.orientation, m.center);
+    b.linear_velocity = linear;
+    b.angular_velocity = angular;
+    b.is_static = is_static;
+    b.mass = m.mass;
+    b.inv_mass = is_static ? 0 : m.inverse_mass;
+    b.inertia_local = m.inertia;
+    b.inv_inertia_local = is_static ? Mat3{} : m.inverse_inertia;
+    bodies_.push_back(std::move(b));
+    return static_cast<BodyId>(bodies_.size() - 1);
+}
+const Body& World::body(BodyId id) const {
+    if (id >= bodies_.size()) throw std::out_of_range("invalid body id");
+    return bodies_[id];
+}
+Body& World::mutableBody(BodyId id) {
+    if (id >= bodies_.size()) throw std::out_of_range("invalid body id");
+    return bodies_[id];
+}
+void World::wakeIsland(BodyId id) {
+    (void)body(id);
+    UnionFind uf(bodies_.size());
+    for (const Link& l : links_)
+        if (!bodies_[l.a].is_static && !bodies_[l.b].is_static) uf.join(l.a, l.b);
+    const auto root = uf.root(id);
+    for (auto& b : bodies_)
+        if (!b.is_static && (uf.root(b.id) == root || b.id == id)) {
+            b.sleeping = false;
+            b.sleep_timer = 0;
+        }
+    // An edited static support is shared by multiple islands: wake each neighbor.
+    if (bodies_[id].is_static) {
+        std::set<std::size_t> roots;
+        for (const Link& l : links_) {
+            if (l.a == id && !bodies_[l.b].is_static) roots.insert(uf.root(l.b));
+            if (l.b == id && !bodies_[l.a].is_static) roots.insert(uf.root(l.a));
+        }
+        for (auto& b : bodies_) if (!b.is_static && roots.count(uf.root(b.id))) {
+            b.sleeping = false; b.sleep_timer = 0;
+        }
+    }
+}
+void World::applyImpulse(BodyId id, Vec3 j, Vec3 point) {
+    if (!finite(j) || !finite(point)) throw std::invalid_argument("nonfinite applied impulse");
+    Body& b = mutableBody(id);
+    if (b.is_static) throw std::invalid_argument("cannot apply impulse to static body");
+    wakeIsland(id);
+    b.linear_velocity += j * b.inv_mass;
+    b.angular_velocity += b.worldInverseInertia() * cross(point - b.position, j);
+}
+void World::cutVoxel(BodyId id, IVec3 voxel) {
+    Body& b = mutableBody(id);
+    if (!b.map.inBounds(voxel)) throw std::out_of_range("cut voxel out of range");
+    if (!b.map.occupied(voxel)) return;
+    if (b.map.solidVoxelCount() == 1)
+        throw std::runtime_error("EMPTY_BODY_REMOVAL_UNIMPLEMENTED: cannot remove final voxel");
+    wakeIsland(id);
+    const Vec3 old_com = b.local_com;
+    b.map.setVoxel(voxel, 0);
+    const MassProperties m = b.map.massProperties();
+    const Vec3 shift = rotate(b.orientation, m.center - old_com);
+    b.position += shift;
+    b.linear_velocity += cross(b.angular_velocity, shift);
+    b.local_com = m.center;
+    b.mass = m.mass;
+    b.inv_mass = b.is_static ? 0 : m.inverse_mass;
+    b.inertia_local = m.inertia;
+    b.inv_inertia_local = b.is_static ? Mat3{} : m.inverse_inertia;
+    b.shape = std::make_shared<CollisionShape>(b.map);
+    for (auto it = cache_.begin(); it != cache_.end();) {
+        if (it->first.a == id || it->first.b == id) it = cache_.erase(it); else ++it;
+    }
+}
+void World::scheduleImpulse(std::uint64_t at_tick, BodyId id, Vec3 j, Vec3 p) {
+    (void)body(id);
+    if (at_tick < tick_) throw std::invalid_argument("event scheduled in the past");
+    if (!finite(j) || !finite(p)) throw std::invalid_argument("nonfinite queued impulse");
+    events_.push_back({at_tick, next_sequence_++, EventKind::Impulse, id, j, p, {}});
+    std::stable_sort(events_.begin(), events_.end(), [](const Event& a, const Event& b) {
+        return std::tie(a.tick, a.sequence) < std::tie(b.tick, b.sequence);
+    });
+}
+void World::scheduleCut(std::uint64_t at_tick, BodyId id, IVec3 v) {
+    if (!body(id).map.inBounds(v)) throw std::out_of_range("queued cut voxel out of range");
+    if (at_tick < tick_) throw std::invalid_argument("event scheduled in the past");
+    events_.push_back({at_tick, next_sequence_++, EventKind::Cut, id, {}, {}, v});
+    std::stable_sort(events_.begin(), events_.end(), [](const Event& a, const Event& b) {
+        return std::tie(a.tick, a.sequence) < std::tie(b.tick, b.sequence);
+    });
+}
+void World::processEvents() {
+    std::size_t n = 0;
+    while (n < events_.size() && events_[n].tick == tick_) {
+        const Event e = events_[n++];
+        if (e.kind == EventKind::Impulse) applyImpulse(e.id, e.impulse, e.point);
+        else cutVoxel(e.id, e.voxel);
+    }
+    events_.erase(events_.begin(), events_.begin() + static_cast<std::ptrdiff_t>(n));
+}
+void World::setSleepingEnabled(bool enabled) {
+    config_.sleep_enabled = enabled;
+    if (!enabled) for (auto& b : bodies_) { b.sleeping = false; b.sleep_timer = 0; }
+}
+void World::validateFinite() const {
+    for (const auto& b : bodies_)
+        if (!finite(b.position) || !finite(b.orientation) || !finite(b.linear_velocity)
+            || !finite(b.angular_velocity) || !finite(b.inv_inertia_local))
+            throw std::runtime_error("NONFINITE_BODY_STATE: body " + std::to_string(b.id));
+}
+
+StepMetrics World::step() {
+    const auto tick_start = Clock::now();
+    StepMetrics metrics;
+    processEvents();
+    validateFinite();
+    const double dt = config_.fixed_dt;
+    const double h = dt / config_.substeps;
+    const std::size_t n_bodies = bodies_.size();
+    std::vector<double> radii(n_bodies), travel(n_bodies);
+    std::vector<Aabb> bounds(n_bodies);
+    const auto broad_start = Clock::now();
+    for (const auto& b : bodies_) {
+        radii[b.id] = radius(b);
+        const double speed = length(b.linear_velocity) + length(b.angular_velocity) * radii[b.id];
+        const double ratio = b.is_static || b.sleeping ? 0 :
+            (speed + length(config_.gravity) * h) * h / b.map.voxelSize();
+        metrics.max_motion_ratio = std::max(metrics.max_motion_ratio, ratio);
+        if (ratio > config_.max_motion_voxels_per_substep) {
+            throw std::runtime_error("CCD_BUDGET_EXCEEDED: body " + std::to_string(b.id)
+                + " surface travel=" + std::to_string(ratio) + " voxels/substep; limit="
+                + std::to_string(config_.max_motion_voxels_per_substep));
+        }
+        travel[b.id] = b.is_static || b.sleeping ? 0 :
+            (speed + length(config_.gravity) * dt) * dt;
+        bounds[b.id] = transformed(b.shape->localBounds(), b.gridTransform())
+            .expanded(travel[b.id] + config_.contact_margin_voxels * b.map.voxelSize());
+    }
+    std::vector<BodyId> order(n_bodies);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](BodyId a, BodyId b) {
+        return std::tie(bounds[a].min.x, a) < std::tie(bounds[b].min.x, b);
+    });
+    std::vector<Link> pairs;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        const BodyId a = order[i];
+        for (std::size_t j = i + 1; j < order.size(); ++j) {
+            const BodyId b = order[j];
+            if (bounds[b].min.x > bounds[a].max.x) break;
+            if (bodies_[a].is_static && bodies_[b].is_static) continue;
+            if (bounds[a].overlaps(bounds[b])) pairs.push_back({std::min(a, b), std::max(a, b)});
+        }
+    }
+    std::sort(pairs.begin(), pairs.end());
+    // Conservatively wake before contact generation. Otherwise the first hit
+    // would wake a pile only AFTER its sleeping support contacts were omitted,
+    // leaving the newly awake members unsupported for this tick. Broadphase
+    // overlap only triggers waking; collision response still requires the SDF.
+    UnionFind wake_uf(n_bodies);
+    for (const auto& l : links_)
+        if (!bodies_[l.a].is_static && !bodies_[l.b].is_static) wake_uf.join(l.a,l.b);
+    for (const auto& l : pairs)
+        if (!bodies_[l.a].is_static && !bodies_[l.b].is_static) wake_uf.join(l.a,l.b);
+    std::vector<bool> moving_root(n_bodies,false);
+    for (const auto& b : bodies_)
+        if (!b.is_static && !b.sleeping) moving_root[wake_uf.root(b.id)]=true;
+    for (auto& b : bodies_)
+        if (!b.is_static && b.sleeping && moving_root[wake_uf.root(b.id)]) {
+            b.sleeping=false; b.sleep_timer=0;
+        }
+    pairs.erase(std::remove_if(pairs.begin(),pairs.end(),[&](const Link& l) {
+        return (bodies_[l.a].is_static || bodies_[l.a].sleeping)
+            && (bodies_[l.b].is_static || bodies_[l.b].sleeping);
+    }),pairs.end());
+    metrics.candidate_pairs = pairs.size();
+    metrics.broadphase_ms = elapsed(broad_start);
+
+    struct Constraint {
+        ContactKey key;
+        Contact contact;
+        Vec3 initial_difference{};
+        Vec3 tangent{};
+        double normal_impulse{};
+        double restitution_target{};
+        double slop{};
+        double margin{};
+    };
+    std::vector<Constraint> constraints;
+    constraints.reserve(pairs.size() * 4);
+    const auto narrow_start = Clock::now();
+    NarrowphaseStats stats{};
+    for (const Link& pair : pairs) {
+        const Body& a = bodies_[pair.a]; const Body& b = bodies_[pair.b];
+        const double unit = std::min(a.map.voxelSize(), b.map.voxelSize());
+        const double margin = config_.contact_margin_voxels * unit;
+        const auto manifold = collide({a.shape.get(), a.gridTransform()},
+                                      {b.shape.get(), b.gridTransform()},
+                                      margin + travel[a.id] + travel[b.id], stats);
+        if(stats.invalid_gradients||stats.saturated_queries||stats.outside_band_queries) {
+            std::ostringstream error;
+            error << "NARROWPHASE_QUERY_FAILURE: pair=" << a.id << ',' << b.id
+                  << " status=" << static_cast<int>(stats.first_invalid_status)
+                  << " feature=" << stats.first_invalid_feature
+                  << " reverse=" << stats.first_invalid_reverse
+                  << " target_local=" << stats.first_invalid_query.x << ','
+                  << stats.first_invalid_query.y << ',' << stats.first_invalid_query.z
+                  << " distance=" << stats.first_invalid_distance;
+            throw std::runtime_error(error.str());
+        }
+        if (manifold.count > 8) throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
+        if (manifold.count && !a.is_static && !b.is_static) ++metrics.dynamic_contact_pairs;
+        for (unsigned j = 0; j < manifold.count; ++j) {
+            const Contact& c = manifold.contacts[j];
+            if (!finite(c.normal) || !std::isfinite(c.separation)
+                || !finite(c.local_a) || !finite(c.local_b)
+                || std::abs(lengthSquared(c.normal) - 1) > 1e-6)
+                throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
+            Constraint cc;
+            cc.key = {a.id, b.id, a.map.revision(), b.map.revision(), c.feature_id};
+            cc.contact = c;
+            const Vec3 wa = a.gridTransform().apply(c.local_a), wb = b.gridTransform().apply(c.local_b);
+            cc.initial_difference = wa - wb;
+            cc.slop = config_.penetration_slop_voxels * unit;
+            cc.margin = margin;
+            // Restitution is applied only when initially closing faster than one
+            // gravity-induced outer-tick velocity change. It is material data.
+            const double vn = dot(relativeVelocity(a, b, wa-a.position, wb-b.position), c.normal);
+            if (c.separation <= margin && vn < -length(config_.gravity) * dt)
+                cc.restitution_target = -config_.restitution * vn;
+            const auto old = cache_.find(cc.key);
+            if (old != cache_.end() && dot(old->second.normal, c.normal) > 0.98) {
+                cc.normal_impulse = old->second.normal_impulse;
+                cc.tangent = old->second.tangent - c.normal * dot(old->second.tangent, c.normal);
+                ++metrics.warm_hits;
+            }
+            constraints.push_back(cc);
+        }
+    }
+    metrics.raw_contacts = stats.candidate_contacts;
+    metrics.contacts = constraints.size();
+    metrics.sdf_queries = stats.sdf_queries;
+    metrics.invalid_gradients = stats.invalid_gradients;
+    metrics.saturated_queries = stats.saturated_queries;
+    metrics.outside_band_queries = stats.outside_band_queries;
+    metrics.omitted_normal_groups = stats.omitted_normal_groups;
+    if (stats.invalid_gradients) throw std::runtime_error("NARROWPHASE_INVALID_GRADIENT: "
+        + std::to_string(stats.invalid_gradients) + " relevant samples");
+    if (stats.saturated_queries) throw std::runtime_error("NARROWPHASE_SATURATED_INTERIOR: "
+        + std::to_string(stats.saturated_queries) + " relevant samples");
+    if (stats.outside_band_queries) throw std::runtime_error("NARROWPHASE_OUTSIDE_BAND: "
+        + std::to_string(stats.outside_band_queries) + " relevant samples");
+    metrics.narrowphase_ms = elapsed(narrow_start);
+
+    const auto solver_start = Clock::now();
+    // Old sleeping edges remain valid while both partners are immobile.
+    std::vector<Link> sleeping_links;
+    for (const auto& l : links_)
+        if ((bodies_[l.a].is_static || bodies_[l.a].sleeping)
+            && (bodies_[l.b].is_static || bodies_[l.b].sleeping)) sleeping_links.push_back(l);
+    UnionFind uf(n_bodies);
+    for (const auto& l : sleeping_links)
+        if (!bodies_[l.a].is_static && !bodies_[l.b].is_static) uf.join(l.a, l.b);
+    for (const auto& c : constraints)
+        if (!bodies_[c.key.a].is_static && !bodies_[c.key.b].is_static) uf.join(c.key.a, c.key.b);
+    std::vector<bool> awake_root(n_bodies, false);
+    for (const auto& b : bodies_) if (!b.is_static && !b.sleeping) awake_root[uf.root(b.id)] = true;
+    for (auto& b : bodies_) if (!b.is_static && awake_root[uf.root(b.id)] && b.sleeping) {
+        b.sleeping = false; b.sleep_timer = 0;
+    }
+
+    std::vector<Mat3> inverse_inertia(n_bodies);
+    for (unsigned substep = 0; substep < config_.substeps; ++substep) {
+        for (auto& b : bodies_) {
+            inverse_inertia[b.id] = b.worldInverseInertia();
+            if (!b.is_static && !b.sleeping) b.linear_velocity += config_.gravity * h;
+        }
+        // Each cached impulse estimates this substep's force integral. Reapply
+        // once, then let signed deltas reduce an excessive warm-start guess.
+        for (const auto& c : constraints) {
+            Body& a = bodies_[c.key.a]; Body& b = bodies_[c.key.b];
+            const Vec3 ra = rotate(a.orientation, c.contact.local_a - a.local_com);
+            const Vec3 rb = rotate(b.orientation, c.contact.local_b - b.local_com);
+            impulse(a, b, ra, rb, c.contact.normal * c.normal_impulse + c.tangent,
+                    inverse_inertia[a.id], inverse_inertia[b.id]);
+        }
+        for (unsigned iteration = 0; iteration < config_.velocity_iterations; ++iteration) {
+            for (auto& c : constraints) {
+                Body& a = bodies_[c.key.a]; Body& b = bodies_[c.key.b];
+                const Vec3 ra = rotate(a.orientation, c.contact.local_a - a.local_com);
+                const Vec3 rb = rotate(b.orientation, c.contact.local_b - b.local_com);
+                const Vec3 n = c.contact.normal;
+                const Mat3& ia = inverse_inertia[a.id]; const Mat3& ib = inverse_inertia[b.id];
+                const double separation = c.contact.separation
+                    + dot((a.position + ra) - (b.position + rb) - c.initial_difference, n);
+                const double target = separation > 0 ? -separation / h
+                    : (substep == 0 ? c.restitution_target : 0.0);
+                const double kn = inverseEffectiveMass(a, b, ra, rb, n, ia, ib);
+                if (!(kn > 0)) throw std::runtime_error("NONPOSITIVE_CONTACT_EFFECTIVE_MASS");
+                const double vn = dot(relativeVelocity(a, b, ra, rb), n);
+                const double next = std::max(0.0, c.normal_impulse + (target - vn) / kn);
+                impulse(a, b, ra, rb, n * (next - c.normal_impulse), ia, ib);
+                c.normal_impulse = next;
+
+                const auto [t1, t2] = tangents(n);
+                const Vec3 at1 = cross(ra, t1), at2 = cross(ra, t2);
+                const Vec3 bt1 = cross(rb, t1), bt2 = cross(rb, t2);
+                const double k11 = a.inv_mass + b.inv_mass + dot(at1, ia*at1) + dot(bt1, ib*bt1);
+                const double k22 = a.inv_mass + b.inv_mass + dot(at2, ia*at2) + dot(bt2, ib*bt2);
+                const double k12 = dot(at1, ia*at2) + dot(bt1, ib*bt2);
+                const double det = k11*k22 - k12*k12;
+                if (!(det > 0)) throw std::runtime_error("SINGULAR_FRICTION_EFFECTIVE_MASS");
+                const Vec3 rel = relativeVelocity(a, b, ra, rb);
+                const double v1 = dot(rel, t1), v2 = dot(rel, t2);
+                Vec3 candidate = c.tangent + t1 * ((-k22*v1 + k12*v2)/det)
+                                               + t2 * ((k12*v1 - k11*v2)/det);
+                const double limit = config_.friction * c.normal_impulse;
+                const double magnitude = length(candidate);
+                if (magnitude > limit) candidate *= limit / magnitude;
+                impulse(a, b, ra, rb, candidate - c.tangent, ia, ib);
+                c.tangent = candidate;
+            }
+        }
+        for (auto& b : bodies_) if (!b.is_static && !b.sleeping) {
+            b.position += b.linear_velocity * h;
+            // Torque-free motion conserves world angular momentum. Quaternion
+            // integration is first-order; the rotated tensor must follow it.
+            const Mat3 r0 = rotationMatrix(b.orientation);
+            const Vec3 momentum = (r0*b.inertia_local*transpose(r0))*b.angular_velocity;
+            b.orientation = integrateOrientation(b.orientation, b.angular_velocity, h);
+            b.angular_velocity = b.worldInverseInertia() * momentum;
+        }
+        // Separate position-level corrections never modify true velocities.
+        for (unsigned iteration = 0; iteration < config_.position_iterations; ++iteration) {
+            for (const auto& c : constraints) {
+                Body& a = bodies_[c.key.a]; Body& b = bodies_[c.key.b];
+                const Vec3 ra = rotate(a.orientation, c.contact.local_a - a.local_com);
+                const Vec3 rb = rotate(b.orientation, c.contact.local_b - b.local_com);
+                const Vec3 n = c.contact.normal;
+                const double separation = c.contact.separation
+                    + dot((a.position + ra) - (b.position + rb) - c.initial_difference, n);
+                if (separation >= -c.slop) continue;
+                const Mat3 ia = a.worldInverseInertia(), ib = b.worldInverseInertia();
+                const double k = inverseEffectiveMass(a, b, ra, rb, n, ia, ib);
+                const Vec3 j = n * (-(separation + c.slop) / k);
+                if (!a.is_static) {
+                    a.position += j * a.inv_mass;
+                    a.orientation = integrateRotation(a.orientation, ia * cross(ra, j));
+                }
+                if (!b.is_static) {
+                    b.position -= j * b.inv_mass;
+                    b.orientation = integrateRotation(b.orientation, -(ib * cross(rb, j)));
+                }
+            }
+        }
+        validateFinite();
+    }
+
+    // Preserve cached forces for untouched sleeping islands, including their
+    // floor support. They provide the warm start when that island wakes.
+    for (auto it=cache_.begin();it!=cache_.end();) {
+        const auto& k=it->first;
+        const Body& a=bodies_[k.a]; const Body& b=bodies_[k.b];
+        if ((a.is_static || a.sleeping) && (b.is_static || b.sleeping)
+            && k.revision_a==a.map.revision() && k.revision_b==b.map.revision()) ++it;
+        else it=cache_.erase(it);
+    }
+    links_ = std::move(sleeping_links);
+    std::vector<double> body_penetration(n_bodies, 0);
+    std::set<std::pair<BodyId,BodyId>> dynamic_impulse_pairs;
+    for (const auto& c : constraints) {
+        const Body& a = bodies_[c.key.a]; const Body& b = bodies_[c.key.b];
+        if(!a.is_static&&!b.is_static&&c.normal_impulse>0.0)dynamic_impulse_pairs.emplace(a.id,b.id);
+        const Vec3 ra = rotate(a.orientation, c.contact.local_a - a.local_com);
+        const Vec3 rb = rotate(b.orientation, c.contact.local_b - b.local_com);
+        const double separation = c.contact.separation
+            + dot((a.position+ra)-(b.position+rb)-c.initial_difference, c.contact.normal);
+        const double penetration = std::max(0.0, -separation);
+        metrics.max_penetration = std::max(metrics.max_penetration, penetration);
+        body_penetration[a.id] = std::max(body_penetration[a.id], penetration);
+        body_penetration[b.id] = std::max(body_penetration[b.id], penetration);
+        if (separation <= c.margin) {
+            links_.push_back({a.id, b.id});
+            cache_[c.key] = {c.contact.normal, c.tangent, c.normal_impulse};
+        }
+    }
+    std::sort(links_.begin(), links_.end());
+    metrics.dynamic_impulse_pairs=dynamic_impulse_pairs.size();
+    links_.erase(std::unique(links_.begin(), links_.end()), links_.end());
+    UnionFind sleep_uf(n_bodies);
+    for (const auto& l : links_)
+        if (!bodies_[l.a].is_static && !bodies_[l.b].is_static) sleep_uf.join(l.a, l.b);
+    std::vector<bool> supported(n_bodies, false);
+    for (const auto& l : links_) {
+        if (bodies_[l.a].is_static) supported[sleep_uf.root(l.b)] = true;
+        if (bodies_[l.b].is_static) supported[sleep_uf.root(l.a)] = true;
+    }
+    std::vector<double> quiet_time(n_bodies, std::numeric_limits<double>::infinity());
+    for (auto& b : bodies_) if (!b.is_static) {
+        const double speed = length(b.linear_velocity), angular = length(b.angular_velocity);
+        metrics.max_linear_speed = std::max(metrics.max_linear_speed, speed);
+        metrics.max_angular_speed = std::max(metrics.max_angular_speed, angular);
+        const bool quiet = speed < config_.sleep_linear_speed
+            && angular < config_.sleep_angular_speed
+            && body_penetration[b.id] <= 2*config_.penetration_slop_voxels*b.map.voxelSize()
+            && (supported[sleep_uf.root(b.id)] || lengthSquared(config_.gravity) == 0);
+        if (!quiet || !config_.sleep_enabled) b.sleep_timer = 0;
+        else if (!b.sleeping) b.sleep_timer += dt;
+        quiet_time[sleep_uf.root(b.id)] = std::min(quiet_time[sleep_uf.root(b.id)], b.sleep_timer);
+    }
+    for (auto& b : bodies_) if (!b.is_static) {
+        if (config_.sleep_enabled && quiet_time[sleep_uf.root(b.id)] >= config_.sleep_quiet_time) {
+            b.sleeping = true;
+            b.linear_velocity = {};
+            b.angular_velocity = {};
+        }
+        if (b.sleeping) ++metrics.sleeping_bodies; else ++metrics.active_bodies;
+    }
+    ++tick_;
+    metrics.solver_ms = elapsed(solver_start);
+    metrics.memory_bytes = memoryBytes();
+    metrics.tick_ms = elapsed(tick_start);
+    return metrics;
+}
+
+void World::captureBaseline() {
+    baseline_ = {};
+    baseline_.valid = true;
+    baseline_.config = config_;
+    baseline_.tick = tick_;
+    baseline_.next_sequence = next_sequence_;
+    baseline_.cache = cache_;
+    baseline_.links = links_;
+    baseline_.events = events_;
+    baseline_.bodies.reserve(bodies_.size());
+    for (auto& b : bodies_) {
+        b.map.captureBaseline();
+        baseline_.bodies.push_back({b.position, b.linear_velocity, b.angular_velocity, b.local_com,
+            b.orientation, b.is_static, b.sleeping, b.sleep_timer, b.mass, b.inv_mass,
+            b.inertia_local, b.inv_inertia_local, b.shape});
+    }
+}
+void World::resetBaseline() {
+    if (!baseline_.valid) throw std::logic_error("no World baseline captured");
+    if (bodies_.size() < baseline_.bodies.size()) throw std::logic_error("baseline body deletion unsupported");
+    bodies_.resize(baseline_.bodies.size());
+    for (std::size_t i = 0; i < bodies_.size(); ++i) {
+        Body& b = bodies_[i]; const BodyState& s = baseline_.bodies[i];
+        b.map.resetBaseline();
+        b.position=s.position; b.linear_velocity=s.linear_velocity; b.angular_velocity=s.angular_velocity;
+        b.local_com=s.local_com; b.orientation=s.orientation; b.is_static=s.is_static;
+        b.sleeping=s.sleeping; b.sleep_timer=s.sleep_timer; b.mass=s.mass; b.inv_mass=s.inv_mass;
+        b.inertia_local=s.inertia_local; b.inv_inertia_local=s.inv_inertia_local; b.shape=s.shape;
+    }
+    config_ = baseline_.config;
+    tick_ = baseline_.tick;
+    next_sequence_ = baseline_.next_sequence;
+    cache_ = baseline_.cache;
+    links_ = baseline_.links;
+    events_ = baseline_.events;
+}
+std::uint64_t World::stateHash() const {
+    std::uint64_t hash = 1469598103934665603ULL;
+    hashWord(hash, tick_); hashWord(hash, next_sequence_); hashWord(hash, bodies_.size());
+    hashDouble(hash, config_.fixed_dt); hashWord(hash, config_.substeps);
+    hashWord(hash, config_.velocity_iterations); hashWord(hash, config_.position_iterations);
+    hashVec(hash, config_.gravity); hashDouble(hash, config_.friction); hashDouble(hash, config_.restitution);
+    hashWord(hash, config_.sleep_enabled); hashDouble(hash, config_.sleep_linear_speed);
+    hashDouble(hash, config_.sleep_angular_speed); hashDouble(hash, config_.sleep_quiet_time);
+    hashDouble(hash, config_.penetration_slop_voxels); hashDouble(hash, config_.contact_margin_voxels);
+    hashDouble(hash, config_.max_motion_voxels_per_substep);
+    for (const auto& b : bodies_) {
+        hashWord(hash, b.id); hashWord(hash, b.map.stateHash()); hashWord(hash, b.map.revision());
+        hashVec(hash, b.position); hashQuat(hash, b.orientation);
+        hashVec(hash, b.linear_velocity); hashVec(hash, b.angular_velocity); hashVec(hash, b.local_com);
+        hashWord(hash, b.is_static); hashWord(hash, b.sleeping); hashDouble(hash, b.sleep_timer);
+        hashDouble(hash, b.mass); hashDouble(hash, b.inv_mass);
+        for (double v : b.inertia_local.a) hashDouble(hash, v);
+        for (double v : b.inv_inertia_local.a) hashDouble(hash, v);
+    }
+    hashWord(hash, cache_.size());
+    for (const auto& [k,v] : cache_) {
+        hashWord(hash,k.a); hashWord(hash,k.b); hashWord(hash,k.revision_a); hashWord(hash,k.revision_b);
+        hashWord(hash,k.feature); hashVec(hash,v.normal); hashVec(hash,v.tangent); hashDouble(hash,v.normal_impulse);
+    }
+    hashWord(hash,links_.size());
+    for (const auto& l : links_) { hashWord(hash,l.a); hashWord(hash,l.b); }
+    hashWord(hash,events_.size());
+    for (const auto& e : events_) {
+        hashWord(hash,e.tick); hashWord(hash,e.sequence); hashWord(hash,static_cast<std::uint64_t>(e.kind));
+        hashWord(hash,e.id); hashVec(hash,e.impulse); hashVec(hash,e.point);
+        hashWord(hash,static_cast<std::uint64_t>(e.voxel.x));
+        hashWord(hash,static_cast<std::uint64_t>(e.voxel.y));
+        hashWord(hash,static_cast<std::uint64_t>(e.voxel.z));
+    }
+    return hash;
+}
+std::size_t World::memoryBytes() const {
+    // Owned capacities; allocator/node overhead and transient step workspaces are
+    // not an RSS measurement. The benchmark records OS peak RSS separately.
+    std::size_t bytes = sizeof(World) + bodies_.capacity()*sizeof(Body)
+        + events_.capacity()*sizeof(Event) + links_.capacity()*sizeof(Link)
+        + baseline_.bodies.capacity()*sizeof(BodyState) + baseline_.events.capacity()*sizeof(Event)
+        + baseline_.links.capacity()*sizeof(Link)
+        + (cache_.size()+baseline_.cache.size())*(sizeof(ContactKey)+sizeof(CachedImpulse));
+    std::set<const CollisionShape*> counted;
+    for (const auto& b : bodies_) {
+        bytes += b.map.memoryBytes()-sizeof(BrickMap); // Body capacity already counts the value object.
+        if (counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
+    }
+    for (const auto& b : baseline_.bodies)
+        if (counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
+    return bytes;
+}
+
+} // namespace voxics

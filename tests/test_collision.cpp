@@ -1,0 +1,178 @@
+#include "voxics/collision.hpp"
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+using namespace voxics;
+
+namespace {
+void require(bool condition,const std::string& message) {
+    if(!condition) throw std::runtime_error(message);
+}
+void near(double value,double reference,double tolerance,const std::string& message) {
+    if(std::abs(value-reference)>tolerance)
+        throw std::runtime_error(message+": got "+std::to_string(value)+", expected "+std::to_string(reference));
+}
+BrickMap box(IVec3 dimensions,double h=0.1) {
+    BrickMap map(dimensions,h);
+    for(int z=0;z<dimensions.z;++z)for(int y=0;y<dimensions.y;++y)for(int x=0;x<dimensions.x;++x)
+        map.setVoxel(x,y,z,1);
+    return map;
+}
+
+void fieldTests() {
+    BrickMap map=box({16,4,16});
+    CollisionShape shape(map);
+    for(double x:{0.39,0.79,0.8,0.81,1.19})
+        for(double height:{0.37,0.4,0.43,0.52}) {
+            const SdfQuery q=shape.querySdf({x,height,0.75});
+            require(q.status==SdfStatus::Valid,"flat slab SDF valid");
+            near(q.distance,height-0.4,1e-12,"planar signed distance");
+            near(q.normal_local.x,0,1e-12,"flat plane has no x seam normal");
+            near(q.normal_local.y,1,1e-12,"flat plane normal upward");
+            near(q.normal_local.z,0,1e-12,"flat plane has no z seam normal");
+        }
+    // At the medial plane, the two adjacent samples both equal -0.15 m;
+    // interpolation does not reconstruct the unsampled -0.20 m minimum.
+    near(shape.querySdf({0.8,0.2,0.8}).distance,-0.15,1e-12,"touching bricks have no internal zero surface");
+    const Vec3 p{1.65,0.45,0.65};
+    const double exact=std::sqrt(0.05*0.05+0.05*0.05);
+    require(std::abs(shape.querySdf(p).distance-exact)<=0.0125+1e-12,
+            "quantization error at a grid sample is at most h/8");
+
+    const std::uint64_t revision=shape.revision();
+    require(shape.querySdf({0.75,0.25,0.55}).distance<0,"pre-carve sample inside");
+    for(int z=0;z<16;++z)for(int y=0;y<4;++y) map.setVoxel(7,y,z,0);
+    shape.rebuild(map);
+    require(shape.revision()!=revision,"shape revision tracks rebuilt geometry");
+    require(shape.querySdf({0.75,0.25,0.55}).distance>0,"carve rebuild changes sign across brick boundary");
+    require(shape.querySdf({-20,0,0}).status==SdfStatus::OutsideBand,"far queries explicitly outside band");
+
+    bool threw=false;
+    try { (void)shape.querySdf({std::numeric_limits<double>::quiet_NaN(),0,0}); }
+    catch(const std::invalid_argument&) { threw=true; }
+    require(threw,"nonfinite SDF query fails explicitly");
+}
+
+void contactTests() {
+    const BrickMap floor=box({16,4,16});
+    const BrickMap chunk=box({4,4,4});
+    const CollisionShape ground(floor),body(chunk);
+    const CollisionBodyView a{&body,{{0.55,0.39,0.55},{}}};
+    const CollisionBodyView b{&ground,{}};
+    NarrowphaseStats stats;
+    const ContactManifold contacts=collide(a,b,0.0,stats);
+    require(contacts.count>0 && contacts.count<=8,"physical face penetration produces capped manifold");
+    double deepest=0;
+    for(std::size_t i=0;i<contacts.count;++i) {
+        const auto& c=contacts.contacts[i];
+        require(finite(c.normal)&&finite(c.local_a)&&finite(c.local_b),"contact finite");
+        near(length(c.normal),1,1e-12,"normal unit length");
+        require(c.normal.y>0,"normal consistently B to A");
+        const Vec3 pa=a.transform.apply(c.local_a),pb=b.transform.apply(c.local_b);
+        near(dot(pa-pb,c.normal),c.separation,1e-12,"local anchors reproduce signed separation");
+        deepest=std::min(deepest,c.separation);
+    }
+    near(deepest,-0.01,1e-12,"face samples catch penetration before voxel center enters");
+    require(stats.candidate_contacts>=contacts.count,"candidate reduction measured");
+    require(stats.invalid_gradients==0 && stats.saturated_queries==0,"simple contact has valid SDF normals");
+
+    NarrowphaseStats replay_stats;
+    const ContactManifold replay=collide(a,b,0.0,replay_stats);
+    require(contacts.count==replay.count,"deterministic contact count");
+    for(std::size_t i=0;i<contacts.count;++i) {
+        require(contacts.contacts[i].feature_id==replay.contacts[i].feature_id,"deterministic feature identity");
+        require(contacts.contacts[i].normal==replay.contacts[i].normal,"deterministic normals");
+        require(contacts.contacts[i].local_a==replay.contacts[i].local_a,"deterministic support selection");
+    }
+
+    NarrowphaseStats reverse_stats;
+    const auto reverse=collide(b,a,0.0,reverse_stats);
+    require(reverse.count>0,"reverse pair generates contacts");
+    for(std::size_t i=0;i<reverse.count;++i) require(reverse.contacts[i].normal.y<0,"reverse pair flips normal convention");
+
+    bool threw=false;
+    try { (void)collide(a,b,0.7,stats); }
+    catch(const std::invalid_argument&) { threw=true; }
+    require(threw,"oversize speculative envelope rejected");
+
+    NarrowphaseStats separated_stats;
+    auto separated=a;
+    separated.transform.position.y=2;
+    require(collide(separated,b,0.02,separated_stats).count==0,"separated pair has no contact");
+    require(separated_stats.sdf_queries==0,"broadphase bounds only cull nonoverlap");
+}
+
+void reductionTests() {
+    std::vector<Contact> candidates;
+    for(int z=0;z<30;++z)for(int x=0;x<30;++x)
+        candidates.push_back({{x*0.1,0,z*0.1},{x*0.1,0,z*0.1},{0,1,0},-0.01,
+                              static_cast<std::uint64_t>(x+30*z)});
+    NarrowphaseStats stats;
+    const auto reduced=reduceContacts(candidates,{},stats);
+    require(reduced.count==4,"900 coplanar contacts reduced to four support points");
+    Aabb support;
+    for(std::size_t i=0;i<reduced.count;++i) support.include(reduced.contacts[i].local_a);
+    near(support.min.x,0,1e-12,"manifold retains negative x extremum");
+    near(support.max.x,2.9,1e-12,"manifold retains positive x extremum");
+    near(support.min.z,0,1e-12,"manifold retains negative z extremum");
+    near(support.max.z,2.9,1e-12,"manifold retains positive z extremum");
+    const auto again=reduceContacts(candidates,{},stats);
+    for(std::size_t i=0;i<reduced.count;++i)
+        require(reduced.contacts[i].feature_id==again.contacts[i].feature_id,"reduction tie-breaking deterministic");
+
+    candidates.clear();
+    for(int x=-1;x<=1;++x)for(int y=-1;y<=1;++y)for(int z=-1;z<=1;++z) {
+        if(x==0&&y==0&&z==0) continue;
+        const Vec3 n=normalized(Vec3{static_cast<double>(x),static_cast<double>(y),static_cast<double>(z)});
+        candidates.push_back({n,n,n,-0.01,static_cast<std::uint64_t>(candidates.size())});
+    }
+    NarrowphaseStats many;
+    require(reduceContacts(candidates,{},many).count==8,"global pair cap eight");
+    require(many.omitted_normal_groups>0,"discarded normal groups reported");
+}
+
+void degeneracyTests() {
+    BrickMap map=box({1,1,1});
+    const CollisionShape shape(map);
+    const SdfQuery center=shape.querySdf({0.05,0.05,0.05});
+    require(center.status==SdfStatus::DegenerateGradient,"medial axis has explicit invalid gradient status");
+    require(finite(center.normal_local),"degenerate query never normalizes zero into NaN");
+    const CollisionBodyView a{&shape,{}};
+    NarrowphaseStats stats;
+    (void)collide(a,a,0.0,stats);
+    BrickMap empty({1,1,1});
+    const CollisionShape air(empty);
+    NarrowphaseStats empty_stats;
+    require(collide({&air,{}},a,0.02,empty_stats).count==0,"empty body remains empty");
+}
+
+void constructionMeasurement() {
+    const auto start=std::chrono::steady_clock::now();
+    BrickMap floor=box({48,4,48},0.15);
+    const auto before_shape=std::chrono::steady_clock::now();
+    const CollisionShape shape(floor);
+    const auto stop=std::chrono::steady_clock::now();
+    std::cout<<"floor_bake_ms="<<std::chrono::duration<double,std::milli>(stop-before_shape).count()
+             <<" voxel_setup_ms="<<std::chrono::duration<double,std::milli>(before_shape-start).count()
+             <<" sdf_bricks="<<shape.sdfBrickCount()<<" collision_bytes="<<shape.memoryBytes()
+             <<" surface_samples="<<shape.surfaceSamples().size()<<'\n';
+}
+}
+
+int main() {
+    try {
+        fieldTests();
+        contactTests();
+        reductionTests();
+        degeneracyTests();
+        constructionMeasurement();
+        std::cout<<"PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy\n";
+        return 0;
+    } catch(const std::exception& error) {
+        std::cerr<<"FAIL collision: "<<error.what()<<'\n';
+        return 1;
+    }
+}

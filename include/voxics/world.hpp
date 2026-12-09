@@ -1,0 +1,159 @@
+#pragma once
+
+#include "voxics/brickmap.hpp"
+#include "voxics/collision.hpp"
+
+#include <cstdint>
+#include <compare>
+#include <map>
+#include <memory>
+#include <vector>
+
+namespace voxics {
+
+using BodyId = std::uint32_t;
+
+struct WorldConfig {
+    double fixed_dt{1.0 / 60.0};
+    unsigned substeps{2};
+    unsigned velocity_iterations{6};
+    unsigned position_iterations{2};
+    Vec3 gravity{0, -9.81, 0};
+    double friction{0.6};
+    double restitution{0.0};
+    bool sleep_enabled{true};
+    double sleep_linear_speed{0.05};
+    double sleep_angular_speed{0.05};
+    double sleep_quiet_time{0.4};
+    // h/4 quantization has a maximum sample rounding error h/8.
+    double penetration_slop_voxels{0.125};
+    double contact_margin_voxels{0.25};
+    // A bounded speculative contact domain, NOT general continuous collision.
+    // Exceeding it raises CCD_BUDGET_EXCEEDED; no velocity is silently clamped.
+    double max_motion_voxels_per_substep{2.0};
+};
+
+struct Body {
+    BodyId id{};
+    BrickMap map;
+    std::shared_ptr<const CollisionShape> shape;
+    Vec3 position{}; // World-space center of mass.
+    Quat orientation{};
+    Vec3 linear_velocity{};
+    Vec3 angular_velocity{};
+    bool is_static{};
+    bool sleeping{};
+    double sleep_timer{};
+    double mass{};
+    double inv_mass{};
+    Vec3 local_com{};
+    Mat3 inertia_local{};
+    Mat3 inv_inertia_local{};
+
+    Transform gridTransform() const;
+    Mat3 worldInverseInertia() const;
+};
+
+struct StepMetrics {
+    double tick_ms{};
+    double broadphase_ms{};
+    double narrowphase_ms{};
+    double solver_ms{};
+    std::uint64_t candidate_pairs{};
+    std::uint64_t dynamic_contact_pairs{};
+    std::uint64_t dynamic_impulse_pairs{};
+    std::uint64_t raw_contacts{};
+    std::uint64_t contacts{};
+    std::uint64_t sdf_queries{};
+    std::uint64_t invalid_gradients{};
+    std::uint64_t saturated_queries{};
+    std::uint64_t outside_band_queries{};
+    std::uint64_t omitted_normal_groups{};
+    std::uint64_t warm_hits{};
+    std::uint64_t sleeping_bodies{};
+    std::uint64_t active_bodies{};
+    std::uint64_t ccd_budget_failures{};
+    std::size_t memory_bytes{};
+    double max_penetration{};
+    double max_linear_speed{};
+    double max_angular_speed{};
+    double max_motion_ratio{};
+};
+
+class World {
+public:
+    explicit World(WorldConfig config = {});
+    BodyId addBody(BrickMap map, Transform grid_pose, bool is_static = false,
+                   Vec3 linear_velocity = {}, Vec3 angular_velocity = {});
+    const Body& body(BodyId id) const;
+    const std::vector<Body>& bodies() const { return bodies_; }
+    const WorldConfig& config() const { return config_; }
+    std::uint64_t tick() const { return tick_; }
+    StepMetrics step();
+
+    void applyImpulse(BodyId id, Vec3 impulse, Vec3 world_point);
+    void cutVoxel(BodyId id, IVec3 voxel);
+    void scheduleImpulse(std::uint64_t at_tick, BodyId id, Vec3 impulse, Vec3 world_point);
+    void scheduleCut(std::uint64_t at_tick, BodyId id, IVec3 voxel);
+    void setSleepingEnabled(bool enabled);
+    void captureBaseline();
+    void resetBaseline();
+    std::uint64_t stateHash() const;
+    std::size_t memoryBytes() const;
+
+private:
+    struct ContactKey {
+        BodyId a{}, b{};
+        std::uint64_t revision_a{}, revision_b{}, feature{};
+        auto operator<=>(const ContactKey&) const = default;
+    };
+    struct CachedImpulse {
+        Vec3 normal{};
+        Vec3 tangent{};
+        double normal_impulse{};
+    };
+    struct Link {
+        BodyId a{}, b{};
+        auto operator<=>(const Link&) const = default;
+    };
+    enum class EventKind : std::uint8_t { Impulse, Cut };
+    struct Event {
+        std::uint64_t tick{}, sequence{};
+        EventKind kind{};
+        BodyId id{};
+        Vec3 impulse{}, point{};
+        IVec3 voxel{};
+    };
+    struct BodyState {
+        Vec3 position{}, linear_velocity{}, angular_velocity{}, local_com{};
+        Quat orientation{};
+        bool is_static{}, sleeping{};
+        double sleep_timer{}, mass{}, inv_mass{};
+        Mat3 inertia_local{}, inv_inertia_local{};
+        std::shared_ptr<const CollisionShape> shape;
+    };
+    struct Baseline {
+        bool valid{};
+        WorldConfig config;
+        std::uint64_t tick{}, next_sequence{};
+        std::vector<BodyState> bodies;
+        std::map<ContactKey, CachedImpulse> cache;
+        std::vector<Link> links;
+        std::vector<Event> events;
+    };
+
+    Body& mutableBody(BodyId id);
+    void wakeIsland(BodyId id);
+    void processEvents();
+    void validateFinite() const;
+    WorldConfig config_;
+    std::uint64_t tick_{};
+    std::uint64_t next_sequence_{};
+    std::vector<Body> bodies_;
+    std::map<ContactKey, CachedImpulse> cache_;
+    std::vector<Link> links_;
+    std::vector<Event> events_;
+    Baseline baseline_;
+};
+
+} // namespace voxics

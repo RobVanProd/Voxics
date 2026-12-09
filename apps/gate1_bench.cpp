@@ -1,0 +1,256 @@
+#include "voxics/world.hpp"
+#include "overlap_oracle.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/resource.h>
+#endif
+
+using namespace voxics;
+using Clock=std::chrono::steady_clock;
+
+namespace {
+struct Rng {
+    std::uint32_t state;
+    std::uint32_t next() { state^=state<<13; state^=state>>17; state^=state<<5; return state; }
+    double signedUnit() { return 2.0*static_cast<double>(next()&0xffffffU)/16777215.0-1.0; }
+};
+struct Options {
+    std::string output="reports/gate1";
+    int count=216;
+    int frames=360;
+    std::uint32_t seed=0x564f5849U;
+    bool no_sleep=false;
+};
+std::string escaped(const std::string& s) {
+    std::string r;
+    for(char c:s) { if(c=='"'||c=='\\')r+='\\'; if(c=='\n')r+="\\n"; else r+=c; }
+    return r;
+}
+double percentile(std::vector<double> values,double p) {
+    if(values.empty())return 0.0;
+    std::sort(values.begin(),values.end());
+    const std::size_t i=static_cast<std::size_t>(std::ceil(p*static_cast<double>(values.size())))-1;
+    return values[std::min(i,values.size()-1)];
+}
+std::string cpuName() {
+    std::ifstream f("/proc/cpuinfo"); std::string line;
+    while(std::getline(f,line))if(line.rfind("model name",0)==0) {
+        const auto k=line.find(':');return k==std::string::npos?line:line.substr(k+2);
+    }
+    return "not reported by execution environment";
+}
+std::uint64_t peakRssBytes() {
+#if defined(__unix__) || defined(__APPLE__)
+    rusage usage{};
+    if(getrusage(RUSAGE_SELF,&usage)!=0)return 0;
+#if defined(__APPLE__)
+    return static_cast<std::uint64_t>(usage.ru_maxrss);
+#else
+    return static_cast<std::uint64_t>(usage.ru_maxrss)*1024U;
+#endif
+#else
+    return 0;
+#endif
+}
+BrickMap chunk(int index,Rng& rng,std::size_t& voxel_count) {
+    BrickMap map({5,5,5},0.1);
+    voxel_count=0;
+    for(int z=0;z<5;++z)for(int y=0;y<5;++y)for(int x=0;x<5;++x) {
+        const int boundary=(x==0||x==4)+(y==0||y==4)+(z==0||z==4);
+        const bool remove=boundary==3 || (boundary==2 && ((rng.next()+static_cast<unsigned>(index))%4==0));
+        if(!remove) { map.setVoxel(x,y,z,1); ++voxel_count; }
+    }
+    if(voxel_count<64)throw std::runtime_error("fixture contains a non-Tier-1 chunk");
+    return map;
+}
+double lowestPoint(const Body& b) {
+    const Transform t=b.gridTransform(); const double h=b.map.voxelSize();
+    double y=std::numeric_limits<double>::infinity();
+    for(const IVec3& v:b.map.surfaceVoxels())for(int k=0;k<8;++k) {
+        const Vec3 p{(v.x+((k&1)?1:0))*h,(v.y+((k&2)?1:0))*h,(v.z+((k&4)?1:0))*h};
+        y=std::min(y,t.apply(p).y);
+    }
+    return y;
+}
+bool finiteBody(const Body& b) {
+    return finite(b.position)&&finite(b.orientation)&&finite(b.linear_velocity)&&finite(b.angular_velocity);
+}
+} // namespace
+
+int main(int argc,char** argv) {
+    Options opt;
+    try {
+        for(int i=1;i<argc;++i) {
+            const std::string arg=argv[i];
+            if(arg=="--no-sleep")opt.no_sleep=true;
+            else if((arg=="--output"||arg=="--count"||arg=="--frames"||arg=="--seed")&&i+1<argc) {
+                const std::string value=argv[++i];
+                if(arg=="--output")opt.output=value;
+                else if(arg=="--count")opt.count=std::stoi(value);
+                else if(arg=="--frames")opt.frames=std::stoi(value);
+                else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--count 216] [--frames 360] [--seed integer] [--no-sleep]");
+        }
+        if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
+        if(opt.seed==0)throw std::runtime_error("xorshift seed must be nonzero");
+        const std::filesystem::path prefix(opt.output);
+        if(!prefix.parent_path().empty())std::filesystem::create_directories(prefix.parent_path());
+        std::ofstream csv(opt.output+".csv");
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms\n";
+        csv<<std::setprecision(17);
+        WorldConfig config;
+        config.friction=0.7;
+        config.restitution=0.0;
+        config.sleep_enabled=!opt.no_sleep;
+        World world(config);
+        const auto setup_start=Clock::now();
+        BrickMap floor({48,4,48},0.15);
+        for(int z=0;z<48;++z)for(int y=0;y<4;++y)for(int x=0;x<48;++x)floor.setVoxel(x,y,z,1);
+        const BodyId floor_id=world.addBody(std::move(floor),{{-1.6,-0.6,-1.6},{}},true);
+        (void)floor_id;
+        Rng rng{opt.seed};
+        std::vector<BodyId> dynamic_ids;
+        std::size_t voxel_count=0,min_voxels=512,max_voxels=0;
+        for(int i=0;i<opt.count;++i) {
+            std::size_t count=0; BrickMap map=chunk(i,rng,count);
+            voxel_count+=count; min_voxels=std::min(min_voxels,count);max_voxels=std::max(max_voxels,count);
+            const int x=i%6,z=(i/6)%6,y=i/36;
+            const Quat q=normalized(axisAngle({0,1,0},rng.signedUnit()*0.24)*
+                                    axisAngle({1,0,0},rng.signedUnit()*0.12)*
+                                    axisAngle({0,0,1},rng.signedUnit()*0.12));
+            const Transform pose{{x*0.70,0.55+y*0.75,z*0.70},q};
+            dynamic_ids.push_back(world.addBody(std::move(map),pose));
+        }
+        const auto initial_overlap=validateDynamicOverlap(world);
+        if(initial_overlap.max_overlap>1e-9)throw std::runtime_error("fixture starts with occupied voxel overlap");
+        world.captureBaseline();
+        const auto initial_hash=world.stateHash();
+        const double setup_ms=std::chrono::duration<double,std::milli>(Clock::now()-setup_start).count();
+        std::vector<std::uint64_t> hashes;
+        std::vector<double> times,active_times;
+        std::string fault;
+        int first_all_sleep_tick=-1,sleeping_at_300=-1;
+        bool finite_state=true,tunneled=false,sleep_persisted=true;
+        std::size_t peak_contacts=0,peak_raw=0,peak_memory=world.memoryBytes(),max_dynamic_pairs=0;
+        std::size_t max_dynamic_impulse_pairs=0;
+        std::uint64_t total_omitted_normal_groups=0,total_sdf_queries=0;
+        double max_penetration=0,max_floor_penetration=0,last_linear=0,last_angular=0;
+        double max_voxel_overlap=0,total_oracle_ms=0;
+        std::size_t last_sleeping=0;
+        for(int step=0;step<opt.frames;++step) {
+            try {
+                const auto metrics=world.step();
+                const auto hash=world.stateHash();hashes.push_back(hash);
+                const auto oracle_start=Clock::now();
+                const auto overlap=validateDynamicOverlap(world);
+                const double oracle_ms=std::chrono::duration<double,std::milli>(Clock::now()-oracle_start).count();
+                total_oracle_ms+=oracle_ms;
+                max_voxel_overlap=std::max(max_voxel_overlap,overlap.max_overlap);
+                times.push_back(metrics.tick_ms);
+                if(metrics.active_bodies>0)active_times.push_back(metrics.tick_ms);
+                double min_y=std::numeric_limits<double>::infinity();
+                for(const BodyId id:dynamic_ids) {
+                    const Body& b=world.body(id);finite_state=finite_state&&finiteBody(b);
+                    const double y=lowestPoint(b);min_y=std::min(min_y,y);
+                    if(y < -0.6)tunneled=true;
+                }
+                max_floor_penetration=std::max(max_floor_penetration,std::max(0.0,-min_y));
+                peak_contacts=std::max<std::size_t>(peak_contacts,metrics.contacts);
+                peak_raw=std::max<std::size_t>(peak_raw,metrics.raw_contacts);
+                peak_memory=std::max<std::size_t>(peak_memory,metrics.memory_bytes);
+                max_dynamic_pairs=std::max<std::size_t>(max_dynamic_pairs,metrics.dynamic_contact_pairs);
+                max_dynamic_impulse_pairs=std::max<std::size_t>(max_dynamic_impulse_pairs,metrics.dynamic_impulse_pairs);
+                max_penetration=std::max(max_penetration,metrics.max_penetration);
+                total_omitted_normal_groups+=metrics.omitted_normal_groups;
+                total_sdf_queries+=metrics.sdf_queries;
+                last_linear=metrics.max_linear_speed;last_angular=metrics.max_angular_speed;last_sleeping=metrics.sleeping_bodies;
+                if(metrics.sleeping_bodies==static_cast<std::size_t>(opt.count)&&first_all_sleep_tick<0)first_all_sleep_tick=step+1;
+                if(step==299)sleeping_at_300=static_cast<int>(metrics.sleeping_bodies);
+                if(first_all_sleep_tick>0&&metrics.sleeping_bodies!=static_cast<std::size_t>(opt.count))sleep_persisted=false;
+                csv<<(step+1)<<','<<(step+1)*config.fixed_dt<<','<<metrics.tick_ms<<','<<metrics.broadphase_ms<<','<<metrics.narrowphase_ms<<','<<metrics.solver_ms<<','
+                    <<metrics.candidate_pairs<<','<<metrics.dynamic_contact_pairs<<','<<metrics.raw_contacts<<','<<metrics.contacts<<','<<metrics.sleeping_bodies<<','
+                    <<metrics.active_bodies<<','<<metrics.max_penetration<<','<<metrics.max_linear_speed<<','<<metrics.max_angular_speed<<','<<metrics.warm_hits<<','
+                    <<metrics.memory_bytes<<','<<min_y<<','<<hash<<','<<metrics.sdf_queries<<','<<metrics.invalid_gradients<<','<<metrics.saturated_queries<<','
+                    <<metrics.outside_band_queries<<','<<metrics.omitted_normal_groups<<','<<metrics.max_motion_ratio<<','<<overlap.max_overlap<<','<<overlap.voxel_pairs<<','<<oracle_ms<<'\n';
+                if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
+                    <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
+            } catch(const std::exception& e) { fault=e.what();break; }
+        }
+        csv.close();
+        bool reset_exact=false,replay_identical=false;
+        int first_replay_mismatch=-1;
+        std::size_t replay_compared_ticks=0;
+        double reset_ms=0;
+        try {
+            const auto start=Clock::now();world.resetBaseline();
+            reset_ms=std::chrono::duration<double,std::milli>(Clock::now()-start).count();
+            reset_exact=world.stateHash()==initial_hash;
+            replay_identical=reset_exact;
+            for(std::size_t i=0;i<hashes.size()&&replay_identical;++i) {
+                (void)world.step();
+                ++replay_compared_ticks;
+                if(world.stateHash()!=hashes[i]) { replay_identical=false;first_replay_mismatch=static_cast<int>(i+1); }
+            }
+        } catch(const std::exception& e) { replay_identical=false;if(fault.empty())fault=std::string("reset/replay: ")+e.what(); }
+        const double maximum=times.empty()?0.0:*std::max_element(times.begin(),times.end());
+        const bool accepted_fixture=opt.count>=200&&opt.frames>=360&&!opt.no_sleep;
+        const bool complete=static_cast<int>(hashes.size())==opt.frames&&fault.empty();
+        const bool replay_prefix_identical=replay_identical;
+        replay_identical=replay_identical&&complete;
+        const bool sleeping_pass=first_all_sleep_tick>0&&first_all_sleep_tick<=300&&sleeping_at_300==opt.count&&sleep_persisted;
+        const bool timing_pass=!times.empty()&&maximum<4.5;
+        const bool interaction_pass=max_dynamic_impulse_pairs>0;
+        // This tolerance admits at most one quantization step of geometric overlap;
+        // it cannot excuse passing through the 0.6 m floor.
+        const bool penetration_pass=max_floor_penetration<=0.025&&max_penetration<=0.025&&max_voxel_overlap<=0.025;
+        const bool pass=accepted_fixture&&complete&&sleeping_pass&&timing_pass&&finite_state&&!tunneled&&interaction_pass&&penetration_pass&&reset_exact&&replay_identical;
+        std::ofstream json(opt.output+".json");json<<std::boolalpha<<std::setprecision(12);
+        json<<"{\n  \"gate\": 1,\n  \"pass\": "<<pass<<",\n  \"fixture_eligible\": "<<accepted_fixture
+            <<",\n  \"complete\": "<<complete<<",\n  \"fault\": \""<<escaped(fault)<<"\",\n  \"cpu\": \""<<escaped(cpuName())
+            <<"\",\n  \"compiler\": \""<<escaped(__VERSION__)<<"\",\n  \"threads\": 1,\n  \"seed\": "<<opt.seed
+            <<",\n  \"bodies\": "<<opt.count<<",\n  \"dynamic_voxels\": "<<voxel_count<<",\n  \"min_chunk_voxels\": "<<min_voxels
+            <<",\n  \"max_chunk_voxels\": "<<max_voxels<<",\n  \"completed_ticks\": "<<hashes.size()
+            <<",\n  \"fixed_dt_s\": "<<config.fixed_dt<<",\n  \"substeps\": "<<config.substeps
+            <<",\n  \"velocity_iterations\": "<<config.velocity_iterations<<",\n  \"position_iterations\": "<<config.position_iterations
+            <<",\n  \"friction\": "<<config.friction<<",\n  \"restitution\": "<<config.restitution
+            <<",\n  \"sleep_enabled\": "<<config.sleep_enabled<<",\n  \"first_all_sleep_tick\": "<<first_all_sleep_tick
+            <<",\n  \"sleeping_at_300\": "<<sleeping_at_300<<",\n  \"final_sleeping\": "<<last_sleeping
+            <<",\n  \"sleep_persisted\": "<<sleep_persisted<<",\n  \"sleeping_pass\": "<<sleeping_pass
+            <<",\n  \"all_state_finite\": "<<finite_state<<",\n  \"floor_tunneling_detected\": "<<tunneled
+            <<",\n  \"max_floor_penetration_m\": "<<max_floor_penetration<<",\n  \"max_contact_penetration_m\": "<<max_penetration
+            <<",\n  \"max_independent_voxel_overlap_m\": "<<max_voxel_overlap<<",\n  \"independent_oracle_total_ms\": "<<total_oracle_ms
+            <<",\n  \"penetration_pass\": "<<penetration_pass<<",\n  \"total_sdf_queries\": "<<total_sdf_queries
+            <<",\n  \"total_omitted_normal_groups\": "<<total_omitted_normal_groups
+            <<",\n  \"max_dynamic_contact_pairs\": "<<max_dynamic_pairs<<",\n  \"peak_contacts\": "<<peak_contacts
+            <<",\n  \"max_dynamic_impulse_pairs\": "<<max_dynamic_impulse_pairs
+            <<",\n  \"peak_raw_contacts\": "<<peak_raw<<",\n  \"peak_engine_memory_bytes\": "<<peak_memory
+            <<",\n  \"peak_process_rss_bytes\": "<<peakRssBytes()
+            <<",\n  \"final_max_linear_m_s\": "<<last_linear<<",\n  \"final_max_angular_rad_s\": "<<last_angular
+            <<",\n  \"physics_ms\": {\"median\": "<<percentile(times,.5)<<", \"p95\": "<<percentile(times,.95)
+            <<", \"p99\": "<<percentile(times,.99)<<", \"max\": "<<maximum<<"},\n  \"active_physics_ms\": {\"median\": "<<percentile(active_times,.5)
+            <<", \"p95\": "<<percentile(active_times,.95)<<", \"p99\": "<<percentile(active_times,.99)
+            <<", \"max\": "<<(active_times.empty()?0.0:*std::max_element(active_times.begin(),active_times.end()))
+            <<"},\n  \"timing_pass\": "<<timing_pass<<",\n  \"setup_ms\": "<<setup_ms<<",\n  \"reset_ms\": "<<reset_ms
+            <<",\n  \"reset_exact\": "<<reset_exact<<",\n  \"replay_bit_identical\": "<<replay_identical
+            <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
+            <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"\n}\n";
+        std::cout<<(pass?"PASS":"FAIL")<<" Gate 1: completed="<<hashes.size()<<" all_sleep_tick="<<first_all_sleep_tick
+            <<" p99_ms="<<percentile(times,.99)<<" max_ms="<<maximum<<" replay="<<replay_identical<<" fault="<<fault<<'\n';
+        return pass?0:1;
+    } catch(const std::exception& e) {
+        std::cerr<<"BENCHMARK SETUP FAILURE: "<<e.what()<<'\n';return 2;
+    }
+}

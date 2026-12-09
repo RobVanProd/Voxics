@@ -1,0 +1,37 @@
+CXX ?= g++
+CPPFLAGS := -Iinclude -Itests
+CXXFLAGS ?= -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off
+LDFLAGS ?=
+SRC := src/brickmap.cpp src/collision.cpp src/world.cpp
+OBJ := $(SRC:src/%.cpp=build/%.o)
+TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap
+
+.PHONY: all test gate1 clean sanitize
+all: $(TESTS) build/gate1_bench
+
+build:
+	mkdir -p build
+
+build/%.o: src/%.cpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+build/test_%: tests/test_%.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+
+build/gate1_bench: apps/gate1_bench.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+
+test: $(TESTS)
+	@set -e; for t in $(TESTS); do ./$$t; done
+
+gate1: build/gate1_bench
+	./build/gate1_bench --output reports/gate1
+
+sanitize:
+	$(MAKE) clean
+	$(MAKE) CXXFLAGS='-O1 -g -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined' test
+
+clean:
+	rm -rf build
+
+-include $(OBJ:.o=.d)
