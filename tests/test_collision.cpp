@@ -106,7 +106,7 @@ void contactTests() {
     NarrowphaseStats stats;
     const ContactManifold contacts=collide(a,b,0.0,stats);
     require(contacts.count>0 && contacts.count<=8,"physical face penetration produces capped manifold");
-    double deepest=0;
+    double deepest=0,deepest_vertical=0;
     for(std::size_t i=0;i<contacts.count;++i) {
         const auto& c=contacts.contacts[i];
         require(finite(c.normal)&&finite(c.local_a)&&finite(c.local_b),"contact finite");
@@ -115,8 +115,13 @@ void contactTests() {
         const Vec3 pa=a.transform.apply(c.local_a),pb=b.transform.apply(c.local_b);
         near(dot(pa-pb,c.normal),c.separation,1e-12,"local anchors reproduce signed separation");
         deepest=std::min(deepest,c.separation);
+        deepest_vertical=std::min(deepest_vertical,pa.y-pb.y);
     }
-    near(deepest,-0.01,1e-12,"face samples catch penetration before voxel center enters");
+    // A reverse query near a chunk edge may use an oblique field normal.
+    // Its ray length exceeds the vertical intrusion; compare the actual
+    // geometric vertical gap rather than relabeling that ray as Euclidean SDF.
+    near(deepest_vertical,-0.01,1e-12,"face samples catch physical vertical penetration before voxel center enters");
+    require(deepest<=-0.01+1e-12,"contact ray does not omit the physical floor intrusion");
     require(stats.candidate_contacts>=contacts.count,"candidate reduction measured");
     require(stats.invalid_gradients==0 && stats.saturated_queries==0,"simple contact has valid SDF normals");
 
