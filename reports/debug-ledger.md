@@ -450,3 +450,54 @@ over unique geometry, four support rows per bucket, solver sweeps, two full
 discoveries, materials, slop and all gate thresholds remain unchanged. Exterior
 field linearization is unchanged. Freeze and test the assembled candidate before
 making any physical follow-up. No attempt-2 physics has run at this entry.
+
+Attempt 2 measured at `fa99ac9`: all eleven priority properties and all five
+independent SDF boundary cases pass. The formerly oblique frozen support now
+has distance -0.976566942 mm and exact local normal (0,1,0), agreeing with the
+independent exposed-face reference. Concave edge/corner cases produce their
+correct point-to-boundary cone normals. Existing component regressions pass,
+including the original tick-329 pair (now 12.5 mm SAT after one tick), the floor
+case and the earlier tick-37 two-body case. Pair 55/91 passes 60 ticks with
+maximum SAT/fresh depth 2.100799 mm and 60/60 exact replay hashes.
+
+Attempt 2 FAILS its new small prerequisites: pair 72/108 reaches 34.209783 mm
+SAT after one tick (fresh depth 32.134629 mm, retained residual zero); the
+four-body column reaches 31.402154 mm SAT (fresh 29.159244 mm). The full suite
+reproduces these failures. No full 216-body gate is run on this candidate because
+the required small-scene prerequisites fail. This consumes physical attempt 2;
+one final physical fix remains authorized. Evidence is
+`cycle3-attempt2-{priority,sdf-boundary,incoming,suite}.*`.
+
+### Cycle 3, attempt 3 of 3 — refresh the admitted witness pool
+
+The remaining failure is now demonstrated with geometrically consistent
+interior normals. Previously admitted near witnesses become penetrating while
+the selected support points separate. Requerying only those selected points
+cannot introduce the missing witnesses. The final hypothesis retains each
+pair's raw admitted source witnesses from its ordinary discovery and refreshes
+and re-reduces that pool during position solving. It does not add source points,
+search source patches again, or rebuild broadphase during a pool refresh.
+
+Keep exactly two full geometry discoveries per tick and the existing two
+position sweeps per substep. Before each position sweep, re-evaluate the stored
+pool against current transforms, admit current distances within the unchanged
+base margin, and apply the unchanged reducer. A final pool refresh supplies
+telemetry, contact links and the cache. This gives five explicit pool-refresh
+sweeps per completed tick, separately counted from full discoveries. Each active
+pair still has at most eight solver rows, with the same fourteen normal buckets,
+deepest preservation and strict priority over unique geometries. No velocity
+iterations or warm impulse applications are added. Current-pose row refresh
+within each solve continues to account for intervening corrections.
+
+All pool/node/field queries and reduction work stay inside the physics timer.
+Record pool evaluations, generated active rows, peak pool size and allocated
+pool memory. Cache identity remains source feature, shape revisions and contact
+kind; a re-admitted position row must not reapply a velocity impulse. Snapshot
+state and fixed timestep remain unchanged. The pool is ephemeral within one
+substep, not a replacement for a full next-substep discovery or general CCD.
+New pairs/features outside the admitted pool remain a known coverage limit.
+
+The frozen one-body, two-body and four-body regressions, all existing component
+tests and independent SAT thresholds stay unchanged. Run the full pile only if
+all prerequisites pass. If this final physical candidate fails, stop engine
+development and preserve the result under the user's three-attempt mandate.
