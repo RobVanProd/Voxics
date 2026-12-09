@@ -4,47 +4,55 @@ Voxics is a voxel-native physics engine for **precision demolition and weaponize
 gravity**. Its first deliverable is a deterministic, headless C++20 physics
 baseline with reproducible tests and measured gate results.
 
-**Status: Gate 1 FAILED Cycle 3.** All three authorized physical fixes are
-exhausted. The component suite passes, but the 216-body acceptance scene remains
-unqualified. Physics development is stopped pending direction. Gates 2
-(structural equilibrium/failure) and 3 (interactive showcase/rendering) remain
-blocked; there is no playable demo yet.
+**Status: Gate 1 FAILED Cycle 4.** All three authorized candidates are exhausted.
+All **18 component executables pass**, and the 216-body fixture completes all
+360 ticks with exact reset/replay. Independent overlap, five-second sleeping and
+the physics-time budget still fail. Engine changes are stopped pending direction.
+Gates 2 (structural equilibrium/failure) and 3 (interactive showcase/rendering)
+remain blocked; there is no playable demo yet.
 
 Implementation branch: `research/gate1-baseline`. Final measured engine:
-`9fd6f79`. Later commits preserve its evidence. Work remains LOCAL/PRIVATE:
-no Cycle 3 code or reports were pushed to GitHub.
+`b7853470860729a88fc20f7ca617a00122eb5614`. Later commits preserve evidence and
+documentation. Work remains **local/private**; this cycle was not pushed.
 
-Read the [complete Cycle 3 result](docs/cycle3-status.md),
-[raw gate result](reports/cycle3-attempt3-gate1.json),
-[component suite](reports/cycle3-attempt3-suite.log), and
-[debugging ledger](reports/debug-ledger.md). The [Cycle 2 report](docs/cycle2-status.md)
-and [Cycle 1 report](docs/status-cycle1.md) remain preserved as historical evidence.
+Read the [complete Cycle 4 result](docs/cycle4-status.md),
+[raw gate result](reports/cycle4-attempt3-gate1.json),
+[component summary](reports/cycle4-attempt3-suite.json),
+[small dynamic reproduction](reports/cycle4-final-regular-report.md), and
+[debugging ledger](reports/debug-ledger.md).
+[Cycle 3](docs/cycle3-status.md), [Cycle 2](docs/cycle2-status.md), and
+[Cycle 1](docs/status-cycle1.md) remain preserved as historical evidence.
 
-| Final Cycle 3 result | Measurement |
+| Final Cycle 4 result | Measurement |
 |---|---:|
-| Body 26 isolated floor response | 37.147 mm initial intrusion becomes 12.500 mm after one tick; 60/60 exact replay |
-| Original tick-37 cold pair | 0.585 mm maximum SAT over 60 ticks; 60/60 exact replay |
-| New pairs 55/91 and 72/108 | 2.101 / 15.094 mm maximum SAT over 60 ticks; exact replay |
-| Four-body column | 14.191 mm maximum SAT over 60 ticks; exact replay |
-| Geometry work per tick | Two full discoveries plus five separately counted stored-witness refresh sweeps |
-| Frozen 216-body run | 260/360 ticks; predicted-travel guard for Body 185 during tick 261 |
-| Maximum dynamic SAT overlap / covered-floor intrusion | 40.640 / 28.852 mm against frozen 25 mm limits — fail |
-| Sleeping by five seconds | Not measured; zero asleep at 4.333 seconds when the run ends |
-| Physics midpoint median / nearest-rank P99 | 675.372 / 929.219 ms, completed-prefix statistics — fail |
-| Narrowphase share of physics time | 99.200% |
-| Exact reset / replay | 0.079239 ms; 260/260 completed hashes match; full replay unqualified |
-| Peak process RSS | 61.570 MiB |
+| Versioned fixture | 216 unchanged irregular chunks over an explicit infinite plane |
+| Completed ticks | **360/360**, no exception, finite state |
+| Geometry work | Four substeps; one discovery per substep; zero in-solver/final geometry refreshes |
+| Solver correction | 1.5 mm slop; 0.25 strength; 5 mm scalar and per-body surface-motion caps |
+| Max independent SAT overlap / floor intrusion | **33.039355 / 14.447890 mm**, against 25 mm limits |
+| Sleeping at five / six seconds | **4/216 / 5/216** |
+| Physics median / P99 / maximum | **162.671625 / 228.444351 / 252.143781 ms**, target <4.5 ms |
+| Narrowphase share of total physics | **95.944361%** |
+| Exact reset / runtime replay comparisons | **0.067241 ms; 360/360 matching hashes** |
+| Engine-accounted peak / process RSS | **57,604,892 / 60,395,520 bytes** |
 
-These are one-thread GCC/Linux measurements on an AMD EPYC 9V74 in a shared
-sandbox. The archived benchmark reports nearest-rank P50 as 674.062 ms; the
-midpoint median above uses the same raw samples. Independent SAT validation
-runs outside the physics timer. No GPU or target-workstation performance claim
-is made. Correctness and sleeping still block Gate 1 as well as timing.
+The projection cache preserves the previous candidate's entire trajectory and
+reduces its median from 411.24 to 160.02 ms. The final candidate repairs a proven
+false-wake policy defect. It does not repair the remaining physical settling
+failure: a six-cube reproduction still exceeds 25 mm overlap and sleeps at 5.85 s.
 
-The supplied drafts are in [docs/specs](docs/specs/). The gate order, frozen
-fixture and numerical limits are recorded in [docs/gate1-plan.md](docs/gate1-plan.md)
-and [the Cycle 3 plan](docs/cycle3-plan.md). Research precedes implementation and
-is recorded in [docs/research](docs/research/).
+These are single-thread GCC/Linux measurements on an AMD EPYC 9V74 in a shared
+environment. Independent observers run outside physics timing. The named
+`infinite-plane-v2` fixture differs deliberately from historical finite-pad runs;
+their timing prefixes are not identical-workload comparisons. No forced sleeping,
+velocity damping, changed acceptance limit or general continuous-collision claim
+is used to qualify the baseline.
+
+Specifications are in [docs/specs](docs/specs/), the active stop and bounded plan
+in [the Cycle 4 plan](docs/cycle4-plan.md), and research in [docs/research](docs/research/).
+The engine lives in `include/voxics/` and `src/`; benchmark apps in `apps/`;
+component tests and the independent SAT oracle in `tests/`; evidence runners and
+repro exporters in `scripts/`; raw measurements and minimal cases in `reports/`.
 
 ## Build
 

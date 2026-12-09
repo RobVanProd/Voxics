@@ -1,0 +1,729 @@
+{
+  "audit_mode": "offline only; no engine execution or time stepping",
+  "frozen_final_commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "audit_pass": true,
+  "checks_total": 284,
+  "checks_failed": [],
+  "gate_pass": false,
+  "gate_failures": [
+    "sleep at five seconds/persistence",
+    "independent SAT overlap above 25 mm",
+    "stored-anchor residual above 25 mm",
+    "physics step above 4.5 ms"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "source_commit": "49cec93cf706625f66e5d4b007020b1d49ae5080",
+      "csv_rows": 360,
+      "csv_columns": 70,
+      "source_audit": {
+        "matched": 32,
+        "mismatches": [],
+        "untracked_nonengine_entries": []
+      },
+      "recorded_component_suite": {
+        "passed": 16,
+        "total": 16
+      },
+      "replay_record": {
+        "reset_exact": true,
+        "replay_bit_identical": true,
+        "replay_compared_ticks": 360,
+        "first_replay_mismatch_tick": -1,
+        "reset_ms": 0.05975
+      },
+      "physics_ms": {
+        "median": 411.23853499999996,
+        "p50": 411.21869,
+        "p95": 453.752271,
+        "p99": 474.797819,
+        "max": 729.904341,
+        "mean": 379.36844185555555
+      },
+      "phase_costs": {
+        "broadphase_ms": {
+          "total_ms": 180.459357,
+          "mean_ms": 0.5012759916666667,
+          "percent_physics": 0.1321343412791113
+        },
+        "narrowphase_ms": {
+          "total_ms": 134314.824084,
+          "mean_ms": 373.09673356666667,
+          "percent_physics": 98.3468028446929
+        },
+        "solver_ms": {
+          "total_ms": 2025.90907,
+          "mean_ms": 5.627525194444444,
+          "percent_physics": 1.483393074795379
+        },
+        "unclassified_ms": {
+          "total_ms": 51.446557000000496,
+          "mean_ms": 0.14290710277777915,
+          "percent_physics": 0.03766973923260359
+        }
+      },
+      "physics_ticks_at_or_above_4_5_ms": 337,
+      "sleeping_at_5s": 1,
+      "sleeping_percent_at_5s": 0.46296296296296297,
+      "sleeping_final": 3,
+      "sat": {
+        "depth_m": 0.0324602721507284,
+        "tick": 339,
+        "body_ids": [
+          64,
+          100
+        ],
+        "ticks_above_25mm": 19
+      },
+      "floor": {
+        "depth_m": 0.014691420656744694,
+        "tick": 332,
+        "body_id": 25
+      },
+      "stored_anchor": {
+        "depth_m": 0.01967403131896658,
+        "tick": 354,
+        "ticks_above_25mm": 0
+      },
+      "geometry_discoveries": 1440,
+      "discovery_envelope_exceedances": 158462,
+      "maximum_actual_travel_voxels_per_substep": 0.473729034644,
+      "maximum_discovery_envelope_ratio": 10.5585536053,
+      "peak_engine_memory_bytes": 55458252,
+      "peak_process_rss_bytes": 58793984,
+      "zero_narrowphase_hypothetical_remainder_ms": {
+        "mean": 6.271708288888891,
+        "median": 6.801818499999996
+      },
+      "checks": 74
+    },
+    {
+      "attempt": 2,
+      "source_commit": "804f7cdb0f1cd9e32ac71fc3e98c18ff235ad013",
+      "csv_rows": 360,
+      "csv_columns": 70,
+      "source_audit": {
+        "matched": 33,
+        "mismatches": [],
+        "untracked_nonengine_entries": []
+      },
+      "recorded_component_suite": {
+        "passed": 17,
+        "total": 17
+      },
+      "replay_record": {
+        "reset_exact": true,
+        "replay_bit_identical": true,
+        "replay_compared_ticks": 360,
+        "first_replay_mismatch_tick": -1,
+        "reset_ms": 0.057827
+      },
+      "physics_ms": {
+        "median": 160.020804,
+        "p50": 160.016041,
+        "p95": 181.478336,
+        "p99": 198.580491,
+        "max": 219.776201,
+        "mean": 148.10775089444445
+      },
+      "phase_costs": {
+        "broadphase_ms": {
+          "total_ms": 167.210701,
+          "mean_ms": 0.4644741694444444,
+          "percent_physics": 0.31360557880287615
+        },
+        "narrowphase_ms": {
+          "total_ms": 51103.393089,
+          "mean_ms": 141.95386969166665,
+          "percent_physics": 95.84499719588368
+        },
+        "solver_ms": {
+          "total_ms": 1986.475708,
+          "mean_ms": 5.517988077777778,
+          "percent_physics": 3.7256578703368577
+        },
+        "unclassified_ms": {
+          "total_ms": 61.71082400000036,
+          "mean_ms": 0.17141895555555656,
+          "percent_physics": 0.1157393549765845
+        }
+      },
+      "physics_ticks_at_or_above_4_5_ms": 337,
+      "sleeping_at_5s": 1,
+      "sleeping_percent_at_5s": 0.46296296296296297,
+      "sleeping_final": 3,
+      "sat": {
+        "depth_m": 0.0324602721507284,
+        "tick": 339,
+        "body_ids": [
+          64,
+          100
+        ],
+        "ticks_above_25mm": 19
+      },
+      "floor": {
+        "depth_m": 0.014691420656744694,
+        "tick": 332,
+        "body_id": 25
+      },
+      "stored_anchor": {
+        "depth_m": 0.01967403131896658,
+        "tick": 354,
+        "ticks_above_25mm": 0
+      },
+      "geometry_discoveries": 1440,
+      "discovery_envelope_exceedances": 158462,
+      "maximum_actual_travel_voxels_per_substep": 0.473729034644,
+      "maximum_discovery_envelope_ratio": 10.5585536053,
+      "peak_engine_memory_bytes": 57208140,
+      "peak_process_rss_bytes": 60215296,
+      "zero_narrowphase_hypothetical_remainder_ms": {
+        "mean": 6.15388120277778,
+        "median": 6.581184000000022
+      },
+      "checks": 74
+    },
+    {
+      "attempt": 3,
+      "source_commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+      "csv_rows": 360,
+      "csv_columns": 73,
+      "source_audit": {
+        "matched": 34,
+        "mismatches": [],
+        "untracked_nonengine_entries": []
+      },
+      "recorded_component_suite": {
+        "passed": 18,
+        "total": 18
+      },
+      "replay_record": {
+        "reset_exact": true,
+        "replay_bit_identical": true,
+        "replay_compared_ticks": 360,
+        "first_replay_mismatch_tick": -1,
+        "reset_ms": 0.067241
+      },
+      "physics_ms": {
+        "median": 162.6716245,
+        "p50": 162.669153,
+        "p95": 185.149435,
+        "p99": 228.444351,
+        "max": 252.143781,
+        "mean": 151.029477625
+      },
+      "phase_costs": {
+        "broadphase_ms": {
+          "total_ms": 171.9618,
+          "mean_ms": 0.4776716666666667,
+          "percent_physics": 0.316277109726027
+        },
+        "narrowphase_ms": {
+          "total_ms": 52165.536154,
+          "mean_ms": 144.90426709444444,
+          "percent_physics": 95.9443609109447
+        },
+        "solver_ms": {
+          "total_ms": 1967.535143,
+          "mean_ms": 5.465375397222222,
+          "percent_physics": 3.618747467823815
+        },
+        "unclassified_ms": {
+          "total_ms": 65.57884799999988,
+          "mean_ms": 0.18216346666666633,
+          "percent_physics": 0.12061451150547628
+        }
+      },
+      "physics_ticks_at_or_above_4_5_ms": 337,
+      "sleeping_at_5s": 4,
+      "sleeping_percent_at_5s": 1.8518518518518519,
+      "sleeping_final": 5,
+      "sat": {
+        "depth_m": 0.033039355125922126,
+        "tick": 357,
+        "body_ids": [
+          46,
+          10
+        ],
+        "ticks_above_25mm": 36
+      },
+      "floor": {
+        "depth_m": 0.014447889962174077,
+        "tick": 337,
+        "body_id": 28
+      },
+      "stored_anchor": {
+        "depth_m": 0.0304230346840211,
+        "tick": 360,
+        "ticks_above_25mm": 14
+      },
+      "geometry_discoveries": 1440,
+      "discovery_envelope_exceedances": 158089,
+      "maximum_actual_travel_voxels_per_substep": 0.473729034644,
+      "maximum_discovery_envelope_ratio": 11.5630946398,
+      "peak_engine_memory_bytes": 57604892,
+      "peak_process_rss_bytes": 60395520,
+      "zero_narrowphase_hypothetical_remainder_ms": {
+        "mean": 6.125210530555555,
+        "median": 6.550736499999999
+      },
+      "checks": 77
+    }
+  ],
+  "component_suite": {
+    "passed": 18,
+    "total": 18,
+    "checks": [
+      {
+        "program": "build/test_math",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 2.362175000598654
+      },
+      {
+        "program": "build/test_brickmap",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 41.15099499904318
+      },
+      {
+        "program": "build/test_collision",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 1133.5646310017182
+      },
+      {
+        "program": "build/test_world",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 3698.3439919986267
+      },
+      {
+        "program": "build/test_overlap",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 92.96988300047815
+      },
+      {
+        "program": "build/test_cycle2_geometry",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 236.33176899966202
+      },
+      {
+        "program": "build/test_manifold_priority",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 2.162835000490304
+      },
+      {
+        "program": "build/test_plane",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 1040.3475410003011
+      },
+      {
+        "program": "build/test_cycle3_floor",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 1200.3069000002142
+      },
+      {
+        "program": "build/test_cycle3_cluster",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 88.03212800012261
+      },
+      {
+        "program": "build/test_sdf_boundary",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 194.62422499964305
+      },
+      {
+        "program": "build/test_cycle3_incoming",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 1110.5967800012877
+      },
+      {
+        "program": "build/test_candidate_pool",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 127.44450100035465
+      },
+      {
+        "program": "build/test_infinite_plane",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 100.73209300026065
+      },
+      {
+        "program": "build/test_cycle4_solver",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 74.87682699866127
+      },
+      {
+        "program": "build/test_projection_cache",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "recorded_wall_ms": 318.40514700161293
+      },
+      {
+        "program": "build/test_cycle4_wake",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc",
+          "scripts/export_peak_repro.py"
+        ],
+        "recorded_wall_ms": 180.35397099993133
+      },
+      {
+        "program": "build/repro_floor",
+        "exit_code": 0,
+        "binary_sha256_matches_current_file": true,
+        "engine_source_hashes_verified": 34,
+        "all_tracked_source_hashes_verified": 38,
+        "untracked_nonengine_manifest_entries": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc",
+          "scripts/export_peak_repro.py"
+        ],
+        "recorded_wall_ms": 600.4758769995533
+      }
+    ]
+  },
+  "exact_cache_comparison": {
+    "compared_columns": 61,
+    "compared_values": 21960,
+    "state_hash_matches": 360,
+    "mismatches": []
+  },
+  "wake_change_comparison": {
+    "first_state_hash_divergence_tick": 241,
+    "state_hash_difference_ticks": 120
+  },
+  "final_new_counters": {
+    "total_contact_wake_events": 8,
+    "total_discarded_sleeping_contact_rows": 3823,
+    "peak_staged_manifold_bytes": 403760,
+    "total_position_corrections": 2388754,
+    "total_position_anchor_updates": 3798100,
+    "total_final_anchor_updates": 475202,
+    "peak_contacts": 1532,
+    "total_contact_rows_generated": 1899050,
+    "wake_ticks": [
+      {
+        "tick": 242,
+        "events": 2
+      },
+      {
+        "tick": 283,
+        "events": 2
+      },
+      {
+        "tick": 297,
+        "events": 3
+      },
+      {
+        "tick": 305,
+        "events": 1
+      }
+    ],
+    "ticks_with_discarded_sleeping_rows": 95,
+    "peak_persistent_engine_bytes_excluding_named_staging": 57208140
+  },
+  "offline_peak_geometry": [
+    {
+      "depth_m": 0.0324602721507284,
+      "source_body_ids": [
+        64,
+        100
+      ],
+      "occupied_pairs_enumerated": 12312,
+      "overlapping_occupied_pairs": 13,
+      "voxel_witness": {
+        "a": [
+          1,
+          4,
+          4
+        ],
+        "b": [
+          0,
+          0,
+          3
+        ]
+      },
+      "axes": 15,
+      "attempt": 2,
+      "kind": "sat",
+      "tick": 339,
+      "saved_depth_m": 0.0324602721507284,
+      "absolute_error_m": 0.0
+    },
+    {
+      "depth_m": 0.014691420656744694,
+      "occupied_corners_enumerated": 824,
+      "witness": {
+        "voxel": [
+          1,
+          0,
+          0
+        ],
+        "corner_bits_xyz": 0,
+        "world": [
+          0.14046792037412967,
+          -0.014691420656744694,
+          2.8250213066617125
+        ]
+      },
+      "attempt": 2,
+      "kind": "floor",
+      "tick": 332,
+      "saved_depth_m": 0.014691420656744694,
+      "absolute_error_m": 0.0
+    },
+    {
+      "depth_m": 0.033039355125922126,
+      "source_body_ids": [
+        46,
+        10
+      ],
+      "occupied_pairs_enumerated": 11232,
+      "overlapping_occupied_pairs": 43,
+      "voxel_witness": {
+        "a": [
+          3,
+          0,
+          4
+        ],
+        "b": [
+          3,
+          4,
+          4
+        ]
+      },
+      "axes": 15,
+      "attempt": 3,
+      "kind": "sat",
+      "tick": 357,
+      "saved_depth_m": 0.033039355125922126,
+      "absolute_error_m": 0.0
+    },
+    {
+      "depth_m": 0.014447889962174077,
+      "occupied_corners_enumerated": 856,
+      "witness": {
+        "voxel": [
+          0,
+          0,
+          3
+        ],
+        "corner_bits_xyz": 4,
+        "world": [
+          2.14791189854028,
+          -0.014447889962174077,
+          3.2676493596794898
+        ]
+      },
+      "attempt": 3,
+      "kind": "floor",
+      "tick": 337,
+      "saved_depth_m": 0.014447889962174077,
+      "absolute_error_m": 0.0
+    }
+  ],
+  "comparison_ratios": {
+    "attempt1_to2_median_speedup": 2.5699066916324202,
+    "attempt1_to3_median_speedup": 2.5280286974696065,
+    "attempt2_to3_median_change_percent": 1.656547419921739,
+    "final_p99_times_4_5ms": 50.76541133333333,
+    "final_max_times_4_5ms": 56.03195133333333
+  },
+  "evidence_limits": [
+    "Replay loop records all 360 matches, but only forward per-tick hashes are archived; no separate replay hash stream.",
+    "SAT and floor observers sample each completed outer tick, not every substep or continuous motion.",
+    "Peak sidecars capture static pair geometry, not impulse cache or surrounding bodies; they are not full dynamic reproductions.",
+    "One recorded timing run per candidate; Attempt 3 changes trajectory; no statistical repeatability claim.",
+    "Projection-face counter meaning changes in Attempt 2; it is not comparable with Attempt 1.",
+    "Engine memory adds named staging in Attempt 3; RSS includes other allocations and is not a pure cache/staging delta.",
+    "No threading-only conclusion: overlap, continued motion and discovery-envelope coverage remain unresolved.",
+    "Per-check source hash enumeration omits reports/repro_floor.cpp; its current bytes match the frozen tracked source and the recorded tracked worktree was clean."
+  ],
+  "input_sha256": {
+    "reports/cycle4-attempt1-gate1.json": "32d02481564c1fafdec3f08979b8f676db81adda7aee2ca997f3b43270431c1e",
+    "reports/cycle4-attempt1-gate1.manifest.json": "3e6cc0865fd7076f622370788e6ca0190e40e15555e9d8bc20d38d724b771a24",
+    "reports/cycle4-attempt1-gate1.csv": "1814c9c59070c7c02d379cf4128639eb4d84ea0206e96178f7b1540e11d3833b",
+    "reports/cycle4-attempt1-suite.json": "989b4c13b24716c2310d38c217014ad8bad161021eec9323056d71bc2c837722",
+    "reports/cycle4-attempt2-gate1.json": "063e7eb4f7421f9aa8c9df1486af39f8f03393d7f1d3c36b08241e51a134545c",
+    "reports/cycle4-attempt2-gate1.manifest.json": "fe3c0bc80f248dca14b6dc94944c6a0a964f771c9e0f1c516331306de81063c5",
+    "reports/cycle4-attempt2-gate1.csv": "de5e209ee5a7d90d56f941abed6f6c6f805b4f8eb9d10e906fe50e0709022165",
+    "reports/cycle4-attempt2-suite.json": "ab0982c237a91e06887408dcfe218d24951e3ab5b0973cbc52a8813269e2b27b",
+    "reports/cycle4-attempt3-gate1.json": "bc00b64df668d23c2a249586ba2c65ac0e247973af96b130889ed6007e27c352",
+    "reports/cycle4-attempt3-gate1.manifest.json": "61b89b9a6eb18fe284fafa8eeb339354e596958a38a70be8789a5d250f5ac010",
+    "reports/cycle4-attempt3-gate1.csv": "ba9dba7ae8d6d5dba958f188ad9551cb7b340d588aa870954ef3ca869898b675",
+    "reports/cycle4-attempt3-suite.json": "a99668c7e8f6ae6ef99e83dec40c7710ac32ebec53c584a4d5e6dcc1e2a9deac",
+    "reports/cycle4-attempt3-check-math.manifest.json": "704d45b166cc504d4a3430ae1b1e0d453087f6ca67626ff81944049898c17d16",
+    "reports/cycle4-attempt3-check-math.log": "b33c968d1fa04946f43ededad0c454d020278947a6f81f52489da1142a972501",
+    "reports/cycle4-attempt3-check-brickmap.manifest.json": "d1726755291f94594fe14b30b9e879bd42d1e2cfa30a896eb30a1bbd902227c2",
+    "reports/cycle4-attempt3-check-brickmap.log": "72ebb1e02af278b1df6d38154239a777c9bee7319b8d411f15f7574be107b32e",
+    "reports/cycle4-attempt3-check-collision.manifest.json": "93dd0342c7efb432c4c2a73fa6e548366717369c8df98ee54f138168b26c355d",
+    "reports/cycle4-attempt3-check-collision.log": "58100fd3fdfa3b00a58f8956016b0ded08fc6c12c30f3c8bff60fa798bfca4c1",
+    "reports/cycle4-attempt3-check-world.manifest.json": "5491189f1985ec7b8d97a03b8849f8daa4170a3341d375e2ad00e01f57721874",
+    "reports/cycle4-attempt3-check-world.log": "94edacfe72322a3040015145d75eb428691056626f5661c6d347753fae7a463b",
+    "reports/cycle4-attempt3-check-overlap.manifest.json": "daa56d6371b6f39d8d645f76d4d3cae9ae4542aeed36ccfa5ee2459a9fe589ac",
+    "reports/cycle4-attempt3-check-overlap.log": "70f8aeb3842fb4144ecdb2b54e150aed04d1db6916cca839ba46f6e1105d4f16",
+    "reports/cycle4-attempt3-check-cycle2-geometry.manifest.json": "ad162da35e89ee3de18f768d891b47fee1d62c373eb89531ae6e8b7074c2376a",
+    "reports/cycle4-attempt3-check-cycle2-geometry.log": "1d32ee1ca98c4786bc1495cb8536b422ae5e74b497df13616c76b4cea538fd12",
+    "reports/cycle4-attempt3-check-manifold-priority.manifest.json": "1e33eb7550294c722de5a006fa7133115a07a155edb7ca3845a8f5dc9b8e84e5",
+    "reports/cycle4-attempt3-check-manifold-priority.log": "1ce6ef6fbca4566011bd11b3b533ec68fbe18063ea3b037feeb7f380f05457e4",
+    "reports/cycle4-attempt3-check-plane.manifest.json": "2cdce1bfc767ffafb8895a887b2c87df8bc77039d98cac8fdf6197cc9a9d0f2e",
+    "reports/cycle4-attempt3-check-plane.log": "0509cfce270121428d832e6483fa725f50260de18b716483401e1d36a92cf3f5",
+    "reports/cycle4-attempt3-check-cycle3-floor.manifest.json": "7cc9cbc4533edf98928932febae979c47dc910c07824691e1f88bfdbe31be32e",
+    "reports/cycle4-attempt3-check-cycle3-floor.log": "ee2f8fca7ef98de9c782b04c45b4e4d1de84fcdaaa2406e3239b194ae47b030d",
+    "reports/cycle4-attempt3-check-cycle3-cluster.manifest.json": "5961611b21eca0bfcd9b82d5c787f023ac853f00524e0432392aca9be3b2f006",
+    "reports/cycle4-attempt3-check-cycle3-cluster.log": "ed0d479562413be75bcbcd5cbdfc1353beea421e30914a00a6e0a962329f6459",
+    "reports/cycle4-attempt3-check-sdf-boundary.manifest.json": "d1a936d568baa3ccb76af27476f6b1ced7f160e6a5038c7fb7fdbc1333368035",
+    "reports/cycle4-attempt3-check-sdf-boundary.log": "78132ac3046c183683253e1ff7d8a1cb3c7ff6571976e166340824861c3c0c02",
+    "reports/cycle4-attempt3-check-cycle3-incoming.manifest.json": "88e820415b6320414653c43101cc9e1acb96f7931d7c74bd91555d99f52d0359",
+    "reports/cycle4-attempt3-check-cycle3-incoming.log": "80d9a1827dd78674419a10808754699f6af8e12dd999bc56ed46598fe1772977",
+    "reports/cycle4-attempt3-check-candidate-pool.manifest.json": "778aeb5865996a5c1ccd91c66b7df349c682aa6b39a05f9ce786aec1d2f1331a",
+    "reports/cycle4-attempt3-check-candidate-pool.log": "84b55ced45d2a71d991a70bc1d8dca8a78f0f63881d33a5bc5e4982f98b235da",
+    "reports/cycle4-attempt3-check-infinite-plane.manifest.json": "bd29a32429c9a23b0ac340c648d7f6f0c6215c73e06adf5f3c3b63666c8242bc",
+    "reports/cycle4-attempt3-check-infinite-plane.log": "1dff439f3d7d77747980ec818d19fdfe3b96842b19a71290f0c259da56844727",
+    "reports/cycle4-attempt3-check-cycle4-solver.manifest.json": "d0d290b2867d8e600a82126bb38e765046ed196ba0559eb83c584c4781a412e5",
+    "reports/cycle4-attempt3-check-cycle4-solver.log": "2a3047e5246090356fd8d98b8153239a3e8a4301aa88cc5e3439113644f9518c",
+    "reports/cycle4-attempt3-check-projection-cache.manifest.json": "bd912c4dbbe2e348d5dea2edacf06451bb1c12f24940f4021bbed13dbfad5baa",
+    "reports/cycle4-attempt3-check-projection-cache.log": "65e8866f10bd0ad40e46a26314ea840f50b361f4a894e2e688251a4dbc02b95f",
+    "reports/cycle4-attempt3-check-cycle4-wake.manifest.json": "7af7fd454a3c3d6bd5e945750615f47900624aa4eb0b292c10a1c09f387e9ff1",
+    "reports/cycle4-attempt3-check-cycle4-wake.log": "7350e2d2443e062f68bc4e570b055b70adcbaa93fcbd955b3630217f8dac198f",
+    "reports/cycle4-attempt3-check-repro-floor.manifest.json": "65618afe8fb7ac59b85f83280871b2f1b6fb57bb3ed55c63ab7d2cc1d63499cb",
+    "reports/cycle4-attempt3-check-repro-floor.log": "0271de1d294568cc3300b084ff94ffa4d01d4027de18f750b94e2ec104a55552",
+    "reports/repro_floor.cpp": "7b588b52beea3f53762627ca9164b027a1f0e7362c9ca1e418c020270202e117",
+    "reports/cycle4-attempt2-gate1-peak-sat.json": "ff3d1588a5d1161e5474bfa5dacf764e2debd47e194418205a7133618c39b29e",
+    "reports/cycle4-attempt2-gate1-peak-floor.json": "8682c389a7bb5c7a851f50dba27f9195dd402247cc62905aa7d3f1a927dc8b52",
+    "reports/cycle4-attempt3-gate1-peak-sat.json": "ded2c10fe2ec38b82388fc10e9de1b8b5a626a5375f549b84ae4bcea63f95c92",
+    "reports/cycle4-attempt3-gate1-peak-floor.json": "89b5e6b1d131478110331f6be3d411042605c8b8f79a4f67562e3e636f79fa7a",
+    "reports/cycle4-final-results-audit.py": "bb9fd9f60eace6604d743e281e162150a318669d89d97c83ccd60e7f5c255b83"
+  }
+}

@@ -1,0 +1,2 @@
+brickmap_benchmark voxels=262144 edits=5000 edit_ms=0.689772 reset_ms=0.002023 dirty_bricks=64 copied_bytes=75264 memory_bytes=689232
+PASS brickmap: occupancy, summary, boundary surface, full inertia, O(k) edits, dirty reset, exact replay, validation

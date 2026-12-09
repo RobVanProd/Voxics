@@ -1,32 +1,42 @@
 # Voxics current status — 9 December 2026
 
-**Gate 1 FAILED Cycle 3. All three authorized physical fixes are exhausted.**
-Physics development is stopped pending direction. Gates 2 and 3 remain blocked.
-The branch remains local/private; Cycle 3 was not pushed to GitHub.
+**Gate 1 FAILED Cycle 4. All three authorized candidates are exhausted.**
+Engine changes are stopped pending direction. Gates 2 and 3 remain blocked.
+The branch remains local/private; no code or reports from this cycle were pushed.
 
-Final measured engine: `9fd6f79`, branch `research/gate1-baseline`. All component
-tests pass, including the original Body 26 floor-support failure, tick-37 pair,
-new duplicate/normal cases, both newly captured pairs, and a four-body column.
-Each required dynamic small case matches its 60 replay hashes.
+Final measured engine: `b7853470860729a88fc20f7ca617a00122eb5614`, branch
+`research/gate1-baseline`. All **18 component executables pass**.
 
-The unchanged 216-body gate completes 260/360 ticks, then stops during tick 261:
+The redirected infinite-floor fixture completes **360/360 ticks** with finite
+state and no exception. Exact reset takes **0.067241 ms**, and all **360 runtime
+replay hash comparisons match**. The engine uses four substeps, 1.5 mm slop,
+0.25 position correction strength, 5 mm correction/surface-motion caps, exactly
+one discovery per substep and zero mid-solver/final geometry refreshes.
 
-```text
-CCD_BUDGET_EXCEEDED: body 185 surface travel=2.003869 voxels/substep; limit=2.000000
-```
+The full gate still fails:
 
-Maximum independent SAT overlap is 40.640341 mm at tick 131, pair 24/60.
-Maximum covered-floor intrusion is 28.851895 mm. Both exceed the unchanged 25 mm
-limit. A body center escapes the finite pad at tick 148. No body is asleep at
-tick 260; five-second sleeping was not reached. The benchmark's prefix P50/P99
-physics times are 674.062237/929.219427 ms. Reset is exact in 0.079239 ms, with
-260/260 matching completed replay hashes; the full 360-tick replay is unqualified.
+| Criterion | Final result |
+|---|---:|
+| Independent maximum voxel-SAT overlap | **33.039355 mm**, tick 357, bodies 10/46; limit 25 mm |
+| Maximum infinite-floor intrusion | **14.447890 mm**, tick 337, body 28; below 25 mm limit |
+| Maximum fixed-anchor residual | **30.423035 mm**; above 25 mm limit |
+| Sleeping at 5 s / 6 s | **4/216 / 5/216** |
+| Physics median/P99/maximum | **162.671625 / 228.444351 / 252.143781 ms**; target <4.5 ms |
+| Narrowphase share | **95.944361%** |
 
-Read the [complete Cycle 3 report](cycle3-status.md),
-[raw gate result](../reports/cycle3-attempt3-gate1.json),
-[component suite](../reports/cycle3-attempt3-suite.log), and
+The exact projection cache preserves Attempt 1's entire 360-tick physical
+trajectory while reducing its median from 411.238535 to 160.020804 ms. The final
+candidate repairs a proven empty-broadphase false-wake defect. It does not
+repair the remaining support/contact-coherence issue. A final-engine six-cube
+diagnostic still reaches 41.471532 mm SAT and 0/6 sleeping at 5 s, although its
+false wakes disappear and all six sleep by 5.85 s. No threshold was relaxed.
+
+Read the [complete Cycle 4 report](cycle4-status.md),
+[raw gate result](../reports/cycle4-attempt3-gate1.json),
+[component summary](../reports/cycle4-attempt3-suite.json),
+[small dynamic reproduction](../reports/cycle4-final-regular-report.md), and
 [attempt ledger](../reports/debug-ledger.md).
 
-The [Cycle 2 report](cycle2-status.md) and [Cycle 1 report](status-cycle1.md)
-remain historical evidence. No additional physical repair or performance
-optimization follows the Cycle 3 result without new user direction.
+Historical reports remain in [Cycle 3](cycle3-status.md),
+[Cycle 2](cycle2-status.md) and [Cycle 1](status-cycle1.md). Only frozen failure
+reproduction, documentation and private delivery are authorized after this stop.

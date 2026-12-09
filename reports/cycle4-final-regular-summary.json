@@ -1,0 +1,128 @@
+{
+  "engine_commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "scope": "Single read-only final-engine regular six-cube reproduction; not a fourth candidate or qualification.",
+  "completed_ticks": 360,
+  "maximum_independent_SAT_m": 0.04147153169025482,
+  "maximum_independent_SAT_tick": 245,
+  "SAT_25mm_pass": false,
+  "maximum_floor_intrusion_m": 0.014762954434126951,
+  "maximum_floor_intrusion_tick": 247,
+  "floor_25mm_pass": true,
+  "sleeping_at_300": 0,
+  "sleep_5s_pass": false,
+  "first_all_sleep_tick": 351,
+  "first_all_sleep_seconds": 5.85,
+  "all_sleep_persisted_to_360": true,
+  "final_sleeping": 6,
+  "final_max_linear_m_s": 0.0,
+  "final_max_angular_rad_s": 0.0,
+  "physics_median_ms": 4.441835,
+  "physics_p99_ms": 6.48958,
+  "physics_max_ms": 9.607093,
+  "mean_narrowphase_fraction": 0.9543403953552261,
+  "first_body_state_difference_from_attempt1": {
+    "tick": 345,
+    "body": 1,
+    "different_fields": [
+      "qz",
+      "vx",
+      "vy",
+      "vz",
+      "wx",
+      "wy",
+      "wz",
+      "sleeping",
+      "sleep_timer"
+    ]
+  },
+  "sleep_events": [
+    {
+      "tick": 313,
+      "body": 1,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 328,
+      "body": 5,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 334,
+      "body": 4,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 342,
+      "body": 3,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 344,
+      "body": 1,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 347,
+      "body": 2,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    },
+    {
+      "tick": 351,
+      "body": 6,
+      "before_sleeping": false,
+      "after_sleeping": true,
+      "before_timer": 0.39999999999999997,
+      "after_timer": 0.41666666666666663,
+      "linear_speed": 0.0,
+      "angular_speed": 0.0
+    }
+  ],
+  "wake_events": [
+    {
+      "tick": 314,
+      "body": 1,
+      "before_sleeping": true,
+      "after_sleeping": false,
+      "before_timer": 0.41666666666666663,
+      "after_timer": 0.016666666666666666,
+      "linear_speed": 1.173929244595725e-18,
+      "angular_speed": 4.1458624915975916e-18
+    }
+  ],
+  "late_false_wake_events_after_tick340": [],
+  "attempt1_comparison": {
+    "maximum_independent_SAT_m": 0.04147153169025482,
+    "sleeping_at_300": 0,
+    "final_sleeping": 4
+  }
+}

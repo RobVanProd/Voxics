@@ -1,0 +1,7 @@
+tick=60 sleeping=0/216 physics_ms=159.121 contacts=1251 penetration_m=0.00969187
+tick=120 sleeping=0/216 physics_ms=186.689 contacts=1450 penetration_m=0.0131277
+tick=180 sleeping=0/216 physics_ms=171.126 contacts=1492 penetration_m=0.015768
+tick=240 sleeping=2/216 physics_ms=165.483 contacts=1516 penetration_m=0.0134682
+tick=300 sleeping=4/216 physics_ms=156.634 contacts=1466 penetration_m=0.015286
+tick=360 sleeping=5/216 physics_ms=148.497 contacts=1477 penetration_m=0.030423
+FAIL Gate 1: completed=360 all_sleep_tick=-1 p99_ms=228.444 max_ms=252.144 replay=1 fault=

@@ -685,3 +685,43 @@ column also remains physically unconverged. Do not claim the wake fix repairs
 those problems or add an unmeasured sweep-order/geometry change. This is the
 third and final authorized candidate; freeze before any execution and stop
 physical revisions afterward if the gate still fails.
+
+Attempt 3 result: **FAIL**, measured source
+`b7853470860729a88fc20f7ca617a00122eb5614`. All 18 component executables pass.
+The fixture completes 360/360 ticks without exception, with finite state,
+unchanged motion guards, exact reset in 0.067241 ms and all 360 runtime replay
+hash comparisons matching. The no-refresh architecture and 5 mm per-row caps
+hold. Peak staged-manifold allocation is 403,760 bytes and is accounted for.
+
+Independent SAT reaches 33.039355126 mm at tick 357, bodies 10/46; infinite-floor
+intrusion reaches 14.447889962 mm at tick 337, Body 28. Fixed-anchor residual
+also exceeds the gate at 30.423034684 mm. Sleeping is 4/216 at tick 300 and
+5/216 at tick 360. Physics midpoint median/P99/maximum are
+162.6716245 / 228.444351 / 252.143781 ms; narrowphase is 95.944361% of total
+physics time. Peak retained contacts are 1,532, engine-accounted memory
+57,604,892 bytes and process RSS 60,395,520 bytes. There are eight actual
+contact wake events and 3,823 staged sleeping rows discarded. See
+`cycle4-attempt3-{suite,gate1}.*` and the final independent audit.
+
+**STOP: all three authorized Cycle 4 candidates are exhausted.** No fourth
+engine revision, changed gate, Gate 2/3 implementation or GitHub push follows.
+Only read-only frozen reproduction, documentation and private delivery continue.
+
+Post-stop static reproduction: the final saved two-body SAT pose reproduces
+33.039355125922126 mm exactly, with eight fresh contacts from 92 candidates and
+30.405578045668680 mm fresh SDF depth. The saved floor case reproduces
+14.447889962174077 mm exactly, with its deepest corner retained among four
+contacts and zero SDF queries. All four reconstructed grid transforms are
+bit-identical to their sidecars. This reproduces static geometry, not the full
+warm impulse cache or dynamic causal chain. No World step runs in that program.
+
+Post-stop minimal dynamic reproduction: one unchanged final-engine regular
+six-cube run completes 360 ticks. It still reaches 41.471532 mm SAT at tick 245
+and has 0/6 sleeping at five seconds. All six sleep at tick 351 (5.85 s) and
+remain asleep. Body records match the earlier frozen diagnostic through tick
+344; the first difference is that Body 1 stays asleep at 345, and Body 2's old
+false wake at 348 also disappears. The policy defect is repaired, while the
+earlier physical failure remains. No irregular rerun, configuration variant or
+new engine change was made. Its diagnostic median/P99 are 4.441835/6.489580 ms,
+not a 216-body qualification result. Source, object, executable and input hashes
+are archived with both reproductions.

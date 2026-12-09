@@ -1,0 +1,71 @@
+{
+  "source_commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "measured_acceptance_manifest": "reports/cycle4-attempt3-gate1.manifest.json",
+  "scope": "static geometric reproduction only; impulse cache and surrounding bodies not captured",
+  "generate_command": [
+    "python3",
+    "scripts/export_peak_repro.py",
+    "--sat",
+    "reports/cycle4-attempt3-gate1-peak-sat.json",
+    "--floor",
+    "reports/cycle4-attempt3-gate1-peak-floor.json",
+    "--output",
+    "build/cycle4-final-peak-input.cpp"
+  ],
+  "compile_command": [
+    "g++",
+    "-Iinclude",
+    "-Itests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "build/cycle4-final-peak-input.cpp",
+    "build/brickmap.o",
+    "build/collision.o",
+    "build/manifold.o",
+    "build/plane.o",
+    "build/world.o",
+    "-o",
+    "build/cycle4-final-peak-repro"
+  ],
+  "compile_returncode": 0,
+  "compile_stdout": "",
+  "compile_stderr": "",
+  "run_command": [
+    "python3",
+    "scripts/run_check.py",
+    "--label",
+    "cycle4-final-peak-repro",
+    "--program",
+    "build/cycle4-final-peak-repro"
+  ],
+  "run_exit_code": 0,
+  "compiled_repro_execution_count": 1,
+  "fresh_margin_m": 0.005,
+  "depth_tolerance_m": 1e-12,
+  "inputs_sha256": {
+    "reports/cycle4-attempt3-gate1-peak-sat.json": "ded2c10fe2ec38b82388fc10e9de1b8b5a626a5375f549b84ae4bcea63f95c92",
+    "reports/cycle4-attempt3-gate1-peak-floor.json": "89b5e6b1d131478110331f6be3d411042605c8b8f79a4f67562e3e636f79fa7a",
+    "scripts/export_peak_repro.py": "1945ffe2e8df8682df3a52efb6a023b804879725fa66345a64bd7011f8dba624"
+  },
+  "generated_source_sha256": {
+    "build/cycle4-final-peak-input.cpp": "2ed9f826b0316ea28cf032cf54ab0ba02d2150fecb0b366f8a7dd4258721ca13",
+    "reports/cycle4-final-peak-repro.cpp": "2ed9f826b0316ea28cf032cf54ab0ba02d2150fecb0b366f8a7dd4258721ca13"
+  },
+  "binary_sha256": "a672f14df108b771766370fc9dc9681bfd833ff51cb3245e52023c44204dfefb",
+  "objects_sha256": {
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "5fb948745d3e88f62c85c765da411260303456fa8db31ab941fa2f0dc289ca18",
+    "build/manifold.o": "b913b71504485a69ff4174c9ac9d71450e5665104b7cd431a98751bd1557e2b2",
+    "build/plane.o": "bde303635827b09e96d3110f959e72ccf041043626b868d55ffcf86bbb34fb0b",
+    "build/world.o": "8caded862436dee5e5643e87192e47177d41a741ce73dea8742615d8269fd93a"
+  },
+  "objects_unchanged": true,
+  "engine_sources_match_acceptance_manifest": true,
+  "run_manifest_sha256": "2a21f76bb312955cb2cd1f1135070906670dd4ab30cec229a4c0054bf7aaa409",
+  "run_manifest_binary_sha256_matches": true
+}

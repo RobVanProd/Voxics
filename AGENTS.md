@@ -52,7 +52,7 @@ If the third physical fix fails, stop, preserve the exact result and reproductio
 and ask for direction. Gates 2 and 3 remain blocked until their preceding gates
 qualify.
 
-## Cycle 3 stop (current)
+## Cycle 3 stop (historical)
 
 Cycle 3 exhausted all three physical fixes. Final measured engine `9fd6f79`
 passes the component suite but fails the frozen 216-body gate: 260 completed
@@ -90,3 +90,18 @@ every later physical revision consumes the next attempt. Compile fixes and
 test-contract updates must not hide physical changes. After the third failed
 candidate, stop, preserve evidence/reproduction and ask for direction. Gate 2/3
 remain blocked. The user's LOCAL/PRIVATE instruction persists: do not push.
+
+## Cycle 4 stop (current)
+
+All three authorized candidates are exhausted. The final measured engine is
+`b7853470860729a88fc20f7ca617a00122eb5614`. All 18 component executables pass, but
+the 216-body infinite-floor gate fails: 360/360 ticks complete, 33.039355 mm maximum
+independent SAT overlap, 14.447890 mm floor intrusion, 4/216 sleeping at 5 s, and
+162.671625/228.444351 ms median/P99 physics. Reset is exact in 0.067241 ms and all
+360 runtime replay comparisons match. Read `docs/cycle4-status.md` and the ledger.
+
+The one-discovery-per-substep rule and zero mid-solver geometry/candidate refresh
+rule hold. No fourth physical revision, changed threshold, Gate 2/3 implementation
+or GitHub push is authorized. Only read-only reproduction of the frozen failure,
+documentation and private checkpoint delivery continue. Further engine work
+requires the user's direction under the bounded debugging mandate.

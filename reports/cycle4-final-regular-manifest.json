@@ -1,0 +1,54 @@
+{
+  "purpose": "Read-only minimal dynamic failure reproduction; not a fourth physics candidate or Gate 1 qualification.",
+  "engine_commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "head_at_start": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "engine_diff_against_frozen": "",
+  "source_file": "reports/cycle4-final-convergence-observer.cpp",
+  "source_sha256": "c31fc3b973cb6162be6c443a7fc159d661446e27c63a1e35f539b7a1c09487f2",
+  "binary_file": "build/cycle4_final_convergence_observer",
+  "binary_sha256": "ebe22c64aaab6cb87bf400f47fa81685ff3aedae3ce4a29de6d4a87f52a8532b",
+  "engine_files_sha256": {
+    "src/collision.cpp": "22f410d436a282e64c3bd4ae33bd07c25f5428818ddcf2d7ab5d328204dcbbac",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/world.cpp": "d25588216794d5f6f370d74403cc2a9fd26aadccda2c995bfe29c4161482b14d",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "include/voxics/world.hpp": "bb6029a8c4cb24f3327f1926afd5c4e57aee8b75927a271fd996bcac114c11f7",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/collision.hpp": "3661f69371fd23c51970a9b1c53da669495bc2c37928b40e61b427dec1417071",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "object_files_sha256": {
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "5fb948745d3e88f62c85c765da411260303456fa8db31ab941fa2f0dc289ca18",
+    "build/manifold.o": "b913b71504485a69ff4174c9ac9d71450e5665104b7cd431a98751bd1557e2b2",
+    "build/plane.o": "bde303635827b09e96d3110f959e72ccf041043626b868d55ffcf86bbb34fb0b",
+    "build/world.o": "8caded862436dee5e5643e87192e47177d41a741ce73dea8742615d8269fd93a"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compile_flags": "-Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+  "argv": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle4_final_convergence_observer",
+    "regular",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle4-final-regular"
+  ],
+  "fixture": "regular: six 5x5x5 cubes, h=.1, infinite floor, 0.75m center spacing, first center y=.8",
+  "config": "Unchanged observer: default WorldConfig, friction=.7, restitution=0, sleep enabled.",
+  "started_utc": "2026-12-09T23:10:12.472102+00:00",
+  "fixture_agent_static_repro_finished": true,
+  "wall_ms": 1822.7483179998671,
+  "exit_code": 0,
+  "completed_utc": "2026-12-09T23:10:14.294944+00:00",
+  "engine_unchanged_after_run": true,
+  "outputs_sha256": {
+    "reports/cycle4-final-regular-bodies.csv": "26d88002e4276b1ecc069b180b4af102791619445182d1faadccfc9c34f408bb",
+    "reports/cycle4-final-regular-contacts.csv": "dc83d59404dc04abd6f747d618c075df9c5dd43b5a777d2a1387dc194fd93d2c",
+    "reports/cycle4-final-regular-ticks.csv": "92a3ad08147fae8a74a29b276c8e266b78be723c0e615f33d661308dddace728",
+    "reports/cycle4-final-regular.log": "0d5fd96431aa4e245029774868720590f7e512fcc23a459f479bb50edc62f125",
+    "reports/cycle4-final-regular-summary.json": "3f01ada26783dd50f336c3755d0d3dbd993fec1cc1ee191e4889e376f5669bf3",
+    "reports/cycle4-final-regular-report.md": "73b70a4c62f4d1ddb68d6be5539142d25c0c6eda630f540953a35dec08e5e23a"
+  },
+  "compile_exit_code": 0,
+  "observer_logic_identical_to_attempt1": true
+}

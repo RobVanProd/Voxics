@@ -160,3 +160,13 @@ discovery envelope; the existing diagnostics and guard remain. The contact
 coherence concerns found in the frozen regular and irregular columns remain
 unresolved and explicitly outside this final candidate. No fourth physical
 revision is authorized if the third candidate fails.
+
+## Closed result
+
+All three candidates have now been measured and failed Gate 1. The final engine
+is `b785347`; read `docs/cycle4-status.md`. Eighteen component executables pass,
+all 360 fixture ticks and replay comparisons complete, and the architectural
+cap holds. Independent overlap, five-second sleep and timing still fail.
+Subsequent work only reproduces the unchanged failure, audits evidence and
+prepares the private checkpoint. No fourth physical candidate or Gate 2/3 work
+is authorized.
