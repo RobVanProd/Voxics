@@ -1,0 +1,168 @@
+{
+  "diagnostic_only": true,
+  "frozen_engine_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "source_hashes": {
+    "original": {
+      "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+      "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+      "src/world.cpp": "dadd95aea3193a781783c427289bb6cf980c41dddae965954a183adbd4687b28",
+      "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+      "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+      "include/voxics/world.hpp": "a165cd6fbc32dfbbab92ff873acff206f7b86eae19461154a27c72ff7118d550",
+      "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+      "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+    },
+    "instrumented": {
+      "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+      "src/collision.cpp": "87d39701bb6611cd86148055ad690781cbc80b696444d5b5220108f1bcc6132b",
+      "src/world.cpp": "02983484633b030221e41f99a965610e5134ed4bb3c7dfa07fa84970551d0b60",
+      "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+      "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+      "include/voxics/world.hpp": "76df3cb41f05d0429f677ba05a10efcb709fdc9b8858ae25f784b1bf57debec8",
+      "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+      "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+    }
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "floating_point_contract": "Release O3, no fast-math, ffp-contract=off; exact same-build replay only.",
+  "reproduction_build_argv": {
+    "trace": [
+      "g++",
+      "-O3",
+      "-DNDEBUG",
+      "-std=c++20",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-I/tmp/voxics-cycle3-persistence-95100ae",
+      "-I/tmp/voxics-cycle3-persistence-95100ae/include",
+      "-I/tmp/voxics-cycle3-persistence-95100ae/tests",
+      "/tmp/voxics-cycle3-persistence-95100ae/src/brickmap.cpp",
+      "/tmp/voxics-cycle3-persistence-95100ae/src/collision.cpp",
+      "/tmp/voxics-cycle3-persistence-95100ae/src/world.cpp",
+      "/tmp/voxics-cycle3-persistence-95100ae/cycle3-persistence-driver.cpp",
+      "-o",
+      "/tmp/voxics-cycle3-persistence-95100ae/trace"
+    ],
+    "public_cold_pair": [
+      "g++",
+      "-O3",
+      "-DNDEBUG",
+      "-std=c++20",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-I/tmp/voxics-cycle3-incoming-frozen/include",
+      "-I/tmp/voxics-cycle3-incoming-frozen/tests",
+      "-Itests",
+      "/tmp/voxics-cycle3-incoming-frozen/src/brickmap.cpp",
+      "/tmp/voxics-cycle3-incoming-frozen/src/collision.cpp",
+      "/tmp/voxics-cycle3-incoming-frozen/src/world.cpp",
+      "reports/cycle3-persistence-pair-repro.cpp",
+      "-o",
+      "/tmp/voxics-cycle3-incoming-frozen/repro"
+    ]
+  },
+  "diagnostic_directories": {
+    "trace": "/tmp/voxics-cycle3-persistence-95100ae",
+    "public_cold_pair": "/tmp/voxics-cycle3-incoming-frozen"
+  },
+  "binaries": {
+    "/tmp/voxics-cycle3-persistence-95100ae/trace": {
+      "sha256": "fe42b45742998a9464145a6a60f0576fbcd007f65c010d1c128f41376962679a",
+      "bytes": 380800
+    },
+    "/tmp/voxics-cycle3-incoming-frozen/repro": {
+      "sha256": "ad6f218eaef1ef1f9b2c5a77dc633e2ff7ca5ead479114e3f37bfd0304e8655b",
+      "bytes": 324568
+    }
+  },
+  "run_counts": {
+    "instrumented_full_fixture_replays": 1,
+    "subset_one_tick_cases": 12,
+    "public_cold_pair_executable_runs": 1,
+    "public_cold_pair_world_steps_including_replay": 2
+  },
+  "verification": {
+    "diagnostic_only": true,
+    "engine_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+    "completed_hashes": 40,
+    "all_hashes_match": true,
+    "maximum_sat_difference": 0,
+    "fault_matches": true,
+    "fault": "CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position cumulative_surface_travel=2.03697 voxels/substep; limit=2",
+    "full_replay_runs": 1
+  },
+  "public_repro_log": "REPRODUCED incoming-pair failure: initial_sat_m=0 final_sat_m=0.038228602730782685 fresh_depth_m=0.045909656640279302 retained_depth_m=0 fresh_contacts=8 full_discoveries=2 actual_motion_voxels=0.66810649617985729 envelope_excesses=2 exact_reset=true replay_hashes=1/1",
+  "forward_regression_status": "Prepared only by diagnostic agent; parent owns candidate compilation and execution.",
+  "performance_evidence": false,
+  "files": {
+    "reports/cycle2-attempt3-gate1.csv": {
+      "sha256": "2b484e50c99aba9ff9fbb42b05386f0aef418a5527770e35edb6013ccf143a4c",
+      "bytes": 15291
+    },
+    "reports/cycle3-persistence-driver.cpp": {
+      "sha256": "d795a8fc3cc1b4b22f25c5826208959a70e8c9241a1476192daf6c47a5823d24",
+      "bytes": 6956
+    },
+    "reports/cycle3-persistence-instrument.py": {
+      "sha256": "983b59e35bbb5733d0c2f7aa73fee86e4a9818717766a34a695539b37c308169",
+      "bytes": 6405
+    },
+    "reports/cycle3-persistence-trace.hpp": {
+      "sha256": "c99b2839499b8e714df9b25ce12d3feeab937b44db5a33e9266c5a919e15e1d7",
+      "bytes": 7037
+    },
+    "reports/cycle3-persistence-trace.jsonl": {
+      "sha256": "b8c38b664f531089372e50f52c2e0573064e7044c0ca06a2cbf4614262567439",
+      "bytes": 626001
+    },
+    "reports/cycle3-persistence-run.log": {
+      "sha256": "d4276381dabe68d694a05b1542bcfd0d641d6c4e6f1285ab38467b2ec3b20e7e",
+      "bytes": 1120
+    },
+    "reports/cycle3-persistence-verification.json": {
+      "sha256": "fedf1ac4b121344e65e16bac03373db435f9e1ce2d9f694666238fba027b98de",
+      "bytes": 328
+    },
+    "reports/cycle3-persistence-clusters.json": {
+      "sha256": "a8cfdbabbcab7dee569b4b2eb2bac487e521d5f54ffd562afb2c71d13349e6fa",
+      "bytes": 398879
+    },
+    "reports/cycle3-persistence-analysis.json": {
+      "sha256": "222e4e97f2c04cdeb789bb45cb75b12bb71f7fd312444f329c963688f27eea58",
+      "bytes": 46662
+    },
+    "reports/cycle3-persistence-trace.md": {
+      "sha256": "bfb8297b0ebf07b899e8aeab6672e2aaf88ac45cea54c42febdc3d748fcef9f4",
+      "bytes": 15925
+    },
+    "reports/cycle3-persistence-pair-repro.cpp": {
+      "sha256": "a850c52ba7f7c2deec81ec8c9def1760f07cf85b420c5fdf67669423e9d19b09",
+      "bytes": 2031
+    },
+    "reports/cycle3-persistence-pair-repro.log": {
+      "sha256": "feacbfc54c4b542b760383fba0a89c3f910f114e784c1b46824e069e2e27107f",
+      "bytes": 269
+    },
+    "tests/fixtures/cycle3_incoming_pair.hpp": {
+      "sha256": "c381a33332530b158c30f48a16b2d0e86f79f5de264446723ace2d4c143ab772",
+      "bytes": 2867
+    },
+    "tests/test_cycle3_cluster.cpp": {
+      "sha256": "45bbe0570b7f81bc2bbd6cff684db67b2d1fcd95293a3e3d9b3bb88c10177ab3",
+      "bytes": 5639
+    }
+  },
+  "limits": [
+    "Full fixture diagnostic stops at exact original tick-41 exception.",
+    "Cold two-body regression reproduces a dynamic contact-selection miss, not the exact full-pile final pose.",
+    "No two-to-four-body subset reproduces original body-28 CCD guard.",
+    "Warm subset impulses are retained in process by the diagnostic copier; cluster JSON does not serialize them.",
+    "Final body-28 movement charge is proposed and rejected before pose application.",
+    "Exact motion-expanded discovery margin was not logged.",
+    "Forward regression hashes identify test source, not a claimed candidate pass."
+  ]
+}

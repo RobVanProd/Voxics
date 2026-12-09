@@ -121,43 +121,6 @@ bool sourceConeCompatible(const SurfaceSample& sample,Vec3 outward_source_normal
     return lengthSquared(projected)>=cosine*cosine;
 }
 
-int normalBucket(Vec3 n) {
-    constexpr double c = 0.57735026918962576451;
-    constexpr std::array<Vec3,14> directions{{
-        {1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1},
-        {c,c,c},{c,c,-c},{c,-c,c},{c,-c,-c},
-        {-c,c,c},{-c,c,-c},{-c,-c,c},{-c,-c,-c}}};
-    int best=0;
-    double score=dot(n,directions[0]);
-    for(int i=1;i<14;++i) {
-        const double d=dot(n,directions[static_cast<std::size_t>(i)]);
-        if(d>score) { score=d; best=i; }
-    }
-    return best;
-}
-
-struct Point2 { double x{},y{}; };
-double cross2(Point2 a,Point2 b,Point2 c) {
-    return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
-}
-double hullArea(std::array<Point2,4> p) {
-    std::sort(p.begin(),p.end(),[](Point2 a,Point2 b) { return a.x!=b.x?a.x<b.x:a.y<b.y; });
-    std::array<Point2,8> h{};
-    std::size_t k=0;
-    for(const auto& q:p) {
-        while(k>=2 && cross2(h[k-2],h[k-1],q)<=0) --k;
-        h[k++]=q;
-    }
-    const std::size_t lower=k+1;
-    for(int i=2;i>=0;--i) {
-        const Point2 q=p[static_cast<std::size_t>(i)];
-        while(k>=lower && cross2(h[k-2],h[k-1],q)<=0) --k;
-        h[k++]=q;
-    }
-    double area=0;
-    for(std::size_t i=1;i<k;++i) area+=h[i-1].x*h[i].y-h[i-1].y*h[i].x;
-    return std::abs(area)*0.5;
-}
 
 } // namespace
 
@@ -184,6 +147,17 @@ void CollisionShape::rebuild(const BrickMap& map) {
     groups_.clear();
     patches_.clear();
     bounds_=Aabb{};
+    std::uint64_t cuboid_volume=1;
+    solid_cuboid_=true;
+    for(int dimension:{dimensions_.x,dimensions_.y,dimensions_.z}) {
+        if(dimension<=0 || cuboid_volume>std::numeric_limits<std::uint64_t>::max()
+                                             /static_cast<std::uint64_t>(dimension)) {
+            solid_cuboid_=false;
+            break;
+        }
+        cuboid_volume*=static_cast<std::uint64_t>(dimension);
+    }
+    solid_cuboid_=solid_cuboid_ && map.solidVoxelCount()==cuboid_volume;
     for(const IVec3 b:map.allocatedBricks()) {
         occupancy_table_[index3(b+IVec3{1,1,1},occupancy_table_dimensions_)]=static_cast<std::int32_t>(occupancy_.size());
         occupancy_.push_back(map.occupancyWords(b));
@@ -240,7 +214,9 @@ void CollisionShape::rebuild(const BrickMap& map) {
     std::map<std::array<int,3>,std::vector<SurfaceSample>> grouped;
     for(const auto& [p,normal_mask]:unique_samples) {
         const std::array<int,3> b{p[0]/16,p[1]/16,p[2]/16};
-        grouped[b].push_back({Vec3{p[0]*h_*0.5,p[1]*h_*0.5,p[2]*h_*0.5},sampleId(p,dimensions_),normal_mask});
+        const bool is_corner=(p[0]%2==0 && p[1]%2==0 && p[2]%2==0);
+        grouped[b].push_back({Vec3{p[0]*h_*0.5,p[1]*h_*0.5,p[2]*h_*0.5},
+                              sampleId(p,dimensions_),normal_mask,is_corner});
     }
     samples_.reserve(unique_samples.size());
     groups_.reserve(grouped.size());
@@ -419,74 +395,10 @@ std::size_t CollisionShape::memoryBytes() const {
         +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch);
 }
 
-ContactManifold reduceContacts(const std::vector<Contact>& candidates,const Transform& ta,NarrowphaseStats& stats) {
-    struct Group {
-        std::vector<std::size_t> indices;
-        std::array<std::size_t,4> selected{};
-        std::size_t count{};
-        int bucket{};
-    };
-    std::array<Group,14> groups;
-    for(std::size_t i=0;i<groups.size();++i) groups[i].bucket=static_cast<int>(i);
-    for(std::size_t i=0;i<candidates.size();++i)
-        groups[static_cast<std::size_t>(normalBucket(candidates[i].normal))].indices.push_back(i);
-    std::vector<Group*> active;
-    for(auto& group:groups) {
-        if(group.indices.empty()) continue;
-        std::stable_sort(group.indices.begin(),group.indices.end(),[&candidates](std::size_t a,std::size_t b) {
-            if(candidates[a].separation!=candidates[b].separation) return candidates[a].separation<candidates[b].separation;
-            return candidates[a].feature_id<candidates[b].feature_id;
-        });
-        group.selected[0]=group.indices[0];
-        group.count=1;
-        const Vec3 n=candidates[group.indices[0]].normal;
-        const Vec3 axis=std::abs(n.x)<0.7?Vec3{1,0,0}:Vec3{0,1,0};
-        const Vec3 u=normalized(cross(n,axis)),v=cross(n,u);
-        const auto plane_point=[&](std::size_t id) {
-            const Vec3 p=ta.apply(candidates[id].local_a);
-            return Point2{dot(p,u),dot(p,v)};
-        };
-        while(group.count<4) {
-            double best=1e-18;
-            std::size_t selected=std::numeric_limits<std::size_t>::max();
-            for(std::size_t candidate:group.indices) {
-                bool duplicate=false;
-                for(std::size_t i=0;i<group.count;++i) if(group.selected[i]==candidate) duplicate=true;
-                if(duplicate) continue;
-                const Point2 p=plane_point(candidate),p0=plane_point(group.selected[0]);
-                double score=0;
-                if(group.count==1) score=(p.x-p0.x)*(p.x-p0.x)+(p.y-p0.y)*(p.y-p0.y);
-                else if(group.count==2) score=std::abs(cross2(p0,plane_point(group.selected[1]),p));
-                else score=hullArea({p0,plane_point(group.selected[1]),plane_point(group.selected[2]),p})
-                    -std::abs(cross2(p0,plane_point(group.selected[1]),plane_point(group.selected[2])))*0.5;
-                if(score>best) { best=score; selected=candidate; }
-            }
-            if(selected==std::numeric_limits<std::size_t>::max()) break;
-            group.selected[group.count++]=selected;
-        }
-        active.push_back(&group);
-    }
-    std::stable_sort(active.begin(),active.end(),[&candidates](const Group* a,const Group* b) {
-        const double da=candidates[a->selected[0]].separation,db=candidates[b->selected[0]].separation;
-        return da!=db?da<db:a->bucket<b->bucket;
-    });
-    if(active.size()>8) { stats.omitted_normal_groups+=active.size()-8; active.resize(8); }
-    ContactManifold out;
-    // Preserve a deepest contact from every retained normal group before filling
-    // the remaining slots with the extremal support points of each group.
-    for(std::size_t rank=0;rank<4 && out.count<8;++rank)
-        for(const Group* group:active) {
-            if(rank>=group->count) continue;
-            out.contacts[out.count++]=candidates[group->selected[rank]];
-            if(out.count==8) break;
-        }
-    stats.reduced_contacts+=out.count;
-    return out;
-}
-
-ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,NarrowphaseStats& stats) {
+ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,NarrowphaseStats& stats,double priority_margin) {
     if(!a.shape||!b.shape) throw std::invalid_argument("null collision shape");
     if(!std::isfinite(margin)||margin<0) throw std::invalid_argument("invalid contact margin");
+    if(std::isnan(priority_margin)||priority_margin<0) throw std::invalid_argument("invalid contact priority margin");
     if(margin>CollisionShape::reliable_band_voxels*std::min(a.shape->voxelSize(),b.shape->voxelSize()))
         throw std::invalid_argument("contact margin exceeds reliable six-voxel SDF band");
     if(a.shape->surfaceSamples().empty()||b.shape->surfaceSamples().empty()) return {};
@@ -621,7 +533,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
     directional(a,b,false);
     directional(b,a,true);
     stats.candidate_contacts+=candidates.size();
-    return reduceContacts(candidates,a.transform,stats);
+    return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
 }
 
 } // namespace voxics

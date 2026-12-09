@@ -1,0 +1,1771 @@
+{
+  "diagnostic_only": true,
+  "engine_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "verification": {
+    "diagnostic_only": true,
+    "engine_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+    "completed_hashes": 40,
+    "all_hashes_match": true,
+    "maximum_sat_difference": 0,
+    "fault_matches": true,
+    "fault": "CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position cumulative_surface_travel=2.03697 voxels/substep; limit=2",
+    "full_replay_runs": 1
+  },
+  "bucket_capacity": {
+    "event": "bucket_summary",
+    "scope": "actual discoveries; completed40 and aborted41 separated",
+    "max_penetrating_buckets_completed": 9,
+    "max_penetrating_buckets_including_partial": 9,
+    "overflow_calls": 90,
+    "first_overflow_tick": 34,
+    "first_overflow_substep": 1,
+    "first_overflow_pair": [
+      7,
+      43
+    ],
+    "first_overflow_count": 9
+  },
+  "tick37_pair_156_192": {
+    "second_substep_candidates": 189,
+    "penetrating_candidates": 0,
+    "candidates_within_base_margin": 110,
+    "expanded_discovery_margin_m": null,
+    "expanded_margin_note": "Not logged; all exact feature misses were already inside unchanged 25 mm base margin.",
+    "retained_discovery_rows": [
+      {
+        "feature": "9223372036854776544",
+        "patch": "0",
+        "gap": 0.000818354033892188,
+        "normal": [
+          -0.022912683008095538,
+          -0.9996955222696952,
+          -0.009158149992872112
+        ],
+        "local_a": [
+          0.4748534171468204,
+          0.5,
+          0.2756937693646505
+        ],
+        "local_b": [
+          0.5,
+          0,
+          0.30000000000000004
+        ]
+      },
+      {
+        "feature": "18218612304874036441",
+        "patch": "1122",
+        "gap": 0.10649349675708396,
+        "normal": [
+          -0.022912683008095538,
+          -0.9996955222696952,
+          -0.009158149992872112
+        ],
+        "local_a": [
+          -0.024567712830244504,
+          0.5,
+          0.3844321439646509
+        ],
+        "local_b": [
+          0,
+          0.1,
+          0.4114124542759262
+        ]
+      },
+      {
+        "feature": "9223372036854775834",
+        "patch": "0",
+        "gap": 0.10944841013876855,
+        "normal": [
+          -0.022912683008095538,
+          -0.9996955222696952,
+          -0.009158149992872223
+        ],
+        "local_a": [
+          0.17886132640777247,
+          0.49999999999999994,
+          -0.025284956014035825
+        ],
+        "local_b": [
+          0.2,
+          0.1,
+          0
+        ]
+      },
+      {
+        "feature": "6801943405912091678",
+        "patch": "1292",
+        "gap": 0.10137553646136488,
+        "normal": [
+          -0.03738404561454883,
+          -0.9990243760816948,
+          -0.023510192004103647
+        ],
+        "local_a": [
+          0.21156135488813457,
+          0.4,
+          0.5
+        ],
+        "local_b": [
+          0.24005186210562574,
+          0,
+          0.5279260886181997
+        ]
+      }
+    ],
+    "final_fresh_feature_history": [
+      {
+        "final_feature": "14048909322594550429",
+        "patch": "848",
+        "final_gap_m": -0.05273761448939396,
+        "exact_feature_preadmitted": false,
+        "preadmitted_gap_m": null,
+        "selected": false,
+        "prior_same_patch": [
+          {
+            "feature": "14834904221950432355",
+            "gap_m": 0.005220035043459071,
+            "selected": false
+          }
+        ]
+      },
+      {
+        "final_feature": "13840030910479892913",
+        "patch": "256",
+        "final_gap_m": -0.04381675455348306,
+        "exact_feature_preadmitted": false,
+        "preadmitted_gap_m": null,
+        "selected": false,
+        "prior_same_patch": [
+          {
+            "feature": "13893795432042468179",
+            "gap_m": 0.008042645948416994,
+            "selected": false
+          }
+        ]
+      },
+      {
+        "final_feature": "9223372036854776658",
+        "patch": "0",
+        "final_gap_m": -0.041627860119100316,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.005204783711447192,
+        "selected": false,
+        "prior_same_patch": []
+      },
+      {
+        "final_feature": "356",
+        "patch": "0",
+        "final_gap_m": -0.032372035860832184,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.0073178130694245835,
+        "selected": false,
+        "prior_same_patch": []
+      },
+      {
+        "final_feature": "354",
+        "patch": "0",
+        "final_gap_m": -0.029358710988132485,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.00876298243044138,
+        "selected": false,
+        "prior_same_patch": []
+      },
+      {
+        "final_feature": "958",
+        "patch": "0",
+        "final_gap_m": -0.02896838289269013,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.005889065326350584,
+        "selected": false,
+        "prior_same_patch": []
+      },
+      {
+        "final_feature": "116",
+        "patch": "0",
+        "final_gap_m": -0.031040456731351015,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.007311244422247398,
+        "selected": false,
+        "prior_same_patch": []
+      },
+      {
+        "final_feature": "1082",
+        "patch": "0",
+        "final_gap_m": -0.026284623233584103,
+        "exact_feature_preadmitted": true,
+        "preadmitted_gap_m": 0.0030020109279056406,
+        "selected": false,
+        "prior_same_patch": []
+      }
+    ],
+    "stage_probes": [
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 0,
+        "iteration": 999,
+        "phase": "after_discovery",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0,
+        "fresh_deepest_feature": "0",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.005831703633613471,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "116",
+            "gap": 0.04118099633444853,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0.5,
+              0
+            ]
+          },
+          {
+            "feature": "9223372036854777024",
+            "gap": 0.01883462342589537,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0,
+              0.5
+            ]
+          },
+          {
+            "feature": "9223372036854776302",
+            "gap": 0.011088644776460833,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.2
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": 0.04966632170611121,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.7521521468278323,
+          2.2161853982840496,
+          0.9630519617193015
+        ],
+        "position_b": [
+          3.7470557547664205,
+          2.7591710613526392,
+          0.9470599262098407
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 0,
+        "iteration": 999,
+        "phase": "after_integration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0,
+        "fresh_deepest_feature": "0",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.000818354033892188,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "116",
+            "gap": 0.007311244422247388,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0.5,
+              0
+            ]
+          },
+          {
+            "feature": "9223372036854777024",
+            "gap": 0.0008793593619394358,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0,
+              0.5
+            ]
+          },
+          {
+            "feature": "9223372036854776302",
+            "gap": 0.002244910818382806,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.2
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": 0.005671051518661852,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.759153225460046,
+          2.2142636993216924,
+          0.9657688204120544
+        ],
+        "position_b": [
+          3.7430095723954415,
+          2.7269746650302404,
+          0.9467879482707986
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 0,
+        "iteration": 0,
+        "phase": "after_position_iteration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0,
+        "fresh_deepest_feature": "0",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.000818354033892188,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "116",
+            "gap": 0.007311244422247388,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0.5,
+              0
+            ]
+          },
+          {
+            "feature": "9223372036854777024",
+            "gap": 0.0008793593619394358,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0,
+              0.5
+            ]
+          },
+          {
+            "feature": "9223372036854776302",
+            "gap": 0.002244910818382806,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.2
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": 0.005671051518661852,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.759153225460046,
+          2.2142636993216924,
+          0.9657688204120544
+        ],
+        "position_b": [
+          3.7430095723954415,
+          2.7269746650302404,
+          0.9467879482707986
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 0,
+        "iteration": 1,
+        "phase": "after_position_iteration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0,
+        "fresh_deepest_feature": "0",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.000818354033892188,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "116",
+            "gap": 0.007311244422247388,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0.5,
+              0
+            ]
+          },
+          {
+            "feature": "9223372036854777024",
+            "gap": 0.0008793593619394358,
+            "status": 0,
+            "source_local": [
+              0.30000000000000004,
+              0,
+              0.5
+            ]
+          },
+          {
+            "feature": "9223372036854776302",
+            "gap": 0.002244910818382806,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.2
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": 0.005671051518661852,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.759153225460046,
+          2.2142636993216924,
+          0.9657688204120544
+        ],
+        "position_b": [
+          3.7430095723954415,
+          2.7269746650302404,
+          0.9467879482707986
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 1,
+        "iteration": 999,
+        "phase": "after_discovery",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0,
+        "fresh_deepest_feature": "0",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.000818354033892188,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "18218612304874036441",
+            "gap": 0.10649349675708422,
+            "status": 0,
+            "source_local": [
+              0,
+              0.1,
+              0.4114124542759262
+            ]
+          },
+          {
+            "feature": "9223372036854775834",
+            "gap": 0.1094484101387687,
+            "status": 0,
+            "source_local": [
+              0.2,
+              0.1,
+              0
+            ]
+          },
+          {
+            "feature": "6801943405912091678",
+            "gap": 0.1013755364613651,
+            "status": 0,
+            "source_local": [
+              0.21156135488813457,
+              0.4,
+              0.5
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": 0.005671051518661852,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.759153225460046,
+          2.2142636993216924,
+          0.9657688204120544
+        ],
+        "position_b": [
+          3.7430095723954415,
+          2.7269746650302404,
+          0.9467879482707986
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 1,
+        "iteration": 999,
+        "phase": "after_integration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0.05273761448939396,
+        "fresh_deepest_feature": "14048909322594550429",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.001052529435315197,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "18218612304874036441",
+            "gap": 0.07959323136764135,
+            "status": 0,
+            "source_local": [
+              0,
+              0.1,
+              0.4114124542759262
+            ]
+          },
+          {
+            "feature": "9223372036854775834",
+            "gap": 0.09053892505780703,
+            "status": 0,
+            "source_local": [
+              0.2,
+              0.1,
+              0
+            ]
+          },
+          {
+            "feature": "6801943405912091678",
+            "gap": 0.10147052072039354,
+            "status": 0,
+            "source_local": [
+              0.21156135488813457,
+              0.4,
+              0.5
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": -0.05273761448939365,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.7670336020196014,
+          2.2149641106423004,
+          0.9687915412637718
+        ],
+        "position_b": [
+          3.7380287808934827,
+          2.6970324740724037,
+          0.9457966306040225
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 1,
+        "iteration": 0,
+        "phase": "after_position_iteration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0.05273761448939396,
+        "fresh_deepest_feature": "14048909322594550429",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.001052529435315197,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "18218612304874036441",
+            "gap": 0.07959323136764135,
+            "status": 0,
+            "source_local": [
+              0,
+              0.1,
+              0.4114124542759262
+            ]
+          },
+          {
+            "feature": "9223372036854775834",
+            "gap": 0.09053892505780703,
+            "status": 0,
+            "source_local": [
+              0.2,
+              0.1,
+              0
+            ]
+          },
+          {
+            "feature": "6801943405912091678",
+            "gap": 0.10147052072039354,
+            "status": 0,
+            "source_local": [
+              0.21156135488813457,
+              0.4,
+              0.5
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": -0.05273761448939365,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.7670336020196014,
+          2.2149641106423004,
+          0.9687915412637718
+        ],
+        "position_b": [
+          3.7380287808934827,
+          2.6970324740724037,
+          0.9457966306040225
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 1,
+        "iteration": 1,
+        "phase": "after_position_iteration",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0.05273761448939396,
+        "fresh_deepest_feature": "14048909322594550429",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.001052529435315197,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "18218612304874036441",
+            "gap": 0.07959323136764135,
+            "status": 0,
+            "source_local": [
+              0,
+              0.1,
+              0.4114124542759262
+            ]
+          },
+          {
+            "feature": "9223372036854775834",
+            "gap": 0.09053892505780703,
+            "status": 0,
+            "source_local": [
+              0.2,
+              0.1,
+              0
+            ]
+          },
+          {
+            "feature": "6801943405912091678",
+            "gap": 0.10147052072039354,
+            "status": 0,
+            "source_local": [
+              0.21156135488813457,
+              0.4,
+              0.5
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": -0.05273761448939365,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.7670336020196014,
+          2.2149641106423004,
+          0.9687915412637718
+        ],
+        "position_b": [
+          3.7380287808934827,
+          2.6970324740724037,
+          0.9457966306040225
+        ]
+      },
+      {
+        "event": "probe",
+        "tick": 37,
+        "substep": 1,
+        "iteration": 1,
+        "phase": "before_final_reporting",
+        "pair": [
+          156,
+          192
+        ],
+        "changed_pair": [
+          0,
+          0
+        ],
+        "changed_feature": "0",
+        "fresh_depth": 0.05273761448939396,
+        "fresh_deepest_feature": "14048909322594550429",
+        "retained": [
+          {
+            "feature": "9223372036854776544",
+            "gap": 0.001052529435315197,
+            "status": 0,
+            "source_local": [
+              0.5,
+              0,
+              0.30000000000000004
+            ]
+          },
+          {
+            "feature": "18218612304874036441",
+            "gap": 0.07959323136764135,
+            "status": 0,
+            "source_local": [
+              0,
+              0.1,
+              0.4114124542759262
+            ]
+          },
+          {
+            "feature": "9223372036854775834",
+            "gap": 0.09053892505780703,
+            "status": 0,
+            "source_local": [
+              0.2,
+              0.1,
+              0
+            ]
+          },
+          {
+            "feature": "6801943405912091678",
+            "gap": 0.10147052072039354,
+            "status": 0,
+            "source_local": [
+              0.21156135488813457,
+              0.4,
+              0.5
+            ]
+          }
+        ],
+        "retained_depth": 0,
+        "fixed_final_source_gap": -0.05273761448939365,
+        "fixed_final_source_status": 0,
+        "position_a": [
+          3.7670336020196014,
+          2.2149641106423004,
+          0.9687915412637718
+        ],
+        "position_b": [
+          3.7380287808934827,
+          2.6970324740724037,
+          0.9457966306040225
+        ]
+      }
+    ],
+    "integration_com_motion": [
+      {
+        "body": 156,
+        "translation_m": [
+          0.007880376559555202,
+          0.000700411320607941,
+          0.0030227208517173976
+        ],
+        "length_m": 0.00846922381838088
+      },
+      {
+        "body": 192,
+        "translation_m": [
+          -0.004980791501958848,
+          -0.02994219095783679,
+          -0.0009913176667760704
+        ],
+        "length_m": 0.030369817155491915
+      }
+    ],
+    "relevant_position_correction_calls": 0,
+    "conclusion": "Six final penetrating features and the prior witness on both moving-minimum patches were admitted, then removed by reduction. Full final gap appears immediately after integration, before position corrections on the pair."
+  },
+  "tick41_body28": {
+    "motion_guard_aggregation": "Cumulative translation norms plus radius times rotation-angle norms per substep; final proposed correction is charged before application and throws.",
+    "second_substep_charge_groups": {
+      "integration": {
+        "calls": 1,
+        "translation_m": 0.0009886769924276578,
+        "rotation_bound_m": 0.0012444939636207565,
+        "surface_path_bound_m": 0.0022331709560484145
+      },
+      "0/28": {
+        "calls": 4,
+        "translation_m": 0.028666207170918157,
+        "rotation_bound_m": 0.06708944372845643,
+        "surface_path_bound_m": 0.09575565089937459
+      },
+      "28/64": {
+        "calls": 8,
+        "translation_m": 0.03224639165173089,
+        "rotation_bound_m": 0.07346210367802025,
+        "surface_path_bound_m": 0.10570849532975114
+      }
+    },
+    "second_substep_charges": [
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 999,
+        "stage": "integration",
+        "body": 28,
+        "row_pair": [
+          4294967295,
+          4294967295
+        ],
+        "feature": "0",
+        "translation_length": 0.0009886769924276578,
+        "rotation_angle": 0.0028245488642215117,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.0012444939636207565,
+        "cumulative_m": 0.0022331709560484145,
+        "cumulative_voxels": 0.022331709560484143,
+        "translation": [
+          -1.8226715791265854e-05,
+          -0.0006503756393481941,
+          -0.0007444202508863466
+        ],
+        "rotation": [
+          -0.002796978962891895,
+          -0.00024812857505987626,
+          -0.000305642238170657
+        ],
+        "position_before": [
+          2.3625889837020253,
+          0.23288654778287252,
+          3.0609348293429446
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          0,
+          28
+        ],
+        "feature": "57574",
+        "translation_length": 0.015295955727586238,
+        "rotation_angle": 0.05142722869221606,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.022658795705007805,
+        "cumulative_m": 0.04018792238864245,
+        "cumulative_voxels": 0.4018792238864245,
+        "translation": [
+          -0.006078887002171635,
+          0.011770303528064751,
+          -0.007646786860658105
+        ],
+        "rotation": [
+          -0.019828202684845732,
+          -0.033234223968820725,
+          -0.033868696261303434
+        ],
+        "position_before": [
+          2.362570756986234,
+          0.23223617214352432,
+          3.0601904090920584
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854776786",
+        "translation_length": 0.0034746283112836365,
+        "rotation_angle": 0.02630207748385708,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.011588674238909724,
+        "cumulative_m": 0.055251224938835816,
+        "cumulative_voxels": 0.5525122493883581,
+        "translation": [
+          0,
+          0.0034746283112836365,
+          0
+        ],
+        "rotation": [
+          -0.0133078935244837,
+          4.0520387923112346e-05,
+          0.022686947965867708
+        ],
+        "position_before": [
+          2.3564918699840622,
+          0.24400647567158906,
+          3.0525436222314
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "18257939491191738092",
+        "translation_length": 0.00501843363758837,
+        "rotation_angle": 0.03681991356685627,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.016222824379290714,
+        "cumulative_m": 0.0764924829557149,
+        "cumulative_voxels": 0.7649248295571489,
+        "translation": [
+          0.005005985744544169,
+          -0.00022220426508475004,
+          -0.00027460547131686296
+        ],
+        "rotation": [
+          -0.0021691885907852734,
+          -0.024050701852074446,
+          -0.027795042657837322
+        ],
+        "position_before": [
+          2.3564918699840622,
+          0.2474811039828727,
+          3.0525436222314
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "8324405088301328873",
+        "translation_length": 0.006855848035430615,
+        "rotation_angle": 0.051250530983532265,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.022580942836315017,
+        "cumulative_m": 0.10592927382746053,
+        "cumulative_voxels": 1.0592927382746053,
+        "translation": [
+          0.004857879081185413,
+          -0.0006095598948932463,
+          -0.004799176997364937
+        ],
+        "rotation": [
+          -0.03526458726770024,
+          -0.016146662952705,
+          -0.03350091172527248
+        ],
+        "position_before": [
+          2.3614978557286066,
+          0.24725889971778794,
+          3.0522690167600834
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776302",
+        "translation_length": 0.007477052578122606,
+        "rotation_angle": 0.033977548378434634,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.01497048055752028,
+        "cumulative_m": 0.1283768069631034,
+        "cumulative_voxels": 1.283768069631034,
+        "translation": [
+          -0.0007923411944738842,
+          -0.007433641509075432,
+          0.0001395872562246682
+        ],
+        "rotation": [
+          -0.0020251934874647983,
+          -0.0005735882938211452,
+          -0.0339122895366324
+        ],
+        "position_before": [
+          2.366355734809792,
+          0.2466493398228947,
+          3.0474698397627185
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "356",
+        "translation_length": 0.006968127455142287,
+        "rotation_angle": 0.025367391204689366,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.011176852214147564,
+        "cumulative_m": 0.14652178663239326,
+        "cumulative_voxels": 1.4652178663239326,
+        "translation": [
+          -0.00038417473693057384,
+          -0.006943471255416475,
+          0.0004420598690417581
+        ],
+        "rotation": [
+          -0.02452625474753481,
+          0.0016323578861837857,
+          0.006269192318169166
+        ],
+        "position_before": [
+          2.3655633936153184,
+          0.23921569831381925,
+          3.0476094270189433
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776054",
+        "translation_length": 0.002941143231376901,
+        "rotation_angle": 0.00932121485081632,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.004106919785454039,
+        "cumulative_m": 0.1535698496492242,
+        "cumulative_voxels": 1.535698496492242,
+        "translation": [
+          0.0014295957385055949,
+          -0.002568723017510884,
+          9.078321006982325e-05
+        ],
+        "rotation": [
+          -0.0077010307150447285,
+          -0.004485422958094321,
+          -0.0027313280850195876
+        ],
+        "position_before": [
+          2.365179218878388,
+          0.23227222705840278,
+          3.048051486887985
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854776786",
+        "translation_length": 0.008933595530152874,
+        "rotation_angle": 0.06719053984955195,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.029604097955031747,
+        "cumulative_m": 0.19210754313440884,
+        "cumulative_voxels": 1.9210754313440883,
+        "translation": [
+          0,
+          0.008933595530152874,
+          0
+        ],
+        "rotation": [
+          -0.04216410082181402,
+          0.00011215323501599498,
+          0.052313905119136396
+        ],
+        "position_before": [
+          2.3666088146168933,
+          0.2297035040408919,
+          3.048142270098055
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854775810",
+        "translation_length": 0.0009620276018954107,
+        "rotation_angle": 0.007348801009943431,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.0032378758295071547,
+        "cumulative_m": 0.1963074465658114,
+        "cumulative_voxels": 1.9630744656581138,
+        "translation": [
+          0,
+          0.0009620276018954107,
+          0
+        ],
+        "rotation": [
+          0.005752236385280267,
+          1.5080635056997188e-06,
+          -0.004573472485688294
+        ],
+        "position_before": [
+          2.3666088146168933,
+          0.2386370995710448,
+          3.048142270098055
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776302",
+        "translation_length": 0.0003470568287505988,
+        "rotation_angle": 0.0017568728478371091,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.0007740767673300989,
+        "cumulative_m": 0.1974285801618921,
+        "cumulative_voxels": 1.9742858016189209,
+        "translation": [
+          -3.087897640065463e-05,
+          -0.00034432177289532985,
+          3.0617771131928964e-05
+        ],
+        "rotation": [
+          -0.0001940771505671279,
+          -0.00014572466471557828,
+          -0.0017400289035497515
+        ],
+        "position_before": [
+          2.3666088146168933,
+          0.23959912717294019,
+          3.048142270098055
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "356",
+        "translation_length": 0.00030338469678858903,
+        "rotation_angle": 0.001387326073032915,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.0006112547548151574,
+        "cumulative_m": 0.19834321961349585,
+        "cumulative_voxels": 1.9834321961349584,
+        "translation": [
+          -1.3236438171846508e-05,
+          -0.00030309488576254134,
+          7.491158915728031e-07
+        ],
+        "rotation": [
+          -0.0013420773669582738,
+          5.573439127364175e-05,
+          0.00034698076552545687
+        ],
+        "position_before": [
+          2.3665779356404926,
+          0.23925480540004485,
+          3.0481728878691867
+        ]
+      },
+      {
+        "event": "motion",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "stage": "position",
+        "body": 28,
+        "row_pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776054",
+        "translation_length": 0.002335345188530926,
+        "rotation_angle": 0.006851470448580873,
+        "radius": 0.44059919776383755,
+        "rotation_charge": 0.0030187523831473728,
+        "cumulative_m": 0.20369731718517414,
+        "cumulative_voxels": 2.0369731718517414,
+        "translation": [
+          0.0009218023076888577,
+          -0.0021377014880369733,
+          0.00018533753850354662
+        ],
+        "rotation": [
+          -0.006263710886074417,
+          -0.0027691561825073825,
+          -0.00020086632453194704
+        ],
+        "position_before": [
+          2.366564699202321,
+          0.2389517105142823,
+          3.0481736369850783
+        ]
+      }
+    ],
+    "second_substep_constraints": [
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          0,
+          28
+        ],
+        "feature": "57574",
+        "gap": -0.03420408724656194,
+        "normal": [
+          0.3974179260474957,
+          -0.7695042884333815,
+          0.4999221360759521
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854776786",
+        "gap": -0.023241869350780542,
+        "normal": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "18257939491191738092",
+        "gap": -0.047018079230078,
+        "normal": [
+          0.9975195660751661,
+          -0.04427761352076607,
+          -0.054719358897176884
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "8324405088301328873",
+        "gap": -0.049470877122289945,
+        "normal": [
+          0.708574498162763,
+          -0.08891094022841185,
+          -0.7000121607951452
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776302",
+        "gap": -0.0462614536137097,
+        "normal": [
+          -0.10596972352344099,
+          -0.9941940933819041,
+          0.018668754133559513
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "356",
+        "gap": -0.03635855233535764,
+        "normal": [
+          -0.05513313862349969,
+          -0.9964615745213419,
+          0.06344026740147096
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 0,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776054",
+        "gap": -0.0238595318360966,
+        "normal": [
+          0.4860680443081744,
+          -0.8733756962622768,
+          0.030866640257884662
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854776786",
+        "gap": -0.039847865355920664,
+        "normal": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "pair": [
+          0,
+          28
+        ],
+        "feature": "9223372036854775810",
+        "gap": -0.015503930279898492,
+        "normal": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776302",
+        "gap": -0.014228248438732716,
+        "normal": [
+          -0.08897383322442794,
+          -0.9921192852907832,
+          0.08822120354799713
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "356",
+        "gap": -0.013619400378260343,
+        "normal": [
+          -0.04362922161848593,
+          -0.9990447407891188,
+          0.002469194720440425
+        ]
+      },
+      {
+        "event": "correction",
+        "tick": 41,
+        "substep": 1,
+        "iteration": 1,
+        "pair": [
+          28,
+          64
+        ],
+        "feature": "9223372036854776054",
+        "gap": -0.02125124410608774,
+        "normal": [
+          0.3947177968447256,
+          -0.9153685281882105,
+          0.0793619458972295
+        ]
+      }
+    ],
+    "before_rejected_charge_m": 0.19834321961349585,
+    "including_rejected_charge_m": 0.20369731718517414,
+    "minimal_guard_cluster_verified": false
+  },
+  "cluster_results": [
+    {
+      "label": "tick37_156_192_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 4,
+      "starting_tick": 36,
+      "initial_hash": "16336799822520246653",
+      "initial_sat": 0,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.038228602730782685,
+      "retained_depth": 0,
+      "fresh_depth": 0.0459096566402793,
+      "fresh_contact_count": 8,
+      "max_actual_motion_voxels": 0.6681064961798573,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick37_156_192_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 36,
+      "initial_hash": "8696820195261781621",
+      "initial_sat": 0,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.038228602730782685,
+      "retained_depth": 0,
+      "fresh_depth": 0.0459096566402793,
+      "fresh_contact_count": 8,
+      "max_actual_motion_voxels": 0.6681064961798573,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick37_120_156_192_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 8,
+      "starting_tick": 36,
+      "initial_hash": "5553840557395373891",
+      "initial_sat": 4.023746813097695e-05,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.0357842023223877,
+      "retained_depth": 0,
+      "fresh_depth": 0.04311822885920083,
+      "fresh_contact_count": 12,
+      "max_actual_motion_voxels": 0.6674021699022168,
+      "envelope_excesses": 3
+    },
+    {
+      "label": "tick37_120_156_192_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 36,
+      "initial_hash": "16986568506276288885",
+      "initial_sat": 4.023746813097695e-05,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.03578495069409543,
+      "retained_depth": 0,
+      "fresh_depth": 0.043114906837478484,
+      "fresh_contact_count": 12,
+      "max_actual_motion_voxels": 0.6674034319473733,
+      "envelope_excesses": 3
+    },
+    {
+      "label": "tick37_84_120_156_192_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 13,
+      "starting_tick": 36,
+      "initial_hash": "3954508465746926990",
+      "initial_sat": 0.0015132936146301512,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.04078049618069947,
+      "retained_depth": 0.0020560209108637607,
+      "fresh_depth": 0.04301293308303587,
+      "fresh_contact_count": 18,
+      "max_actual_motion_voxels": 0.6778723724199959,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick37_84_120_156_192_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 36,
+      "initial_hash": "7609736894342699338",
+      "initial_sat": 0.0015132936146301512,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.04081769755272642,
+      "retained_depth": 0.0020645207261259938,
+      "fresh_depth": 0.04086985887431216,
+      "fresh_contact_count": 18,
+      "max_actual_motion_voxels": 0.6779446508216521,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick41_28_64_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 8,
+      "starting_tick": 40,
+      "initial_hash": "16098613726152748616",
+      "initial_sat": 0.035787888434637274,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.01163846101510875,
+      "retained_depth": 0.012853933301458797,
+      "fresh_depth": 0.012853933301458717,
+      "fresh_contact_count": 8,
+      "max_actual_motion_voxels": 0.38726049783138133,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick41_28_64_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 40,
+      "initial_hash": "3555043790561333425",
+      "initial_sat": 0.035787888434637274,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.01163846101510875,
+      "retained_depth": 0.012853933301458797,
+      "fresh_depth": 0.012853933301458717,
+      "fresh_contact_count": 8,
+      "max_actual_motion_voxels": 0.38726049783138133,
+      "envelope_excesses": 2
+    },
+    {
+      "label": "tick41_0_28_64_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 16,
+      "starting_tick": 40,
+      "initial_hash": "4627104143102766355",
+      "initial_sat": 0.035787888434637274,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.023657266984994832,
+      "retained_depth": 0.014286591541282447,
+      "fresh_depth": 0.02648320054041709,
+      "fresh_contact_count": 16,
+      "max_actual_motion_voxels": 0.8628489369347384,
+      "envelope_excesses": 4
+    },
+    {
+      "label": "tick41_0_28_64_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 40,
+      "initial_hash": "6335977279519352745",
+      "initial_sat": 0.035787888434637274,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.02397700460587711,
+      "retained_depth": 0.01399120417748978,
+      "fresh_depth": 0.024867534705529677,
+      "fresh_contact_count": 15,
+      "max_actual_motion_voxels": 0.8571914082834612,
+      "envelope_excesses": 4
+    },
+    {
+      "label": "tick41_0_28_64_100_warm",
+      "warm_cache_preserved": true,
+      "cache_entries": 24,
+      "starting_tick": 40,
+      "initial_hash": "822165642578344744",
+      "initial_sat": 0.04087951417105437,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.03925746470950674,
+      "retained_depth": 0.021514731513439855,
+      "fresh_depth": 0.04562833857196269,
+      "fresh_contact_count": 24,
+      "max_actual_motion_voxels": 1.5711016126608637,
+      "envelope_excesses": 6
+    },
+    {
+      "label": "tick41_0_28_64_100_cold",
+      "warm_cache_preserved": false,
+      "cache_entries": 0,
+      "starting_tick": 40,
+      "initial_hash": "5132850922745005555",
+      "initial_sat": 0.04087951417105437,
+      "completed_one_tick": true,
+      "fault": "",
+      "final_sat": 0.04317038837705485,
+      "retained_depth": 0.02085834898176897,
+      "fresh_depth": 0.06559878660375987,
+      "fresh_contact_count": 22,
+      "max_actual_motion_voxels": 1.5699879881683827,
+      "envelope_excesses": 6
+    }
+  ],
+  "public_cold_pair_fixture": {
+    "fixture": "tests/fixtures/cycle3_incoming_pair.hpp",
+    "frozen_failure_executable": "reports/cycle3-persistence-pair-repro.cpp",
+    "frozen_failure_log": "reports/cycle3-persistence-pair-repro.log",
+    "initial_sat_m": 0.0,
+    "one_tick_sat_m": 0.038228602730782685,
+    "one_tick_fresh_depth_m": 0.0459096566402793,
+    "one_tick_retained_depth_m": 0.0,
+    "fresh_contacts": 8,
+    "full_discoveries": 2,
+    "actual_motion_voxels": 0.6681064961798573,
+    "discovery_envelope_excesses": 2,
+    "exact_reset": true,
+    "replay_hashes_matched": 1,
+    "acceptance_regression": "tests/test_cycle3_cluster.cpp",
+    "acceptance_contract": "Initial SAT zero; SAT and fresh penetration <=0.025 m every tick through 60; finite state; exact reset and 60/60 replay. Candidate testing is owned by parent."
+  }
+}

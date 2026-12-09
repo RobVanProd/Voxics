@@ -1,0 +1,1 @@
+{"diagnostic_only":true,"engine_commit":"95100aeb7142123f23e12d4de225908e1a2c4587","completed_hashes":40,"all_hashes_match":true,"maximum_sat_difference":0,"fault_matches":true,"fault":"CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position cumulative_surface_travel=2.03697 voxels/substep; limit=2","full_replay_runs":1}

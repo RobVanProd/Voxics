@@ -187,8 +187,18 @@ void reductionTests() {
         candidates.push_back({n,n,n,-0.01,static_cast<std::uint64_t>(candidates.size())});
     }
     NarrowphaseStats many;
-    require(reduceContacts(candidates,{},many).count==8,"global pair cap eight");
-    require(many.omitted_normal_groups>0,"discarded normal groups reported");
+    bool capacity_error=false;
+    try { (void)reduceContacts(candidates,{},many); }
+    catch(const std::runtime_error& error) {
+        capacity_error=std::string(error.what()).find("MANIFOLD_PENETRATING_BUCKET_OVERFLOW")!=std::string::npos;
+    }
+    require(capacity_error,"more than eight penetrating bucket minima cannot be silently discarded");
+    // Nonpenetrating directions have no mandatory penetrating minimum. The
+    // eight-row cap still applies and any omitted groups remain visible.
+    for(auto& c:candidates)c.separation=0.01;
+    NarrowphaseStats speculative;
+    require(reduceContacts(candidates,{},speculative).count==8,"speculative global pair cap eight");
+    require(speculative.omitted_normal_groups>0,"omitted speculative normal groups reported");
 }
 
 void degeneracyTests() {

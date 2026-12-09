@@ -1,0 +1,16 @@
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -MMD -MP -c src/collision.cpp -o build/collision.o
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -MMD -MP -c src/manifold.cpp -o build/manifold.o
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -MMD -MP -c src/plane.cpp -o build/plane.o
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -MMD -MP -c src/world.cpp -o build/world.o
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_math.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_math
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_brickmap.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_brickmap
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_collision.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_collision
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_world.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_world
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_overlap.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_overlap
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_cycle2_geometry.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_cycle2_geometry
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_manifold_priority.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_manifold_priority
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_plane.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_plane
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_cycle3_floor.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_cycle3_floor
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off tests/test_cycle3_cluster.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/test_cycle3_cluster
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off reports/repro_floor.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/repro_floor
+g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off apps/gate1_bench.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o  -o build/gate1_bench

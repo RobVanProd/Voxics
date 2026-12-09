@@ -333,3 +333,14 @@ or fixture changes. No general optimization or threading. Keep exactly one full
 world discovery per substep. See the plan for regression order and exact API.
 Status: implementation beginning; measured outcome will be appended without
 changing this hypothesis after a failure.
+
+The assembled candidate now builds cleanly with the recorded release flags
+(`cycle3-attempt1-build.log`). New implementation files are `src/manifold.cpp`
+and `src/plane.cpp`. World includes contact kind in cache identity and canonical
+hashing, dispatches the certified finite plane, and refreshes its exact anchors
+without field queries. Benchmark counters distinguish analytical work. The
+existing collision test's nine-penetrating-bucket case now expects the explicit
+capacity error required by the user's invariant; speculative-only omission
+remains visible and bounded. This changes the asserted contract, not an
+acceptance threshold. No executable test or candidate physics run has happened
+at this checkpoint. The candidate will be committed before validation.

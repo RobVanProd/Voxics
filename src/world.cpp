@@ -301,6 +301,10 @@ StepMetrics World::step() {
     const auto addStats=[&](const NarrowphaseStats& stats) {
         metrics.raw_contacts+=stats.candidate_contacts;
         metrics.sdf_queries+=stats.sdf_queries;
+        metrics.analytic_pairs+=stats.analytic_pairs;
+        metrics.analytic_queries+=stats.analytic_queries;
+        metrics.analytic_refresh_queries+=stats.analytic_refresh_queries;
+        metrics.analytic_contacts+=stats.analytic_contacts;
         metrics.projection_probes+=stats.projection_probes;
         metrics.projection_failures+=stats.projection_failures;
         metrics.optimized_patches+=stats.optimized_patches;
@@ -381,9 +385,22 @@ StepMetrics World::step() {
             const double unit=std::min(a.map.voxelSize(),b.map.voxelSize());
             const double margin=config_.contact_margin_voxels*unit;
             NarrowphaseStats stats{};
-            const auto manifold=collide({a.shape.get(),a.gridTransform()},
-                                        {b.shape.get(),b.gridTransform()},
-                                        margin+travel[a.id]+travel[b.id],stats);
+            const CollisionBodyView view_a{a.shape.get(),a.gridTransform(),a.is_static};
+            const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
+            const double discovery_margin=margin+travel[a.id]+travel[b.id];
+            ContactManifold manifold;
+            try {
+                // This is an exact specialization of a certified finite static
+                // face. Ineligible edges, undersides and edited geometry use SDF.
+                const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
+                    a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
+                    b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),
+                    stats,margin);
+                manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin);
+            } catch(const std::exception& error) {
+                throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
+                    std::to_string(a.id)+","+std::to_string(b.id)+" "+error.what());
+            }
             addStats(stats);
             if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries || stats.projection_failures) {
                 std::ostringstream error;
@@ -405,7 +422,7 @@ StepMetrics World::step() {
                     || std::abs(lengthSquared(c.normal)-1)>1e-6)
                     throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
                 Constraint row;
-                row.key={a.id,b.id,a.map.revision(),b.map.revision(),c.feature_id};
+                row.key={a.id,b.id,a.map.revision(),b.map.revision(),c.feature_id,c.kind};
                 row.contact=c;row.slop=config_.penetration_slop_voxels*unit;row.margin=margin;
                 hydrateImpulse(row,velocity_pass);
                 if(velocity_pass && substep==0) {
@@ -430,6 +447,17 @@ StepMetrics World::step() {
     const auto refreshPositionRow=[&](Constraint& row,bool final_reporting=false) {
         const auto query_start=Clock::now();
         Body& a=bodies_[row.key.a];Body& b=bodies_[row.key.b];
+        if(row.contact.kind==ContactKind::AnalyticTop) {
+            NarrowphaseStats stats;
+            refreshAnalyticTopContact(row.contact,
+                {a.shape.get(),a.gridTransform(),a.is_static},
+                {b.shape.get(),b.gridTransform(),b.is_static},stats);
+            addStats(stats);
+            metrics.narrowphase_ms+=elapsed(query_start);
+            return row.contact.separation<=row.margin;
+        }
+        if(row.contact.kind!=ContactKind::QuantizedSdf)
+            throw std::runtime_error("UNKNOWN_CONTACT_KIND");
         const bool reverse=(row.contact.feature_id>>63)!=0;
         const Body& source=reverse?b:a;
         const Body& target=reverse?a:b;
@@ -696,7 +724,8 @@ std::uint64_t World::stateHash() const {
     hashWord(hash, cache_.size());
     for (const auto& [k,v] : cache_) {
         hashWord(hash,k.a); hashWord(hash,k.b); hashWord(hash,k.revision_a); hashWord(hash,k.revision_b);
-        hashWord(hash,k.feature); hashVec(hash,v.normal); hashVec(hash,v.tangent); hashDouble(hash,v.normal_impulse);
+        hashWord(hash,k.feature); hashWord(hash,static_cast<std::uint64_t>(k.kind));
+        hashVec(hash,v.normal); hashVec(hash,v.tangent); hashDouble(hash,v.normal_impulse);
     }
     hashWord(hash,links_.size());
     for (const auto& l : links_) { hashWord(hash,l.a); hashWord(hash,l.b); }

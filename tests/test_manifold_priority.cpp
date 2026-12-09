@@ -5,6 +5,7 @@
 #include <cmath>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -26,9 +27,10 @@ Contact row(std::uint64_t id,Vec3 point,Vec3 normal,double separation) {
     return c;
 }
 
-ContactManifold reduce(const std::vector<Contact>& candidates,NarrowphaseStats* observed=nullptr) {
+ContactManifold reduce(const std::vector<Contact>& candidates,NarrowphaseStats* observed=nullptr,
+                       double priority_margin=std::numeric_limits<double>::infinity()) {
     NarrowphaseStats stats;
-    const auto result=reduceContacts(candidates,Transform{},stats);
+    const auto result=reduceContacts(candidates,Transform{},stats,priority_margin);
     require(result.count<=8,"pair cap exceeded");
     if(observed)*observed=stats;
     return result;
@@ -146,6 +148,24 @@ void deterministicDepthTieAndInputPermutation() {
     std::rotate(rows.begin(),rows.begin()+2,rows.end());
     require(features(reduce(rows))==expected_ids,"input rotation changes selected feature sequence");
 }
+
+void nearbyInterfaceBeatsFarShoulderArea() {
+    const Vec3 n{0,1,0};
+    // All contacts are separated. The small interface lies inside the existing
+    // 25 mm base margin; the far shoulders were admitted only by swept motion.
+    // Far projected area must not discard any of these four nearby supports.
+    const std::vector<Contact> rows{
+        row(1,{-1,0,-1},n,.003),row(2,{1,0,-1},n,.005),
+        row(3,{1,0,1},n,.007),row(4,{-1,0,1},n,.009),
+        row(101,{-100,0,-100},n,.101),row(102,{100,0,-100},n,.106),
+        row(103,{100,0,100},n,.109),row(104,{-100,0,100},n,.108)};
+    const auto m=reduce(rows,nullptr,.025);
+    require(m.count==4,"four nearby support extrema must be retained");
+    for(std::uint64_t id=1;id<=4;++id)
+        require(contains(m,id),"far speculative shoulder displaced a nearby interface support");
+    for(unsigned i=0;i<m.count;++i)
+        require(m.contacts[i].separation<=.025,"far shoulder consumed a nearby support slot");
+}
 }
 
 int main() {
@@ -157,6 +177,7 @@ int main() {
         {"zero_gap_classification",zeroGapDoesNotCountAsPenetratingBucket},
         {"nine_penetrating_buckets",ninePenetratingBucketsFailExplicitly},
         {"deterministic_ties",deterministicDepthTieAndInputPermutation},
+        {"nearby_interface_before_far_shoulders",nearbyInterfaceBeatsFarShoulderArea},
     };
     unsigned failed=0;
     for(const auto& [name,check]:checks) {

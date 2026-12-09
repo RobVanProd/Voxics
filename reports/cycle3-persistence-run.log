@@ -1,0 +1,13 @@
+PASS unchanged traced replay: 40/40 exact hashes and SAT; identical tick41 fault.
+tick37_156_192_warm complete=1 sat=0.0382286 fresh=0.0459097 retained=0 fault=
+tick37_156_192_cold complete=1 sat=0.0382286 fresh=0.0459097 retained=0 fault=
+tick37_120_156_192_warm complete=1 sat=0.0357842 fresh=0.0431182 retained=0 fault=
+tick37_120_156_192_cold complete=1 sat=0.035785 fresh=0.0431149 retained=0 fault=
+tick37_84_120_156_192_warm complete=1 sat=0.0407805 fresh=0.0430129 retained=0.00205602 fault=
+tick37_84_120_156_192_cold complete=1 sat=0.0408177 fresh=0.0408699 retained=0.00206452 fault=
+tick41_28_64_warm complete=1 sat=0.0116385 fresh=0.0128539 retained=0.0128539 fault=
+tick41_28_64_cold complete=1 sat=0.0116385 fresh=0.0128539 retained=0.0128539 fault=
+tick41_0_28_64_warm complete=1 sat=0.0236573 fresh=0.0264832 retained=0.0142866 fault=
+tick41_0_28_64_cold complete=1 sat=0.023977 fresh=0.0248675 retained=0.0139912 fault=
+tick41_0_28_64_100_warm complete=1 sat=0.0392575 fresh=0.0456283 retained=0.0215147 fault=
+tick41_0_28_64_100_cold complete=1 sat=0.0431704 fresh=0.0655988 retained=0.0208583 fault=

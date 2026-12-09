@@ -4,6 +4,8 @@
 #include "voxics/math.hpp"
 #include <array>
 #include <cstdint>
+#include <limits>
+#include <optional>
 #include <vector>
 
 namespace voxics {
@@ -35,6 +37,7 @@ struct SurfaceSample {
     // Incident exposed voxel-face directions: +X,-X,+Y,-Y,+Z,-Z. This is
     // used to validate a speculative source feature, never as its response normal.
     std::uint8_t incident_normal_mask{};
+    bool is_corner{}; // Integer lattice vertex, not a face-center or optimized witness.
 };
 
 struct SurfaceSampleGroup {
@@ -66,6 +69,10 @@ public:
     Aabb localBounds() const { return bounds_; }
     double voxelSize() const { return h_; }
     std::uint64_t revision() const { return revision_; }
+    bool solidCuboid() const { return solid_cuboid_; }
+    Vec3 gridExtents() const {
+        return {dimensions_.x*h_,dimensions_.y*h_,dimensions_.z*h_};
+    }
     std::size_t memoryBytes() const;
     std::size_t sdfBrickCount() const { return sdf_bricks_.size(); }
     const std::vector<SurfaceSample>& surfaceSamples() const { return samples_; }
@@ -78,7 +85,7 @@ public:
 
 private:
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
-                                   double,NarrowphaseStats&);
+                                   double,NarrowphaseStats&,double);
     SdfQuery evaluateField(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
@@ -89,6 +96,7 @@ private:
     IVec3 table_dimensions_{};
     IVec3 occupancy_table_dimensions_{};
     Aabb bounds_{};
+    bool solid_cuboid_{}; // Checked occupancy certificate, never inferred from bounds alone.
     std::vector<std::int32_t> sdf_table_;
     std::vector<SdfBrick> sdf_bricks_;
     std::vector<SurfaceSample> samples_;
@@ -105,7 +113,10 @@ private:
 struct CollisionBodyView {
     const CollisionShape* shape{};
     Transform transform{};
+    bool is_static{};
 };
+
+enum class ContactKind : std::uint8_t { QuantizedSdf, AnalyticTop };
 
 struct Contact {
     Vec3 local_a{};
@@ -113,6 +124,7 @@ struct Contact {
     Vec3 normal{}; // Unit world normal, always B -> A.
     double separation{}; // Negative means penetration.
     std::uint64_t feature_id{};
+    ContactKind kind{ContactKind::QuantizedSdf};
 };
 
 struct ContactManifold {
@@ -134,6 +146,10 @@ struct NarrowphaseStats {
     std::uint64_t boundary_normal_queries{};
     std::uint64_t projection_probes{};
     std::uint64_t projection_failures{};
+    std::uint64_t analytic_pairs{}; // Eligible discovery calls, including empty manifolds.
+    std::uint64_t analytic_queries{}; // All plane-distance evaluations, including refresh.
+    std::uint64_t analytic_refresh_queries{}; // Subset of analytic_queries.
+    std::uint64_t analytic_contacts{}; // Reduced analytical rows produced by discovery.
     std::uint64_t first_invalid_feature{};
     Vec3 first_invalid_query{};
     double first_invalid_distance{};
@@ -143,11 +159,27 @@ struct NarrowphaseStats {
 
 ContactManifold reduceContacts(const std::vector<Contact>& candidates,
                                const Transform& transform_a,
-                               NarrowphaseStats& stats);
+                               NarrowphaseStats& stats,
+                               double priority_margin=std::numeric_limits<double>::infinity());
 
 // AABBs only cull queries. All response contacts come from surface samples and
 // quantized SDF queries in BOTH directions. Finite sampling is not general CCD.
 ContactManifold collide(const CollisionBodyView& a, const CollisionBodyView& b,
-                        double margin, NarrowphaseStats& stats);
+                        double margin, NarrowphaseStats& stats,
+                        double priority_margin=std::numeric_limits<double>::infinity());
+
+// Exact top-face specialization only when a certified static solid cuboid and
+// the source's whole-substep movement envelope fit the finite interior domain.
+// nullopt means ineligible: use collide. An empty value is an exact empty result.
+std::optional<ContactManifold> tryCollideAnalyticTop(
+    const CollisionBodyView& a,const CollisionBodyView& b,double margin,
+    double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,
+    double priority_margin=std::numeric_limits<double>::infinity());
+
+// Keep the source corner fixed in its body's coordinates and re-evaluate the
+// current plane distance/anchor. Invalid type, certificate or domain throws;
+// this never silently changes a retained row to the general SDF representation.
+void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
+                               const CollisionBodyView& b,NarrowphaseStats& stats);
 
 } // namespace voxics
