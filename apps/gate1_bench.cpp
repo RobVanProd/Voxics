@@ -174,6 +174,8 @@ int main(int argc,char** argv) {
         std::uint64_t total_omitted_normal_groups=0,total_sdf_queries=0;
         std::uint64_t total_rejected_speculative_normals=0;
         std::uint64_t max_geometry_refreshes=0,total_contact_rows=0,total_position_sdf_queries=0;
+        std::uint64_t total_projection_probes=0,total_projection_failures=0;
+        std::uint64_t total_optimized_patches=0,total_patch_search_limit_hits=0,total_boundary_normal_queries=0;
         double max_penetration=0,max_floor_penetration=0,last_linear=0,last_angular=0;
         double max_voxel_overlap=0,total_oracle_ms=0;
         std::size_t last_sleeping=0;
@@ -211,6 +213,11 @@ int main(int argc,char** argv) {
                 max_geometry_refreshes=std::max(max_geometry_refreshes,metrics.geometry_refreshes);
                 total_contact_rows+=metrics.total_contact_rows;
                 total_position_sdf_queries+=metrics.position_sdf_queries;
+                total_projection_probes+=metrics.projection_probes;
+                total_projection_failures+=metrics.projection_failures;
+                total_optimized_patches+=metrics.optimized_patches;
+                total_patch_search_limit_hits+=metrics.patch_search_limit_hits;
+                total_boundary_normal_queries+=metrics.boundary_normal_queries;
                 last_linear=metrics.max_linear_speed;last_angular=metrics.max_angular_speed;last_sleeping=metrics.sleeping_bodies;
                 if(metrics.sleeping_bodies==static_cast<std::size_t>(opt.count)&&first_all_sleep_tick<0)first_all_sleep_tick=step+1;
                 if(step==299)sleeping_at_300=static_cast<int>(metrics.sleeping_bodies);
@@ -276,6 +283,12 @@ int main(int argc,char** argv) {
             <<",\n  \"max_geometry_refreshes_per_tick\": "<<max_geometry_refreshes
             <<",\n  \"total_contact_rows_generated\": "<<total_contact_rows
             <<",\n  \"total_position_sdf_queries\": "<<total_position_sdf_queries
+            <<",\n  \"total_projection_probes\": "<<total_projection_probes
+            <<",\n  \"total_projection_failures\": "<<total_projection_failures
+            <<",\n  \"total_optimized_patches\": "<<total_optimized_patches
+            <<",\n  \"total_patch_search_limit_hits\": "<<total_patch_search_limit_hits
+            <<",\n  \"total_boundary_normal_queries\": "<<total_boundary_normal_queries
+            <<",\n  \"contact_distance_contract\": \"interior field-normal exit ray; exterior field linearization\""
             <<",\n  \"max_dynamic_contact_pairs\": "<<max_dynamic_pairs<<",\n  \"peak_contacts\": "<<peak_contacts
             <<",\n  \"max_dynamic_impulse_pairs\": "<<max_dynamic_impulse_pairs
             <<",\n  \"peak_raw_contacts\": "<<peak_raw<<",\n  \"peak_engine_memory_bytes\": "<<peak_memory

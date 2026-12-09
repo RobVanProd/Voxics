@@ -244,6 +244,11 @@ StepMetrics World::step() {
     const auto addStats=[&](const NarrowphaseStats& stats) {
         metrics.raw_contacts+=stats.candidate_contacts;
         metrics.sdf_queries+=stats.sdf_queries;
+        metrics.projection_probes+=stats.projection_probes;
+        metrics.projection_failures+=stats.projection_failures;
+        metrics.optimized_patches+=stats.optimized_patches;
+        metrics.patch_search_limit_hits+=stats.patch_search_limit_hits;
+        metrics.boundary_normal_queries+=stats.boundary_normal_queries;
         metrics.invalid_gradients+=stats.invalid_gradients;
         metrics.saturated_queries+=stats.saturated_queries;
         metrics.outside_band_queries+=stats.outside_band_queries;
@@ -323,7 +328,7 @@ StepMetrics World::step() {
                                         {b.shape.get(),b.gridTransform()},
                                         margin+travel[a.id]+travel[b.id],stats);
             addStats(stats);
-            if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries) {
+            if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries || stats.projection_failures) {
                 std::ostringstream error;
                 error<<"NARROWPHASE_QUERY_FAILURE: pair="<<a.id<<','<<b.id
                      <<" status="<<static_cast<int>(stats.first_invalid_status)
@@ -379,7 +384,11 @@ StepMetrics World::step() {
         const Vec3 source_local=reverse?row.contact.local_b:row.contact.local_a;
         const Vec3 p=target.gridTransform().inverse(source.gridTransform().apply(source_local));
         const SdfQuery q=target.shape->querySdf(p);
-        ++metrics.sdf_queries;++metrics.position_sdf_queries;
+        metrics.sdf_queries+=q.field_probes;
+        metrics.position_sdf_queries+=q.field_probes;
+        metrics.projection_probes+=q.projection_probes;
+        if(q.boundary_normal)++metrics.boundary_normal_queries;
+        if(q.status==SdfStatus::ProjectionUnresolved)++metrics.projection_failures;
         metrics.narrowphase_ms+=elapsed(query_start);
         if(q.distance>row.margin)return false;
         if(q.status!=SdfStatus::Valid) {

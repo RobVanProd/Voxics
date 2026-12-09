@@ -1,0 +1,2 @@
+floor_bake_ms=639.076 voxel_setup_ms=1.40847 sdf_bricks=1280 collision_bytes=3376296 surface_samples=10754
+PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy

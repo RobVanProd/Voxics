@@ -27,7 +27,7 @@ BrickMap box(IVec3 dimensions,double h=.1) {
 }
 void validManifold(const ContactManifold& m,const NarrowphaseStats& s) {
     require(m.count>0&&m.count<=8,"contact manifold absent or over budget");
-    require(s.invalid_gradients==0&&s.saturated_queries==0&&s.outside_band_queries==0,
+    require(s.invalid_gradients==0&&s.saturated_queries==0&&s.outside_band_queries==0&&s.projection_failures==0,
             "relevant manifold has an invalid SDF query");
     for(unsigned i=0;i<m.count;++i) {
         const Contact& c=m.contacts[i];
@@ -70,6 +70,23 @@ void boundaryAndPlanarSupport() {
         }
     require(double_area>=.08-1e-12,"flat-patch support triangle covers too little of the known footprint");
 }
+double exactBoundaryDistance(const BrickMap& map,Vec3 point) {
+    double nearest=std::numeric_limits<double>::infinity();
+    const double h=map.voxelSize();
+    for(const IVec3 voxel:map.surfaceVoxels())for(unsigned axis=0;axis<3;++axis)for(int side:{-1,1}) {
+        IVec3 neighbor=voxel;
+        if(axis==0)neighbor.x+=side;
+        else if(axis==1)neighbor.y+=side;
+        else neighbor.z+=side;
+        if(map.occupied(neighbor))continue;
+        Vec3 closest{};
+        for(unsigned k=0;k<3;++k)
+            closest[k]=std::clamp(point[k],voxel[k]*h,(voxel[k]+1)*h);
+        closest[axis]=(voxel[axis]+(side>0?1:0))*h;
+        nearest=std::min(nearest,length(point-closest));
+    }
+    return nearest;
+}
 struct ContactDistances {
     double linearized_penetration{};
     double minimum_raw_phi=std::numeric_limits<double>::infinity();
@@ -80,8 +97,8 @@ ContactDistances measureContactDistances(const World& world,BodyId a,BodyId b,co
     for(unsigned i=0;i<manifold.count;++i) {
         const Contact& c=manifold.contacts[i];
         result.linearized_penetration=std::max(result.linearized_penetration,-c.separation);
-        // The top bit identifies the physical source point. The opposing
-        // projected anchor is not generally on the nonlinear field isosurface.
+        // The top bit identifies the physical source point. Attempt 3 requires
+        // each penetrating target anchor to lie on the actual voxel boundary.
         const bool reverse=(c.feature_id>>63)!=0;
         const Body& source=world.body(reverse?b:a);
         const Body& target=world.body(reverse?a:b);
@@ -90,6 +107,11 @@ ContactDistances measureContactDistances(const World& world,BodyId a,BodyId b,co
         const auto q=target.shape->querySdf(p);
         require(q.status==SdfStatus::Valid&&std::isfinite(q.field_value)&&finite(q.field_gradient),
                 "retained contact source has an invalid raw field query");
+        if(c.separation<0) {
+            const Vec3 target_anchor=reverse?c.local_a:c.local_b;
+            near(exactBoundaryDistance(target.map,target_anchor),0,1e-10,
+                 "penetrating target anchor is not on the independent exact voxel boundary");
+        }
         result.minimum_raw_phi=std::min(result.minimum_raw_phi,q.field_value);
         ++result.source_requeries;
     }
@@ -150,7 +172,7 @@ void fixedPairRecovery() {
     const auto final_manifold=fresh(final_stats);
     // A fully separated pair may legitimately have no final contacts.
     if(final_manifold.count)validManifold(final_manifold,final_stats);
-    else require(final_stats.invalid_gradients==0&&final_stats.saturated_queries==0&&final_stats.outside_band_queries==0,
+    else require(final_stats.invalid_gradients==0&&final_stats.saturated_queries==0&&final_stats.outside_band_queries==0&&final_stats.projection_failures==0,
                  "invalid final SDF query concealed by empty manifold");
     const auto final_distances=measureContactDistances(world,a,b,final_manifold);
     std::sort(timings.begin(),timings.end());
@@ -163,10 +185,12 @@ void fixedPairRecovery() {
        <<" initial_patch_search_limit_hits="<<initial_stats.patch_search_limit_hits
        <<" initial_boundary_normal_queries="<<initial_stats.boundary_normal_queries
        <<" final_patch_search_limit_hits="<<final_stats.patch_search_limit_hits
+       <<" initial_projection_probes="<<initial_stats.projection_probes
+       <<" final_projection_probes="<<final_stats.projection_probes
        <<" initial_raw_candidate_count="<<initial_stats.candidate_contacts<<" final_raw_candidate_count="<<final_stats.candidate_contacts
        <<" initial_sdf_query_count="<<initial_stats.sdf_queries<<" final_sdf_query_count="<<final_stats.sdf_queries
-       <<" initial_linearized_constraint_penetration_m="<<initial_distances.linearized_penetration
-       <<" final_linearized_constraint_penetration_m="<<final_distances.linearized_penetration
+       <<" initial_constraint_penetration_m="<<initial_distances.linearized_penetration
+       <<" final_constraint_penetration_m="<<final_distances.linearized_penetration
        <<" initial_raw_field_min_phi_m=";
     printRawPhi(initial_distances);
     std::cout<<" final_raw_field_min_phi_m=";

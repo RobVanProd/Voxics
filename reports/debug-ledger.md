@@ -157,6 +157,42 @@ contact, the same cone angle, field representation, search bounds, contact cap,
 solver settings, and acceptance thresholds. No epsilon or geometry padding is
 introduced. This is counted as the second distinct fix, before any pile run.
 
-Status: implementation in progress. The local geometry/response regression runs
-first, followed by the existing collision and world regressions. Discovery-pass
-reduction and the full pile remain conditional on passing those checks.
+Result: FAIL at source `5a2515c`. The static boundary and broad-support tests now
+pass. The archived pair has six contacts; its SAT overlap falls from 38.723826 mm
+to 27.915606 mm after one tick and 25.514603 mm after 60 ticks. It never reaches
+the unchanged 25 mm bound. The final four contacts report a maximum normalized
+field residual of exactly 12.5 mm, so the solver stops at its existing slop.
+Exact replay is not claimed for this failed check, which stops before replay.
+See `cycle2-attempt2-local.*` for source/binary hashes and raw measurements.
+
+The component suites passed math, brickmap, collision, independent SAT, and the
+previous floor reproduction. World tests additionally failed the existing
+sleep-disabled stack stability requirement. There was no discovery-pass change
+and no full-pile run.
+
+An unchanged-code pair diagnosis reproduced the tick-60 SAT result and found
+the deepest row's nominal target anchor 6.225081 mm inside actual geometry.
+Its phi/|gradient| length is 12.5 mm, while the same field-normal ray reaches
+the real zero surface after 20.465230 mm. The next row's nominal anchor remains
+6.435255 mm inside. See `cycle2-attempt2-pair-diagnosis.*`. This is failure
+analysis, not another physical candidate.
+
+### Cycle 2, attempt 3 of 3 — project interior witnesses to the field zero surface
+
+Final authorized hypothesis: retain the boundary-aligned quantized field and
+its current query-point normal, but find the first actual exit along that normal
+for negative field queries. Traverse the half-grid within the existing six-voxel
+band; undefined field data, a non-exiting zero touch, or an exhausted budget must
+fail explicitly. The resulting separation is a directional ray distance, not
+Euclidean signed distance or SAT minimum translation. Positive queries retain
+their existing rule. No penetration-slop, fixture, iteration, or acceptance
+threshold changes are allowed.
+
+Patch search continues to minimize raw phi using its analytic derivative.
+Every projection probe is counted, including position-row refresh work. The
+paired regression additionally checks returned negative-query target anchors
+against independent exposed voxel rectangles. Seven discovery passes remain
+until the isolated recovery AND existing component tests pass.
+
+Status: implementation in progress. If this third candidate fails a physical
+prerequisite, stop; no fourth repair or full-pile run is authorized in this cycle.

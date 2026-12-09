@@ -1,0 +1,32 @@
+{
+  "diagnostic_only": true,
+  "runs": 1,
+  "engine_source_commit": "5a2515cfa6a7a8bc8dea2c6c93c375ec51766358",
+  "frozen_worktree_status": "",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "compile_flags": [
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic"
+  ],
+  "engine_sources_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "91d2fa0d098c8060483f8b87a5598241056e6f3dcb9377979769c979a1c5dc15",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "4c8d858a12455f4e0de8530b09fb1006f8c1d680e7d24f676292e67a8a89a6f6",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "0b72d512cb806ca13a69b63966555341cf12b569c44f24dd47762d6b0e55c4e9",
+    "src/world.cpp": "71cca3b790953dfe27435a7b918e35ec407247c7330fa55925f4982e2eb7b856",
+    "tests/test_world.cpp": "4928961a6b1c232b30195ffaf744b8b7abd026307dc047e7e2083f6951276a5c",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "diagnostic_source_sha256": "190866a7101789faab5631f20964428b6aae97528c72d1126ba255759617ba4c",
+  "diagnostic_binary_sha256": "12d2351e575f28135170546dbbef1351a748181a50889b9d5663532e70a7f602",
+  "output_sha256": "0ff1d38e9391b4bed82d65245f85cad088d0fb9f594d9e2ee590a616f9c8284e",
+  "sequence": "Original contactAndSleep(): 240 drop ticks,60 persistent-sleep ticks,120 ticks after setSleepingEnabled(false); retain original .05m/s,.05rad/s,.025m checks."
+}

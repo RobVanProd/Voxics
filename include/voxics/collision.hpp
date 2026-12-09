@@ -12,17 +12,21 @@ enum class SdfStatus : std::uint8_t {
     Valid,
     OutsideBand,
     SaturatedInterior,
-    DegenerateGradient
+    DegenerateGradient,
+    ProjectionUnresolved
 };
 
 struct SdfQuery {
-    // Linearized normal length phi / |grad(phi)|, not an exact distance bound.
+    // Inside: negative length to the first field-surface EXIT along normal_local.
+    // Outside: linearized phi/|grad(phi)|. Neither is a Euclidean/MTD bound.
     double distance{};
     Vec3 normal_local{};
     SdfStatus status{SdfStatus::OutsideBand};
     double field_value{};
     Vec3 field_gradient{};
     bool boundary_normal{};
+    std::uint32_t field_probes{1};
+    std::uint32_t projection_probes{};
 };
 
 struct SurfaceSample {
@@ -45,6 +49,10 @@ struct SurfacePatch {
     std::uint8_t incident_normal_mask{};
     std::array<std::uint8_t,4> corner_masks{};
 };
+
+struct CollisionBodyView;
+struct ContactManifold;
+struct NarrowphaseStats;
 
 // An immutable collision representation between voxel edits. SDF samples are
 // signed int8 at h/4 increments, clamped to [-16h,+16h]. Field nodes have spacing
@@ -69,6 +77,10 @@ public:
     static constexpr double speculative_normal_cone_tolerance_degrees = 5.0;
 
 private:
+    friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
+                                   double,NarrowphaseStats&);
+    SdfQuery evaluateField(Vec3 grid_local) const;
+    SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
     double h_{};
     double field_spacing_{};
@@ -120,6 +132,8 @@ struct NarrowphaseStats {
     std::uint64_t optimized_patches{};
     std::uint64_t patch_search_limit_hits{};
     std::uint64_t boundary_normal_queries{};
+    std::uint64_t projection_probes{};
+    std::uint64_t projection_failures{};
     std::uint64_t first_invalid_feature{};
     Vec3 first_invalid_query{};
     double first_invalid_distance{};

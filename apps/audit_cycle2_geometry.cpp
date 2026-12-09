@@ -69,8 +69,8 @@ void probe(ProbeSummary& out,Vec3 local,std::uint8_t mask,bool check_cone,
     ++out.count;
     out.valid+=q.status==SdfStatus::Valid;
     out.exact_inside+=distance<-1e-10;
-    out.field_inside+=q.distance<-1e-10;
-    if(distance<-1e-10 && q.distance>0) {
+    out.field_inside+=q.field_value<-1e-10;
+    if(distance<-1e-10 && q.field_value>0) {
         ++out.false_outside;
         if(q.distance<=cycle2_fixture::acceptance_overlap_limit && q.status==SdfStatus::Valid) {
             ++out.false_outside_in_margin;
@@ -79,9 +79,9 @@ void probe(ProbeSummary& out,Vec3 local,std::uint8_t mask,bool check_cone,
                 ++out.false_outside_rejected_by_cone;
         }
     }
-    out.max_abs_error=std::max(out.max_abs_error,std::abs(distance-q.distance));
-    if(q.distance<out.min_sdf){out.min_sdf=q.distance;out.exact_at_min_sdf=distance;out.min_sdf_source=local;out.min_sdf_target=p;}
-    if(distance<out.min_exact){out.min_exact=distance;out.sdf_at_min_exact=q.distance;out.min_exact_source=local;out.min_exact_target=p;}
+    out.max_abs_error=std::max(out.max_abs_error,std::abs(distance-q.field_value));
+    if(q.field_value<out.min_sdf){out.min_sdf=q.field_value;out.exact_at_min_sdf=distance;out.min_sdf_source=local;out.min_sdf_target=p;}
+    if(distance<out.min_exact){out.min_exact=distance;out.sdf_at_min_exact=q.field_value;out.min_exact_source=local;out.min_exact_target=p;}
 }
 void printSummary(std::string_view name,const ProbeSummary& s) {
     std::cout<<'"'<<name<<"\": {\n"
@@ -151,7 +151,7 @@ int main() {
         for(std::size_t i=0;i<points.size();++i) {
             if(i)std::cout<<",\n";
             const auto q=cube_sdf.querySdf(points[i]);
-            std::cout<<"{\"point\":";vec(points[i]);std::cout<<",\"field\":"<<q.distance<<",\"exact\":"<<cube_exact.signedDistance(points[i])<<'}';
+            std::cout<<"{\"point\":";vec(points[i]);std::cout<<",\"field\":"<<q.field_value<<",\"exact\":"<<cube_exact.signedDistance(points[i])<<'}';
         }
         std::cout<<"\n],\n";
         direction("a_into_b",ca,ea,pose_a,cb,eb,pose_b);std::cout<<",\n";

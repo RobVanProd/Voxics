@@ -68,6 +68,11 @@ struct StepMetrics {
     std::uint64_t total_contact_rows{};
     std::uint64_t position_sdf_queries{};
     std::uint64_t sdf_queries{};
+    std::uint64_t projection_probes{}; // Subset of all raw field probes.
+    std::uint64_t projection_failures{};
+    std::uint64_t optimized_patches{};
+    std::uint64_t patch_search_limit_hits{};
+    std::uint64_t boundary_normal_queries{};
     std::uint64_t invalid_gradients{};
     std::uint64_t saturated_queries{};
     std::uint64_t outside_band_queries{};

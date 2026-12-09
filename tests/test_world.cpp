@@ -170,6 +170,9 @@ void contactAndSleep() {
         const auto m=world.step();
         if(i>=90) { tail_speed=std::max(tail_speed,m.max_linear_speed); tail_angular=std::max(tail_angular,m.max_angular_speed); }
     }
+    std::cout<<"stack_no_sleep tail_linear_m_s="<<tail_speed
+             <<" tail_angular_rad_s="<<tail_angular
+             <<" lower_drift_m="<<length(world.body(lower).position-lower_position)<<'\n';
     require(tail_speed<.05 && tail_angular<.05,"settled stack remains stable with sleeping disabled");
     require(length(world.body(lower).position-lower_position)<.025,"sleep does not hide continued pile drift");
     world.setSleepingEnabled(true);

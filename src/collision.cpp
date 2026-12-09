@@ -290,7 +290,7 @@ bool CollisionShape::occupied(IVec3 p) const {
     return (occupancy_[static_cast<std::size_t>(id)][static_cast<std::size_t>(i/64)]&(std::uint64_t{1}<<(i%64)))!=0;
 }
 
-SdfQuery CollisionShape::querySdf(Vec3 p) const {
+SdfQuery CollisionShape::evaluateField(Vec3 p) const {
     if(!finite(p)) throw std::invalid_argument("nonfinite SDF query");
     // Queries outside the finite grid cannot participate in the supported band.
     const Vec3 u=p/field_spacing_;
@@ -344,6 +344,72 @@ SdfQuery CollisionShape::querySdf(Vec3 p) const {
     }
     const double magnitude=std::sqrt(g2);
     return {value/magnitude,grad/magnitude,SdfStatus::Valid,value,grad,false};
+}
+
+SdfQuery CollisionShape::projectInside(Vec3 p,const SdfQuery& raw) const {
+    if(raw.status!=SdfStatus::Valid || raw.boundary_normal || raw.field_value>=0) return raw;
+    SdfQuery result=raw;
+    const Vec3 normal=raw.normal_local;
+    const double limit=reliable_band_voxels*h_;
+    const double zero_tolerance=1e-12*h_;
+    std::array<int,3> boundary{};
+    std::array<int,3> direction{};
+    std::array<double,3> next{};
+    for(std::size_t axis=0;axis<3;++axis) {
+        direction[axis]=normal[axis]>0?1:(normal[axis]<0?-1:0);
+        if(direction[axis]==0) { next[axis]=std::numeric_limits<double>::infinity();continue; }
+        const double coordinate=p[axis]/field_spacing_;
+        boundary[axis]=direction[axis]>0?static_cast<int>(std::floor(coordinate))+1
+            :static_cast<int>(std::ceil(coordinate))-1;
+        next[axis]=(boundary[axis]*field_spacing_-p[axis])/normal[axis];
+        if(next[axis]<=0) {
+            boundary[axis]+=direction[axis];
+            next[axis]=(boundary[axis]*field_spacing_-p[axis])/normal[axis];
+        }
+    }
+    const auto probe=[&](Vec3 point) {
+        ++result.field_probes;++result.projection_probes;
+        return evaluateField(point);
+    };
+    const auto scalar_available=[](const SdfQuery& q) {
+        return q.status!=SdfStatus::OutsideBand && q.status!=SdfStatus::SaturatedInterior;
+    };
+    const auto unresolved=[&]() { result.status=SdfStatus::ProjectionUnresolved;return result; };
+    // Every half-grid cell lies within one physical voxel. Its quantized field
+    // has a consistent sign; a first zero therefore occurs on a cell boundary.
+    // Over length 6h, a unit ray crosses at most 3+12*sqrt(3)<24 such planes.
+    // The explicit 32-step budget allows ties without an unbounded root search.
+    for(unsigned step=0;step<32;++step) {
+        const double t=std::min({next[0],next[1],next[2]});
+        if(!std::isfinite(t) || t<=0 || t>limit) return unresolved();
+        Vec3 point=p+normal*t;
+        for(std::size_t axis=0;axis<3;++axis) if(std::abs(next[axis]-t)<=zero_tolerance) {
+            point[axis]=boundary[axis]*field_spacing_;
+            boundary[axis]+=direction[axis];
+            next[axis]=(boundary[axis]*field_spacing_-p[axis])/normal[axis];
+        }
+        const SdfQuery at_boundary=probe(point);
+        if(!scalar_available(at_boundary)) return unresolved();
+        if(std::abs(at_boundary.field_value)<=zero_tolerance) {
+            // A zero at a diagonal/tangent voxel touch need not be an exit.
+            // Inspect the next open interval. Do not skip a touch to select a
+            // later lobe, and do not invent an exterior result on a zero plateau.
+            const double end=std::min(limit,std::min({next[0],next[1],next[2]}));
+            if(end<=t) return unresolved();
+            const SdfQuery after=probe(p+normal*((t+end)*0.5));
+            if(!scalar_available(after) || after.field_value<=zero_tolerance) return unresolved();
+            result.distance=-t;
+            return result;
+        }
+        // A positive cell-boundary value without a zero contradicts the
+        // boundary-aligned sign contract; report it instead of stepping over it.
+        if(at_boundary.field_value>0) return unresolved();
+    }
+    return unresolved();
+}
+
+SdfQuery CollisionShape::querySdf(Vec3 p) const {
+    return projectInside(p,evaluateField(p));
 }
 
 std::size_t CollisionShape::memoryBytes() const {
@@ -437,15 +503,20 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
         const Aabb region=transformed(target_bounds,target_in_source);
         const auto& samples=source.shape->surfaceSamples();
         const auto query=[&](Vec3 target_point) {
-            ++stats.sdf_queries;
-            const SdfQuery q=target.shape->querySdf(target_point);
+            const SdfQuery q=target.shape->evaluateField(target_point);
+            stats.sdf_queries+=q.field_probes;
             if(q.boundary_normal) ++stats.boundary_normal_queries;
             return q;
         };
-        const auto emit=[&](const SurfaceSample& sample,Vec3 target_point,const SdfQuery& q) {
+        const auto emit=[&](const SurfaceSample& sample,Vec3 target_point,const SdfQuery& raw) {
+            // Optimization uses the raw scalar and its derivative. Only a final
+            // penetrating witness needs the bounded surface-exit projection.
+            const SdfQuery q=target.shape->projectInside(target_point,raw);
+            stats.sdf_queries+=q.projection_probes;
+            stats.projection_probes+=q.projection_probes;
             if(q.distance>margin) return;
             if(q.status!=SdfStatus::Valid) {
-                if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries==0) {
+                if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries+stats.projection_failures==0) {
                     stats.first_invalid_feature=sample.feature_id;
                     stats.first_invalid_query=target_point;
                     stats.first_invalid_distance=q.distance;
@@ -454,6 +525,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
                 }
                 if(q.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
                 else if(q.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
+                else if(q.status==SdfStatus::ProjectionUnresolved) ++stats.projection_failures;
                 else ++stats.outside_band_queries;
                 return;
             }
@@ -540,7 +612,10 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             if(best_u==1) mask|=patch.corner_masks[1]&patch.corner_masks[3];
             if(best_v==0) mask|=patch.corner_masks[0]&patch.corner_masks[1];
             if(best_v==1) mask|=patch.corner_masks[2]&patch.corner_masks[3];
-            emit({position,id,mask},relative.apply(position),best);
+            // Use exactly the stored witness transform for the final query;
+            // reordered affine arithmetic can otherwise disagree at a zero.
+            const Vec3 target_point=relative.apply(position);
+            emit({position,id,mask},target_point,query(target_point));
         }
     };
     directional(a,b,false);

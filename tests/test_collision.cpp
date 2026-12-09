@@ -75,8 +75,26 @@ void boundaryFieldTests() {
         const double derivative=(cube.querySdf(plus).field_value-cube.querySdf(minus).field_value)/(2*epsilon);
         near(q.field_gradient[axis],derivative,1e-9,"optimizer derivative matches the interpolated scalar");
     }
-    near(q.distance,q.field_value/length(q.field_gradient),1e-12,
-        "response length is the explicit local field linearization");
+    double exit=std::numeric_limits<double>::infinity();
+    for(std::size_t axis=0;axis<3;++axis) {
+        if(q.normal_local[axis]<0) exit=std::min(exit,-p[axis]/q.normal_local[axis]);
+        else if(q.normal_local[axis]>0) exit=std::min(exit,(0.1-p[axis])/q.normal_local[axis]);
+    }
+    near(q.distance,-exit,1e-12,"negative response length reaches the first physical boundary along its field normal");
+    near(cube.querySdf(p-q.normal_local*q.distance).field_value,0,1e-12,
+        "projected contact anchor lies on the reconstructed zero surface");
+    require(q.projection_probes>=2 && q.field_probes==q.projection_probes+1,
+        "internal projection probes are explicitly counted");
+    const auto outside=cube.querySdf({-0.012,0.018,0.027});
+    near(outside.distance,outside.field_value/length(outside.field_gradient),1e-12,
+        "outside response preserves its existing linearization");
+    require(outside.projection_probes==0,"outside queries do not perform inside projection");
+
+    BrickMap diagonal({2,2,2},0.1);
+    diagonal.setVoxel(0,0,0,1);diagonal.setVoxel(1,1,1,1);
+    const CollisionShape touching(diagonal);
+    require(touching.querySdf({0.08,0.08,0.08}).status==SdfStatus::ProjectionUnresolved,
+        "a zero at a diagonal touching point is not silently treated as an exit");
 }
 
 void contactTests() {
