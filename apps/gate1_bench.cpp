@@ -29,6 +29,7 @@ struct Rng {
 };
 struct Options {
     std::string output="reports/gate1";
+    std::string fixture="infinite-plane-v2";
     int count=216;
     int frames=360;
     std::uint32_t seed=0x564f5849U;
@@ -44,6 +45,12 @@ double percentile(std::vector<double> values,double p) {
     std::sort(values.begin(),values.end());
     const std::size_t i=static_cast<std::size_t>(std::ceil(p*static_cast<double>(values.size())))-1;
     return values[std::min(i,values.size()-1)];
+}
+double median(std::vector<double> values) {
+    if(values.empty())return 0.0;
+    std::sort(values.begin(),values.end());
+    const auto middle=values.size()/2;
+    return values.size()%2?values[middle]:(values[middle-1]+values[middle])*.5;
 }
 std::string cpuName() {
     std::ifstream f("/proc/cpuinfo"); std::string line;
@@ -92,19 +99,31 @@ struct GroundObservation {
 GroundObservation observeGround(const Body& b,const Body& floor) {
     const Transform t=b.gridTransform(); const double h=b.map.voxelSize();
     const Transform ground=floor.gridTransform();
+    const bool infinite_plane=floor.kind==BodyKind::InfinitePlane;
     const IVec3 dims=floor.map.dimensions(); const double gh=floor.map.voxelSize();
     const Vec3 center=ground.inverse(b.position);
     GroundObservation result;
-    result.center_outside_pad=center.x<0||center.x>dims.x*gh||center.z<0||center.z>dims.z*gh;
+    // For the new plane this is only a historical-footprint diagnostic. The
+    // infinite plane has no lateral edge; it does not impose this containment.
+    result.center_outside_pad=infinite_plane
+        ? (center.x<-1.6||center.x>5.6||center.z<-1.6||center.z>5.6)
+        : (center.x<0||center.x>dims.x*gh||center.z<0||center.z>dims.z*gh);
+    double highest_plane_distance=-std::numeric_limits<double>::infinity();
     for(const IVec3& v:b.map.surfaceVoxels())for(int k=0;k<8;++k) {
         const Vec3 p{(v.x+((k&1)?1:0))*h,(v.y+((k&2)?1:0))*h,(v.z+((k&4)?1:0))*h};
         const Vec3 world=t.apply(p),local=ground.inverse(world);
         result.lowest_world_y=std::min(result.lowest_world_y,world.y);
-        if(local.x>=0&&local.x<=dims.x*gh&&local.z>=0&&local.z<=dims.z*gh) {
+        if(infinite_plane) {
+            result.penetration=std::max(result.penetration,std::max(0.0,-local.y));
+            highest_plane_distance=std::max(highest_plane_distance,local.y);
+        } else if(local.x>=0&&local.x<=dims.x*gh&&local.z>=0&&local.z<=dims.z*gh) {
             result.penetration=std::max(result.penetration,std::max(0.0,dims.y*gh-local.y));
             if(local.y<0)result.below_floor_inside_footprint=true;
         }
     }
+    // The infinite half-space has no slab bottom. This flag detects a complete
+    // occupied-body crossing; any partial intrusion still faces the25mm gate.
+    if(infinite_plane)result.below_floor_inside_footprint=highest_plane_distance<0;
     return result;
 }
 bool finiteBody(const Body& b) {
@@ -118,20 +137,26 @@ int main(int argc,char** argv) {
         for(int i=1;i<argc;++i) {
             const std::string arg=argv[i];
             if(arg=="--no-sleep")opt.no_sleep=true;
-            else if((arg=="--output"||arg=="--count"||arg=="--frames"||arg=="--seed")&&i+1<argc) {
+            else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed")&&i+1<argc) {
                 const std::string value=argv[++i];
                 if(arg=="--output")opt.output=value;
+                else if(arg=="--fixture")opt.fixture=value;
                 else if(arg=="--count")opt.count=std::stoi(value);
                 else if(arg=="--frames")opt.frames=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--count 216] [--frames 360] [--seed integer] [--no-sleep]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--no-sleep]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
         if(opt.seed==0)throw std::runtime_error("xorshift seed must be nonzero");
+        if(opt.fixture!="infinite-plane-v2"&&opt.fixture!="finite-pad-v1")
+            throw std::runtime_error("fixture must be infinite-plane-v2 or finite-pad-v1");
+        const bool infinite_floor=opt.fixture=="infinite-plane-v2";
         const std::filesystem::path prefix(opt.output);
         if(!prefix.parent_path().empty())std::filesystem::create_directories(prefix.parent_path());
+        if(std::filesystem::exists(opt.output+".csv")||std::filesystem::exists(opt.output+".json"))
+            throw std::runtime_error("output prefix already contains evidence; choose a new prefix");
         std::ofstream csv(opt.output+".csv");
-        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes\n";
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -139,10 +164,13 @@ int main(int argc,char** argv) {
         config.sleep_enabled=!opt.no_sleep;
         World world(config);
         const auto setup_start=Clock::now();
-        BrickMap floor({48,4,48},0.15);
-        for(int z=0;z<48;++z)for(int y=0;y<4;++y)for(int x=0;x<48;++x)floor.setVoxel(x,y,z,1);
-        const BodyId floor_id=world.addBody(std::move(floor),{{-1.6,-0.6,-1.6},{}},true);
-        (void)floor_id;
+        BodyId floor_id;
+        if(infinite_floor)floor_id=world.addStaticPlane();
+        else {
+            BrickMap floor({48,4,48},0.15);
+            for(int z=0;z<48;++z)for(int y=0;y<4;++y)for(int x=0;x<48;++x)floor.setVoxel(x,y,z,1);
+            floor_id=world.addBody(std::move(floor),{{-1.6,-0.6,-1.6},{}},true);
+        }
         Rng rng{opt.seed};
         std::vector<BodyId> dynamic_ids;
         std::size_t voxel_count=0,min_voxels=512,max_voxels=0;
@@ -169,6 +197,7 @@ int main(int argc,char** argv) {
         std::string fault;
         int first_all_sleep_tick=-1,sleeping_at_300=-1;
         bool finite_state=true,tunneled=false,sleep_persisted=true,escaped_pad=false;
+        bool architecture_pass=true,position_caps_pass=true;
         std::size_t peak_contacts=0,peak_raw=0,peak_memory=world.memoryBytes(),max_dynamic_pairs=0;
         std::size_t max_dynamic_impulse_pairs=0;
         std::uint64_t total_omitted_normal_groups=0,total_sdf_queries=0;
@@ -187,6 +216,11 @@ int main(int argc,char** argv) {
         double max_actual_motion_ratio=0,max_discovery_envelope_ratio=0;
         double max_penetration=0,max_floor_penetration=0,last_linear=0,last_angular=0;
         double max_voxel_overlap=0,total_oracle_ms=0;
+        int max_floor_tick=-1,max_voxel_tick=-1;
+        std::int64_t max_floor_body=-1,max_voxel_body_a=-1,max_voxel_body_b=-1;
+        std::uint64_t total_position_anchor_updates=0,total_final_anchor_updates=0,total_position_corrections=0;
+        double max_position_correction=0,max_position_surface_motion=0,max_position_rotation=0;
+        double max_position_linear_rate=0,max_position_angular_rate=0;
         std::size_t last_sleeping=0;
         for(int step=0;step<opt.frames;++step) {
             try {
@@ -196,20 +230,49 @@ int main(int argc,char** argv) {
                 const auto overlap=validateDynamicOverlap(world);
                 const double oracle_ms=std::chrono::duration<double,std::milli>(Clock::now()-oracle_start).count();
                 total_oracle_ms+=oracle_ms;
-                max_voxel_overlap=std::max(max_voxel_overlap,overlap.max_overlap);
+                if(overlap.max_overlap>max_voxel_overlap) {
+                    max_voxel_overlap=overlap.max_overlap;max_voxel_tick=step+1;
+                    max_voxel_body_a=overlap.max_overlap_body_a;max_voxel_body_b=overlap.max_overlap_body_b;
+                }
                 times.push_back(metrics.tick_ms);
                 if(metrics.active_bodies>0)active_times.push_back(metrics.tick_ms);
                 double min_y=std::numeric_limits<double>::infinity();
+                double floor_intrusion=0;
+                std::int64_t floor_intrusion_body=-1;
                 std::size_t centers_outside_pad=0;
                 for(const BodyId id:dynamic_ids) {
                     const Body& b=world.body(id);finite_state=finite_state&&finiteBody(b);
                     const auto ground=observeGround(b,world.body(floor_id));
                     min_y=std::min(min_y,ground.lowest_world_y);
-                    max_floor_penetration=std::max(max_floor_penetration,ground.penetration);
+                    if(ground.penetration>floor_intrusion) {
+                        floor_intrusion=ground.penetration;floor_intrusion_body=id;
+                    }
+                    if(ground.penetration>max_floor_penetration) {
+                        max_floor_penetration=ground.penetration;max_floor_tick=step+1;max_floor_body=id;
+                    }
                     tunneled=tunneled||ground.below_floor_inside_footprint;
                     if(ground.center_outside_pad)++centers_outside_pad;
                 }
                 escaped_pad=escaped_pad||centers_outside_pad>0;
+                const bool geometry_budget_ok=metrics.geometry_refreshes==config.substeps
+                    && metrics.candidate_refresh_passes==0 && metrics.candidate_refresh_evaluations==0
+                    && metrics.candidate_refresh_admitted==0 && metrics.candidate_refresh_contacts==0
+                    && metrics.peak_candidate_witnesses==0 && metrics.candidate_pool_peak_bytes==0
+                    && metrics.position_sdf_queries==0 && metrics.final_sdf_queries==0
+                    && metrics.analytic_refresh_queries==0;
+                architecture_pass=architecture_pass&&geometry_budget_ok;
+                const double cap_rounding=1+64*std::numeric_limits<double>::epsilon();
+                const bool correction_caps_ok=metrics.max_position_correction_m<=config.max_position_correction_m*cap_rounding
+                    && metrics.max_position_surface_motion_m<=config.max_position_surface_motion_m*cap_rounding;
+                position_caps_pass=position_caps_pass&&correction_caps_ok;
+                total_position_anchor_updates+=metrics.position_anchor_updates;
+                total_final_anchor_updates+=metrics.final_anchor_updates;
+                total_position_corrections+=metrics.position_correction_count;
+                max_position_correction=std::max(max_position_correction,metrics.max_position_correction_m);
+                max_position_surface_motion=std::max(max_position_surface_motion,metrics.max_position_surface_motion_m);
+                max_position_rotation=std::max(max_position_rotation,metrics.max_position_rotation_rad);
+                max_position_linear_rate=std::max(max_position_linear_rate,metrics.max_position_linear_rate);
+                max_position_angular_rate=std::max(max_position_angular_rate,metrics.max_position_angular_rate);
                 peak_contacts=std::max<std::size_t>(peak_contacts,metrics.contacts);
                 peak_raw=std::max<std::size_t>(peak_raw,metrics.raw_contacts);
                 peak_memory=std::max<std::size_t>(peak_memory,metrics.memory_bytes);
@@ -266,7 +329,13 @@ int main(int argc,char** argv) {
                     <<metrics.duplicate_contacts<<','<<metrics.projection_face_tests<<','
                     <<metrics.candidate_refresh_passes<<','<<metrics.candidate_refresh_evaluations<<','
                     <<metrics.candidate_refresh_admitted<<','<<metrics.candidate_refresh_contacts<<','
-                    <<metrics.peak_candidate_witnesses<<','<<metrics.candidate_pool_peak_bytes<<'\n';
+                    <<metrics.peak_candidate_witnesses<<','<<metrics.candidate_pool_peak_bytes<<','
+                    <<floor_intrusion<<','<<floor_intrusion_body<<','
+                    <<metrics.position_anchor_updates<<','<<metrics.final_anchor_updates<<','
+                    <<metrics.position_correction_count<<','<<metrics.max_position_correction_m<<','
+                    <<metrics.max_position_surface_motion_m<<','<<metrics.max_position_rotation_rad<<','
+                    <<metrics.max_position_linear_rate<<','<<metrics.max_position_angular_rate<<','
+                    <<geometry_budget_ok<<','<<correction_caps_ok<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -295,26 +364,46 @@ int main(int argc,char** argv) {
         const bool sleeping_pass=first_all_sleep_tick>0&&first_all_sleep_tick<=300&&sleeping_at_300==opt.count&&sleep_persisted;
         const bool timing_pass=!times.empty()&&maximum<4.5;
         const bool interaction_pass=max_dynamic_impulse_pairs>0;
-        // This tolerance admits at most one quantization step of geometric overlap;
-        // it cannot excuse passing through the 0.6 m floor.
+        // The independent penetration acceptance limit remains25mm for both
+        // explicit fixture geometries. Solver slop is a separate, smaller value.
         const bool penetration_pass=max_floor_penetration<=0.025&&max_penetration<=0.025&&max_voxel_overlap<=0.025;
-        const bool pass=accepted_fixture&&complete&&sleeping_pass&&timing_pass&&finite_state&&!tunneled&&!escaped_pad&&interaction_pass&&penetration_pass&&reset_exact&&replay_identical;
+        const bool containment_pass=infinite_floor||!escaped_pad;
+        const bool pass=accepted_fixture&&complete&&sleeping_pass&&timing_pass&&finite_state&&!tunneled&&containment_pass
+            &&interaction_pass&&penetration_pass&&reset_exact&&replay_identical&&architecture_pass&&position_caps_pass;
         std::ofstream json(opt.output+".json");json<<std::boolalpha<<std::setprecision(12);
         json<<"{\n  \"gate\": 1,\n  \"pass\": "<<pass<<",\n  \"fixture_eligible\": "<<accepted_fixture
+            <<",\n  \"fixture\": \""<<opt.fixture<<"\",\n  \"fixture_revision\": "<<(infinite_floor?2:1)
+            <<",\n  \"floor_geometry\": \""<<(infinite_floor?"explicit static infinite plane at y=0":"finite voxel pad x/z[-1.6,5.6], y[-0.6,0]")<<"\""
+            <<",\n  \"legacy_pad_containment_required\": "<<!infinite_floor
+            <<",\n  \"containment_pass\": "<<containment_pass
             <<",\n  \"complete\": "<<complete<<",\n  \"fault\": \""<<escaped(fault)<<"\",\n  \"cpu\": \""<<escaped(cpuName())
             <<"\",\n  \"compiler\": \""<<escaped(compilerName())<<"\",\n  \"threads\": 1,\n  \"seed\": "<<opt.seed
             <<",\n  \"bodies\": "<<opt.count<<",\n  \"dynamic_voxels\": "<<voxel_count<<",\n  \"min_chunk_voxels\": "<<min_voxels
             <<",\n  \"max_chunk_voxels\": "<<max_voxels<<",\n  \"completed_ticks\": "<<hashes.size()
             <<",\n  \"fixed_dt_s\": "<<config.fixed_dt<<",\n  \"substeps\": "<<config.substeps
             <<",\n  \"velocity_iterations\": "<<config.velocity_iterations<<",\n  \"position_iterations\": "<<config.position_iterations
+            <<",\n  \"penetration_slop_m\": "<<config.penetration_slop_m
+            <<",\n  \"position_relaxation\": "<<config.position_relaxation
+            <<",\n  \"position_correction_cap_m\": "<<config.max_position_correction_m
+            <<",\n  \"position_surface_motion_cap_m\": "<<config.max_position_surface_motion_m
+            <<",\n  \"contact_margin_voxels\": "<<config.contact_margin_voxels
+            <<",\n  \"max_motion_voxels_per_substep\": "<<config.max_motion_voxels_per_substep
             <<",\n  \"friction\": "<<config.friction<<",\n  \"restitution\": "<<config.restitution
             <<",\n  \"sleep_enabled\": "<<config.sleep_enabled<<",\n  \"first_all_sleep_tick\": "<<first_all_sleep_tick
             <<",\n  \"sleeping_at_300\": "<<sleeping_at_300<<",\n  \"final_sleeping\": "<<last_sleeping
-            <<",\n  \"sleep_persisted\": "<<sleep_persisted<<",\n  \"sleeping_pass\": "<<sleeping_pass
+            <<",\n  \"sleep_persisted\": "<<(first_all_sleep_tick>0&&sleep_persisted)<<",\n  \"sleeping_pass\": "<<sleeping_pass
             <<",\n  \"all_state_finite\": "<<finite_state<<",\n  \"floor_tunneling_detected\": "<<tunneled
-            <<",\n  \"escaped_pad_detected\": "<<escaped_pad
-            <<",\n  \"max_floor_penetration_m\": "<<max_floor_penetration<<",\n  \"max_contact_penetration_m\": "<<max_penetration
+            <<",\n  \"floor_tunneling_definition\": \""<<(infinite_floor?"all occupied body corners below the plane; partial intrusion independently checked":"an occupied body corner below the finite slab bottom within its footprint")<<"\""
+            <<",\n  \"escaped_pad_detected\": "<<(!infinite_floor&&escaped_pad)
+            <<",\n  \"outside_legacy_pad_observed\": "<<escaped_pad
+            <<",\n  \"max_floor_penetration_m\": "<<max_floor_penetration
+            <<",\n  \"max_floor_penetration_tick\": "<<(max_floor_tick<0?"null":std::to_string(max_floor_tick))
+            <<",\n  \"max_floor_penetration_body\": "<<(max_floor_body<0?"null":std::to_string(max_floor_body))
+            <<",\n  \"max_contact_penetration_m\": "<<max_penetration
             <<",\n  \"max_independent_voxel_overlap_m\": "<<max_voxel_overlap<<",\n  \"independent_oracle_total_ms\": "<<total_oracle_ms
+            <<",\n  \"max_independent_voxel_overlap_tick\": "<<(max_voxel_tick<0?"null":std::to_string(max_voxel_tick))
+            <<",\n  \"max_independent_voxel_overlap_body_a\": "<<(max_voxel_body_a<0?"null":std::to_string(max_voxel_body_a))
+            <<",\n  \"max_independent_voxel_overlap_body_b\": "<<(max_voxel_body_b<0?"null":std::to_string(max_voxel_body_b))
             <<",\n  \"penetration_pass\": "<<penetration_pass<<",\n  \"total_sdf_queries\": "<<total_sdf_queries
             <<",\n  \"total_analytic_pairs\": "<<total_analytic_pairs
             <<",\n  \"total_analytic_queries\": "<<total_analytic_queries
@@ -331,6 +420,18 @@ int main(int argc,char** argv) {
             <<",\n  \"candidate_pool_peak_bytes\": "<<candidate_pool_peak_bytes
             <<",\n  \"total_physics_ms\": "<<total_tick_ms
             <<",\n  \"total_narrowphase_ms\": "<<total_narrowphase_ms
+            <<",\n  \"narrowphase_percent\": "<<(total_tick_ms>0?100*total_narrowphase_ms/total_tick_ms:0)
+            <<",\n  \"architecture_pass\": "<<architecture_pass
+            <<",\n  \"geometry_pass_contract\": \"one discovery per substep; zero geometry/candidate refresh inside position or final loops\""
+            <<",\n  \"position_correction_caps_pass\": "<<position_caps_pass
+            <<",\n  \"total_position_anchor_updates\": "<<total_position_anchor_updates
+            <<",\n  \"total_final_anchor_updates\": "<<total_final_anchor_updates
+            <<",\n  \"total_position_corrections\": "<<total_position_corrections
+            <<",\n  \"max_position_correction_m\": "<<max_position_correction
+            <<",\n  \"max_position_surface_motion_m\": "<<max_position_surface_motion
+            <<",\n  \"max_position_rotation_rad\": "<<max_position_rotation
+            <<",\n  \"max_position_linear_rate_m_s\": "<<max_position_linear_rate
+            <<",\n  \"max_position_angular_rate_rad_s\": "<<max_position_angular_rate
             <<",\n  \"total_omitted_normal_groups\": "<<total_omitted_normal_groups
             <<",\n  \"total_rejected_speculative_normals\": "<<total_rejected_speculative_normals
             <<",\n  \"max_geometry_refreshes_per_tick\": "<<max_geometry_refreshes
@@ -341,8 +442,8 @@ int main(int argc,char** argv) {
             <<",\n  \"total_optimized_patches\": "<<total_optimized_patches
             <<",\n  \"total_patch_search_limit_hits\": "<<total_patch_search_limit_hits
             <<",\n  \"total_boundary_normal_queries\": "<<total_boundary_normal_queries
-            <<",\n  \"contact_distance_contract\": \"certified finite static top plane; otherwise interior closest certified SDF zero tile and exterior field linearization\""
-            <<",\n  \"contact_residual_scope\": \"fresh reduced admitted witnesses, not a new full geometry discovery\""
+            <<",\n  \"contact_distance_contract\": \"explicit infinite static plane or certified finite static top; otherwise interior closest certified SDF zero tile and exterior field linearization\""
+            <<",\n  \"contact_residual_scope\": \"stored discovery anchors and frozen normals updated algebraically; independent SAT/floor observer measures geometry\""
             <<",\n  \"counter_scope\": \"completed ticks only; fault describes any aborted tick\""
             <<",\n  \"total_final_sdf_queries\": "<<total_final_sdf_queries
             <<",\n  \"total_final_retained_contacts\": "<<total_final_retained_contacts
@@ -354,8 +455,10 @@ int main(int argc,char** argv) {
             <<",\n  \"peak_raw_contacts\": "<<peak_raw<<",\n  \"peak_engine_memory_bytes\": "<<peak_memory
             <<",\n  \"peak_process_rss_bytes\": "<<peakRssBytes()
             <<",\n  \"final_max_linear_m_s\": "<<last_linear<<",\n  \"final_max_angular_rad_s\": "<<last_angular
-            <<",\n  \"physics_ms\": {\"median\": "<<percentile(times,.5)<<", \"p95\": "<<percentile(times,.95)
-            <<", \"p99\": "<<percentile(times,.99)<<", \"max\": "<<maximum<<"},\n  \"active_physics_ms\": {\"median\": "<<percentile(active_times,.5)
+            <<",\n  \"timing_statistic_contract\": \"median averages central samples; p50/p95/p99 use nearest-rank\""
+            <<",\n  \"physics_ms\": {\"median\": "<<median(times)<<", \"p50\": "<<percentile(times,.5)<<", \"p95\": "<<percentile(times,.95)
+            <<", \"p99\": "<<percentile(times,.99)<<", \"max\": "<<maximum<<"},\n  \"active_physics_ms\": {\"median\": "<<median(active_times)
+            <<", \"p50\": "<<percentile(active_times,.5)
             <<", \"p95\": "<<percentile(active_times,.95)<<", \"p99\": "<<percentile(active_times,.99)
             <<", \"max\": "<<(active_times.empty()?0.0:*std::max_element(active_times.begin(),active_times.end()))
             <<"},\n  \"timing_pass\": "<<timing_pass<<",\n  \"setup_ms\": "<<setup_ms<<",\n  \"reset_ms\": "<<reset_ms

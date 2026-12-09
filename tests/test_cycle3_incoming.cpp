@@ -196,12 +196,15 @@ bool runScene(Scene scene) {
         WorldConfig config;
         config.friction = .7;
         config.restitution = 0;
-        require(config.fixed_dt == 1.0/60.0 && config.substeps == 2
-                    && config.velocity_iterations == 6 && config.position_iterations == 2
+        require(config.fixed_dt == 1.0/60.0 && config.substeps == 4
+                    && config.velocity_iterations == 4 && config.position_iterations == 2
                     && config.max_motion_voxels_per_substep == 2.0
-                    && config.contact_margin_voxels == .25
-                    && config.penetration_slop_voxels == .125,
-                "frozen solver, discovery, motion, or penetration settings changed");
+                    && config.contact_margin_voxels == .05
+                    && config.penetration_slop_m == .0015
+                    && config.position_relaxation == .25
+                    && config.max_position_correction_m == .005
+                    && config.max_position_surface_motion_m == .005,
+                "authorized Cycle 4 solver, discovery, or movement settings changed");
         World world(config);
         if (scene == Scene::Pair5591) fixtures::addCycle3Attempt1Pair5591(world);
         else if (scene == Scene::Pair72108) fixtures::addCycle3Attempt1Pair72108(world);
@@ -230,15 +233,22 @@ bool runScene(Scene scene) {
             current.step_complete = true;
             completed_ticks = attempted_tick;
             requireFinite(world);
-            require(current.metrics.geometry_refreshes == 2,
-                    "full geometry discovery count changed from two per tick");
-            require(current.metrics.candidate_refresh_passes == 5,
-                    "stored-candidate refresh count differs from four position sweeps plus final reporting");
+            require(current.metrics.geometry_refreshes == config.substeps,
+                    "full geometry discovery count is not one per substep");
+            require(current.metrics.candidate_refresh_passes == 0
+                        && current.metrics.candidate_refresh_evaluations == 0
+                        && current.metrics.candidate_refresh_admitted == 0
+                        && current.metrics.candidate_refresh_contacts == 0
+                        && current.metrics.peak_candidate_witnesses == 0
+                        && current.metrics.candidate_pool_peak_bytes == 0,
+                    "forbidden stored-candidate pool work or allocation occurred");
+            require(current.metrics.position_sdf_queries == 0
+                        && current.metrics.final_sdf_queries == 0
+                        && current.metrics.analytic_refresh_queries == 0,
+                    "position solving or final reporting performed geometry queries");
             if (attempted_tick == 1) {
-                require(current.metrics.candidate_refresh_evaluations > 0,
-                        "first contact tick did not evaluate its stored candidate witnesses");
-                require(current.metrics.candidate_pool_peak_bytes > 0,
-                        "first contact tick did not account for candidate-pool memory");
+                require(current.metrics.position_anchor_updates > 0,
+                        "first contact tick did not update its fixed anchors algebraically");
             }
             require(current.metrics.ccd_budget_failures == 0
                         && std::isfinite(current.metrics.max_actual_motion_ratio)

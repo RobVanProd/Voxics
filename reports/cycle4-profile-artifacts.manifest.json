@@ -1,0 +1,33 @@
+{
+  "diagnostic_only": true,
+  "physical_method_changed": false,
+  "frozen_physics_commit": "9fd6f799d169abea537dab08078f99f4d43c4667",
+  "profile_prefix_invocations": 1,
+  "profile_prefix_forward_ticks": 90,
+  "separate_replay_ticks": 90,
+  "no_additional_physics_trials": true,
+  "function_profile_valid": true,
+  "optional_line_profile_valid": false,
+  "artifact_sha256": {
+    "reports/cycle4-profile-analysis.json": "bf9659bfe23d4b006231ca5d2c57664e9297d71b2cc1d5f27d487eaa14247200",
+    "reports/cycle4-profile-analyze.py": "3023adebaf8dfd19cdf4e7ae79632f07cb8394927c75831854faa8fe20a175cb",
+    "reports/cycle4-profile-frozen90.csv": "effb7f043dea4e0e7b4127732ef3324c7cf170d72fbea11110f46fe559d61980",
+    "reports/cycle4-profile-frozen90.flat.txt": "ba6534b482d477c258df812d3986cf6726915c0c5cab52476834cbdc260e621a",
+    "reports/cycle4-profile-frozen90.function-flat.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/cycle4-profile-frozen90.function-full.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/cycle4-profile-frozen90.gmon": "c76aed3cdb537b1b44b96d169ecb5d7ee63e57e0335bd29f68b9ba92b2a6b1fc",
+    "reports/cycle4-profile-frozen90.gprof.txt": "2b51495a9bdc5aedb39791be3bad1eb3020d56a085f190e69c4912102403f121",
+    "reports/cycle4-profile-frozen90.json": "2ee7b05c67c1ea51db2456ea746ed4c86e70357736994002f14ed6bb7973f93c",
+    "reports/cycle4-profile-frozen90.line-flat.stderr.txt": "2abf3acae1de249189033849f7532f1c0a646e43575eefca316adde5dc866d9c",
+    "reports/cycle4-profile-frozen90.lines.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/cycle4-profile-frozen90.log": "0abd83f9181c3e8bfe80d9d0b1c6b9e009fbdae66be3e2bcbe14a1f4163c2fee",
+    "reports/cycle4-profile-frozen90.manifest.json": "e4f4e36c320cfbae315fa387b7e3743856c57f5aa8b14ff5722ffda22d345125",
+    "reports/cycle4-profile-prepare.manifest.json": "cc40a08c1461b7190691c7016f6146bf9a510c5f0147917c363c3e83f91420c7",
+    "reports/cycle4-profile-prepare.py": "cb967a832ce979f10f992240274b4cba18b11a7117037df2107afe905eaf2850",
+    "docs/research/cycle4-cost-audit.md": "d64d6d79cf2c7bf196fb5e39f514500b6a462f78ec8af3fdd2f5930bcea59a36"
+  },
+  "primary_references": [
+    "https://sourceware.org/binutils/docs/gprof/Flat-Profile.html",
+    "https://sourceware.org/binutils/docs/gprof/Sampling-Error.html"
+  ]
+}

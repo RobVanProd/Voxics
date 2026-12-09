@@ -127,10 +127,12 @@ void fixedPairRecovery() {
     config.gravity={};
     config.sleep_enabled=false;
     config.friction=.7;
-    require(config.fixed_dt==1.0/60.0&&config.substeps==2&&config.velocity_iterations==6
+    require(config.fixed_dt==1.0/60.0&&config.substeps==4&&config.velocity_iterations==4
             &&config.position_iterations==2&&config.restitution==0
-            &&config.penetration_slop_voxels==.125&&config.contact_margin_voxels==.25,
-            "frozen local regression settings changed");
+            &&config.penetration_slop_m==.0015&&config.contact_margin_voxels==.05
+            &&config.position_relaxation==.25&&config.max_position_correction_m==.005
+            &&config.max_position_surface_motion_m==.005,
+            "authorized Cycle 4 solver configuration changed");
     World world(config);
     const BodyId a=world.addBody(mapA(),pose_a),b=world.addBody(mapB(),pose_b);
     const double initial_sat=validateDynamicOverlap(world).max_overlap;
@@ -166,6 +168,12 @@ void fixedPairRecovery() {
         timings.push_back(metrics.tick_ms);
         peak_rows=std::max(peak_rows,metrics.contacts);
         max_passes=std::max(max_passes,metrics.geometry_refreshes);
+        require(metrics.geometry_refreshes==config.substeps,
+                "isolated pair performs more than one discovery per substep");
+        require(metrics.position_sdf_queries==0&&metrics.final_sdf_queries==0
+                &&metrics.analytic_refresh_queries==0&&metrics.candidate_refresh_passes==0
+                &&metrics.candidate_refresh_evaluations==0,
+                "isolated pair performs forbidden in-solver geometry work");
         const double sat=validateDynamicOverlap(world).max_overlap;
         require(std::isfinite(sat),"independent overlap is not finite");
         max_sat=std::max(max_sat,sat);

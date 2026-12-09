@@ -12,11 +12,12 @@
 namespace voxics {
 
 using BodyId = std::uint32_t;
+enum class BodyKind : std::uint8_t { Voxel, InfinitePlane };
 
 struct WorldConfig {
     double fixed_dt{1.0 / 60.0};
-    unsigned substeps{2};
-    unsigned velocity_iterations{6};
+    unsigned substeps{4};
+    unsigned velocity_iterations{4};
     unsigned position_iterations{2};
     Vec3 gravity{0, -9.81, 0};
     double friction{0.6};
@@ -25,9 +26,13 @@ struct WorldConfig {
     double sleep_linear_speed{0.05};
     double sleep_angular_speed{0.05};
     double sleep_quiet_time{0.4};
-    // h/4 quantization has a maximum sample rounding error h/8.
-    double penetration_slop_voxels{0.125};
-    double contact_margin_voxels{0.25};
+    // Solver tolerance is independent of quantized field sample rounding.
+    // Discovery still uses the field; acceptance uses an independent SAT oracle.
+    double penetration_slop_m{0.0015};
+    double position_relaxation{0.25};
+    double max_position_correction_m{0.005}; // Scalar separation correction per row.
+    double max_position_surface_motion_m{0.005}; // Per-body |dx| + radius*|dtheta| per row.
+    double contact_margin_voxels{0.05};
     // A bounded speculative contact domain, NOT general continuous collision.
     // Exceeding it raises CCD_BUDGET_EXCEEDED; no velocity is silently clamped.
     double max_motion_voxels_per_substep{2.0};
@@ -35,6 +40,9 @@ struct WorldConfig {
 
 struct Body {
     BodyId id{};
+    BodyKind kind{BodyKind::Voxel};
+    // InfinitePlane uses an empty map and null shape. Its local y=0 half-space
+    // is explicit geometry, not an extension of any finite voxel certificate.
     BrickMap map;
     std::shared_ptr<const CollisionShape> shape;
     Vec3 position{}; // World-space center of mass.
@@ -64,8 +72,9 @@ struct StepMetrics {
     std::uint64_t dynamic_impulse_pairs{};
     std::uint64_t raw_contacts{}; // Total candidates processed across geometry passes.
     std::uint64_t contacts{}; // Peak simultaneous manifold rows, not the pass sum.
-    std::uint64_t geometry_refreshes{};
-    std::uint64_t candidate_refresh_passes{}; // Stored-witness sweeps, no new feature discovery.
+    std::uint64_t geometry_refreshes{}; // Exactly one discovery per configured substep.
+    // Retired Cycle 3 work counters remain visible as hard zero architecture checks.
+    std::uint64_t candidate_refresh_passes{};
     std::uint64_t candidate_refresh_evaluations{};
     std::uint64_t candidate_refresh_admitted{};
     std::uint64_t candidate_refresh_contacts{};
@@ -73,7 +82,15 @@ struct StepMetrics {
     std::size_t candidate_pool_peak_bytes{};
     std::uint64_t total_contact_rows{};
     std::uint64_t position_sdf_queries{};
-    std::uint64_t final_sdf_queries{}; // Raw probes in final stored-pool/selected-row refresh.
+    std::uint64_t final_sdf_queries{}; // Must remain zero: final reporting uses fixed anchors.
+    std::uint64_t position_anchor_updates{};
+    std::uint64_t final_anchor_updates{};
+    std::uint64_t position_correction_count{};
+    double max_position_correction_m{};
+    double max_position_surface_motion_m{};
+    double max_position_rotation_rad{};
+    double max_position_linear_rate{};
+    double max_position_angular_rate{};
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t duplicate_contacts{};
@@ -100,7 +117,7 @@ struct StepMetrics {
     // discovery envelope. This is a diagnostic, not a general CCD certificate.
     std::uint64_t discovery_envelope_exceedances{};
     std::size_t memory_bytes{};
-    // Fresh final ADMITTED-POOL residual, not a new full-geometry maximum.
+    // Final frozen-normal/local-anchor residual; NOT a fresh geometry maximum.
     double max_penetration{};
     double max_linear_speed{};
     double max_angular_speed{};
@@ -114,6 +131,7 @@ public:
     explicit World(WorldConfig config = {});
     BodyId addBody(BrickMap map, Transform grid_pose, bool is_static = false,
                    Vec3 linear_velocity = {}, Vec3 angular_velocity = {});
+    BodyId addStaticPlane(Transform plane_pose = {});
     const Body& body(BodyId id) const;
     const std::vector<Body>& bodies() const { return bodies_; }
     const WorldConfig& config() const { return config_; }
@@ -161,6 +179,7 @@ private:
         double sleep_timer{}, mass{}, inv_mass{};
         Mat3 inertia_local{}, inv_inertia_local{};
         std::shared_ptr<const CollisionShape> shape;
+        BodyKind kind{BodyKind::Voxel};
     };
     struct Baseline {
         bool valid{};

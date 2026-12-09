@@ -102,9 +102,15 @@ void explicitFailures() {
     correction_config.gravity={};
     correction_config.sleep_enabled=false;
     correction_config.max_motion_voxels_per_substep=.01;
+    // Stay inside the 1 mm discovery penetration domain, then exercise actual
+    // corner motion. A full-strength 0.9 mm corner correction moves the cube's
+    // bounded surface path by about 1.052 mm. This is an adversarial guard test,
+    // not the candidate's default relaxation/slop setting.
+    correction_config.penetration_slop_m=0;
+    correction_config.position_relaxation=1;
     World correction(correction_config);
     correction.addBody(solid({8,2,8}),{{0,0,0},{}},true);
-    const auto correcting_body=correction.addBody(solid({4,4,4}),{{.2,.18,.2},{}});
+    const auto correcting_body=correction.addBody(solid({4,4,4}),{{.2,.1991,.2},{}});
     rejected=false;
     try { correction.step(); } catch(const std::runtime_error& e) {
         const std::string message=e.what();
@@ -122,10 +128,9 @@ void explicitFailures() {
     rejected=false;
     try { embedded.step(); } catch(const std::runtime_error& e) {
         const std::string message=e.what();
-        rejected=message.find("CCD_BUDGET_EXCEEDED: actual")!=std::string::npos
-            &&message.find("stage=position")!=std::string::npos;
+        rejected=message.find("CONTACT_PENETRATION_DOMAIN_EXCEEDED")!=std::string::npos;
     }
-    require(rejected,"deep embedded analytical contact reports its excessive correction instead of losing response");
+    require(rejected,"deep embedded analytical contact reports its unsupported domain before capped correction");
 
     // The certified solid slab now has an exact analytical path. Keep the
     // original narrow-band failure contract covered with a real occupancy edit
@@ -171,7 +176,12 @@ void missingContactRediscovery() {
     const double overlap=validateDynamicOverlap(world).max_overlap;
     require(std::isfinite(overlap)&&overlap<=.025,"independent occupied-voxel overlap stays within 25 mm");
     require(m.geometry_refreshes==config.substeps,"exactly one full geometry discovery per substep");
-    require(m.final_sdf_queries>0,"final retained witnesses receive current field queries");
+    require(m.position_sdf_queries==0&&m.final_sdf_queries==0&&m.analytic_refresh_queries==0,
+            "position solving and final reporting perform no geometry queries");
+    require(m.candidate_refresh_passes==0&&m.candidate_refresh_evaluations==0,
+            "position solving does not refresh or reselect a candidate pool");
+    require(m.position_anchor_updates>0&&m.final_anchor_updates>0,
+            "current poses update fixed contact anchors algebraically");
     std::cout<<"missing_feature retained_constraint_residual_m="<<m.max_penetration
              <<" fresh_manifold_constraint_residual_m="<<penetration
              <<" independent_voxel_overlap_m="<<overlap

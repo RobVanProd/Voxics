@@ -1,0 +1,2 @@
+tick=60 sleeping=0/216 physics_ms=844.685 contacts=1520 penetration_m=0.0220412
+FAIL Gate 1: completed=90 all_sleep_tick=-1 p99_ms=1127.74 max_ms=1127.74 replay=1 fault=

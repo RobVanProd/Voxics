@@ -38,6 +38,7 @@ void hashQuat(std::uint64_t& hash, Quat q) {
     hashDouble(hash, q.w); hashDouble(hash, q.x); hashDouble(hash, q.y); hashDouble(hash, q.z);
 }
 double radius(const Body& b) {
+    if(b.kind==BodyKind::InfinitePlane)return 0; // Static plane has no finite radius.
     const Aabb bounds = b.shape->localBounds();
     return length(max(abs(bounds.min - b.local_com), abs(bounds.max - b.local_com)));
 }
@@ -78,14 +79,19 @@ Mat3 Body::worldInverseInertia() const {
 World::World(WorldConfig config) : config_(config) {
     const bool finite_settings=std::isfinite(config_.friction) && std::isfinite(config_.restitution)
         && std::isfinite(config_.max_motion_voxels_per_substep)
-        && std::isfinite(config_.penetration_slop_voxels) && std::isfinite(config_.contact_margin_voxels)
+        && std::isfinite(config_.penetration_slop_m) && std::isfinite(config_.contact_margin_voxels)
+        && std::isfinite(config_.position_relaxation)
+        && std::isfinite(config_.max_position_correction_m)
+        && std::isfinite(config_.max_position_surface_motion_m)
         && std::isfinite(config_.sleep_linear_speed) && std::isfinite(config_.sleep_angular_speed)
         && std::isfinite(config_.sleep_quiet_time);
     if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
         || config_.velocity_iterations == 0 || config_.position_iterations == 0
         || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
         || !(config_.max_motion_voxels_per_substep > 0) || !finite(config_.gravity)
-        || !(config_.penetration_slop_voxels >= 0) || !(config_.contact_margin_voxels > 0)
+        || !(config_.penetration_slop_m >= 0) || !(config_.contact_margin_voxels > 0)
+        || !(config_.position_relaxation>0 && config_.position_relaxation<=1)
+        || !(config_.max_position_correction_m>0) || !(config_.max_position_surface_motion_m>0)
         || !(config_.sleep_linear_speed >= 0) || !(config_.sleep_angular_speed >= 0)
         || !(config_.sleep_quiet_time > 0) || !finite_settings) {
         throw std::invalid_argument("invalid WorldConfig");
@@ -120,6 +126,20 @@ BodyId World::addBody(BrickMap map, Transform pose, bool is_static, Vec3 linear,
 const Body& World::body(BodyId id) const {
     if (id >= bodies_.size()) throw std::out_of_range("invalid body id");
     return bodies_[id];
+}
+BodyId World::addStaticPlane(Transform pose) {
+    if(!finite(pose.position)||!finite(pose.rotation))
+        throw std::invalid_argument("nonfinite plane pose");
+    if(bodies_.size()>=std::numeric_limits<BodyId>::max())throw std::overflow_error("body id exhaustion");
+    Body b;
+    b.id=static_cast<BodyId>(bodies_.size());
+    b.kind=BodyKind::InfinitePlane;
+    b.position=pose.position;
+    b.orientation=normalized(pose.rotation);
+    b.is_static=true;
+    // Empty map/null shape: this body is the explicit local y=0 half-space.
+    bodies_.push_back(std::move(b));
+    return static_cast<BodyId>(bodies_.size()-1);
 }
 Body& World::mutableBody(BodyId id) {
     if (id >= bodies_.size()) throw std::out_of_range("invalid body id");
@@ -158,6 +178,7 @@ void World::applyImpulse(BodyId id, Vec3 j, Vec3 point) {
 }
 void World::cutVoxel(BodyId id, IVec3 voxel) {
     Body& b = mutableBody(id);
+    if(b.kind!=BodyKind::Voxel)throw std::logic_error("NON_VOXEL_COLLIDER_EDIT: infinite plane has no voxels");
     if (!b.map.inBounds(voxel)) throw std::out_of_range("cut voxel out of range");
     if (!b.map.occupied(voxel)) return;
     if (b.map.solidVoxelCount() == 1)
@@ -189,6 +210,7 @@ void World::scheduleImpulse(std::uint64_t at_tick, BodyId id, Vec3 j, Vec3 p) {
     });
 }
 void World::scheduleCut(std::uint64_t at_tick, BodyId id, IVec3 v) {
+    if(body(id).kind!=BodyKind::Voxel)throw std::logic_error("NON_VOXEL_COLLIDER_EDIT: infinite plane has no voxels");
     if (!body(id).map.inBounds(v)) throw std::out_of_range("queued cut voxel out of range");
     if (at_tick < tick_) throw std::invalid_argument("event scheduled in the past");
     events_.push_back({at_tick, next_sequence_++, EventKind::Cut, id, {}, {}, v});
@@ -228,10 +250,13 @@ StepMetrics World::step() {
     double minimum_voxel_size=std::numeric_limits<double>::infinity();
     for(const Body& b:bodies_) {
         radii[b.id]=radius(b);
-        minimum_voxel_size=std::min(minimum_voxel_size,b.map.voxelSize());
+        if(b.kind==BodyKind::Voxel)minimum_voxel_size=std::min(minimum_voxel_size,b.map.voxelSize());
     }
-    const double shared_half_margin=count?0.5*config_.contact_margin_voxels*minimum_voxel_size:0;
+    const double shared_half_margin=std::isfinite(minimum_voxel_size)?
+        0.5*config_.contact_margin_voxels*minimum_voxel_size:0;
     std::vector<double> discovery_travel(count,0),actual_motion(count,0);
+    std::vector<double> position_translation(count,0),position_rotation(count,0);
+    std::vector<double> discovery_penetration(count,0);
     std::vector<bool> envelope_exceeded_substep(count,false),envelope_valid_tick(count,true);
 
     struct Constraint {
@@ -242,15 +267,8 @@ StepMetrics World::step() {
         double restitution_target{};
         double slop{};
         double margin{};
+        double separation_offset{};
     };
-    struct PairWitnessPool {
-        BodyId a{},b{};
-        double unit{},margin{};
-        std::vector<Contact> witnesses;
-    };
-    // Immutable source points admitted by this substep's genuine discovery.
-    // Refresh may activate an old witness; it cannot invent a new feature/pair.
-    std::vector<PairWitnessPool> witness_pools;
     // This stores only impulses from actual velocity solves. Geometry discovery
     // and position correction never apply or manufacture a warm-start impulse.
     auto solved_impulses=cache_;
@@ -326,13 +344,18 @@ StepMetrics World::step() {
         metrics.omitted_normal_groups+=stats.omitted_normal_groups;
         metrics.rejected_speculative_normals+=stats.rejected_speculative_normals;
     };
-    const auto discover=[&](bool velocity_pass,unsigned substep) {
+    const auto discover=[&](unsigned substep) {
         ++metrics.geometry_refreshes;
         const auto broad_start=Clock::now();
         std::vector<double> travel(count,0);
         std::vector<Aabb> bounds(count);
+        std::vector<BodyId> order;
+        std::vector<BodyId> planes;
+        order.reserve(count);
+        std::fill(discovery_penetration.begin(),discovery_penetration.end(),0);
         for(const Body& b:bodies_) {
-            if(velocity_pass && !b.is_static && !b.sleeping) {
+            if(b.kind==BodyKind::InfinitePlane) {planes.push_back(b.id);continue;}
+            if(!b.is_static && !b.sleeping) {
                 const double speed=length(b.linear_velocity)+length(b.angular_velocity)*radii[b.id];
                 const double motion=(speed+length(config_.gravity)*h)*h;
                 const double ratio=motion/b.map.voxelSize();
@@ -346,10 +369,9 @@ StepMetrics World::step() {
             }
             bounds[b.id]=transformed(b.shape->localBounds(),b.gridTransform())
                 .expanded(travel[b.id]+config_.contact_margin_voxels*b.map.voxelSize());
+            order.push_back(b.id);
         }
         discovery_travel=travel;
-        std::vector<BodyId> order(count);
-        std::iota(order.begin(),order.end(),0);
         std::stable_sort(order.begin(),order.end(),[&](BodyId a,BodyId b) {
             return std::tie(bounds[a].min.x,a)<std::tie(bounds[b].min.x,b);
         });
@@ -361,6 +383,18 @@ StepMetrics World::step() {
                 if(bounds[b].min.x>bounds[a].max.x)break;
                 if(bodies_[a].is_static && bodies_[b].is_static)continue;
                 if(bounds[a].overlaps(bounds[b]))pairs.push_back({std::min(a,b),std::max(a,b)});
+            }
+        }
+        // Infinite planes never receive fabricated finite/infinite AABBs.
+        // Project each finite expanded bound onto the plane normal only to cull;
+        // exact response still scans actual exposed voxel corners in discovery.
+        for(const BodyId plane:planes) {
+            const Vec3 n=rotate(bodies_[plane].orientation,{0,1,0});
+            for(const BodyId id:order)if(!bodies_[id].is_static) {
+                const Vec3 center=(bounds[id].min+bounds[id].max)*.5;
+                const Vec3 half=(bounds[id].max-bounds[id].min)*.5;
+                const double low=dot(n,center-bodies_[plane].position)-dot(abs(n),half);
+                if(low<=0)pairs.push_back({std::min(plane,id),std::max(plane,id)});
             }
         }
         std::sort(pairs.begin(),pairs.end());
@@ -387,29 +421,31 @@ StepMetrics World::step() {
         metrics.broadphase_ms+=elapsed(broad_start);
 
         const auto narrow_start=Clock::now();
-        witness_pools.clear();
-        witness_pools.reserve(pairs.size());
         std::vector<Constraint> result;
         result.reserve(pairs.size()*4);
         std::uint64_t dynamic_pairs=0;
         for(const Link& pair:pairs) {
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
-            const double unit=std::min(a.map.voxelSize(),b.map.voxelSize());
+            const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
+                (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
             const double margin=config_.contact_margin_voxels*unit;
             NarrowphaseStats stats{};
             const CollisionBodyView view_a{a.shape.get(),a.gridTransform(),a.is_static};
             const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
             const double discovery_margin=margin+travel[a.id]+travel[b.id];
-            PairWitnessPool pool{a.id,b.id,unit,margin,{}};
             ContactManifold manifold;
             try {
-                // This is an exact specialization of a certified finite static
-                // face. Ineligible edges, undersides and edited geometry use SDF.
-                const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
-                    a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
-                    b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),
-                    stats,margin,&pool.witnesses);
-                manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,&pool.witnesses);
+                if(a.kind==BodyKind::InfinitePlane || b.kind==BodyKind::InfinitePlane) {
+                    const bool plane_a=a.kind==BodyKind::InfinitePlane;
+                    manifold=collideInfinitePlane(plane_a?view_b:view_a,
+                        plane_a?a.gridTransform():b.gridTransform(),plane_a,discovery_margin,stats,margin);
+                } else {
+                    // Finite certified voxel floors retain their original domain.
+                    const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
+                        a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
+                        b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),stats,margin);
+                    manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin);
+                }
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
                     std::to_string(a.id)+","+std::to_string(b.id)+" "+error.what());
@@ -436,9 +472,19 @@ StepMetrics World::step() {
                     throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
                 Constraint row;
                 row.key={a.id,b.id,a.map.revision(),b.map.revision(),c.feature_id,c.kind};
-                row.contact=c;row.slop=config_.penetration_slop_voxels*unit;row.margin=margin;
-                hydrateImpulse(row,velocity_pass);
-                if(velocity_pass && substep==0) {
+                row.contact=c;row.slop=config_.penetration_slop_m;row.margin=margin;
+                if(-c.separation>config_.max_motion_voxels_per_substep*unit) {
+                    throw std::runtime_error("CONTACT_PENETRATION_DOMAIN_EXCEEDED: pair="+
+                        std::to_string(a.id)+","+std::to_string(b.id)+" depth_m="+
+                        std::to_string(-c.separation)+" exceeds supported substep distance");
+                }
+                const Vec3 ra=rotate(a.orientation,c.local_a-a.local_com);
+                const Vec3 rb=rotate(b.orientation,c.local_b-b.local_com);
+                row.separation_offset=c.separation-dot(a.position-b.position+ra-rb,c.normal);
+                discovery_penetration[a.id]=std::max(discovery_penetration[a.id],-c.separation);
+                discovery_penetration[b.id]=std::max(discovery_penetration[b.id],-c.separation);
+                hydrateImpulse(row,true);
+                if(substep==0) {
                     const Vec3 ra=rotate(a.orientation,c.local_a-a.local_com);
                     const Vec3 rb=rotate(b.orientation,c.local_b-b.local_com);
                     const double vn=dot(relativeVelocity(a,b,ra,rb),c.normal);
@@ -447,16 +493,7 @@ StepMetrics World::step() {
                 }
                 result.push_back(row);
             }
-            if(!pool.witnesses.empty())witness_pools.push_back(std::move(pool));
         }
-        std::uint64_t witness_count=0;
-        std::size_t pool_bytes=witness_pools.capacity()*sizeof(PairWitnessPool);
-        for(const auto& pool:witness_pools) {
-            witness_count+=pool.witnesses.size();
-            pool_bytes+=pool.witnesses.capacity()*sizeof(Contact);
-        }
-        metrics.peak_candidate_witnesses=std::max(metrics.peak_candidate_witnesses,witness_count);
-        metrics.candidate_pool_peak_bytes=std::max(metrics.candidate_pool_peak_bytes,pool_bytes);
         metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
         metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
         metrics.total_contact_rows+=result.size();
@@ -464,119 +501,20 @@ StepMetrics World::step() {
         return result;
     };
 
-    // The top feature bit records which immutable source point generated a row.
-    // Reproject that real surface sample, never the old target-plane anchor.
-    const auto refreshPositionRow=[&](Constraint& row,bool final_reporting=false) {
-        const auto query_start=Clock::now();
-        Body& a=bodies_[row.key.a];Body& b=bodies_[row.key.b];
-        if(row.contact.kind==ContactKind::AnalyticTop) {
-            NarrowphaseStats stats;
-            refreshAnalyticTopContact(row.contact,
-                {a.shape.get(),a.gridTransform(),a.is_static},
-                {b.shape.get(),b.gridTransform(),b.is_static},stats);
-            addStats(stats);
-            metrics.narrowphase_ms+=elapsed(query_start);
-            return row.contact.separation<=row.margin;
-        }
-        if(row.contact.kind!=ContactKind::QuantizedSdf)
-            throw std::runtime_error("UNKNOWN_CONTACT_KIND");
-        const bool reverse=(row.contact.feature_id>>63)!=0;
-        const Body& source=reverse?b:a;
-        const Body& target=reverse?a:b;
-        const Vec3 source_local=reverse?row.contact.local_b:row.contact.local_a;
-        const Vec3 p=target.gridTransform().inverse(source.gridTransform().apply(source_local));
-        const SdfQuery q=target.shape->querySdf(p);
-        metrics.sdf_queries+=q.field_probes;
-        if(final_reporting)metrics.final_sdf_queries+=q.field_probes;
-        else metrics.position_sdf_queries+=q.field_probes;
-        metrics.projection_probes+=q.projection_probes;
-        metrics.projection_face_tests+=q.projection_face_tests;
-        if(q.boundary_normal)++metrics.boundary_normal_queries;
-        if(q.status==SdfStatus::ProjectionUnresolved)++metrics.projection_failures;
-        metrics.narrowphase_ms+=elapsed(query_start);
-        if(q.distance>row.margin)return false;
-        if(q.status!=SdfStatus::Valid) {
-            std::ostringstream error;
-            error<<"POSITION_SDF_QUERY_FAILURE: pair="<<a.id<<','<<b.id
-                 <<" status="<<static_cast<int>(q.status)<<" feature="<<row.contact.feature_id
-                 <<" reverse="<<reverse<<" target_local="<<p.x<<','<<p.y<<','<<p.z
-                 <<" distance="<<q.distance;
-            throw std::runtime_error(error.str());
-        }
-        row.contact.separation=q.distance;
-        const Vec3 normal=rotate(target.orientation,q.normal_local);
-        if(reverse) {
-            row.contact.normal=-normal;
-            row.contact.local_a=p-q.normal_local*q.distance;
-        } else {
-            row.contact.normal=normal;
-            row.contact.local_b=p-q.normal_local*q.distance;
-        }
-        return true;
-    };
-
-    const auto refreshPools=[&](bool final_reporting) {
-        const auto refresh_start=Clock::now();
-        const double nested_narrow_before=metrics.narrowphase_ms;
-        ++metrics.candidate_refresh_passes;
-        std::vector<Constraint> result;
-        result.reserve(witness_pools.size()*4);
-        std::uint64_t dynamic_pairs=0;
-        for(const auto& pool:witness_pools) {
-            const Body& a=bodies_[pool.a];const Body& b=bodies_[pool.b];
-            std::vector<Contact> candidates;
-            candidates.reserve(pool.witnesses.size());
-            for(const Contact& witness:pool.witnesses) {
-                ++metrics.candidate_refresh_evaluations;
-                Constraint row;
-                row.key={a.id,b.id,a.map.revision(),b.map.revision(),witness.feature_id,witness.kind};
-                row.contact=witness;
-                row.slop=config_.penetration_slop_voxels*pool.unit;
-                row.margin=pool.margin;
-                bool admitted=false;
-                try {admitted=refreshPositionRow(row,final_reporting);}
-                catch(const std::exception& error) {
-                    throw std::runtime_error("CANDIDATE_REFRESH_QUERY_FAILURE: pass="+
-                        std::to_string(metrics.candidate_refresh_passes)+" final="+
-                        std::to_string(final_reporting)+" "+error.what());
-                }
-                if(!admitted)continue;
-                const Contact& current=row.contact;
-                if(!finite(current.normal)||!finite(current.local_a)||!finite(current.local_b)
-                   ||!std::isfinite(current.separation)||std::abs(lengthSquared(current.normal)-1)>1e-6)
-                    throw std::runtime_error("INVALID_REFRESHED_CANDIDATE");
-                candidates.push_back(current);
-            }
-            metrics.candidate_refresh_admitted+=candidates.size();
-            NarrowphaseStats stats;
-            ContactManifold manifold;
-            try {manifold=reduceContacts(candidates,a.gridTransform(),stats,pool.margin);}
-            catch(const std::exception& error) {
-                throw std::runtime_error("CANDIDATE_REFRESH_FAILURE: pair="+std::to_string(a.id)+","+
-                    std::to_string(b.id)+" pass="+std::to_string(metrics.candidate_refresh_passes)+
-                    " final="+std::to_string(final_reporting)+" "+error.what());
-            }
-            addStats(stats);
-            if(manifold.count>8)throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
-            if(manifold.count&&!a.is_static&&!b.is_static)++dynamic_pairs;
-            for(unsigned i=0;i<manifold.count;++i) {
-                const Contact& contact=manifold.contacts[i];
-                Constraint row;
-                row.key={a.id,b.id,a.map.revision(),b.map.revision(),contact.feature_id,contact.kind};
-                row.contact=contact;row.slop=config_.penetration_slop_voxels*pool.unit;row.margin=pool.margin;
-                // These are position/reporting rows. No warm velocity impulse
-                // is applied here; final cache hydration uses actual solved IDs.
-                result.push_back(row);
-            }
-        }
-        metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
-        metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
-        metrics.candidate_refresh_contacts+=result.size();
-        metrics.total_contact_rows+=result.size();
-        // refreshPositionRow already charged its queries. Count surrounding
-        // transforms, candidate handling and reduction exactly once as well.
-        metrics.narrowphase_ms+=elapsed(refresh_start)-(metrics.narrowphase_ms-nested_narrow_before);
-        return result;
+    // Fixed-normal contact constraint. These are transformed stored anchors,
+    // not SDF/plane queries or a candidate/manifold refresh. The constant offset
+    // preserves the discovery separation despite floating-point anchor rounding.
+    const auto updateAnchor=[&](Constraint& row,bool final_reporting=false) {
+        const Body& a=bodies_[row.key.a];const Body& b=bodies_[row.key.b];
+        const Vec3 ra=rotate(a.orientation,row.contact.local_a-a.local_com);
+        const Vec3 rb=rotate(b.orientation,row.contact.local_b-b.local_com);
+        row.contact.separation=row.separation_offset+
+            dot(a.position-b.position+ra-rb,row.contact.normal);
+        if(!std::isfinite(row.contact.separation))
+            throw std::runtime_error("NONFINITE_ANCHOR_SEPARATION");
+        if(final_reporting)++metrics.final_anchor_updates;
+        else ++metrics.position_anchor_updates;
+        return row.contact.separation<=row.margin;
     };
 
     std::vector<Mat3> inverse_inertia(count);
@@ -584,13 +522,13 @@ StepMetrics World::step() {
     for(unsigned substep=0;substep<config_.substeps;++substep) {
         std::fill(actual_motion.begin(),actual_motion.end(),0);
         std::fill(envelope_exceeded_substep.begin(),envelope_exceeded_substep.end(),false);
-        auto constraints=discover(true,substep);
+        auto constraints=discover(substep);
         const auto velocity_start=Clock::now();
         for(Body& b:bodies_) {
             inverse_inertia[b.id]=b.worldInverseInertia();
             if(!b.is_static && !b.sleeping)b.linear_velocity+=config_.gravity*h;
         }
-        // Exactly one warm application per substep. Retained-row refreshes and
+        // Exactly one warm application per substep. Algebraic anchor updates and
         // positional correction never reapply velocity impulses.
         for(const auto& c:constraints) {
             Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
@@ -651,15 +589,12 @@ StepMetrics World::step() {
         }
         metrics.solver_ms+=elapsed(velocity_start);
 
-        // Refresh all ADMITTED source witnesses before each position sweep.
-        // A previously separated point can now replace a separated active row,
-        // while the same deepest/priority rules still cap each pair at eight.
+        // Split position-only NGS. Discovery geometry is frozen for this short
+        // substep; every row updates only its algebraic gap and current inertia.
         for(unsigned iteration=0;iteration<config_.position_iterations;++iteration) {
             const auto position_start=Clock::now();
-            const double narrow_before=metrics.narrowphase_ms;
-            constraints=refreshPools(false);
             for(auto& c:constraints) {
-                if(!refreshPositionRow(c) || c.contact.separation>=-c.slop)continue;
+                if(!updateAnchor(c) || c.contact.separation>=-c.slop)continue;
                 Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
                 const Vec3 ra=rotate(a.orientation,c.contact.local_a-a.local_com);
                 const Vec3 rb=rotate(b.orientation,c.contact.local_b-b.local_com);
@@ -667,32 +602,55 @@ StepMetrics World::step() {
                 const Mat3 ia=a.worldInverseInertia(),ib=b.worldInverseInertia();
                 const double k=inverseEffectiveMass(a,b,ra,rb,n,ia,ib);
                 if(!(k>0))throw std::runtime_error("NONPOSITIVE_POSITION_EFFECTIVE_MASS");
-                const Vec3 j=n*(-(c.contact.separation+c.slop)/k);
+                const double scalar=std::min(config_.max_position_correction_m,
+                    config_.position_relaxation*(-c.contact.separation-c.slop));
+                double lambda=scalar/k;
+                const Vec3 unit_j=n*lambda;
+                const Vec3 dx_a=unit_j*a.inv_mass,dx_b=-unit_j*b.inv_mass;
+                const Vec3 dw_a=ia*cross(ra,unit_j),dw_b=-(ib*cross(rb,unit_j));
+                const double surface_a=length(dx_a)+radii[a.id]*length(dw_a);
+                const double surface_b=length(dx_b)+radii[b.id]*length(dw_b);
+                const double surface=std::max(surface_a,surface_b);
+                // Scale the same multiplier for both bodies, retaining the
+                // mass/inertia response. Never clamp translation/rotation alone.
+                if(surface>config_.max_position_surface_motion_m)
+                    lambda*=config_.max_position_surface_motion_m/surface;
+                const Vec3 j=n*lambda;
+                ++metrics.position_correction_count;
+                metrics.max_position_correction_m=std::max(metrics.max_position_correction_m,lambda*k);
                 if(!a.is_static) {
                     const Vec3 translation=j*a.inv_mass,rotation=ia*cross(ra,j);
+                    position_translation[a.id]+=length(translation);
+                    position_rotation[a.id]+=length(rotation);
+                    metrics.max_position_surface_motion_m=std::max(metrics.max_position_surface_motion_m,
+                        length(translation)+radii[a.id]*length(rotation));
+                    metrics.max_position_rotation_rad=std::max(metrics.max_position_rotation_rad,length(rotation));
                     recordMotion(a,translation,rotation,substep,"position");
                     a.position+=translation;
                     a.orientation=integrateRotation(a.orientation,rotation);
                 }
                 if(!b.is_static) {
                     const Vec3 translation=-j*b.inv_mass,rotation=-(ib*cross(rb,j));
+                    position_translation[b.id]+=length(translation);
+                    position_rotation[b.id]+=length(rotation);
+                    metrics.max_position_surface_motion_m=std::max(metrics.max_position_surface_motion_m,
+                        length(translation)+radii[b.id]*length(rotation));
+                    metrics.max_position_rotation_rad=std::max(metrics.max_position_rotation_rad,length(rotation));
                     recordMotion(b,translation,rotation,substep,"position");
                     b.position+=translation;
                     b.orientation=integrateRotation(b.orientation,rotation);
                 }
             }
-            metrics.solver_ms+=elapsed(position_start)-(metrics.narrowphase_ms-narrow_before);
+            metrics.solver_ms+=elapsed(position_start);
             validateFinite();
         }
         if(substep+1==config_.substeps)final_rows=std::move(constraints);
     }
 
-    // Final telemetry/links/cache reselect from the last ADMITTED witness pool.
-    // Features absent from discovery are still absent. Independent fresh
-    // geometry and voxel-SAT tests remain the acceptance reference.
+    // Final telemetry/links/cache use the last discovered fixed anchors. This
+    // residual is not a geometric penetration bound; independent SAT and exact
+    // plane observers remain separate acceptance measurements.
     const auto finish_start=Clock::now();
-    const double final_narrow_before=metrics.narrowphase_ms;
-    final_rows=refreshPools(true);
     std::vector<Link> final_links;
     for(const Link& l:links_)
         if((bodies_[l.a].is_static || bodies_[l.a].sleeping)
@@ -705,7 +663,7 @@ StepMetrics World::step() {
     }
     std::vector<double> body_penetration(count,0);
     for(auto& c:final_rows) {
-        if(!refreshPositionRow(c,true))continue;
+        if(!updateAnchor(c,true))continue;
         hydrateImpulse(c,false);
         ++metrics.final_retained_contacts;
         const double penetration=std::max(0.0,-c.contact.separation);
@@ -732,10 +690,16 @@ StepMetrics World::step() {
     std::vector<double> quiet_time(count,std::numeric_limits<double>::infinity());
     for(Body& b:bodies_)if(!b.is_static) {
         const double speed=length(b.linear_velocity),angular=length(b.angular_velocity);
+        const double correction_speed=position_translation[b.id]/dt;
+        const double correction_angular=position_rotation[b.id]/dt;
         metrics.max_linear_speed=std::max(metrics.max_linear_speed,speed);
         metrics.max_angular_speed=std::max(metrics.max_angular_speed,angular);
+        metrics.max_position_linear_rate=std::max(metrics.max_position_linear_rate,correction_speed);
+        metrics.max_position_angular_rate=std::max(metrics.max_position_angular_rate,correction_angular);
         const bool quiet=speed<config_.sleep_linear_speed && angular<config_.sleep_angular_speed
-            && body_penetration[b.id]<=2*config_.penetration_slop_voxels*b.map.voxelSize()
+            && correction_speed<config_.sleep_linear_speed && correction_angular<config_.sleep_angular_speed
+            && body_penetration[b.id]<=2*config_.penetration_slop_m
+            && discovery_penetration[b.id]<=2*config_.penetration_slop_m
             && envelope_valid_tick[b.id]
             && (supported[sleep_uf.root(b.id)] || lengthSquared(config_.gravity)==0);
         if(!quiet || !config_.sleep_enabled)b.sleep_timer=0;
@@ -749,8 +713,11 @@ StepMetrics World::step() {
         if(b.sleeping)++metrics.sleeping_bodies;else ++metrics.active_bodies;
     }
     ++tick_;
-    metrics.solver_ms+=elapsed(finish_start)-(metrics.narrowphase_ms-final_narrow_before);
-    metrics.memory_bytes=memoryBytes()+metrics.candidate_pool_peak_bytes;
+    metrics.solver_ms+=elapsed(finish_start);
+    if(metrics.geometry_refreshes!=config_.substeps || metrics.candidate_refresh_passes
+       || metrics.position_sdf_queries || metrics.final_sdf_queries || metrics.analytic_refresh_queries)
+        throw std::runtime_error("SINGLE_DISCOVERY_ARCHITECTURE_VIOLATION");
+    metrics.memory_bytes=memoryBytes();
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }
@@ -769,7 +736,7 @@ void World::captureBaseline() {
         b.map.captureBaseline();
         baseline_.bodies.push_back({b.position, b.linear_velocity, b.angular_velocity, b.local_com,
             b.orientation, b.is_static, b.sleeping, b.sleep_timer, b.mass, b.inv_mass,
-            b.inertia_local, b.inv_inertia_local, b.shape});
+            b.inertia_local, b.inv_inertia_local, b.shape, b.kind});
     }
 }
 void World::resetBaseline() {
@@ -783,6 +750,7 @@ void World::resetBaseline() {
         b.local_com=s.local_com; b.orientation=s.orientation; b.is_static=s.is_static;
         b.sleeping=s.sleeping; b.sleep_timer=s.sleep_timer; b.mass=s.mass; b.inv_mass=s.inv_mass;
         b.inertia_local=s.inertia_local; b.inv_inertia_local=s.inv_inertia_local; b.shape=s.shape;
+        b.kind=s.kind;
     }
     config_ = baseline_.config;
     tick_ = baseline_.tick;
@@ -799,10 +767,13 @@ std::uint64_t World::stateHash() const {
     hashVec(hash, config_.gravity); hashDouble(hash, config_.friction); hashDouble(hash, config_.restitution);
     hashWord(hash, config_.sleep_enabled); hashDouble(hash, config_.sleep_linear_speed);
     hashDouble(hash, config_.sleep_angular_speed); hashDouble(hash, config_.sleep_quiet_time);
-    hashDouble(hash, config_.penetration_slop_voxels); hashDouble(hash, config_.contact_margin_voxels);
+    hashDouble(hash, config_.penetration_slop_m); hashDouble(hash, config_.contact_margin_voxels);
+    hashDouble(hash, config_.position_relaxation);hashDouble(hash, config_.max_position_correction_m);
+    hashDouble(hash, config_.max_position_surface_motion_m);
     hashDouble(hash, config_.max_motion_voxels_per_substep);
     for (const auto& b : bodies_) {
         hashWord(hash, b.id); hashWord(hash, b.map.stateHash()); hashWord(hash, b.map.revision());
+        hashWord(hash, static_cast<std::uint64_t>(b.kind));
         hashVec(hash, b.position); hashQuat(hash, b.orientation);
         hashVec(hash, b.linear_velocity); hashVec(hash, b.angular_velocity); hashVec(hash, b.local_com);
         hashWord(hash, b.is_static); hashWord(hash, b.sleeping); hashDouble(hash, b.sleep_timer);
@@ -839,10 +810,10 @@ std::size_t World::memoryBytes() const {
     std::set<const CollisionShape*> counted;
     for (const auto& b : bodies_) {
         bytes += b.map.memoryBytes()-sizeof(BrickMap); // Body capacity already counts the value object.
-        if (counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
+        if (b.shape && counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
     }
     for (const auto& b : baseline_.bodies)
-        if (counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
+        if (b.shape && counted.insert(b.shape.get()).second) bytes += b.shape->memoryBytes();
     return bytes;
 }
 

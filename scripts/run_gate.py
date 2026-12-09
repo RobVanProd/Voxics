@@ -22,6 +22,8 @@ def main():
     parser.add_argument("--count", type=int, default=216)
     parser.add_argument("--frames", type=int, default=360)
     parser.add_argument("--seed", type=int, default=0x564F5849)
+    parser.add_argument("--fixture", choices=("infinite-plane-v2", "finite-pad-v1"),
+                        default="infinite-plane-v2")
     parser.add_argument("--no-sleep", action="store_true")
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
@@ -31,7 +33,7 @@ def main():
         parser.error("build/gate1_bench is missing; run make first")
     output = ROOT / "reports" / args.label
     output.parent.mkdir(parents=True, exist_ok=True)
-    if output.with_suffix(".manifest.json").exists():
+    if any(output.with_suffix(suffix).exists() for suffix in (".manifest.json", ".log", ".csv", ".json")):
         parser.error("this label already has evidence; use a new label")
     source_hashes = {}
     for subdir in ("include", "src", "tests", "apps"):
@@ -39,11 +41,13 @@ def main():
             if path.is_file():
                 source_hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     command = [str(binary), "--output", str(output), "--count", str(args.count),
-               "--frames", str(args.frames), "--seed", str(args.seed)]
+               "--frames", str(args.frames), "--seed", str(args.seed),
+               "--fixture", args.fixture]
     if args.no_sleep:
         command.append("--no-sleep")
     manifest = {
         "label": args.label,
+        "fixture": args.fixture,
         "source_commit": git("rev-parse", "HEAD"),
         "branch": git("branch", "--show-current"),
         "worktree_status": git("status", "--porcelain"),

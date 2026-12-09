@@ -1,0 +1,27 @@
+{
+  "diagnostic_only": true,
+  "command": [
+    "/tmp/voxics-cycle4-profile-frozen/gate1_profile",
+    "--output",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle4-profile-frozen90",
+    "--count",
+    "216",
+    "--frames",
+    "90",
+    "--seed",
+    "1448040521"
+  ],
+  "working_directory": "/tmp/voxics-cycle4-profile-frozen",
+  "frozen_physics": "9fd6f799d169abea537dab08078f99f4d43c4667",
+  "source_instrumentation": "reports/cycle4-profile-prepare.manifest.json",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "profiler": "GNU gprof (GNU Binutils for Debian) 2.44",
+  "compile_command": "g++ -O3 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pg -no-pie -Iinclude -Itests src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp apps/gate1_bench.cpp -o gate1_profile",
+  "binary_sha256": "114ed3d003397a061a3e8cd5d4b6fde0161399475bbf10b70edcb07c651b6568",
+  "start_utc": "2026-12-09T22:20:01.999229+00:00",
+  "scope": "gprof enabled only during90 forward World::step calls; setup, observers, reset and replay excluded",
+  "exit_code": 1,
+  "wall_seconds": 107.21159364699997,
+  "end_utc": "2026-12-09T22:21:49.210851+00:00",
+  "gmon_sha256": "c76aed3cdb537b1b44b96d169ecb5d7ee63e57e0335bd29f68b9ba92b2a6b1fc"
+}

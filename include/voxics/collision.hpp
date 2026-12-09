@@ -119,7 +119,7 @@ struct CollisionBodyView {
     bool is_static{};
 };
 
-enum class ContactKind : std::uint8_t { QuantizedSdf, AnalyticTop };
+enum class ContactKind : std::uint8_t { QuantizedSdf, AnalyticTop, InfinitePlane };
 
 struct Contact {
     Vec3 local_a{};
@@ -192,5 +192,15 @@ std::optional<ContactManifold> tryCollideAnalyticTop(
 // this never silently changes a retained row to the general SDF representation.
 void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
                                const CollisionBodyView& b,NarrowphaseStats& stats);
+
+// Exact static infinite half-space, with local y=0 and positive Y above.
+// The plane has no voxel shape or finite-domain certificate. voxel must name
+// real dynamic voxel geometry. plane_is_a chooses pair/anchor/normal ordering;
+// all source points remain exposed occupied-voxel lattice corners. Discovery
+// only: the solver subsequently uses stored anchors, without geometry refresh.
+ContactManifold collideInfinitePlane(
+    const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
+    double margin,NarrowphaseStats& stats,
+    double priority_margin=std::numeric_limits<double>::infinity());
 
 } // namespace voxics

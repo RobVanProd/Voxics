@@ -65,3 +65,28 @@ No fourth physical repair, threshold change, general performance work, or Gate
 and private checkpoint delivery are allowed. Keep the branch LOCAL/PRIVATE;
 do not push. Further engine development requires the user's next direction under
 the three-attempt debugging limit.
+
+## Current authorization: redirected Cycle 4
+
+The user has authorized a NEW Gate 1 Cycle 4 with at most three physical fix
+attempts. This supersedes the Cycle 3 stop only for that bounded work. Read
+`docs/cycle4-plan.md` and the Cycle 4 research before implementation.
+
+The user explicitly rejects mid-solver candidate-pool reselection. There may
+be at most one narrowphase discovery per substep, with ZERO SDF, plane-geometry
+or candidate-refresh sweeps inside the position solver or final reporting.
+Transforming stored local anchors to evaluate a frozen contact constraint is
+solver algebra, not a new geometry query; record its approximation honestly.
+
+The user authorizes a versioned fixture with an infinite analytical floor or
+contained arena, removing the finite-pad cliff. Keep the legacy fixture and
+reports available, label new metrics with the new fixture, and keep motion
+guards active. Reduce solver slop to 1–2 mm, audit and bound/relax positional
+correction, and investigate four lighter substeps. Profile actual narrowphase
+hotspots before claiming the cost problem is solved.
+
+Freeze each complete physical candidate before its first measured execution;
+every later physical revision consumes the next attempt. Compile fixes and
+test-contract updates must not hide physical changes. After the third failed
+candidate, stop, preserve evidence/reproduction and ask for direction. Gate 2/3
+remain blocked. The user's LOCAL/PRIVATE instruction persists: do not push.

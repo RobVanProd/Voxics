@@ -559,3 +559,35 @@ exception. The original production run's 260/260 replay remains separate valid
 evidence; the interrupted diagnostic is not reported as a full 260-tick replay.
 The peak covered-floor body/tick attribution was not persisted and is explicitly
 unavailable. No production source or threshold changed during this diagnosis.
+
+## Gate 1 Cycle 4 — user-authorized solver/fixture redirect
+
+The user authorizes at most three new physical candidates and rejects further
+mid-solver geometry/candidate-pool reselection. Research and a frozen90-tick
+profile precede this candidate. The profile matches all90 archived hashes and
+all53 non-timing columns. Its top exclusive sampled CPU costs are interior SDF
+projection76.38%, field evaluation14.75%, contact reduction2.72%; these are CPU
+sample shares, not uninstrumented wall-time shares or predicted speedups.
+
+### Attempt 1 of 3 — explicit infinite floor and bounded fixed-anchor solve
+
+Implement the coherent redirected candidate described in `docs/cycle4-plan.md`:
+explicit infinite floor fixturev2, four substeps,4velocity/2position sweeps,
+1.5mm slop,.25 correction strength,5mm scalar and common-multiplier surface
+caps,5mm base speculative margin. Remove all in-solver/final geometry queries
+and raw candidate pools. Freeze discovered world normals/local anchors and use
+algebraic gap updates. Retain independent SAT/floor verification and motion
+guards; label anchor residuals honestly. Add position-motion quietness to island
+sleep so numerical position movement cannot be hidden by unchanged velocities.
+
+The original tick131 floor correction has been reconstructed independently:
+5.530331mm center translation,1.851369degrees rotation and19.735719mm surface
+motion bound from a12.314559mm full-strength constraint correction. Its mass
+and inertia signs are correct. Reducing slop alone would strengthen that update;
+the relaxation and caps must accompany it. No assertion that these values
+qualify the full pile is made before running the frozen candidate.
+
+The new plane is an explicit static geometry kind with empty voxel storage;
+ordinary finite editable floors remain finite. The benchmark changes geometry
+by user authorization and records that revision. No Gate2/3 implementation or
+GitHub push is authorized. No modified physics has run at this ledger entry.

@@ -10,14 +10,18 @@ namespace voxics {
 namespace {
 constexpr std::uint64_t reverse_bit=std::uint64_t{1}<<63;
 
-void validateView(const CollisionBodyView& view) {
-    if(!view.shape)throw std::invalid_argument("null analytical collision shape");
-    if(!finite(view.transform.position)||!finite(view.transform.rotation))
+void validateTransform(Transform transform) {
+    if(!finite(transform.position)||!finite(transform.rotation))
         throw std::invalid_argument("nonfinite analytical collision transform");
-    const Quat q=view.transform.rotation;
+    const Quat q=transform.rotation;
     const double norm_squared=q.w*q.w+q.x*q.x+q.y*q.y+q.z*q.z;
     if(std::abs(norm_squared-1)>64*std::numeric_limits<double>::epsilon())
         throw std::invalid_argument("nonunit analytical collision rotation");
+}
+
+void validateView(const CollisionBodyView& view) {
+    if(!view.shape)throw std::invalid_argument("null analytical collision shape");
+    validateTransform(view.transform);
 }
 
 Transform relativeTransform(const CollisionBodyView& source,const CollisionBodyView& target) {
@@ -126,6 +130,50 @@ void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
     ++stats.analytic_queries;
     ++stats.analytic_refresh_queries;
     updatePlaneRow(contact,a,b);
+}
+
+ContactManifold collideInfinitePlane(
+    const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
+    double margin,NarrowphaseStats& stats,double priority_margin) {
+    validateView(voxel);
+    validateTransform(plane_pose);
+    if(voxel.is_static)
+        throw std::invalid_argument("infinite plane discovery requires a dynamic voxel body");
+    if(!std::isfinite(margin)||margin<0 || std::isnan(priority_margin)||priority_margin<0)
+        throw std::invalid_argument("invalid infinite plane collision margin");
+    ++stats.analytic_pairs;
+    const Transform relative{plane_pose.inverse(voxel.transform.position),
+        conjugate(plane_pose.rotation)*voxel.transform.rotation};
+    const Vec3 normal=rotate(plane_pose.rotation,{0,1,0});
+    std::vector<Contact> candidates;
+    candidates.reserve(32);
+    for(const SurfaceSample& sample:voxel.shape->surfaceSamples()) {
+        if(!sample.is_corner)continue;
+        ++stats.analytic_queries;
+        const Vec3 p=relative.apply(sample.local_position);
+        if(!finite(p))throw std::runtime_error("INFINITE_PLANE_NONFINITE_CORNER");
+        if(p.y>margin)continue;
+        Contact contact;
+        contact.kind=ContactKind::InfinitePlane;
+        contact.feature_id=sample.feature_id|(plane_is_a?reverse_bit:0);
+        contact.separation=p.y;
+        const Vec3 anchor{p.x,0,p.z};
+        if(plane_is_a) {
+            contact.local_a=anchor;
+            contact.local_b=sample.local_position;
+            contact.normal=-normal;
+        } else {
+            contact.local_a=sample.local_position;
+            contact.local_b=anchor;
+            contact.normal=normal;
+        }
+        candidates.push_back(contact);
+    }
+    stats.candidate_contacts+=candidates.size();
+    auto manifold=reduceContacts(candidates,plane_is_a?plane_pose:voxel.transform,
+                                 stats,std::min(priority_margin,margin));
+    stats.analytic_contacts+=manifold.count;
+    return manifold;
 }
 
 } // namespace voxics

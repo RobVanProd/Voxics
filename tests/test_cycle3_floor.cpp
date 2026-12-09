@@ -65,10 +65,14 @@ int main() {
                     <<" retained_residual_m="<<metrics.max_penetration<<'\n';
                 throw std::runtime_error("Body26 correction exceeds frozen25mm bound");
             }
-            require(metrics.geometry_refreshes==2,"floor response added a hidden full discovery");
+            require(metrics.geometry_refreshes==config.substeps,"floor response added a hidden full discovery");
+            require(metrics.position_sdf_queries==0&&metrics.final_sdf_queries==0
+                    &&metrics.candidate_refresh_passes==0&&metrics.candidate_refresh_evaluations==0,
+                    "floor response performs forbidden in-solver geometry work");
             require(!b.sleeping,"sleep-disabled floor regression must remain awake");
         }
-        require(plane_queries>0 && plane_refreshes>0,"analytical discovery and refresh must both run");
+        require(plane_queries>0 && plane_refreshes==0,
+                "analytical geometry runs only during discovery, never solver/report refresh");
         require(sdf_queries==0,"certified interior floor response unexpectedly used SDF");
         world.resetBaseline();
         require(world.stateHash()==baseline_hash,"Body26 initial reset hash mismatch");

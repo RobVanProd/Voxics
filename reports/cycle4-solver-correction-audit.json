@@ -1,0 +1,50 @@
+{
+  "diagnostic_only": true,
+  "engine_runs": 0,
+  "frozen_engine": "9fd6f79",
+  "trace_sha256": "e67e1745e5be8796702bab6850af07f2959f5126d6b1ac77632365c98d83a4f7",
+  "event_indices": [
+    82,
+    83
+  ],
+  "tick": 131,
+  "substep": 1,
+  "iteration": 1,
+  "floor_pair": [
+    0,
+    24
+  ],
+  "source_corner_local": [
+    0.4,
+    0.0,
+    0.1
+  ],
+  "floor_depth_before_mm": 24.814559091337223,
+  "slop_mm": 12.5,
+  "excess_penetration_mm": 12.314559091337221,
+  "mass_kg": 252.0,
+  "inverse_effective_mass_per_kg": 0.008836233996723137,
+  "position_multiplier_kg_m": 1.3936433887902924,
+  "predicted_translation_mm": [
+    0.0,
+    5.530330907897986,
+    0.0
+  ],
+  "observed_translation_mm": [
+    0.0,
+    5.530330907897979,
+    0.0
+  ],
+  "predicted_rotation_radians": [
+    0.02503993233377633,
+    0.0005985256126146116,
+    0.02041420954233889
+  ],
+  "predicted_rotation_degrees": 1.851368757685516,
+  "observed_rotation_degrees": 1.851368757683484,
+  "surface_path_bound_mm": 19.735719142082715,
+  "sat_before_mm": 25.73035900781591,
+  "sat_after_mm": 37.89193243900853,
+  "stored_linear_angular_velocities_unchanged": true,
+  "interpretation": "Mass/inertia/sign equations reproduce the observed full beta=1 correction. This is arithmetic on the frozen trace, not a new physics trial."
+}
