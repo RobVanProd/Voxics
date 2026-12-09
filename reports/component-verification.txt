@@ -1,0 +1,15 @@
+Captured component verification before the final measured source commit 84b4ab6.
+Command: make -j2 && make test
+Build: GCC 14.2, C++20, -O3 -DNDEBUG -ffp-contract=off, no fast math.
+
+PASS math: full tensor, transforms, angular integration, invalid-normal rejection
+brickmap_benchmark voxels=262144 edits=5000 edit_ms=0.659524 reset_ms=0.002143 dirty_bricks=64 copied_bytes=75264 memory_bytes=689232
+PASS brickmap: occupancy, summary, boundary surface, full inertia, O(k) edits, dirty reset, exact replay, validation
+floor_bake_ms=90.9435 voxel_setup_ms=1.64923 sdf_bricks=192 collision_bytes=770936 surface_samples=10754
+PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy
+PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake
+PASS overlap oracle: 15-axis SAT, analytic depth, containment, rotated edge separation, sparse holes, dynamic-only, culling vs brute force
+physical_floor_penetration_m=0.0001922845250340176 solver_reported_penetration_m=0.00019228452503405774 raw=374 contacts=4 omitted_groups=0
+
+The world suite includes the final missing-feature two-body regression.
+These component passes do not qualify the full Gate 1 pile test.

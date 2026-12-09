@@ -1,0 +1,49 @@
+{
+  "failure_export_only": true,
+  "engine_source_commit": "84b4ab644d91dd43ebca0508f03793f4e71fcbb2",
+  "export_command": [
+    "/tmp/voxics_diagnose_gate1_final",
+    "329",
+    "reports/final-repro"
+  ],
+  "source_sha256": {
+    "src/world.cpp": "71cca3b790953dfe27435a7b918e35ec407247c7330fa55925f4982e2eb7b856",
+    "src/collision.cpp": "478156cafadf462638cb5e83375c5d76c3713d280a2530945c7f2879098ff863",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "apps/diagnose_gate1.cpp": "082f56f6b3cddf8dd5ae41f17fa9998d10bb4eb94f533b4ee7bb9c3de39cd191",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "export_binary_sha256": "b71405905147172d8a86c8222be1012f3056a6963ad059901398e315589ca840",
+  "static_reproduction_source": "reports/repro_remaining_overlap.cpp",
+  "static_reproduction_source_sha256": "46522ddccf4f447eb97615b0ea5e0dda09c483cd2fa980cb316bd052c8ea7b34",
+  "static_reproduction_binary_sha256": "3f84c9bf26482238c639f56da18493db8ff7419fbaf904d9c3437c2a2f1e16cb",
+  "static_reproduction_exit_code": 0,
+  "static_reproduction_runs": 1,
+  "static_reproduction_simulation_steps": 0,
+  "verification": [
+    {
+      "file": "reports/final-repro-first-pair.json",
+      "tick": 258,
+      "state_hash_match": true,
+      "sat_difference_m": 1.3877787807814457e-17
+    },
+    {
+      "file": "reports/final-repro-pair.json",
+      "tick": 329,
+      "state_hash_match": true,
+      "sat_difference_m": -1.3877787807814457e-17
+    },
+    {
+      "file": "reports/final-repro-tick-25.json",
+      "tick": 25,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    },
+    {
+      "file": "reports/final-repro-tick-31.json",
+      "tick": 31,
+      "state_hash_match": true,
+      "sat_difference_m": 0.0
+    }
+  ]
+}

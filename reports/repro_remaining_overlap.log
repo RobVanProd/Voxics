@@ -1,0 +1,11 @@
+source_commit=84b4ab644d91dd43ebca0508f03793f4e71fcbb2
+original_tick=329 original_pair=5,41 simulation_steps=0
+occupied_voxels_a=110 occupied_voxels_b=104
+independent_voxel_pair_sat_max_m=0.038723826412194365
+fresh_sdf_manifold_min_separation_m=-0.010339414967915704
+all_source_samples_min_sdf_m=-0.010339414967915649
+worst_voxel_a=0,3,0 worst_voxel_b=0,0,1
+raw_candidates=1 retained_contacts=1 omitted_normal_groups=0
+acceptance_overlap_limit_m=0.025000000000000001
+REPRODUCED archived remaining overlap failure; this is not a Gate 1 pass.
+SAT cube-pair translation depth and sampled point SDF distance are different quantities.

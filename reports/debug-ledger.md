@@ -90,5 +90,21 @@ travel bounds, sleep thresholds, fixture and acceptance values stay fixed.
 No additional physical warm-start application or velocity damping is allowed.
 The performance cost must be measured, and general CCD remains unproved.
 
-Full fixture result: pending (`fix3`). If it fails, engine development stops
-under the user's explicit three-fix limit; only reporting and delivery continue.
+Full fixture result: FAIL (`fix3`), after all 360 ticks. Source
+`84b4ab644d91dd43ebca0508f03793f4e71fcbb2`. Median 29.658795 ms, P99 56.052752 ms,
+max 100.274996 ms. Sleeping: 36/216 at tick 300, 48/216 at tick 360. Maximum
+independent dynamic voxel overlap: 0.038723826 m. Covered-floor intrusion:
+0.022698334 m. No complete floor crossing was detected, but five body centers
+left the finite pad. All state remained finite. Reset took 0.046991 ms and
+all 360 replay hashes matched exactly.
+
+The targeted missing-feature pair now passes its component regression: fresh
+SDF penetration and reported penetration both 5.348 mm, SAT overlap 9.913 mm.
+The full fixture still fails geometry, sleep and timing. Final snapshot/pair
+exports reproduce the unchanged failed run; they are documentation, not a
+fourth candidate or a new physical experiment.
+
+**STOP: the three distinct fix attempts are exhausted. No further engine
+changes are authorized by the current mandate.** Reporting, exporting the
+required minimal reproduction, and delivering the branch continue. Gates 2
+and 3 remain unstarted.

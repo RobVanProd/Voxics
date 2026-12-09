@@ -4,9 +4,28 @@ Voxics is a voxel-native physics engine for **precision demolition and weaponize
 gravity**. Its first deliverable is a deterministic, headless C++20 physics
 baseline with reproducible tests and measured gate results.
 
-**Status: Gate 1 is under verification and is not qualified.** Gates 2 (structural
-equilibrium and failure) and 3 (interactive showcase and rendering) are blocked
-until Gate 1 passes. This repository does not yet contain a playable demo.
+**Status: Gate 1 FAILED its final bounded attempt.** Development is paused under
+the user's three-fix rule. Gates 2 (structural equilibrium and failure) and 3
+(interactive showcase and rendering) remain blocked. This is a headless research
+baseline, with no playable demo yet.
+
+Implementation branch: [`research/gate1-baseline`](https://github.com/RobVanProd/Voxics/tree/research/gate1-baseline).
+Read the [full status and next decision](docs/status.md),
+[final measured result](reports/fix3.json), and
+[debugging ledger](reports/debug-ledger.md). The remaining collision failure has
+a [standalone two-body reproduction](reports/repro_remaining_overlap.md).
+
+| Final 216-body result | Measurement |
+|---|---:|
+| Sleeping by 5 seconds | 36 / 216 — fail |
+| Complete physics tick, median / P99 | 29.66 / 56.05 ms — fail |
+| Maximum independent voxel overlap | 38.72 mm against the frozen 25 mm tolerance — fail |
+| Exact reset and replay | Pass, all 360 ticks bit-identical |
+| Full scene reset | 0.046991 ms |
+| Peak process memory | 17.62 MiB |
+
+These are one-thread GCC/Linux sandbox measurements. No GPU or target-workstation
+performance claim is made.
 
 The supplied drafts are in [docs/specs](docs/specs/). The user's strict gate order,
 test fixture, numerical limits and three-fix debugging bound are recorded in
@@ -21,7 +40,8 @@ graphics driver, API key or network connection is needed to build or run tests.
 ```sh
 make -j2
 make test
-make gate1
+make repro
+python3 scripts/run_gate.py --label local-gate1
 ```
 
 Or use CMake 3.20 or later:
@@ -37,6 +57,11 @@ The benchmark returns a nonzero exit code if the gate fails. It writes complete
 per-tick metrics to CSV and an acceptance summary to JSON. Its default scene uses
 216 irregular Tier-1 chunks; smaller `--count` or `--frames` values are diagnostic
 reproductions and cannot qualify the gate.
+
+The Make build and component tests were executed. CMake is supplied as an
+alternate build path but was not installed in the execution sandbox. The CI
+workflow intentionally enforces the unrelaxed gate and will fail while the
+baseline is unqualified.
 
 ## Engineering rules
 
