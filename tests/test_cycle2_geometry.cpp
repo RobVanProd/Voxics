@@ -144,8 +144,17 @@ void fixedPairRecovery() {
     const auto initial_manifold=fresh(initial_stats);
     validManifold(initial_manifold,initial_stats);
     const auto initial_distances=measureContactDistances(world,a,b,initial_manifold);
-    const auto initial_hash=world.stateHash();
+    const auto pre_capture_hash=world.stateHash();
     world.captureBaseline();
+    // Establishing a baseline clears edit dirty flags. The saved initial state
+    // is the state AFTER capture, as in the original world tests and pile gate.
+    const auto initial_hash=world.stateHash();
+    world.resetBaseline();
+    require(world.stateHash()==initial_hash,"immediate reset changed captured canonical state");
+    near(validateDynamicOverlap(world).max_overlap,expected_sat,1e-12,
+         "baseline capture/reset changed the archived physical geometry");
+    std::cout<<"cycle2_snapshot pre_capture_hash="<<pre_capture_hash
+             <<" captured_hash="<<initial_hash<<" immediate_reset_exact=true\n";
     std::vector<std::uint64_t> hashes;
     std::vector<double> timings;
     double sat_tick1=initial_sat,final_sat=initial_sat,max_sat=initial_sat,max_after_reaching=0;
