@@ -106,12 +106,23 @@ void contactTests() {
     NarrowphaseStats stats;
     const ContactManifold contacts=collide(a,b,0.0,stats);
     require(contacts.count>0 && contacts.count<=8,"physical face penetration produces capped manifold");
+    const auto on_box_boundary=[](Vec3 point,Vec3 extent) {
+        constexpr double tolerance=1e-12;
+        double nearest_face=std::numeric_limits<double>::infinity();
+        for(std::size_t axis=0;axis<3;++axis) {
+            if(point[axis]<-tolerance || point[axis]>extent[axis]+tolerance) return false;
+            nearest_face=std::min(nearest_face,std::min(std::abs(point[axis]),std::abs(point[axis]-extent[axis])));
+        }
+        return nearest_face<=tolerance;
+    };
     double deepest=0,deepest_vertical=0;
     for(std::size_t i=0;i<contacts.count;++i) {
         const auto& c=contacts.contacts[i];
         require(finite(c.normal)&&finite(c.local_a)&&finite(c.local_b),"contact finite");
         near(length(c.normal),1,1e-12,"normal unit length");
         require(c.normal.y>0,"normal consistently B to A");
+        require(on_box_boundary(c.local_a,{0.4,0.4,0.4}),"chunk anchor lies on its analytical physical boundary");
+        require(on_box_boundary(c.local_b,{1.6,0.4,1.6}),"floor anchor lies on its analytical physical boundary");
         const Vec3 pa=a.transform.apply(c.local_a),pb=b.transform.apply(c.local_b);
         near(dot(pa-pb,c.normal),c.separation,1e-12,"local anchors reproduce signed separation");
         deepest=std::min(deepest,c.separation);

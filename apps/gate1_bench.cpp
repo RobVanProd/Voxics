@@ -131,7 +131,7 @@ int main(int argc,char** argv) {
         const std::filesystem::path prefix(opt.output);
         if(!prefix.parent_path().empty())std::filesystem::create_directories(prefix.parent_path());
         std::ofstream csv(opt.output+".csv");
-        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries\n";
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -176,6 +176,8 @@ int main(int argc,char** argv) {
         std::uint64_t max_geometry_refreshes=0,total_contact_rows=0,total_position_sdf_queries=0;
         std::uint64_t total_projection_probes=0,total_projection_failures=0;
         std::uint64_t total_optimized_patches=0,total_patch_search_limit_hits=0,total_boundary_normal_queries=0;
+        std::uint64_t total_final_sdf_queries=0,total_final_retained_contacts=0,total_envelope_exceedances=0;
+        double max_actual_motion_ratio=0,max_discovery_envelope_ratio=0;
         double max_penetration=0,max_floor_penetration=0,last_linear=0,last_angular=0;
         double max_voxel_overlap=0,total_oracle_ms=0;
         std::size_t last_sleeping=0;
@@ -218,6 +220,11 @@ int main(int argc,char** argv) {
                 total_optimized_patches+=metrics.optimized_patches;
                 total_patch_search_limit_hits+=metrics.patch_search_limit_hits;
                 total_boundary_normal_queries+=metrics.boundary_normal_queries;
+                total_final_sdf_queries+=metrics.final_sdf_queries;
+                total_final_retained_contacts+=metrics.final_retained_contacts;
+                total_envelope_exceedances+=metrics.discovery_envelope_exceedances;
+                max_actual_motion_ratio=std::max(max_actual_motion_ratio,metrics.max_actual_motion_ratio);
+                max_discovery_envelope_ratio=std::max(max_discovery_envelope_ratio,metrics.max_discovery_envelope_ratio);
                 last_linear=metrics.max_linear_speed;last_angular=metrics.max_angular_speed;last_sleeping=metrics.sleeping_bodies;
                 if(metrics.sleeping_bodies==static_cast<std::size_t>(opt.count)&&first_all_sleep_tick<0)first_all_sleep_tick=step+1;
                 if(step==299)sleeping_at_300=static_cast<int>(metrics.sleeping_bodies);
@@ -228,7 +235,11 @@ int main(int argc,char** argv) {
                     <<metrics.memory_bytes<<','<<min_y<<','<<hash<<','<<metrics.sdf_queries<<','<<metrics.invalid_gradients<<','<<metrics.saturated_queries<<','
                     <<metrics.outside_band_queries<<','<<metrics.omitted_normal_groups<<','<<metrics.max_motion_ratio<<','<<overlap.max_overlap<<','<<overlap.voxel_pairs<<','<<oracle_ms<<','
                     <<centers_outside_pad<<','<<metrics.dynamic_impulse_pairs<<','<<overlap.max_overlap_body_a<<','<<overlap.max_overlap_body_b<<','<<metrics.rejected_speculative_normals<<','
-                    <<metrics.geometry_refreshes<<','<<metrics.total_contact_rows<<','<<metrics.position_sdf_queries<<'\n';
+                    <<metrics.geometry_refreshes<<','<<metrics.total_contact_rows<<','<<metrics.position_sdf_queries<<','
+                    <<metrics.final_sdf_queries<<','<<metrics.final_retained_contacts<<','<<metrics.projection_probes<<','
+                    <<metrics.projection_failures<<','<<metrics.optimized_patches<<','<<metrics.patch_search_limit_hits<<','
+                    <<metrics.boundary_normal_queries<<','<<metrics.max_actual_motion_ratio<<','
+                    <<metrics.max_discovery_envelope_ratio<<','<<metrics.discovery_envelope_exceedances<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -289,6 +300,13 @@ int main(int argc,char** argv) {
             <<",\n  \"total_patch_search_limit_hits\": "<<total_patch_search_limit_hits
             <<",\n  \"total_boundary_normal_queries\": "<<total_boundary_normal_queries
             <<",\n  \"contact_distance_contract\": \"interior field-normal exit ray; exterior field linearization\""
+            <<",\n  \"contact_residual_scope\": \"fresh retained witnesses, not a full rediscovery\""
+            <<",\n  \"counter_scope\": \"completed ticks only; fault describes any aborted tick\""
+            <<",\n  \"total_final_sdf_queries\": "<<total_final_sdf_queries
+            <<",\n  \"total_final_retained_contacts\": "<<total_final_retained_contacts
+            <<",\n  \"total_discovery_envelope_exceedances\": "<<total_envelope_exceedances
+            <<",\n  \"max_actual_motion_ratio\": "<<max_actual_motion_ratio
+            <<",\n  \"max_discovery_envelope_ratio\": "<<max_discovery_envelope_ratio
             <<",\n  \"max_dynamic_contact_pairs\": "<<max_dynamic_pairs<<",\n  \"peak_contacts\": "<<peak_contacts
             <<",\n  \"max_dynamic_impulse_pairs\": "<<max_dynamic_impulse_pairs
             <<",\n  \"peak_raw_contacts\": "<<peak_raw<<",\n  \"peak_engine_memory_bytes\": "<<peak_memory

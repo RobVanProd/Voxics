@@ -225,7 +225,14 @@ StepMetrics World::step() {
     const double h=dt/config_.substeps;
     const std::size_t count=bodies_.size();
     std::vector<double> radii(count);
-    for(const Body& b:bodies_)radii[b.id]=radius(b);
+    double minimum_voxel_size=std::numeric_limits<double>::infinity();
+    for(const Body& b:bodies_) {
+        radii[b.id]=radius(b);
+        minimum_voxel_size=std::min(minimum_voxel_size,b.map.voxelSize());
+    }
+    const double shared_half_margin=count?0.5*config_.contact_margin_voxels*minimum_voxel_size:0;
+    std::vector<double> discovery_travel(count,0),actual_motion(count,0);
+    std::vector<bool> envelope_exceeded_substep(count,false),envelope_valid_tick(count,true);
 
     struct Constraint {
         ContactKey key;
@@ -240,6 +247,56 @@ StepMetrics World::step() {
     // and position correction never apply or manufacture a warm-start impulse.
     auto solved_impulses=cache_;
     std::set<std::pair<BodyId,BodyId>> dynamic_impulse_pairs;
+
+    const auto hydrateImpulse=[&](Constraint& row,bool count_warm_hit) {
+        row.normal_impulse=0;
+        row.tangent={};
+        const auto old=solved_impulses.find(row.key);
+        const Vec3 normal=row.contact.normal;
+        if(old==solved_impulses.end() || dot(old->second.normal,normal)<=.98)return;
+        row.normal_impulse=old->second.normal_impulse;
+        row.tangent=old->second.tangent-normal*dot(old->second.tangent,normal);
+        const double limit=config_.friction*row.normal_impulse;
+        const double magnitude=length(row.tangent);
+        if(magnitude>limit)row.tangent*=limit/magnitude;
+        if(count_warm_hit)++metrics.warm_hits;
+    };
+
+    const auto recordMotion=[&](const Body& body,Vec3 translation,Vec3 rotation,
+                                 unsigned substep,const char* stage) {
+        // Bound the whole path, not just its endpoints. A correction out and
+        // back, or a complete rotation, must not disappear from this budget.
+        actual_motion[body.id]+=length(translation)+radii[body.id]*length(rotation);
+        if(!std::isfinite(actual_motion[body.id]))
+            throw std::runtime_error("NONFINITE_ACTUAL_MOTION: body "+std::to_string(body.id));
+        const double ratio=actual_motion[body.id]/body.map.voxelSize();
+        metrics.max_actual_motion_ratio=std::max(metrics.max_actual_motion_ratio,ratio);
+        metrics.max_motion_ratio=std::max(metrics.max_motion_ratio,ratio);
+        if(ratio>config_.max_motion_voxels_per_substep) {
+            ++metrics.ccd_budget_failures;
+            std::ostringstream error;
+            error<<"CCD_BUDGET_EXCEEDED: actual body="<<body.id<<" substep="<<substep
+                 <<" stage="<<stage<<" cumulative_surface_travel="<<ratio
+                 <<" voxels/substep; limit="<<config_.max_motion_voxels_per_substep;
+            throw std::runtime_error(error.str());
+        }
+        // A sufficient per-body allocation of the pair's discovery margin:
+        // two shared half-margins sum to no more than any pair's base margin.
+        // This only audits the physical motion envelope. Field/search coverage
+        // remains approximate and is checked independently by acceptance tests.
+        const double envelope=discovery_travel[body.id]+shared_half_margin;
+        metrics.max_discovery_envelope_ratio=std::max(metrics.max_discovery_envelope_ratio,
+                                                     actual_motion[body.id]/envelope);
+        const double rounding=64*std::numeric_limits<double>::epsilon()
+                              *std::max(envelope,body.map.voxelSize());
+        if(actual_motion[body.id]>envelope+rounding) {
+            envelope_valid_tick[body.id]=false;
+            if(!envelope_exceeded_substep[body.id]) {
+                envelope_exceeded_substep[body.id]=true;
+                ++metrics.discovery_envelope_exceedances;
+            }
+        }
+    };
 
     const auto addStats=[&](const NarrowphaseStats& stats) {
         metrics.raw_contacts+=stats.candidate_contacts;
@@ -276,6 +333,7 @@ StepMetrics World::step() {
             bounds[b.id]=transformed(b.shape->localBounds(),b.gridTransform())
                 .expanded(travel[b.id]+config_.contact_margin_voxels*b.map.voxelSize());
         }
+        discovery_travel=travel;
         std::vector<BodyId> order(count);
         std::iota(order.begin(),order.end(),0);
         std::stable_sort(order.begin(),order.end(),[&](BodyId a,BodyId b) {
@@ -292,10 +350,9 @@ StepMetrics World::step() {
             }
         }
         std::sort(pairs.begin(),pairs.end());
-        // Broadphase is rebuilt at CURRENT poses at every discovery, including
-        // after position correction. Old swept pairs cannot cover arbitrary NGS
-        // movement. Conservative waking precedes inactive-pair filtering so a
-        // newly awakened pile retains all its real support contacts this pass.
+        // Broadphase is rebuilt at each substep's current poses. Conservative
+        // waking precedes inactive-pair filtering so a newly awakened pile
+        // retains its real support contacts in this discovery.
         UnionFind wake_uf(count);
         for(const auto& l:links_)
             if(!bodies_[l.a].is_static && !bodies_[l.b].is_static)wake_uf.join(l.a,l.b);
@@ -350,12 +407,7 @@ StepMetrics World::step() {
                 Constraint row;
                 row.key={a.id,b.id,a.map.revision(),b.map.revision(),c.feature_id};
                 row.contact=c;row.slop=config_.penetration_slop_voxels*unit;row.margin=margin;
-                const auto old=solved_impulses.find(row.key);
-                if(old!=solved_impulses.end() && dot(old->second.normal,c.normal)>.98) {
-                    row.normal_impulse=old->second.normal_impulse;
-                    row.tangent=old->second.tangent-c.normal*dot(old->second.tangent,c.normal);
-                    if(velocity_pass)++metrics.warm_hits;
-                }
+                hydrateImpulse(row,velocity_pass);
                 if(velocity_pass && substep==0) {
                     const Vec3 ra=rotate(a.orientation,c.local_a-a.local_com);
                     const Vec3 rb=rotate(b.orientation,c.local_b-b.local_com);
@@ -375,7 +427,7 @@ StepMetrics World::step() {
 
     // The top feature bit records which immutable source point generated a row.
     // Reproject that real surface sample, never the old target-plane anchor.
-    const auto refreshPositionRow=[&](Constraint& row) {
+    const auto refreshPositionRow=[&](Constraint& row,bool final_reporting=false) {
         const auto query_start=Clock::now();
         Body& a=bodies_[row.key.a];Body& b=bodies_[row.key.b];
         const bool reverse=(row.contact.feature_id>>63)!=0;
@@ -385,7 +437,8 @@ StepMetrics World::step() {
         const Vec3 p=target.gridTransform().inverse(source.gridTransform().apply(source_local));
         const SdfQuery q=target.shape->querySdf(p);
         metrics.sdf_queries+=q.field_probes;
-        metrics.position_sdf_queries+=q.field_probes;
+        if(final_reporting)metrics.final_sdf_queries+=q.field_probes;
+        else metrics.position_sdf_queries+=q.field_probes;
         metrics.projection_probes+=q.projection_probes;
         if(q.boundary_normal)++metrics.boundary_normal_queries;
         if(q.status==SdfStatus::ProjectionUnresolved)++metrics.projection_failures;
@@ -412,15 +465,18 @@ StepMetrics World::step() {
     };
 
     std::vector<Mat3> inverse_inertia(count);
+    std::vector<Constraint> final_rows;
     for(unsigned substep=0;substep<config_.substeps;++substep) {
+        std::fill(actual_motion.begin(),actual_motion.end(),0);
+        std::fill(envelope_exceeded_substep.begin(),envelope_exceeded_substep.end(),false);
         auto constraints=discover(true,substep);
         const auto velocity_start=Clock::now();
         for(Body& b:bodies_) {
             inverse_inertia[b.id]=b.worldInverseInertia();
             if(!b.is_static && !b.sleeping)b.linear_velocity+=config_.gravity*h;
         }
-        // Exactly one warm application per substep. The later geometry-only
-        // passes copy compatible cache data but never apply it to velocity.
+        // Exactly one warm application per substep. Retained-row refreshes and
+        // positional correction never reapply velocity impulses.
         for(const auto& c:constraints) {
             Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
             const Vec3 ra=rotate(a.orientation,c.contact.local_a-a.local_com);
@@ -469,7 +525,10 @@ StepMetrics World::step() {
                 dynamic_impulse_pairs.emplace(c.key.a,c.key.b);
         }
         for(Body& b:bodies_)if(!b.is_static && !b.sleeping) {
-            b.position+=b.linear_velocity*h;
+            const Vec3 translation=b.linear_velocity*h;
+            const Vec3 rotation=b.angular_velocity*h;
+            recordMotion(b,translation,rotation,substep,"integration");
+            b.position+=translation;
             const Mat3 r0=rotationMatrix(b.orientation);
             const Vec3 momentum=(r0*b.inertia_local*transpose(r0))*b.angular_velocity;
             b.orientation=integrateOrientation(b.orientation,b.angular_velocity,h);
@@ -477,14 +536,13 @@ StepMetrics World::step() {
         }
         metrics.solver_ms+=elapsed(velocity_start);
 
-        // Same two position sweeps as before. What changes is the geometric
-        // problem each sweep sees: new source features can become active after
-        // integration or an earlier correction and must be rediscovered.
+        // Retain this substep's discovered source witnesses through both
+        // position sweeps. Each visit evaluates the current field and surface
+        // exit; this refresh does not discover a different source feature.
         for(unsigned iteration=0;iteration<config_.position_iterations;++iteration) {
-            auto position_rows=discover(false,substep);
             const auto position_start=Clock::now();
             const double narrow_before=metrics.narrowphase_ms;
-            for(auto& c:position_rows) {
+            for(auto& c:constraints) {
                 if(!refreshPositionRow(c) || c.contact.separation>=-c.slop)continue;
                 Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
                 const Vec3 ra=rotate(a.orientation,c.contact.local_a-a.local_com);
@@ -495,23 +553,29 @@ StepMetrics World::step() {
                 if(!(k>0))throw std::runtime_error("NONPOSITIVE_POSITION_EFFECTIVE_MASS");
                 const Vec3 j=n*(-(c.contact.separation+c.slop)/k);
                 if(!a.is_static) {
-                    a.position+=j*a.inv_mass;
-                    a.orientation=integrateRotation(a.orientation,ia*cross(ra,j));
+                    const Vec3 translation=j*a.inv_mass,rotation=ia*cross(ra,j);
+                    recordMotion(a,translation,rotation,substep,"position");
+                    a.position+=translation;
+                    a.orientation=integrateRotation(a.orientation,rotation);
                 }
                 if(!b.is_static) {
-                    b.position-=j*b.inv_mass;
-                    b.orientation=integrateRotation(b.orientation,-(ib*cross(rb,j)));
+                    const Vec3 translation=-j*b.inv_mass,rotation=-(ib*cross(rb,j));
+                    recordMotion(b,translation,rotation,substep,"position");
+                    b.position+=translation;
+                    b.orientation=integrateRotation(b.orientation,rotation);
                 }
             }
             metrics.solver_ms+=elapsed(position_start)-(metrics.narrowphase_ms-narrow_before);
             validateFinite();
         }
+        if(substep+1==config_.substeps)final_rows=std::move(constraints);
     }
 
-    // A final NEW geometry pass reports the actual final SDF residual and drives
-    // links/sleep. Reusing a corrected old plane would conceal missing features.
-    const auto final_rows=discover(false,config_.substeps);
+    // Final telemetry/links/cache use freshly queried RETAINED source features.
+    // This is not the maximum of a freshly discovered full manifold. Independent
+    // fresh geometry and voxel-SAT tests remain the acceptance reference.
     const auto finish_start=Clock::now();
+    const double final_narrow_before=metrics.narrowphase_ms;
     std::vector<Link> final_links;
     for(const Link& l:links_)
         if((bodies_[l.a].is_static || bodies_[l.a].sleeping)
@@ -523,7 +587,10 @@ StepMetrics World::step() {
         else it=cache_.erase(it);
     }
     std::vector<double> body_penetration(count,0);
-    for(const auto& c:final_rows) {
+    for(auto& c:final_rows) {
+        if(!refreshPositionRow(c,true))continue;
+        hydrateImpulse(c,false);
+        ++metrics.final_retained_contacts;
         const double penetration=std::max(0.0,-c.contact.separation);
         metrics.max_penetration=std::max(metrics.max_penetration,penetration);
         body_penetration[c.key.a]=std::max(body_penetration[c.key.a],penetration);
@@ -552,6 +619,7 @@ StepMetrics World::step() {
         metrics.max_angular_speed=std::max(metrics.max_angular_speed,angular);
         const bool quiet=speed<config_.sleep_linear_speed && angular<config_.sleep_angular_speed
             && body_penetration[b.id]<=2*config_.penetration_slop_voxels*b.map.voxelSize()
+            && envelope_valid_tick[b.id]
             && (supported[sleep_uf.root(b.id)] || lengthSquared(config_.gravity)==0);
         if(!quiet || !config_.sleep_enabled)b.sleep_timer=0;
         else if(!b.sleeping)b.sleep_timer+=dt;
@@ -564,7 +632,7 @@ StepMetrics World::step() {
         if(b.sleeping)++metrics.sleeping_bodies;else ++metrics.active_bodies;
     }
     ++tick_;
-    metrics.solver_ms+=elapsed(finish_start);
+    metrics.solver_ms+=elapsed(finish_start)-(metrics.narrowphase_ms-final_narrow_before);
     metrics.memory_bytes=memoryBytes();
     metrics.tick_ms=elapsed(tick_start);
     return metrics;

@@ -1,4 +1,5 @@
 #include "voxics/world.hpp"
+#include "overlap_oracle.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -97,6 +98,24 @@ void explicitFailures() {
     require(rejected,"unsupported travel reports explicit CCD budget failure");
     require(world.body(id).linear_velocity.y==-100,"motion failure does not silently clamp velocity");
 
+    WorldConfig correction_config;
+    correction_config.gravity={};
+    correction_config.sleep_enabled=false;
+    correction_config.max_motion_voxels_per_substep=.01;
+    World correction(correction_config);
+    correction.addBody(solid({8,2,8}),{{0,0,0},{}},true);
+    const auto correcting_body=correction.addBody(solid({4,4,4}),{{.2,.18,.2},{}});
+    rejected=false;
+    try { correction.step(); } catch(const std::runtime_error& e) {
+        const std::string message=e.what();
+        rejected=message.find("CCD_BUDGET_EXCEEDED: actual")!=std::string::npos
+            &&message.find("stage=position")!=std::string::npos;
+    }
+    require(rejected,"zero-speed overlap correction enforces actual surface-travel budget");
+    require(lengthSquared(correction.body(correcting_body).linear_velocity)==0
+            &&lengthSquared(correction.body(correcting_body).angular_velocity)==0,
+            "position-budget failure does not manufacture or clamp physical velocity");
+
     World embedded;
     embedded.addBody(solid({40,40,40}),{{0,0,0},{}},true);
     embedded.addBody(solid({4,4,4}),{{1.8,1.8,1.8},{}});
@@ -131,8 +150,19 @@ void missingContactRediscovery() {
     const auto fresh=collide({a.shape.get(),a.gridTransform()},{b.shape.get(),b.gridTransform()},.025,stats);
     double penetration=0;
     for(unsigned i=0;i<fresh.count;++i)penetration=std::max(penetration,-fresh.contacts[i].separation);
+    require(stats.invalid_gradients==0&&stats.saturated_queries==0&&stats.outside_band_queries==0
+            &&stats.projection_failures==0,"fresh missing-feature reference has no invalid field queries");
     require(penetration<=.025,"newly active surface features receive position correction");
-    require(std::abs(m.max_penetration-penetration)<1e-12,"reported residual matches a fresh final SDF manifold");
+    const double overlap=validateDynamicOverlap(world).max_overlap;
+    require(std::isfinite(overlap)&&overlap<=.025,"independent occupied-voxel overlap stays within 25 mm");
+    require(m.geometry_refreshes==config.substeps,"exactly one full geometry discovery per substep");
+    require(m.final_sdf_queries>0,"final retained witnesses receive current field queries");
+    std::cout<<"missing_feature retained_constraint_residual_m="<<m.max_penetration
+             <<" fresh_manifold_constraint_residual_m="<<penetration
+             <<" independent_voxel_overlap_m="<<overlap
+             <<" full_geometry_passes="<<m.geometry_refreshes
+             <<" actual_motion_voxels="<<m.max_actual_motion_ratio
+             <<" discovery_envelope_exceedances="<<m.discovery_envelope_exceedances<<'\n';
     require(b.linear_velocity.y>free_fall_velocity+1e-6,"previously missing collision transfers momentum");
     require(!a.sleeping && !b.sleeping,"moving collision cannot be concealed by sleep");
     world.resetBaseline();world.step();

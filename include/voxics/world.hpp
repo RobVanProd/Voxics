@@ -67,6 +67,8 @@ struct StepMetrics {
     std::uint64_t geometry_refreshes{};
     std::uint64_t total_contact_rows{};
     std::uint64_t position_sdf_queries{};
+    std::uint64_t final_sdf_queries{}; // Raw probes while refreshing final retained witnesses.
+    std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t projection_probes{}; // Subset of all raw field probes.
     std::uint64_t projection_failures{};
@@ -82,11 +84,17 @@ struct StepMetrics {
     std::uint64_t sleeping_bodies{};
     std::uint64_t active_bodies{};
     std::uint64_t ccd_budget_failures{};
+    // Once per body/substep when actual motion exceeds its sufficient initial
+    // discovery envelope. This is a diagnostic, not a general CCD certificate.
+    std::uint64_t discovery_envelope_exceedances{};
     std::size_t memory_bytes{};
+    // Fresh final RETAINED-feature residual, not a fresh full-manifold maximum.
     double max_penetration{};
     double max_linear_speed{};
     double max_angular_speed{};
     double max_motion_ratio{};
+    double max_actual_motion_ratio{};
+    double max_discovery_envelope_ratio{};
 };
 
 class World {
