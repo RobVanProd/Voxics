@@ -1,0 +1,2 @@
+stack_no_sleep tail_linear_m_s=1.37395e-17 tail_angular_rad_s=2.48115e-17 lower_drift_m=4.15679e-08
+PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake

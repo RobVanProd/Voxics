@@ -1,0 +1,2 @@
+PASS failure export: verified_hashes=40/40 worst_sat_tick=37 pair=156,192 sat_m=0.048535154477393018 floor_tick=40 floor_body=26 floor_intrusion_m=0.037147117143759401
+reproduced_fault=CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position cumulative_surface_travel=2.03697 voxels/substep; limit=2

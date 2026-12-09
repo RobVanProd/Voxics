@@ -1,0 +1,35 @@
+{
+  "label": "cycle2-attempt3-collision-contract-corrected",
+  "source_commit": "1ee8cd73f499950ffbbb47a627c0dd0e75f8c7ed",
+  "worktree_status": "?? reports/cycle2-attempt3-build.log\n?? reports/cycle2-attempt3-local-snapshot-corrected.log\n?? reports/cycle2-attempt3-local-snapshot-corrected.manifest.json\n?? reports/cycle2-attempt3-local.log\n?? reports/cycle2-attempt3-local.manifest.json\n?? reports/cycle2-attempt3-repro-floor.log\n?? reports/cycle2-attempt3-repro-floor.manifest.json\n?? reports/cycle2-attempt3-test-brickmap.log\n?? reports/cycle2-attempt3-test-brickmap.manifest.json\n?? reports/cycle2-attempt3-test-collision.log\n?? reports/cycle2-attempt3-test-collision.manifest.json\n?? reports/cycle2-attempt3-test-math.log\n?? reports/cycle2-attempt3-test-math.manifest.json\n?? reports/cycle2-attempt3-test-overlap.log\n?? reports/cycle2-attempt3-test-overlap.manifest.json\n?? reports/cycle2-attempt3-test-world.log\n?? reports/cycle2-attempt3-test-world.manifest.json",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "5e4cc55ebfaac6d2de26d1e1d7602fc3bf0d38fe7ec35968fa427bb58d9b4c22",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+    "src/world.cpp": "90639b6dd1906ae5c09fa79d9e8260082b1fe29f37a2f96fde43c735ad5be6ef",
+    "tests/fixtures/cycle2_pair.hpp": "5fe44bc334d1fc6524c2abe9ff084d5038eb17a596a4b14b209b38b278ee92a1",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "tests/test_brickmap.cpp": "2a11a1549349ba6eb4d2355f28cca15bc5f57a9d4385bb2491cdc73ea4dddf73",
+    "tests/test_collision.cpp": "3ae4a8d80d8a7e34cf27cf635fc54f3505e749035dcb18628b5abb2a5055944c",
+    "tests/test_cycle2_geometry.cpp": "982b9065bee4afddf38b30be2fcba57b59a84e4a2a6f4f5bcaa466ed0909eca4",
+    "tests/test_math.cpp": "8f7031d58b1169c2aaf81d8ac7793d99553bb5dae943dc194a27aaf10e94dc76",
+    "tests/test_overlap.cpp": "e10f06decfaea7e57ec211586a3b1df5958ebcae814c0735b8829f46e91b9787",
+    "tests/test_world.cpp": "708149fb5c72f11c7fa1fc839555d814f3d7002bb8e06859e9f2a203e477baaf",
+    "apps/audit_cycle2_geometry.cpp": "b9e049f9a5a21912cb2f3ac24f710074e3e5d20c176378ebd9ecc0391efbd515",
+    "apps/diagnose_gate1.cpp": "082f56f6b3cddf8dd5ae41f17fa9998d10bb4eb94f533b4ee7bb9c3de39cd191",
+    "apps/gate1_bench.cpp": "53c47416201bbe043688be12924b8e8c36e7994fc0f05f2c63093f088afddc53",
+    "scripts/run_check.py": "82a64cf433b9780a064f4ed2351b5c8d28ef24845ad18588812247a588867fdf",
+    "scripts/run_gate.py": "0ad964cf7c90d483e8625a8084d6fd0cd58cbf20e3629286e73add38700344ce"
+  },
+  "binary_sha256": "9e4818edfe044af7a5b279bc5b50af1b2aa619306bc1c21a874a217fc8705ddd",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/test_collision"
+  ],
+  "start_utc": "2026-12-09T14:26:21Z",
+  "exit_code": 0,
+  "wall_s": 1.1268413630004943,
+  "end_utc": "2026-12-09T14:26:22Z"
+}

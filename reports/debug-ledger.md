@@ -194,5 +194,104 @@ paired regression additionally checks returned negative-query target anchors
 against independent exposed voxel rectangles. Seven discovery passes remain
 until the isolated recovery AND existing component tests pass.
 
-Status: implementation in progress. If this third candidate fails a physical
-prerequisite, stop; no fourth repair or full-pile run is authorized in this cycle.
+Geometry stage: source `bda261e`. The implementation passes the unchanged physical
+zero-surface, derivative and broad-support checks. The archived pair falls from
+38.723826 mm SAT overlap to 15.986507 mm after one response tick, remains there
+through tick 60, and returns six initial contacts and three final contacts. Its
+initial exit-ray constraint depth is 40.740853 mm; this is a different quantity
+from raw phi or SAT. Independent rectangle checks validate target anchors.
+
+Two test-contract defects were corrected without changing physics or thresholds:
+
+- `ec47f00`: the new replay test had taken its reference hash before
+  `captureBaseline()`, which intentionally clears dirty-brick metadata included
+  in canonical state. Capture first, then check immediate reset equality and
+  unchanged geometry. The original failed log and corrected run are preserved.
+- `1ee8cd7`: an older flat-contact assertion equated a 10 mm vertical intrusion
+  with the new oblique ray length (10.392 mm). Check actual vertical anchor gap
+  instead, preserving normal direction, unit length and anchor consistency.
+  Analytical solid-box boundary assertions were also added to the final source.
+
+The seven-discovery geometry candidate then passed all prerequisites, including
+60/60 pair replay and the existing sleep-disabled stack test. Evidence is in
+`cycle2-attempt3-local-snapshot-corrected.*`,
+`cycle2-attempt3-collision-contract-corrected.*`, and the component logs. Its
+two-body median was 0.515356 ms; no full-pile timing was taken at this stage.
+
+As authorized in the frozen plan, the same third candidate then reduced geometry
+discovery to exactly once per substep. Final implementation is
+`95100aeb7142123f23e12d4de225908e1a2c4587`. Retained rows query current fields during
+each position visit and final reporting; final residuals are explicitly scoped
+to retained witnesses. Warm-start impulses apply once per substep. Cumulative
+integration and position motion are checked against the existing two-voxel limit.
+Discovery-envelope excess is counted and blocks sleep; it is not a proof of
+contact-feature coverage and does not trigger an extra geometry pass.
+
+The two-pass local pair still reaches 15.986507 mm after tick 1, has six initial
+contacts and three final contacts, passes exact reset plus 60/60 replay, and
+measures a 0.149130 ms two-body median. All seven component executables pass.
+The earlier missing-feature case has zero independent overlap. The no-sleep
+stack's tail speeds are 9.64742e-15 m/s and 2.06584e-14 rad/s, with 1.3982e-7 m
+lower-body drift. The two-pass component evidence is preserved under
+`cycle2-attempt3-two-pass-*` with source and binary manifests.
+
+### Cycle 2 final full-pile outcome — FAIL; stop after attempt 3
+
+The unchanged 216-body, 23,368-voxel fixture completes only 40/360 ticks. The
+second substep of tick 41 throws:
+
+```text
+CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position
+cumulative_surface_travel=2.03697 voxels/substep; limit=2
+```
+
+This is accumulated translation length plus radius-weighted rotation, including
+the proposed correction before it is applied. It is not a 203.697 mm measured
+center displacement. The abandoned tick has no completed-tick metric row.
+
+The independent dynamic overlap already fails at tick 37: 48.535154 mm for pair
+156/192. Covered-floor intrusion reaches 37.147117 mm at tick 40. Maximum final
+retained-feature residual is 28.723404 mm. Sleeping at five seconds is not
+measured; zero of 216 bodies sleep at tick 40 (0.666667 s). All completed states
+are finite; no complete floor crossing or pad escape is observed in this prefix.
+
+Prefix physics median / P95 / P99 / max: 10.336294 / 72.880311 / 74.541835 /
+74.541835 ms. Eighteen ticks have no contacts. The 22 contact-bearing ticks have
+median 34.474416 ms and all exceed 4.5 ms. Narrowphase is 94.35% of aggregate
+physics time. This run's EPYC 7763 differs from Cycle 1's EPYC 9V74, so the cycle
+medians are not a controlled speedup comparison. Independent validation runs
+outside the physics timer.
+
+Reset is exact in 0.081603 ms; all 40 completed replay hashes match. Full
+360-tick replay remains unqualified. Peak contact rows: 1,643; peak process RSS:
+61,120,512 bytes; engine-accounted memory: 59,002,664 bytes. Exactly two full
+discoveries occur in each completed tick. The prefix contains 6,179,941 field
+probes, 968,368 included projection probes, 496,448 patch searches, 131,019 search
+limit/stall hits, 65 omitted normal groups and 508 discovery-envelope excesses.
+Search-limit and envelope counts expose limitations; they do not themselves
+prove the cause of a particular overlap. Reported projection failures are zero
+over completed ticks, not a completeness certificate.
+
+Raw evidence: `cycle2-attempt3-gate1.{json,csv,log,manifest.json}`. Final failure
+exports and replay verification are linked from `cycle2-remaining-failure.md`.
+The current status explains the measured scopes and remaining hypotheses.
+
+The unchanged-code failure export matches all 40 archived state hashes and every
+per-tick SAT value exactly, then reproduces the same tick-41 exception. Fresh
+discovery at the worst completed pose (tick 37, pair 156/192) finds 109 candidates
+and retains eight, with 52.737614 mm maximum exit-ray depth and no omitted normal
+groups for that pair. All eight returned anchors lie on exact voxel boundaries
+and their exit-ray lengths match independent geometry along their normals.
+The world-global retained-witness maximum at that tick was 20.399820 mm. Fresh
+discovery can therefore detect a deeper constraint than the retained set reports;
+this case is not the earlier false-anchor defect. The evidence does not yet show
+when that feature appeared or which coupled correction lost sufficient coverage.
+By tick 40, even retained rows have 28.723404 mm residual. Fixing missing features
+alone has not been shown sufficient to restore coupled convergence, though
+missed earlier contacts could still cause the final residual. No physical change
+follows this diagnosis.
+
+**STOP: Cycle 2's three distinct fix attempts are exhausted. No fourth physical
+repair, threshold relaxation, or Gate 2/3 implementation is authorized.** Only
+read-only failure reproduction, documentation and delivery continue. Further
+physics work requires the user's direction under the bounded-debugging mandate.

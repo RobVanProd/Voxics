@@ -1,0 +1,38 @@
+{
+  "failure_export_only": true,
+  "engine_source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "engine_source_matches_commit": true,
+  "static_reproduction_source": "reports/cycle2-remaining-failure-static-repro.cpp",
+  "static_reproduction_source_sha256": "c7db4c6525c3300118a1affcb35bb3dcf21d59e09af01f6ef81891e7248518fe",
+  "static_reproduction_binary_sha256": "592863f233b5643049e203784165f45ec536e2d906cfb65c2bb6a4400d43253b",
+  "input_export_sha256": "b34b9473d0c40944f97f059ba6176580ec6c6977dee45f70c6d3d8b85c09030f",
+  "static_reproduction_runs": 1,
+  "static_reproduction_simulation_steps": 0,
+  "static_reproduction_exit_code": 0,
+  "started_utc": "2026-12-09T14:50:49.788695+00:00",
+  "compile_command": [
+    "g++",
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-ffp-contract=off",
+    "-Iinclude",
+    "-Itests",
+    "src/brickmap.cpp",
+    "src/collision.cpp",
+    "reports/cycle2-remaining-failure-static-repro.cpp",
+    "-o",
+    "/tmp/voxics_cycle2_remaining_static"
+  ],
+  "output_sha256": "063292649a48fe665176d6f39ee0a587f0deb56bd230b6910c9faf4417d7a9ae",
+  "source_sha256": {
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "06a0af85b002466aae2b895dc44a21e6b02c6b92b644632ef9e452a396bdd973",
+    "src/world.cpp": "dadd95aea3193a781783c427289bb6cf980c41dddae965954a183adbd4687b28",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "6732ba951c1dc86ef4a7c473c92c95793707e1d322c5e24dacc2cb8f3d57ec5d",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "a165cd6fbc32dfbbab92ff873acff206f7b86eae19461154a27c72ff7118d550",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  }
+}

@@ -1,0 +1,1 @@
+FAIL Gate 1: completed=40 all_sleep_tick=-1 p99_ms=74.5418 max_ms=74.5418 replay=0 fault=CCD_BUDGET_EXCEEDED: actual body=28 substep=1 stage=position cumulative_surface_travel=2.03697 voxels/substep; limit=2

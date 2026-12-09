@@ -1,0 +1,113 @@
+{
+  "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+  "physics_frozen": true,
+  "completed_ticks": 40,
+  "sleeping_at_five_seconds": null,
+  "full_replay_qualified": false,
+  "reported_scope": "Completed 40-tick prefix; aborted tick excluded",
+  "percentile_definition": "nearest rank, ceil(p*N)-1 in zero-based sorted array",
+  "input_sha256": {
+    "reports/cycle2-attempt3-gate1.json": "fca62a560083c7fd4fde4b7c4c4c257ef75c1a28218cd3d6247163145d7b1b91",
+    "reports/cycle2-attempt3-gate1.csv": "2b484e50c99aba9ff9fbb42b05386f0aef418a5527770e35edb6013ccf143a4c",
+    "reports/cycle2-attempt3-gate1.manifest.json": "dc10211e36cde1b7628e384903ca59de69b9e158ca2888136930f61fe8e5168c"
+  },
+  "timing": {
+    "entire_completed_prefix": {
+      "sample_count": 40,
+      "first_tick": 1,
+      "last_tick": 40,
+      "median_ms": 10.336294,
+      "p99_ms": 74.541835,
+      "max_ms": 74.541835,
+      "mean_ms": 21.99681,
+      "ticks_exceeding_4_5_ms": 22
+    },
+    "contact_bearing": {
+      "sample_count": 22,
+      "first_tick": 19,
+      "last_tick": 40,
+      "median_ms": 34.474416,
+      "p99_ms": 74.541835,
+      "max_ms": 74.541835,
+      "mean_ms": 39.684836136363636,
+      "ticks_exceeding_4_5_ms": 22
+    },
+    "dynamic_contact_bearing": {
+      "sample_count": 18,
+      "first_tick": 23,
+      "last_tick": 40,
+      "median_ms": 44.367408,
+      "p99_ms": 74.541835,
+      "max_ms": 74.541835,
+      "mean_ms": 46.230295777777776,
+      "ticks_exceeding_4_5_ms": 18
+    },
+    "last_ten_completed": {
+      "sample_count": 10,
+      "first_tick": 31,
+      "last_tick": 40,
+      "median_ms": 60.594253,
+      "p99_ms": 74.541835,
+      "max_ms": 74.541835,
+      "mean_ms": 61.938300100000006,
+      "ticks_exceeding_4_5_ms": 10
+    },
+    "narrowphase_fraction_of_total_tick_time": 0.9435476575921643
+  },
+  "first_sat_tolerance_failure_tick": 37,
+  "first_discovery_envelope_excess_tick": 24,
+  "first_omitted_normal_group_tick": 34,
+  "current_measured_source_files_verified": 18,
+  "measured_source_differences": [],
+  "component_checks": [
+    {
+      "label": "cycle2-attempt3-two-pass-test-math",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "e3b28f70929d7c2e632b90d52fa695eb9bca53a899615ab820679643e9026791",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-test-brickmap",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "705f8eaecd94aa8f32aa137d01fc99b20c4ac59151c454de6836cd47604d6565",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-test-collision",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "19716161762d67508bf30d34e1d9fbea49bbc7fb7c834737aa81fe7ab9e0b923",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-test-world",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "65e2f29420613e3813e76f56ba72ccb4fe088c6a5e7c82187995bcabdfa01371",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-test-overlap",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "12c41ef0d0890f85a77f3c80b61852ea0aec8f44bfa3fddb51b79867040bfed1",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-local",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "1c0e29bf3d3e6c34415f33d5977378ab9ef4f5ff3a5e64f8add310da0922a7e5",
+      "measured_sources_match_gate": true
+    },
+    {
+      "label": "cycle2-attempt3-two-pass-repro-floor",
+      "exit_code": 0,
+      "source_commit": "95100aeb7142123f23e12d4de225908e1a2c4587",
+      "binary_sha256": "5731968e67517dbd281d95a82c8e0b1e118be9fbc35d1d13a10705ac3baa76e4",
+      "measured_sources_match_gate": true
+    }
+  ]
+}

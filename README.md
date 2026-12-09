@@ -4,28 +4,39 @@ Voxics is a voxel-native physics engine for **precision demolition and weaponize
 gravity**. Its first deliverable is a deterministic, headless C++20 physics
 baseline with reproducible tests and measured gate results.
 
-**Status: Gate 1 FAILED its final bounded attempt.** Development is paused under
-the user's three-fix rule. Gates 2 (structural equilibrium and failure) and 3
-(interactive showcase and rendering) remain blocked. This is a headless research
-baseline, with no playable demo yet.
+**Status: Gate 1 FAILED Cycle 2.** All three authorized fixes are exhausted.
+Physics development is paused pending direction. Gates 2 (structural equilibrium
+and failure) and 3 (interactive showcase and rendering) remain blocked. This is
+a headless research baseline, with no playable demo yet.
 
-Implementation branch: [`research/gate1-baseline`](https://github.com/RobVanProd/Voxics/tree/research/gate1-baseline).
-Read the [full status and next decision](docs/status.md),
-[final measured result](reports/fix3.json), and
-[debugging ledger](reports/debug-ledger.md). The remaining collision failure has
-a [standalone two-body reproduction](reports/repro_remaining_overlap.md).
+Implementation branch: `research/gate1-baseline`. Final measured engine source:
+`95100aeb7142123f23e12d4de225908e1a2c4587`. Later commits preserve its evidence.
+GitHub publication remains pending an explicit choice; these branch names identify
+the prepared local history and do not assert that it has been published.
 
-| Final 216-body result | Measurement |
+Read the [complete Cycle 2 result and next decision](docs/cycle2-status.md),
+[raw gate result](reports/cycle2-attempt3-gate1.json), and
+[debugging ledger](reports/debug-ledger.md). The remaining failure has a
+[reproduction guide and exact state exports](reports/cycle2-remaining-failure.md).
+The [Cycle 1 report](docs/status-cycle1.md) remains preserved.
+
+| Final Cycle 2 result | Measurement |
 |---|---:|
-| Sleeping by 5 seconds | 36 / 216 — fail |
-| Complete physics tick, median / P99 | 29.66 / 56.05 ms — fail |
-| Maximum independent voxel overlap | 38.72 mm against the frozen 25 mm tolerance — fail |
-| Exact reset and replay | Pass, all 360 ticks bit-identical |
-| Full scene reset | 0.046991 ms |
-| Peak process memory | 17.62 MiB |
+| Archived tick-329 pair, SAT after one response tick | 15.99 mm; six initial contacts; local test passes |
+| Discovery schedule | Two passes per tick, one per substep |
+| Frozen 216-body run | 40/360 ticks; motion-budget failure during tick 41 |
+| Sleeping by 5 seconds | Not measured; simulation stopped at 0.667 s |
+| Prefix physics median / P99 | 10.34 / 74.54 ms; incomplete-run statistics |
+| Contact-bearing prefix ticks, median | 34.47 ms; all 22 exceed the 4.5 ms target |
+| Maximum independent dynamic overlap | 48.54 mm against frozen 25 mm tolerance — fail |
+| Maximum covered-floor intrusion | 37.15 mm — fail |
+| Exact reset and replay | Reset passes; 40/40 completed hashes match; full replay unqualified |
+| Full scene reset | 0.081603 ms |
+| Peak process memory | 58.29 MiB |
 
-These are one-thread GCC/Linux sandbox measurements. No GPU or target-workstation
-performance claim is made.
+These are one-thread GCC/Linux measurements on an AMD EPYC 7763 in a shared
+sandbox. The prior host was an EPYC 9V74, so the two cycle medians do not establish
+a controlled speedup. No GPU or target-workstation performance claim is made.
 
 The supplied drafts are in [docs/specs](docs/specs/). The user's strict gate order,
 test fixture, numerical limits and three-fix debugging bound are recorded in
@@ -36,11 +47,13 @@ recorded in [docs/research](docs/research/).
 
 Only a C++20 compiler and the standard library are required. No package download,
 graphics driver, API key or network connection is needed to build or run tests.
+The evidence wrapper additionally uses Python 3 and a Git checkout. From a source
+archive without Git metadata, run `./build/gate1_bench --output reports/local`
+directly, or restore the supplied Git bundle for the complete evidence workflow.
 
 ```sh
 make -j2
 make test
-make repro
 python3 scripts/run_gate.py --label local-gate1
 ```
 

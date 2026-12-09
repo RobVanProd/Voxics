@@ -1,0 +1,3 @@
+missing_feature retained_constraint_residual_m=0 fresh_manifold_constraint_residual_m=0 independent_voxel_overlap_m=0 full_geometry_passes=2 actual_motion_voxels=0.556734 discovery_envelope_exceedances=2
+stack_no_sleep tail_linear_m_s=9.64742e-15 tail_angular_rad_s=2.06584e-14 lower_drift_m=1.3982e-07
+PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake

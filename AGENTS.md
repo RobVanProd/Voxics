@@ -24,5 +24,11 @@ thresholds frozen. Record each attempted hypothesis in `reports/debug-ledger.md`
 If Cycle 2's third fix still fails, preserve its implementation and evidence and
 ask for direction before continuing gate development.
 
+Cycle 2 is now exhausted and FAILED at measured source `95100ae`. The frozen
+216-body fixture completed 40 ticks, then stopped during tick 41 on an actual
+motion-budget exception. Read `docs/status.md` and the Cycle 2 reports. No fourth
+physics repair, threshold change, or Gate 2/3 work is authorized. Documentation,
+read-only failure reproduction, and checkpoint delivery remain allowed.
+
 Work on the research branch until its status is clear. Commit and push authorized
 completed work and evidence; report the exact branch/commit and remaining gates.

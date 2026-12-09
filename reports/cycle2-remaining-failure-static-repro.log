@@ -1,0 +1,11 @@
+engine_source_commit=95100aeb7142123f23e12d4de225908e1a2c4587
+tick=37 original_pair=156,192 world_state_hash=3241726786892860309 simulation_steps=0
+occupied_a=103 occupied_b=104
+independent_sat_overlap_m=0.048535154477393018 acceptance_limit_m=0.025000000000000001
+worst_voxel_a=0,4,3 worst_voxel_b=0,0,3
+fresh_constraint_min_separation_m=-0.052737614489393958 raw_candidates=109 retained_contacts=8
+omitted_normal_groups=0 optimized_patches=73 patch_search_limit_hits=30
+raw_field_queries=1347 projection_probes=218 projection_failures=0
+max_target_anchor_abs_phi_m=0 max_exact_target_anchor_boundary_distance_m=0 max_field_ray_vs_exact_ray_error_m=0
+REPRODUCED archived failure with zero simulation steps; this is not a Gate 1 pass.
+Fresh full-manifold ray residual and global retained-witness residual have different scopes.
