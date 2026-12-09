@@ -65,7 +65,8 @@ void updatePlaneRow(Contact& contact,const CollisionBodyView& a,const CollisionB
 
 std::optional<ContactManifold> tryCollideAnalyticTop(
     const CollisionBodyView& a,const CollisionBodyView& b,double margin,
-    double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,double priority_margin) {
+    double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,double priority_margin,
+    std::vector<Contact>* candidates_out) {
     validateView(a);validateView(b);
     if(!std::isfinite(margin)||margin<0 || std::isnan(priority_margin)||priority_margin<0
        || !std::isfinite(motion_bound_a)||motion_bound_a<0
@@ -106,6 +107,7 @@ std::optional<ContactManifold> tryCollideAnalyticTop(
         candidates.push_back(contact);
     }
     stats.candidate_contacts+=candidates.size();
+    if(candidates_out)*candidates_out=candidates;
     auto manifold=reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
     stats.analytic_contacts+=manifold.count;
     return manifold;

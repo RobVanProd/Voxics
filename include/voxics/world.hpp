@@ -65,9 +65,15 @@ struct StepMetrics {
     std::uint64_t raw_contacts{}; // Total candidates processed across geometry passes.
     std::uint64_t contacts{}; // Peak simultaneous manifold rows, not the pass sum.
     std::uint64_t geometry_refreshes{};
+    std::uint64_t candidate_refresh_passes{}; // Stored-witness sweeps, no new feature discovery.
+    std::uint64_t candidate_refresh_evaluations{};
+    std::uint64_t candidate_refresh_admitted{};
+    std::uint64_t candidate_refresh_contacts{};
+    std::uint64_t peak_candidate_witnesses{};
+    std::size_t candidate_pool_peak_bytes{};
     std::uint64_t total_contact_rows{};
     std::uint64_t position_sdf_queries{};
-    std::uint64_t final_sdf_queries{}; // Raw probes while refreshing final retained witnesses.
+    std::uint64_t final_sdf_queries{}; // Raw probes in final stored-pool/selected-row refresh.
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t duplicate_contacts{};
@@ -94,7 +100,7 @@ struct StepMetrics {
     // discovery envelope. This is a diagnostic, not a general CCD certificate.
     std::uint64_t discovery_envelope_exceedances{};
     std::size_t memory_bytes{};
-    // Fresh final RETAINED-feature residual, not a fresh full-manifold maximum.
+    // Fresh final ADMITTED-POOL residual, not a new full-geometry maximum.
     double max_penetration{};
     double max_linear_speed{};
     double max_angular_speed{};

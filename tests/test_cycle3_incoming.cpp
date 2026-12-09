@@ -115,10 +115,15 @@ void printSample(const char* label, Scene scene, const Sample& sample) {
     if (sample.step_complete) {
         std::cout << " contacts=" << sample.metrics.contacts
                   << " full_discoveries=" << sample.metrics.geometry_refreshes
+                  << " candidate_refresh_passes=" << sample.metrics.candidate_refresh_passes
+                  << " candidate_refresh_evaluations=" << sample.metrics.candidate_refresh_evaluations
+                  << " candidate_pool_peak_bytes=" << sample.metrics.candidate_pool_peak_bytes
                   << " actual_motion_voxels=" << sample.metrics.max_actual_motion_ratio
                   << " envelope_excesses=" << sample.metrics.discovery_envelope_exceedances;
     } else {
         std::cout << " contacts=unavailable full_discoveries=unavailable"
+                     " candidate_refresh_passes=unavailable candidate_refresh_evaluations=unavailable"
+                     " candidate_pool_peak_bytes=unavailable"
                      " actual_motion_voxels=unavailable envelope_excesses=unavailable";
     }
     std::cout << " floor_corners_outside_pad=";
@@ -227,6 +232,14 @@ bool runScene(Scene scene) {
             requireFinite(world);
             require(current.metrics.geometry_refreshes == 2,
                     "full geometry discovery count changed from two per tick");
+            require(current.metrics.candidate_refresh_passes == 5,
+                    "stored-candidate refresh count differs from four position sweeps plus final reporting");
+            if (attempted_tick == 1) {
+                require(current.metrics.candidate_refresh_evaluations > 0,
+                        "first contact tick did not evaluate its stored candidate witnesses");
+                require(current.metrics.candidate_pool_peak_bytes > 0,
+                        "first contact tick did not account for candidate-pool memory");
+            }
             require(current.metrics.ccd_budget_failures == 0
                         && std::isfinite(current.metrics.max_actual_motion_ratio)
                         && current.metrics.max_actual_motion_ratio <= 2.0,

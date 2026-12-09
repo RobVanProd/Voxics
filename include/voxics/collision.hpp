@@ -55,6 +55,7 @@ struct SurfacePatch {
 };
 
 struct CollisionBodyView;
+struct Contact;
 struct ContactManifold;
 struct NarrowphaseStats;
 
@@ -86,7 +87,7 @@ public:
 
 private:
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
-                                   double,NarrowphaseStats&,double);
+                                   double,NarrowphaseStats&,double,std::vector<Contact>*);
     SdfQuery evaluateField(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
@@ -168,17 +169,23 @@ ContactManifold reduceContacts(const std::vector<Contact>& candidates,
 
 // AABBs only cull queries. All response contacts come from surface samples and
 // quantized SDF queries in BOTH directions. Finite sampling is not general CCD.
+// Optional output copies every admitted witness before reduction, retaining its
+// source-local anchor and feature ID. A valid empty result clears the output.
 ContactManifold collide(const CollisionBodyView& a, const CollisionBodyView& b,
                         double margin, NarrowphaseStats& stats,
-                        double priority_margin=std::numeric_limits<double>::infinity());
+                        double priority_margin=std::numeric_limits<double>::infinity(),
+                        std::vector<Contact>* candidates_out=nullptr);
 
 // Exact top-face specialization only when a certified static solid cuboid and
 // the source's whole-substep movement envelope fit the finite interior domain.
 // nullopt means ineligible: use collide. An empty value is an exact empty result.
+// Eligible calls copy all admitted corners before reduction, including an empty
+// pool. Ineligible calls leave candidates_out untouched for the SDF fallback.
 std::optional<ContactManifold> tryCollideAnalyticTop(
     const CollisionBodyView& a,const CollisionBodyView& b,double margin,
     double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,
-    double priority_margin=std::numeric_limits<double>::infinity());
+    double priority_margin=std::numeric_limits<double>::infinity(),
+    std::vector<Contact>* candidates_out=nullptr);
 
 // Keep the source corner fixed in its body's coordinates and re-evaluate the
 // current plane distance/anchor. Invalid type, certificate or domain throws;

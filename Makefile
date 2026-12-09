@@ -4,7 +4,7 @@ CXXFLAGS ?= -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off
 LDFLAGS ?=
 SRC := src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp
 OBJ := $(SRC:src/%.cpp=build/%.o)
-TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/repro_floor
+TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/test_candidate_pool build/repro_floor
 
 .PHONY: all test gate1 repro clean sanitize
 all: $(TESTS) build/gate1_bench

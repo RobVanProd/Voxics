@@ -496,12 +496,15 @@ std::size_t CollisionShape::memoryBytes() const {
         +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch);
 }
 
-ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,NarrowphaseStats& stats,double priority_margin) {
+ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,
+                        NarrowphaseStats& stats,double priority_margin,
+                        std::vector<Contact>* candidates_out) {
     if(!a.shape||!b.shape) throw std::invalid_argument("null collision shape");
     if(!std::isfinite(margin)||margin<0) throw std::invalid_argument("invalid contact margin");
     if(std::isnan(priority_margin)||priority_margin<0) throw std::invalid_argument("invalid contact priority margin");
     if(margin>CollisionShape::reliable_band_voxels*std::min(a.shape->voxelSize(),b.shape->voxelSize()))
         throw std::invalid_argument("contact margin exceeds reliable six-voxel SDF band");
+    if(candidates_out)candidates_out->clear();
     if(a.shape->surfaceSamples().empty()||b.shape->surfaceSamples().empty()) return {};
     if(!transformed(a.shape->localBounds(),a.transform).expanded(margin).overlaps(
             transformed(b.shape->localBounds(),b.transform))) return {};
@@ -635,6 +638,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
     directional(a,b,false);
     directional(b,a,true);
     stats.candidate_contacts+=candidates.size();
+    if(candidates_out)*candidates_out=candidates;
     return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
 }
 

@@ -243,6 +243,14 @@ StepMetrics World::step() {
         double slop{};
         double margin{};
     };
+    struct PairWitnessPool {
+        BodyId a{},b{};
+        double unit{},margin{};
+        std::vector<Contact> witnesses;
+    };
+    // Immutable source points admitted by this substep's genuine discovery.
+    // Refresh may activate an old witness; it cannot invent a new feature/pair.
+    std::vector<PairWitnessPool> witness_pools;
     // This stores only impulses from actual velocity solves. Geometry discovery
     // and position correction never apply or manufacture a warm-start impulse.
     auto solved_impulses=cache_;
@@ -379,6 +387,8 @@ StepMetrics World::step() {
         metrics.broadphase_ms+=elapsed(broad_start);
 
         const auto narrow_start=Clock::now();
+        witness_pools.clear();
+        witness_pools.reserve(pairs.size());
         std::vector<Constraint> result;
         result.reserve(pairs.size()*4);
         std::uint64_t dynamic_pairs=0;
@@ -390,6 +400,7 @@ StepMetrics World::step() {
             const CollisionBodyView view_a{a.shape.get(),a.gridTransform(),a.is_static};
             const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
             const double discovery_margin=margin+travel[a.id]+travel[b.id];
+            PairWitnessPool pool{a.id,b.id,unit,margin,{}};
             ContactManifold manifold;
             try {
                 // This is an exact specialization of a certified finite static
@@ -397,8 +408,8 @@ StepMetrics World::step() {
                 const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
                     a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
                     b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),
-                    stats,margin);
-                manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin);
+                    stats,margin,&pool.witnesses);
+                manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,&pool.witnesses);
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
                     std::to_string(a.id)+","+std::to_string(b.id)+" "+error.what());
@@ -436,7 +447,16 @@ StepMetrics World::step() {
                 }
                 result.push_back(row);
             }
+            if(!pool.witnesses.empty())witness_pools.push_back(std::move(pool));
         }
+        std::uint64_t witness_count=0;
+        std::size_t pool_bytes=witness_pools.capacity()*sizeof(PairWitnessPool);
+        for(const auto& pool:witness_pools) {
+            witness_count+=pool.witnesses.size();
+            pool_bytes+=pool.witnesses.capacity()*sizeof(Contact);
+        }
+        metrics.peak_candidate_witnesses=std::max(metrics.peak_candidate_witnesses,witness_count);
+        metrics.candidate_pool_peak_bytes=std::max(metrics.candidate_pool_peak_bytes,pool_bytes);
         metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
         metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
         metrics.total_contact_rows+=result.size();
@@ -493,6 +513,70 @@ StepMetrics World::step() {
             row.contact.local_b=p-q.normal_local*q.distance;
         }
         return true;
+    };
+
+    const auto refreshPools=[&](bool final_reporting) {
+        const auto refresh_start=Clock::now();
+        const double nested_narrow_before=metrics.narrowphase_ms;
+        ++metrics.candidate_refresh_passes;
+        std::vector<Constraint> result;
+        result.reserve(witness_pools.size()*4);
+        std::uint64_t dynamic_pairs=0;
+        for(const auto& pool:witness_pools) {
+            const Body& a=bodies_[pool.a];const Body& b=bodies_[pool.b];
+            std::vector<Contact> candidates;
+            candidates.reserve(pool.witnesses.size());
+            for(const Contact& witness:pool.witnesses) {
+                ++metrics.candidate_refresh_evaluations;
+                Constraint row;
+                row.key={a.id,b.id,a.map.revision(),b.map.revision(),witness.feature_id,witness.kind};
+                row.contact=witness;
+                row.slop=config_.penetration_slop_voxels*pool.unit;
+                row.margin=pool.margin;
+                bool admitted=false;
+                try {admitted=refreshPositionRow(row,final_reporting);}
+                catch(const std::exception& error) {
+                    throw std::runtime_error("CANDIDATE_REFRESH_QUERY_FAILURE: pass="+
+                        std::to_string(metrics.candidate_refresh_passes)+" final="+
+                        std::to_string(final_reporting)+" "+error.what());
+                }
+                if(!admitted)continue;
+                const Contact& current=row.contact;
+                if(!finite(current.normal)||!finite(current.local_a)||!finite(current.local_b)
+                   ||!std::isfinite(current.separation)||std::abs(lengthSquared(current.normal)-1)>1e-6)
+                    throw std::runtime_error("INVALID_REFRESHED_CANDIDATE");
+                candidates.push_back(current);
+            }
+            metrics.candidate_refresh_admitted+=candidates.size();
+            NarrowphaseStats stats;
+            ContactManifold manifold;
+            try {manifold=reduceContacts(candidates,a.gridTransform(),stats,pool.margin);}
+            catch(const std::exception& error) {
+                throw std::runtime_error("CANDIDATE_REFRESH_FAILURE: pair="+std::to_string(a.id)+","+
+                    std::to_string(b.id)+" pass="+std::to_string(metrics.candidate_refresh_passes)+
+                    " final="+std::to_string(final_reporting)+" "+error.what());
+            }
+            addStats(stats);
+            if(manifold.count>8)throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
+            if(manifold.count&&!a.is_static&&!b.is_static)++dynamic_pairs;
+            for(unsigned i=0;i<manifold.count;++i) {
+                const Contact& contact=manifold.contacts[i];
+                Constraint row;
+                row.key={a.id,b.id,a.map.revision(),b.map.revision(),contact.feature_id,contact.kind};
+                row.contact=contact;row.slop=config_.penetration_slop_voxels*pool.unit;row.margin=pool.margin;
+                // These are position/reporting rows. No warm velocity impulse
+                // is applied here; final cache hydration uses actual solved IDs.
+                result.push_back(row);
+            }
+        }
+        metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
+        metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
+        metrics.candidate_refresh_contacts+=result.size();
+        metrics.total_contact_rows+=result.size();
+        // refreshPositionRow already charged its queries. Count surrounding
+        // transforms, candidate handling and reduction exactly once as well.
+        metrics.narrowphase_ms+=elapsed(refresh_start)-(metrics.narrowphase_ms-nested_narrow_before);
+        return result;
     };
 
     std::vector<Mat3> inverse_inertia(count);
@@ -567,12 +651,13 @@ StepMetrics World::step() {
         }
         metrics.solver_ms+=elapsed(velocity_start);
 
-        // Retain this substep's discovered source witnesses through both
-        // position sweeps. Each visit evaluates the current field and surface
-        // exit; this refresh does not discover a different source feature.
+        // Refresh all ADMITTED source witnesses before each position sweep.
+        // A previously separated point can now replace a separated active row,
+        // while the same deepest/priority rules still cap each pair at eight.
         for(unsigned iteration=0;iteration<config_.position_iterations;++iteration) {
             const auto position_start=Clock::now();
             const double narrow_before=metrics.narrowphase_ms;
+            constraints=refreshPools(false);
             for(auto& c:constraints) {
                 if(!refreshPositionRow(c) || c.contact.separation>=-c.slop)continue;
                 Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
@@ -602,11 +687,12 @@ StepMetrics World::step() {
         if(substep+1==config_.substeps)final_rows=std::move(constraints);
     }
 
-    // Final telemetry/links/cache use freshly queried RETAINED source features.
-    // This is not the maximum of a freshly discovered full manifold. Independent
-    // fresh geometry and voxel-SAT tests remain the acceptance reference.
+    // Final telemetry/links/cache reselect from the last ADMITTED witness pool.
+    // Features absent from discovery are still absent. Independent fresh
+    // geometry and voxel-SAT tests remain the acceptance reference.
     const auto finish_start=Clock::now();
     const double final_narrow_before=metrics.narrowphase_ms;
+    final_rows=refreshPools(true);
     std::vector<Link> final_links;
     for(const Link& l:links_)
         if((bodies_[l.a].is_static || bodies_[l.a].sleeping)
@@ -664,7 +750,7 @@ StepMetrics World::step() {
     }
     ++tick_;
     metrics.solver_ms+=elapsed(finish_start)-(metrics.narrowphase_ms-final_narrow_before);
-    metrics.memory_bytes=memoryBytes();
+    metrics.memory_bytes=memoryBytes()+metrics.candidate_pool_peak_bytes;
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }
