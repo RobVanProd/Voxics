@@ -4,7 +4,7 @@ CXXFLAGS ?= -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off
 LDFLAGS ?=
 SRC := src/brickmap.cpp src/collision.cpp src/world.cpp
 OBJ := $(SRC:src/%.cpp=build/%.o)
-TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/repro_floor
+TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/repro_floor
 
 .PHONY: all test gate1 repro clean sanitize
 all: $(TESTS) build/gate1_bench
@@ -15,7 +15,7 @@ build:
 build/%.o: src/%.cpp | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-build/test_%: tests/test_%.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build
+build/test_%: tests/test_%.cpp $(OBJ) $(wildcard include/voxics/*.hpp) $(wildcard tests/fixtures/*.hpp) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/gate1_bench: apps/gate1_bench.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build

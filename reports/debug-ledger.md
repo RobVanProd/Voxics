@@ -108,3 +108,33 @@ fourth candidate or a new physical experiment.
 changes are authorized by the current mandate.** Reporting, exporting the
 required minimal reproduction, and delivering the branch continue. Gates 2
 and 3 remain unstarted.
+
+## Cycle 2 authorization and frozen diagnosis
+
+The user authorized a NEW three-attempt cycle focused on contact geometry,
+followed by one full discovery per substep, on 9 December 2026. The preceding
+STOP remains the historical Cycle 1 decision; it does not prohibit the newly
+authorized work. Gates 2 and 3 remain blocked. See `docs/cycle2-plan.md`.
+
+Before any new engine candidate, the restored baseline reproduced the exact
+archived static pair and passed its component suite. Three independent agents
+audited source sampling, the scalar field, and solver/cache semantics.
+The diagnostic confirmed that original surface corners were already present,
+but the target field reconstructed +50 mm at a true isolated-cube corner and
++31.25 mm at an edge midpoint. In the archived pair, one true interior original
+sample was field-positive and discarded by the speculative cone test. Dense
+surface sampling did not remove the field's geometric bias. Evidence:
+`cycle2-baseline-static.log`, `cycle2-geometry-audit.json`.
+
+### Cycle 2, attempt 1 of 3 — preserve the voxel zero surface and search faces
+
+Hypothesis and regression contract were recorded before implementation in
+`docs/cycle2-plan.md`: boundary-aligned h/2 field nodes, unchanged signed int8
+storage and physical h/4 quantization, derivative-consistent constraint rows,
+bounded continuous face/edge witness search. No acceptance or fixture changes.
+The unchanged static SAT overlap must remain unchanged; an isolated normal
+solver run measures whether the new contacts actually reduce overlap.
+
+Status: implementation in progress. Full-pile run prohibited until the isolated
+geometry/response checks and preserved component regressions pass. Reducing
+geometry discovery is conditional on those checks, not an assumed speedup.

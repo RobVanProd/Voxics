@@ -16,10 +16,13 @@ Keep exact replay, full inertia, material properties, contact limits, numerical
 errors and unsupported operations visible. Use independent analytical tests
 where available. Do not change acceptance thresholds to hide a regression.
 
-The active engineering session permits a baseline followed by three distinct
-gate-fix attempts. Record each in `reports/debug-ledger.md`. If the third fix
-still fails, preserve the implementation and evidence and ask the user for
-direction before continuing gate development.
+Cycle 1 exhausted its three distinct fix attempts and remains unqualified.
+The user has now authorized Cycle 2 with a NEW maximum of three distinct fixes,
+focused on contact geometry before reducing full discovery to one pass per
+substep. Read `docs/cycle2-plan.md`. Keep the original fixture and acceptance
+thresholds frozen. Record each attempted hypothesis in `reports/debug-ledger.md`.
+If Cycle 2's third fix still fails, preserve its implementation and evidence and
+ask for direction before continuing gate development.
 
 Work on the research branch until its status is clear. Commit and push authorized
 completed work and evidence; report the exact branch/commit and remaining gates.
