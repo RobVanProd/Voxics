@@ -11,9 +11,39 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
+namespace voxics {
+struct CollisionFieldReuseTestAccess {
+    static bool exact(const CollisionShape& a,const CollisionShape& b) {
+        if(a.h_!=b.h_||a.field_spacing_!=b.field_spacing_||a.revision_!=b.revision_||a.dimensions_!=b.dimensions_||
+           a.table_dimensions_!=b.table_dimensions_||a.occupancy_table_dimensions_!=b.occupancy_table_dimensions_||
+           a.bounds_.min!=b.bounds_.min||a.bounds_.max!=b.bounds_.max||a.solid_cuboid_!=b.solid_cuboid_||
+           a.occupancy_!=b.occupancy_||a.occupancy_table_!=b.occupancy_table_||a.sdf_table_!=b.sdf_table_)return false;
+        if(!std::ranges::equal(a.sdf_bricks_,b.sdf_bricks_,{},&CollisionShape::SdfBrick::values,
+                                &CollisionShape::SdfBrick::values))return false;
+        const auto tiles=[](const auto& v){return std::tie(v.j,v.k,v.kind);};
+        const auto planes=[](const auto& v){return std::tie(v.plane,v.first,v.count,v.row_first,v.row_count);};
+        const auto rows=[](const auto& v){return std::tie(v.j,v.first,v.count);};
+        for(unsigned i=0;i<3;++i)
+            if(!std::ranges::equal(a.projection_tiles_[i],b.projection_tiles_[i],{},tiles,tiles)||
+               !std::ranges::equal(a.projection_planes_[i],b.projection_planes_[i],{},planes,planes)||
+               !std::ranges::equal(a.projection_rows_[i],b.projection_rows_[i],{},rows,rows))return false;
+        const auto samples=[](const auto& v){return std::tie(v.local_position,v.feature_id,v.incident_normal_mask,v.is_corner);};
+        const auto groups=[](const auto& v){return std::tie(v.bounds.min,v.bounds.max,v.first,v.count);};
+        const auto patches=[](const auto& v){return std::tie(v.origin,v.edge_u,v.edge_v,v.feature_id,v.incident_normal_mask,
+                                                           v.corner_masks,v.edge_masks);};
+        if(!std::ranges::equal(a.samples_,b.samples_,{},samples,samples)||
+           !std::ranges::equal(a.groups_,b.groups_,{},groups,groups)||
+           !std::ranges::equal(a.patches_,b.patches_,{},patches,patches))return false;
+        const auto work=[](const auto& x){return std::tie(x.considered_tiles,x.field_node_reads,x.scalar_queries,
+                                                          x.boundary_tiles,x.unavailable_sign_tiles,x.owned_capacity_bytes);};
+        return work(a.projection_cache_stats_)==work(b.projection_cache_stats_);
+    }
+};
+} // namespace voxics
 using namespace voxics;
 using namespace voxics::lab;
 namespace {
@@ -73,7 +103,8 @@ void pos(std::ostream* out,const World& w,unsigned pass,BodyId id){
         <<b.position.y<<','<<b.position.z<<','<<p.position.x<<','<<p.position.y<<','<<p.position.z<<','
         <<q.w<<','<<q.x<<','<<q.y<<','<<q.z<<','<<b.linear_velocity.y<<','<<w.stateHash()<<'\n';
 }
-std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses){
+std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
+                       CollisionFieldBuild mode=CollisionFieldBuild::Reference){
     Arena a(workers),reference(workers);
     check(a.w.stateHash()==reference.w.stateHash(),"independent full native baseline changed");
     const auto baseline=a.w.stateHash();
@@ -106,7 +137,8 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses)
                     expected[i].released=StaticSplitExperiment::cut(reference.w,sources[i],toy_support_b,
                                                                     reference.models[i].anchors);
             const auto ref=reference.w.step();
-            const auto step=stepToySupportBatch(a.w,presented);
+            const auto step=mode==CollisionFieldBuild::Reference?stepToySupportBatch(a.w,presented):
+                            stepToySupportBatch(a.w,presented,mode);
             check(step.source_tick==t-1&&a.w.tick()==t&&step.physics.geometry_refreshes==a.w.config().substeps,
                   "batch did not integrate exactly one stock tick");
             check(step.sources==expected&&a.w.stateHash()==reference.w.stateHash()&&count(step.physics)==count(ref),
@@ -118,6 +150,9 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses)
                 check(step.sources[i].released==std::vector<BodyId>{children[i]}&&
                       step.sources[i].opened==toy_support_b&&a.w.body(sources[i]).map.solidVoxelCount()==8,
                       "source ordering or same-boundary native release changed");
+            if(t==boundary+1)for(const auto id:{sources[0],sources[1],children[0],children[1]})
+                check(CollisionFieldReuseTestAccess::exact(*a.w.body(id).shape,*reference.w.body(id).shape),
+                      "a retained/released native field, halo or projection certificate differs");
             for(unsigned i=0;i<children.size();++i){
                 const auto& down=a.w.body(children[i]);
                 check(finite(down.position)&&finite(down.orientation)&&finite(down.linear_velocity)&&
@@ -148,39 +183,42 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses)
         }
         check(first_sleep[0]&&first_sleep[1],"both stock bodies failed to settle");
         if(!pass&&workers==1)
-            std::cout<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
+            std::cout<<(mode==CollisionFieldBuild::Reference?"reference ":"reuse ")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
                      <<"sleep_ticks="<<first_sleep[0]<<','<<first_sleep[1]<<" final_hash="<<a.w.stateHash()<<'\n';
     }
     return tape;
 }
 template<class Requests>
-void rejects(World& w,const Requests& requests,std::string_view expected,std::ostream* out){
+void rejects(World& w,const Requests& requests,std::string_view expected,std::ostream* out,CollisionFieldBuild mode){
     const auto hash=w.stateHash(),tick=w.tick(),n=w.bodies().size();
     std::vector<const CollisionShape*> shapes;
     for(const auto& b:w.bodies())shapes.push_back(b.shape.get());
     std::string reason;
-    try{(void)stepToySupportBatch(w,requests);}
+    try{(void)stepToySupportBatch(w,requests,mode);}
     catch(const std::exception& e){reason=e.what();}
     check(reason.find(expected)!=std::string::npos,"expected batch rejection "+std::string(expected)+"; got: "+reason);
     check(w.stateHash()==hash&&w.tick()==tick&&w.bodies().size()==n,"batch rejection changed physical world");
     for(unsigned i=0;i<n;++i)check(w.body(i).shape.get()==shapes[i],"batch rejection changed native shape identity");
     if(out)*out<<tick<<','<<n<<','<<hash<<','<<reason<<'\n';
 }
-void negative(unsigned workers,std::ostream* trace){
+void negative(unsigned workers,std::ostream* trace,CollisionFieldBuild mode){
+    const auto reject=[&](World& w,const auto& requests,std::string_view expected,std::ostream* output){
+        rejects(w,requests,expected,output,mode);
+    };
     Arena a(workers);
     const auto baseline=a.w.stateHash();
     a.author();
-    rejects(a.w,std::span<const ToySupportModel>{},"1..8",trace);
-    rejects(a.w,std::vector<ToySupportModel>(max_toy_support_batch_sources+1,a.models[0]),"1..8",trace);
-    rejects(a.w,std::array{a.models[2],a.models[0],a.models[0]},"duplicate",trace);
+    reject(a.w,std::span<const ToySupportModel>{},"1..8",trace);
+    reject(a.w,std::vector<ToySupportModel>(max_toy_support_batch_sources+1,a.models[0]),"1..8",trace);
+    reject(a.w,std::array{a.models[2],a.models[0],a.models[0]},"duplicate",trace);
     auto invalid=a.models;
     invalid[2].sockets.front().stiffness=0;
-    rejects(a.w,invalid,"invalid or unsupported toy support metadata",trace);
+    reject(a.w,invalid,"invalid or unsupported toy support metadata",trace);
     invalid=a.models;invalid[2].source=999;
-    rejects(a.w,invalid,"invalid body id",trace);
+    reject(a.w,invalid,"invalid body id",trace);
     Arena overlap(workers,{0,.1,8});
     overlap.author();
-    rejects(overlap.w,overlap.models,"overlap or touch",trace);
+    reject(overlap.w,overlap.models,"overlap or touch",trace);
     // A dyadic voxel width/placement establishes an actual shared face
     // after native COM recentering, not a decimal intended as "nearly touching".
     World touching(config(workers));
@@ -192,9 +230,9 @@ void negative(unsigned workers,std::ostream* trace){
     check(transformed(one.shape->localBounds(),one.gridTransform()).max.x==
           transformed(two.shape->localBounds(),two.gridTransform()).min.x,"contact negative test does not share a face");
     const auto tm=[&](BodyId id){return ToySupportModel{id,{{0,2,0}},{{{0,1,0},1,9}}};};
-    rejects(touching,std::array{tm(t0),tm(t1)},"overlap or touch",trace);
+    reject(touching,std::array{tm(t0),tm(t1)},"overlap or touch",trace);
     auto loose=a.w.addBody(makeToySupportCells(),{{12,.4,0},{}});
-    rejects(a.w,std::array{a.models[0],toySupportModel(loose,9)},"static voxel source",trace);
+    reject(a.w,std::array{a.models[0],toySupportModel(loose,9)},"static voxel source",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"reset lost rejected source baseline");
     a.author();
     a.w.scheduleCut(a.w.tick()+1,sources[1],toy_support_b);
@@ -203,11 +241,11 @@ void negative(unsigned workers,std::ostream* trace){
     World stage=a.w;
     check(StaticSplitExperiment::cut(stage,sources[0],toy_support_b,a.models[0].anchors)==std::vector<BodyId>{4},
           "queued conflict control did not have a valid lower-ID native split");
-    rejects(a.w,a.models,"queued source edits",trace);
+    reject(a.w,a.models,"queued source edits",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"failed native cut disturbed caller baseline or events");
     a.author();
     a.w.scheduleCut(a.w.tick(),sources[2],toy_support_b);
-    rejects(a.w,a.models,"queued source edits",trace);
+    reject(a.w,a.models,"queued source edits",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"scheduled edit on a healthy requested source escaped preflight");
     a.author();
     // This second source is a connected toy graph with two anchors on
@@ -220,18 +258,33 @@ void negative(unsigned workers,std::ostream* trace){
     const auto pre=inspectToySupportGraph(a.w,later);
     check(pre.rooted_reaction==1&&pre.links.size()==2&&std::abs(pre.links[0].signed_load)==.5,
           "staged-cut negative control never actually overloaded");
-    rejects(a.w,std::array{later,a.models[0]},"exactly one retained island",trace);
+    reject(a.w,std::array{later,a.models[0]},"exactly one retained island",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"failed second staged cut disturbed caller baseline or events");
     a.author();
     // A queued event on an unrelated body fails only once the staged stock
     // step runs, after the valid native structural cuts have been staged.
     a.w.scheduleImpulse(a.w.tick(),0,{},{});
-    rejects(a.w,a.models,"cannot apply impulse to static body",trace);
+    reject(a.w,a.models,"cannot apply impulse to static body",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"failed stock tick disturbed caller baseline or events");
     a.author();
-    const auto s=stepToySupportBatch(a.w,a.models);
+    const auto s=stepToySupportBatch(a.w,a.models,mode);
     check(a.w.tick()==boundary+1&&s.sources[0].released==std::vector<BodyId>{4}&&
           s.sources[1].released==std::vector<BodyId>{5},"executor/world could not recover after rejected staged updates");
+}
+void sparseFieldEquivalence(){
+    BrickMap sparse({21,11,17},.125,{{0},{128}});
+    for(int z=0;z<5;++z)for(int x=0;x<9;++x)if((x+z)%3!=0)sparse.setVoxel(x,1+x%3,z,1);
+    for(int z=11;z<17;++z)for(int x=15;x<21;++x)if((2*x+z)%4!=0)
+        sparse.setVoxel(x,8+z%3,z,0x801);
+    sparse.setVoxel(9,7,8,1);
+    for(unsigned pass=0;pass<2;++pass){
+        const CollisionShape baseline(sparse),reuse(sparse,CollisionFieldBuild::ReuseCompletedHalos);
+        check(CollisionFieldReuseTestAccess::exact(baseline,reuse),"sparse rebuilt fields or projection maps differ");
+        sparse.setVoxel(9,7,8,0);
+    }
+    const BrickMap empty({1,2,3});
+    check(CollisionFieldReuseTestAccess::exact(CollisionShape(empty),
+          CollisionShape(empty,CollisionFieldBuild::ReuseCompletedHalos)),"empty field path differed");
 }
 } // namespace
 
@@ -248,8 +301,14 @@ int main(int argc,char** argv){
         }
         const auto one=run(1,argc==4?&steps:nullptr,argc==4?&poses:nullptr);
         check(one==run(4,nullptr,nullptr),"native batch diverged across 1 versus 4 total workers");
-        negative(1,argc==4?&errors:nullptr);
-        negative(4,nullptr);
+        for(unsigned workers:{1u,4u})
+            check(one==run(workers,nullptr,nullptr,CollisionFieldBuild::ReuseCompletedHalos),
+                  "opt-in halo reuse changed the native batch tape");
+        negative(1,argc==4?&errors:nullptr,CollisionFieldBuild::Reference);
+        negative(4,nullptr,CollisionFieldBuild::Reference);
+        negative(1,nullptr,CollisionFieldBuild::ReuseCompletedHalos);
+        negative(4,nullptr,CollisionFieldBuild::ReuseCompletedHalos);
+        sparseFieldEquivalence();
         if(argc==4){
             steps.close();poses.close();errors.close();
             check(bool(steps)&&bool(poses)&&bool(errors),"failed to save exact batch evidence");

@@ -226,6 +226,10 @@ World::World(WorldConfig config) : config_(config) {
 }
 
 BodyId World::addBody(BrickMap map, Transform pose, bool is_static, Vec3 linear, Vec3 angular) {
+    return addBodyWithFieldBuild(std::move(map),pose,is_static,linear,angular,CollisionFieldBuild::Reference);
+}
+BodyId World::addBodyWithFieldBuild(BrickMap map,Transform pose,bool is_static,Vec3 linear,Vec3 angular,
+                                   CollisionFieldBuild field_build) {
     if (!finite(pose.position) || !finite(pose.rotation) || !finite(linear) || !finite(angular))
         throw std::invalid_argument("nonfinite initial body state");
     if (bodies_.size() >= std::numeric_limits<BodyId>::max()) throw std::overflow_error("body id exhaustion");
@@ -236,7 +240,7 @@ BodyId World::addBody(BrickMap map, Transform pose, bool is_static, Vec3 linear,
     Body b;
     b.id = static_cast<BodyId>(bodies_.size());
     b.map = std::move(map);
-    b.shape = std::make_shared<CollisionShape>(b.map);
+    b.shape = std::make_shared<CollisionShape>(b.map,field_build);
     b.orientation = normalized(pose.rotation);
     b.local_com = m.center;
     b.position = pose.position + rotate(b.orientation, m.center);

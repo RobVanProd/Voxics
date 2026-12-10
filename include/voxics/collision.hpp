@@ -83,6 +83,8 @@ struct ContactManifold;
 struct NarrowphaseStats;
 struct ManifoldHistory;
 
+enum class CollisionFieldBuild : std::uint8_t { Reference, ReuseCompletedHalos };
+
 // An immutable collision representation between voxel edits. SDF samples are
 // signed int8 at h/4 increments, clamped to [-16h,+16h]. Field nodes have spacing
 // h/2 and align with voxel boundaries. Each FIELD brick owns an 8^3 core and a
@@ -90,7 +92,9 @@ struct ManifoldHistory;
 class CollisionShape {
 public:
     explicit CollisionShape(const BrickMap& map) { rebuild(map); }
+    CollisionShape(const BrickMap& map,CollisionFieldBuild mode) { rebuild(map,mode); }
     void rebuild(const BrickMap& map);
+    void rebuild(const BrickMap& map,CollisionFieldBuild mode);
     SdfQuery querySdf(Vec3 grid_local) const;
     Aabb localBounds() const { return bounds_; }
     double voxelSize() const { return h_; }
@@ -115,6 +119,7 @@ private:
     // projection-cache test translation unit, never in the production solver.
     friend struct ProjectionCacheTestAccess;
     friend struct QueryOptimizationTestAccess;
+    friend struct CollisionFieldReuseTestAccess;
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
                                    double,NarrowphaseStats&,double,std::vector<Contact>*,
                                    const ManifoldHistory*);

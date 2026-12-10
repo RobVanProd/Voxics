@@ -126,6 +126,11 @@ bool sourceConeCompatible(const SurfaceSample& sample,Vec3 outward_source_normal
 } // namespace
 
 void CollisionShape::rebuild(const BrickMap& map) {
+    rebuild(map,CollisionFieldBuild::Reference);
+}
+void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
+    if(mode!=CollisionFieldBuild::Reference&&mode!=CollisionFieldBuild::ReuseCompletedHalos)
+        throw std::invalid_argument("unsupported collision field build mode");
     h_=map.voxelSize();
     field_spacing_=0.5*h_;
     dimensions_=map.dimensions();
@@ -262,22 +267,45 @@ void CollisionShape::rebuild(const BrickMap& map) {
     BoundaryDistanceTree tree(std::move(faces));
     const std::size_t allocated=static_cast<std::size_t>(std::count(sdf_table_.begin(),sdf_table_.end(),-2));
     sdf_bricks_.reserve(allocated);
-    for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x) {
-        const IVec3 b{x,y,z};
-        auto& id=sdf_table_[index3(b,table_dimensions_)];
-        if(id!=-2) continue;
-        id=static_cast<std::int32_t>(sdf_bricks_.size());
-        sdf_bricks_.push_back({});
-        auto& values=sdf_bricks_.back().values;
-        for(int k=0;k<12;++k)for(int j=0;j<12;++j)for(int i=0;i<12;++i) {
-            const IVec3 cell{(x-2)*8+i-2,(y-2)*8+j-2,(z-2)*8+k-2};
-            const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
-            double distance=tree.distance(point,16*h_);
-            if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
-            const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
-            values[static_cast<std::size_t>(i+12*(j+12*k))]=static_cast<std::int8_t>(quantized);
+    const auto fill=[&]<bool reuse>() {
+        for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x) {
+            const IVec3 b{x,y,z};
+            auto& id=sdf_table_[index3(b,table_dimensions_)];
+            if(id!=-2) continue;
+            id=static_cast<std::int32_t>(sdf_bricks_.size());
+            sdf_bricks_.push_back({});
+            auto& values=sdf_bricks_.back().values;
+            std::int32_t previous_x=-1,previous_y=-1,previous_z=-1;
+            if constexpr(reuse) {
+                const auto completed=[&](IVec3 p) {
+                    const auto prior=sdf_table_[index3(p,table_dimensions_)];
+                    return prior>=0&&prior<id?prior:-1;
+                };
+                if(x>0)previous_x=completed({x-1,y,z});
+                if(y>0)previous_y=completed({x,y-1,z});
+                if(z>0)previous_z=completed({x,y,z-1});
+            }
+            for(int k=0;k<12;++k)for(int j=0;j<12;++j)for(int i=0;i<12;++i) {
+                const auto node=static_cast<std::size_t>(i+12*(j+12*k));
+                if constexpr(reuse) {
+                    // The predecessor's local coordinate +8 is this same
+                    // integer field node. Its complete int8 is identical
+                    // to recomputing the tree distance and sign here.
+                    if(i<4&&previous_x>=0){values[node]=sdf_bricks_[previous_x].values[node+8];continue;}
+                    if(j<4&&previous_y>=0){values[node]=sdf_bricks_[previous_y].values[node+8*12];continue;}
+                    if(k<4&&previous_z>=0){values[node]=sdf_bricks_[previous_z].values[node+8*12*12];continue;}
+                }
+                const IVec3 cell{(x-2)*8+i-2,(y-2)*8+j-2,(z-2)*8+k-2};
+                const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
+                double distance=tree.distance(point,16*h_);
+                if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
+                const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
+                values[node]=static_cast<std::int8_t>(quantized);
+            }
         }
-    }
+    };
+    if(mode==CollisionFieldBuild::ReuseCompletedHalos)fill.template operator()<true>();
+    else fill.template operator()<false>();
     rebuildProjectionCache();
 }
 

@@ -299,6 +299,8 @@ private:
         std::vector<Event> events;
     };
 
+    BodyId addBodyWithFieldBuild(BrickMap map,Transform pose,bool is_static,Vec3 linear,Vec3 angular,
+                                 CollisionFieldBuild field_build);
     Body& mutableBody(BodyId id);
     void wakeIsland(BodyId id);
     void processEvents();

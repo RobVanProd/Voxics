@@ -188,6 +188,12 @@ ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model) {
 }
 
 ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models) {
+    return stepToySupportBatch(world,models,CollisionFieldBuild::Reference);
+}
+ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
+                                      CollisionFieldBuild field_build) {
+    if(field_build!=CollisionFieldBuild::Reference&&field_build!=CollisionFieldBuild::ReuseCompletedHalos)
+        throw std::invalid_argument("unsupported collision field build mode");
     if(models.empty()||models.size()>max_toy_support_batch_sources)
         throw std::invalid_argument("toy support batch needs 1..8 source requests");
     std::array<std::size_t,max_toy_support_batch_sources> order{};
@@ -227,7 +233,8 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
     World staged=world;
     for(std::size_t i=0;i<ordered.size();++i){
         auto& row=report.sources[i];
-        if(row.opened)row.released=StaticSplitExperiment::cut(staged,row.source,*row.opened,models[ordered[i]].anchors);
+        if(row.opened)row.released=StaticSplitExperiment::cutWithFieldBuild(staged,row.source,*row.opened,
+                                                                           models[ordered[i]].anchors,field_build);
     }
     report.physics=staged.step();
     static_assert(std::is_nothrow_move_assignable_v<World>);

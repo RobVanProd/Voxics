@@ -20,6 +20,7 @@ not a playable build or a production release.
 | **Automatic break into native debris** | A toy support release wakes an already settled prop through a measured native impulse, then both sleep again. The matched offset misses, a stronger support holds, and an unrelated prop stays asleep. [Integrated proof](docs/structural-debris-result.md) |
 | **Four modules in one native world** | Staggered hit, miss and stronger-hold outcomes match isolated references bit for bit. Two independent dynamic impulse pairs coexist; that checkpoint exposed the same-boundary API limit. [Measured isolation and API limit](docs/multimodule-isolation-result.md) |
 | **Opt-in same-boundary support batch** | Two independent toy sources release in one native physics step. Reversing input order preserves child IDs and invalid/conflicting batches leave the caller world unchanged. [Batch contract and measured proof](docs/support-batch-result.md) |
+| **Opt-in exact collision-field reuse** | Native same-tick releases no longer recompute many duplicated halo nodes when explicitly enabled. The paired toy profile measured about half the release time, with identical field bytes and native replay. [Work counts, scope, and reproduction](docs/fracture-field-reuse-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

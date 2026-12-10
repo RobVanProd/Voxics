@@ -14,5 +14,7 @@ struct StaticSplitExperiment {
     static bool hasQueuedSourceEvents(const World& world, BodyId source);
     static std::vector<BodyId> cut(World& world, BodyId source, IVec3 voxel,
                                    std::span<const IVec3> anchors);
+    static std::vector<BodyId> cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
+                                               std::span<const IVec3> anchors,CollisionFieldBuild field_build);
 };
 } // namespace voxics::lab

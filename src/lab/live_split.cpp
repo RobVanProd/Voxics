@@ -12,6 +12,10 @@ bool StaticSplitExperiment::hasQueuedSourceEvents(const World& world, BodyId sou
 }
 std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
         IVec3 voxel, std::span<const IVec3> anchors) {
+    return cutWithFieldBuild(world,source,voxel,anchors,CollisionFieldBuild::Reference);
+}
+std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
+        std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
     const auto& parent = world.body(source);
     if (parent.kind != BodyKind::Voxel || !parent.is_static)
         throw std::invalid_argument("split lab needs a static voxel parent");
@@ -38,7 +42,7 @@ std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
         for (auto c : f.map.solidVoxels()) retained.setVoxel(c + f.source_grid_offset, 0);
 
     const auto mass = retained.massProperties();
-    auto shape = std::make_shared<CollisionShape>(retained);
+    auto shape = std::make_shared<CollisionShape>(retained,field_build);
 
     // Copy for failure atomicity; not an allocation- or latency-bounded path.
     // Later optimize only after measuring a live integration, not this lab.
@@ -58,8 +62,8 @@ std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
     std::vector<BodyId> children;
     children.reserve(fragments.size() - 1);
     for (auto& f : fragments) if (!f.anchored_cells)
-        children.push_back(staged.addBody(std::move(f.map), f.grid_to_world, false,
-                                          f.center_velocity, f.angular_velocity));
+        children.push_back(staged.addBodyWithFieldBuild(std::move(f.map),f.grid_to_world,false,
+                                                         f.center_velocity,f.angular_velocity,field_build));
     staged.validateFinite();
     static_assert(std::is_nothrow_move_assignable_v<World>);
     world = std::move(staged);
