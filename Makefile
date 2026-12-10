@@ -103,3 +103,9 @@ build/test_rubble_chain: tests/test_rubble_chain.cpp tests/overlap_oracle.hpp sr
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 rubble-chain-check: build/test_rubble_chain
 	./build/test_rubble_chain
+
+.PHONY: rubble-spread-check
+build/test_rubble_spread: tests/test_rubble_spread.cpp tests/overlap_oracle.hpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+rubble-spread-check: build/test_rubble_spread
+	./build/test_rubble_spread

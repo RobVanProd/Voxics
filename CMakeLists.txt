@@ -85,3 +85,7 @@ endif()
 add_executable(test_rubble_chain tests/test_rubble_chain.cpp)
 target_link_libraries(test_rubble_chain PRIVATE voxics_lab_live_split)
 add_test(NAME rubble_chain COMMAND test_rubble_chain)
+
+add_executable(test_rubble_spread tests/test_rubble_spread.cpp)
+target_link_libraries(test_rubble_spread PRIVATE voxics_lab_live_split)
+add_test(NAME rubble_spread COMMAND test_rubble_spread)

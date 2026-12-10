@@ -266,3 +266,11 @@ releases an identical offset piece. The hit wakes both sleepers, transmits
 positive contact impulses through both dynamic links, and settles into a
 persistent three-piece stack. The miss does not move the earlier stack.
 [Measured receipt and raw trace instructions](docs/rubble-chain-status.md).
+
+### Lateral rubble spread
+
+`make rubble-spread-check` releases three differently shaped voxel pieces in two
+stages. In the contact case, native collisions against fixed deflectors send
+pieces left, right, and away in depth; in the offset case they fall to the floor
+with only small lateral motion after landing. Neither case adds angular or
+linear launch impulses. [Measured receipt and trace instructions](docs/rubble-spread-status.md).
