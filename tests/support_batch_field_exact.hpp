@@ -7,6 +7,8 @@
 
 namespace voxics {
 struct CollisionFieldReuseTestAccess {
+    static std::optional<std::int8_t> node(const CollisionShape& shape,IVec3 sample){return shape.fieldNode(sample);}
+    static bool reusableArithmetic(const CollisionShape& shape){return shape.nearest_binary64_field_;}
     static bool exact(const CollisionShape& a,const CollisionShape& b) {
         if(a.h_!=b.h_||a.field_spacing_!=b.field_spacing_||a.revision_!=b.revision_||a.dimensions_!=b.dimensions_||
            a.table_dimensions_!=b.table_dimensions_||a.occupancy_table_dimensions_!=b.occupancy_table_dimensions_||

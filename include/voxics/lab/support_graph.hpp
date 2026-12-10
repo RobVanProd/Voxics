@@ -87,7 +87,12 @@ ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,
 // World worker policy, then perform the same canonical serial native handoff.
 // The third scheduling choice requires exact halo/tree reuse. It spends the
 // same worker budget inside a field only for one retained + one moving shape.
-enum class ToySupportFieldSchedule : std::uint8_t { Serial, ParallelFields, ParallelNodesForSingleRelease };
+enum class ToySupportFieldSchedule : std::uint8_t {
+    Serial, ParallelFields, ParallelNodesForSingleRelease,
+    // Same worker policy as ParallelFields. Reuse only proven bytes from
+    // each retained source's own old field (not a node-worker composition).
+    ParallelFieldsWithRetainedReuse
+};
 ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,CollisionFieldBuild,
                                       ToySupportFieldSchedule);
 

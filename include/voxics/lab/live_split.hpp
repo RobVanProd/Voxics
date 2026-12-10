@@ -38,9 +38,12 @@ private:
     static std::vector<BodyId> cutTransaction(World&,const CutRequest&,CollisionFieldBuild,
                                                bool omit_anchor_map,bool reuse_retained=false);
     static PreparedCut prepare(const World&,const CutRequest&,bool omit_anchor_map=false,bool record_removals=false);
+    static std::shared_ptr<const CollisionShape> currentField(const Body&);
+    static std::shared_ptr<const CollisionShape> buildCutField(const BrickMap&,CollisionFieldBuild,
+        const CollisionShape* before,IVec3 first_removed,IVec3 last_removed);
     static std::vector<BodyId> applyPrepared(World&,PreparedCut,CollisionFieldBuild);
     // Requires a distinct, private staging World; the batch owner publishes it.
     static std::vector<std::vector<BodyId>> prepareFieldsAndApply(World&,std::span<const CutRequest>,
-                                                                 CollisionFieldBuild,bool prefer_nodes);
+                                                                 CollisionFieldBuild,ToySupportFieldSchedule);
 };
 } // namespace voxics::lab

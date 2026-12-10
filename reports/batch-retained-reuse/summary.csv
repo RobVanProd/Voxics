@@ -1,0 +1,3 @@
+fixture,pairs,prior_median_ms,reuse_median_ms,prior_sample_p95_ms,reuse_sample_p95_ms,median_paired_reduction_pct,r1_old_evals,r1_reuse_evals,r1_copied,r2_old_evals,r2_reuse_evals,r2_copied,c4_evals_both,c5_evals_both
+both,12,81.270174,47.233092,93.709704,85.165075,34.239517,310464,158400,255,310464,158400,255,69696,69696
+mixed,12,66.497952,65.149102,97.543388,75.059015,5.627644,310464,158400,255,310464,310464,0,69696,69696

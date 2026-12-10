@@ -320,6 +320,14 @@ int main(int argc,char** argv){
             check(a.w.tick()==boundary+1&&a.w.stateHash()==single.front().state&&report.sources==single.front().sources,
                   "single-release World did not recover the exact pre-failure replay");
         }
+        constexpr auto retained=ToySupportFieldSchedule::ParallelFieldsWithRetainedReuse;
+        for(unsigned workers:{1u,4u}){
+            check(one==run(workers,nullptr,nullptr,fields,retained),
+                  "retained reuse opt-in changed the same-boundary native tape");
+            check(single==run(workers,nullptr,nullptr,fields,retained,1),
+                  "retained reuse opt-in changed the single-release fallback");
+            negative(workers,nullptr,fields,retained);
+        }
         sparseFieldEquivalence();
         if(argc==4){
             steps.close();poses.close();errors.close();

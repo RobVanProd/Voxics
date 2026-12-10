@@ -12,10 +12,10 @@ def transform(path,edits):
     (out/Path(path).name).write_text('#include "probe.hpp"\n'+src)
 
 transform("src/lab/live_split.cpp",[
-    ("    const auto& parent=world.body(cut.source);",
-     "    {\n    probe::Retained field_clock;\n    const auto& parent=world.body(cut.source);"),
-    ("        cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);\n    }",
-     "        cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);\n    }\n    }"),
+    ("    const auto before=reuse_retained?currentField(world.body(cut.source)):nullptr;",
+     "    {\n    probe::Retained field_clock;\n    const auto before=reuse_retained?currentField(world.body(cut.source)):nullptr;"),
+    ("    cut.retained_shape=buildCutField(cut.retained,field_build,before.get(),cut.first_removed,cut.last_removed);",
+     "    cut.retained_shape=buildCutField(cut.retained,field_build,before.get(),cut.first_removed,cut.last_removed);\n    }"),
 ])
 transform("src/collision.cpp",[
     ("    const auto compute=[&]<bool reuse_bounds>(IVec3 cell) {",

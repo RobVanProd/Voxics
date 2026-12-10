@@ -197,7 +197,8 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
 ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
                                       CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {
     const bool prefer_nodes=schedule==ToySupportFieldSchedule::ParallelNodesForSingleRelease;
-    if(schedule!=ToySupportFieldSchedule::Serial&&schedule!=ToySupportFieldSchedule::ParallelFields&&!prefer_nodes)
+    if(schedule!=ToySupportFieldSchedule::Serial&&schedule!=ToySupportFieldSchedule::ParallelFields&&
+       schedule!=ToySupportFieldSchedule::ParallelFieldsWithRetainedReuse&&!prefer_nodes)
         throw std::invalid_argument("unsupported toy support field schedule");
     if(prefer_nodes&&field_build!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("independent collision nodes require exact halo and tree-bound reuse");
@@ -253,7 +254,7 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
         }
         if(count){
             auto children=StaticSplitExperiment::prepareFieldsAndApply(staged,std::span(cuts).first(count),field_build,
-                                                                     prefer_nodes);
+                                                                     schedule);
             for(std::size_t i=0;i<count;++i)report.sources[cut_rows[i]].released=std::move(children[i]);
         }
     }else{

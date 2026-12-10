@@ -42,13 +42,8 @@ std::vector<BodyId> StaticSplitExperiment::cutWithRetainedFieldReuse(World& worl
 std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const CutRequest& request,
         CollisionFieldBuild field_build,bool omit_anchor_map,bool reuse_retained) {
     auto cut=prepare(world,request,omit_anchor_map,reuse_retained);
-    const auto& parent=world.body(cut.source);
-    if(reuse_retained&&parent.shape&&parent.shape->revision()==parent.map.revision()) {
-        const CollisionShape::RetainedFieldSource before{*parent.shape,cut.first_removed,cut.last_removed};
-        cut.retained_shape=std::shared_ptr<const CollisionShape>(new CollisionShape(cut.retained,field_build,before));
-    }else{
-        cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);
-    }
+    const auto before=reuse_retained?currentField(world.body(cut.source)):nullptr;
+    cut.retained_shape=buildCutField(cut.retained,field_build,before.get(),cut.first_removed,cut.last_removed);
 
     // Copy for failure atomicity, as in the original one-source path.
     World staged = world;
@@ -133,13 +128,25 @@ std::vector<BodyId> StaticSplitExperiment::applyPrepared(World& staged,PreparedC
     staged.validateFinite();
     return children;
 }
+std::shared_ptr<const CollisionShape> StaticSplitExperiment::currentField(const Body& source) {
+    return source.shape&&source.shape->revision()==source.map.revision()?source.shape:nullptr;
+}
+std::shared_ptr<const CollisionShape> StaticSplitExperiment::buildCutField(const BrickMap& map,
+        CollisionFieldBuild field_build,const CollisionShape* before,IVec3 first_removed,IVec3 last_removed) {
+    if(!before)return std::make_shared<CollisionShape>(map,field_build);
+    const CollisionShape::RetainedFieldSource input{*before,first_removed,last_removed};
+    return std::shared_ptr<const CollisionShape>(new CollisionShape(map,field_build,input));
+}
+
 std::vector<std::vector<BodyId>> StaticSplitExperiment::prepareFieldsAndApply(
-        World& staged,std::span<const CutRequest> requests,CollisionFieldBuild field_build,bool prefer_nodes) {
+        World& staged,std::span<const CutRequest> requests,CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {
+    const bool prefer_nodes=schedule==ToySupportFieldSchedule::ParallelNodesForSingleRelease;
+    const bool reuse_retained=schedule==ToySupportFieldSchedule::ParallelFieldsWithRetainedReuse;
     constexpr std::size_t max_fragments_per_cut=6; // one original face-connected island, one removed cell
     std::vector<PreparedCut> cuts;
     cuts.reserve(requests.size());
     for(const auto& request:requests) {
-        auto cut=prepare(staged,request);
+        auto cut=prepare(staged,request,false,reuse_retained);
         if(cut.fragments.size()>max_fragments_per_cut)
             throw std::logic_error("independent field preparation exceeds one-cell fragment bound");
         cut.child_shapes.resize(cut.fragments.size());
@@ -148,18 +155,25 @@ std::vector<std::vector<BodyId>> StaticSplitExperiment::prepareFieldsAndApply(
     struct FieldJob {
         const BrickMap* map;
         std::shared_ptr<const CollisionShape>* output;
+        std::shared_ptr<const CollisionShape> before{};
+        IVec3 first_removed{},last_removed{};
     };
     std::array<FieldJob,max_fragments_per_cut*max_toy_support_batch_sources> jobs{};
     std::size_t job_count=0;
     for(auto& cut:cuts) {
-        jobs.at(job_count++)={&cut.retained,&cut.retained_shape};
+        // Bind the exact pre-step source by native ID, not by execution
+        // order, geometry similarity or a shared cache. This reference pins
+        // an immutable old field until every prepared job has drained.
+        auto before=reuse_retained?currentField(staged.body(cut.source)):nullptr;
+        jobs.at(job_count++)={&cut.retained,&cut.retained_shape,std::move(before),
+                             cut.first_removed,cut.last_removed};
         for(std::size_t i=0;i<cut.fragments.size();++i)
             if(!cut.fragments[i].anchored_cells)
                 jobs.at(job_count++)={&cut.fragments[i].map,&cut.child_shapes[i]};
     }
     const auto build=[&](std::size_t i) {
         const auto& slot=jobs[i];
-        *slot.output=std::make_shared<CollisionShape>(*slot.map,field_build);
+        *slot.output=buildCutField(*slot.map,field_build,slot.before.get(),slot.first_removed,slot.last_removed);
     };
     // Each map (including its lazy surface cache) and result slot has a
     // unique owner. Workers never access the World or invoke this executor.

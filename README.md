@@ -27,6 +27,7 @@ not a playable build or a production release.
 | **Opt-in single-release field workers** | Spend the existing worker budget inside one cold field, then publish the same halo bytes and certificate. Larger single-release median dropped 51.95 → 32.91 ms on the test host; no physics behavior or default changed. [Measured result and limits](docs/intra-field-result.md) |
 | **Opt-in retained crop validation without its map** | Native static split keeps the retained source and journal, but no longer builds a discarded cropped copy when explicitly requested. Largest toy non-field preparation fell 4.42 → 2.47 ms; collision fields still dominate. [Measured result and limits](docs/retained-fragment-result.md) |
 | **Opt-in exact retained field reuse** | Reuse only old signed field bricks entirely beyond the clipped influence of all removed voxels, and rebuild the projection certificate. Largest local cut median fell 125.53 → 79.01 ms with exact fields and replays. [Measured result and limits](docs/retained-field-reuse-result.md) |
+| **Opt-in retained reuse in shared native batches** | Two independently prepared retained fields use their own old shape or safely rebuild; publish child IDs and take one stock step. Two compatible sources cut the tested batch median from 81.27 → 47.23 ms; mixed fallback remains exact. [Measured result and limits](docs/batch-retained-reuse-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

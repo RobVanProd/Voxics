@@ -3,20 +3,20 @@ from pathlib import Path
 import sys
 source,out=map(Path,sys.argv[1:])
 s=source.read_text()
-before='    const auto build=[&](std::size_t i) {\n        const auto& slot=jobs[i];\n        *slot.output=std::make_shared<CollisionShape>(*slot.map,field_build);\n    };'
+before='    const auto build=[&](std::size_t i) {\n        const auto& slot=jobs[i];\n        *slot.output=buildCutField(*slot.map,field_build,slot.before.get(),slot.first_removed,slot.last_removed);\n    };'
 after='''    std::array<std::thread::id,jobs.size()> participants{};
     std::array<long long,jobs.size()> samples{};
     const auto build=[&](std::size_t i) {
         const auto& slot=jobs[i];
         if(!shadow_diagnostics){
-            *slot.output=std::make_shared<CollisionShape>(*slot.map,field_build);
+            *slot.output=buildCutField(*slot.map,field_build,slot.before.get(),slot.first_removed,slot.last_removed);
             return;
         }
         participants[i]=std::this_thread::get_id();
         if(shadow_mode==3&&(i==1||i==3))
             throw std::runtime_error("injected field job "+std::to_string(i));
         const auto start=std::chrono::steady_clock::now();
-        *slot.output=std::make_shared<CollisionShape>(*slot.map,field_build);
+        *slot.output=buildCutField(*slot.map,field_build,slot.before.get(),slot.first_removed,slot.last_removed);
         samples[i]=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-start).count();
     };'''
 assert s.count(before)==1
