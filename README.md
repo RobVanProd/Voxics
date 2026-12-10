@@ -23,6 +23,7 @@ not a playable build or a production release.
 | **Opt-in exact collision-field reuse** | Native same-tick releases no longer recompute many duplicated halo nodes when explicitly enabled. The paired toy profile measured about half the release time, with identical field bytes and native replay. [Work counts, scope, and reproduction](docs/fracture-field-reuse-result.md) |
 | **Independent field-reuse corpus** | Six masks, including disconnected padded islands, jagged and holed volumes, preserve all signed bytes and 9,062 exact query receipts. [Work and storage coverage](docs/field-corpus-result.md) |
 | **Opt-in exact distance-tree bound reuse** | Keep already computed child bounds in the native field builder. The dense and holed toy masks improved about 28% against halo reuse alone, with exact field/query and native replay parity. [Measured result](docs/field-bound-reuse-result.md) |
+| **Opt-in independent field preparation** | Build independently owned fragment fields in parallel, publish the same IDs in native order, and take one stock physics step. The small and larger double-release medians fell 25.33 → 8.07 ms and 152.78 → 61.37 ms on the test host, with exact replay. [Measured result and limits](docs/parallel-field-prep-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

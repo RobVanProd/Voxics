@@ -192,6 +192,12 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
 }
 ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
                                       CollisionFieldBuild field_build) {
+    return stepToySupportBatch(world,models,field_build,ToySupportFieldSchedule::Serial);
+}
+ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
+                                      CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {
+    if(schedule!=ToySupportFieldSchedule::Serial&&schedule!=ToySupportFieldSchedule::ParallelFields)
+        throw std::invalid_argument("unsupported toy support field schedule");
     if(field_build!=CollisionFieldBuild::Reference&&field_build!=CollisionFieldBuild::ReuseCompletedHalos&&
        field_build!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("unsupported collision field build mode");
@@ -232,10 +238,26 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
     // shape sharing and executor policy. Any native edit or tick error
     // discards the staged state; commit is a nothrow move.
     World staged=world;
-    for(std::size_t i=0;i<ordered.size();++i){
-        auto& row=report.sources[i];
-        if(row.opened)row.released=StaticSplitExperiment::cutWithFieldBuild(staged,row.source,*row.opened,
-                                                                           models[ordered[i]].anchors,field_build);
+    if(schedule==ToySupportFieldSchedule::ParallelFields){
+        std::array<StaticSplitExperiment::CutRequest,max_toy_support_batch_sources> cuts{};
+        std::array<std::size_t,max_toy_support_batch_sources> cut_rows{};
+        std::size_t count=0;
+        for(std::size_t i=0;i<ordered.size();++i){
+            const auto& row=report.sources[i];
+            if(!row.opened)continue;
+            cut_rows[count]=i;
+            cuts[count++]={row.source,*row.opened,models[ordered[i]].anchors};
+        }
+        if(count){
+            auto children=StaticSplitExperiment::prepareFieldsAndApply(staged,std::span(cuts).first(count),field_build);
+            for(std::size_t i=0;i<count;++i)report.sources[cut_rows[i]].released=std::move(children[i]);
+        }
+    }else{
+        for(std::size_t i=0;i<ordered.size();++i){
+            auto& row=report.sources[i];
+            if(row.opened)row.released=StaticSplitExperiment::cutWithFieldBuild(staged,row.source,*row.opened,
+                                                                               models[ordered[i]].anchors,field_build);
+        }
     }
     report.physics=staged.step();
     static_assert(std::is_nothrow_move_assignable_v<World>);

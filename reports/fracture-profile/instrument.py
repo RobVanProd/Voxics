@@ -14,9 +14,9 @@ def modify(path,edits):
 
 modify("src/lab/support_graph.cpp",[
     ("""ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
-                                      CollisionFieldBuild field_build) {""",
+                                      CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {""",
      """ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
-                                      CollisionFieldBuild field_build) {
+                                      CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {
     probe::Timer plan(probe::plan);"""),
     ("    World staged=world;\n", "    plan.stop();\n    probe::Timer copy(probe::outer);\n    World staged=world;\n    copy.stop();\n"),
     ("    report.physics=staged.step();", "    probe::Timer dynamics(probe::stock);\n    report.physics=staged.step();\n    dynamics.stop();"),
@@ -27,9 +27,12 @@ modify("src/lab/live_split.cpp",[
         std::span<const IVec3> anchors,CollisionFieldBuild field_build) {""",
      """std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
         std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
-    probe::Timer split(probe::split),checks(probe::checks);"""),
+    probe::Timer split(probe::split);"""),
+    ("    const auto& [source,voxel,anchors]=request;",
+     "    probe::Timer checks(probe::checks);\n    const auto& [source,voxel,anchors]=request;"),
     ("    const auto pose = parent.gridTransform();","    checks.stop();\n    probe::Timer topology(probe::topology);\n    const auto pose = parent.gridTransform();"),
-    ("    auto shape = std::make_shared<CollisionShape>(retained,field_build);","    topology.stop();\n    probe::Timer retained_shape(probe::retained);\n    auto shape = std::make_shared<CollisionShape>(retained,field_build);\n    retained_shape.stop();"),
+    ("    cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);",
+     "    probe::Timer retained_shape(probe::retained);\n    cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);\n    retained_shape.stop();"),
     ("    World staged = world;", "    probe::Timer local_copy(probe::inner);\n    World staged = world;\n    local_copy.stop();\n    probe::Timer handoff(probe::handoff);"),
 ])
 modify("src/collision.cpp",[

@@ -83,6 +83,12 @@ ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>)
 // brick/halo bytes and transaction rules are required in either mode.
 ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,CollisionFieldBuild);
 
+// Optional only: prepare independently owned immutable fields using the existing
+// World worker policy, then perform the same canonical serial native handoff.
+enum class ToySupportFieldSchedule : std::uint8_t { Serial, ParallelFields };
+ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,CollisionFieldBuild,
+                                      ToySupportFieldSchedule);
+
 // Optional one-entry analysis cache for consecutive steps in one World.
 // Not simulation state: callers need not restore it after a World rollback.
 class ToySupportAnalysisCache {

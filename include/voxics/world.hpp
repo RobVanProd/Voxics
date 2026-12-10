@@ -300,7 +300,8 @@ private:
     };
 
     BodyId addBodyWithFieldBuild(BrickMap map,Transform pose,bool is_static,Vec3 linear,Vec3 angular,
-                                 CollisionFieldBuild field_build);
+                                 CollisionFieldBuild field_build,
+                                 std::shared_ptr<const CollisionShape> prepared={});
     Body& mutableBody(BodyId id);
     void wakeIsland(BodyId id);
     void processEvents();

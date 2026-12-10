@@ -1,6 +1,7 @@
 // Opt-in shared native boundary for multiple disjoint abstract game pieces.
 #include "voxics/lab/live_split.hpp"
 #include "voxics/lab/toy_support_fixture.hpp"
+#include "support_batch_field_exact.hpp"
 
 #include <algorithm>
 #include <array>
@@ -15,35 +16,6 @@
 #include <utility>
 #include <vector>
 
-namespace voxics {
-struct CollisionFieldReuseTestAccess {
-    static bool exact(const CollisionShape& a,const CollisionShape& b) {
-        if(a.h_!=b.h_||a.field_spacing_!=b.field_spacing_||a.revision_!=b.revision_||a.dimensions_!=b.dimensions_||
-           a.table_dimensions_!=b.table_dimensions_||a.occupancy_table_dimensions_!=b.occupancy_table_dimensions_||
-           a.bounds_.min!=b.bounds_.min||a.bounds_.max!=b.bounds_.max||a.solid_cuboid_!=b.solid_cuboid_||
-           a.occupancy_!=b.occupancy_||a.occupancy_table_!=b.occupancy_table_||a.sdf_table_!=b.sdf_table_)return false;
-        if(!std::ranges::equal(a.sdf_bricks_,b.sdf_bricks_,{},&CollisionShape::SdfBrick::values,
-                                &CollisionShape::SdfBrick::values))return false;
-        const auto tiles=[](const auto& v){return std::tie(v.j,v.k,v.kind);};
-        const auto planes=[](const auto& v){return std::tie(v.plane,v.first,v.count,v.row_first,v.row_count);};
-        const auto rows=[](const auto& v){return std::tie(v.j,v.first,v.count);};
-        for(unsigned i=0;i<3;++i)
-            if(!std::ranges::equal(a.projection_tiles_[i],b.projection_tiles_[i],{},tiles,tiles)||
-               !std::ranges::equal(a.projection_planes_[i],b.projection_planes_[i],{},planes,planes)||
-               !std::ranges::equal(a.projection_rows_[i],b.projection_rows_[i],{},rows,rows))return false;
-        const auto samples=[](const auto& v){return std::tie(v.local_position,v.feature_id,v.incident_normal_mask,v.is_corner);};
-        const auto groups=[](const auto& v){return std::tie(v.bounds.min,v.bounds.max,v.first,v.count);};
-        const auto patches=[](const auto& v){return std::tie(v.origin,v.edge_u,v.edge_v,v.feature_id,v.incident_normal_mask,
-                                                           v.corner_masks,v.edge_masks);};
-        if(!std::ranges::equal(a.samples_,b.samples_,{},samples,samples)||
-           !std::ranges::equal(a.groups_,b.groups_,{},groups,groups)||
-           !std::ranges::equal(a.patches_,b.patches_,{},patches,patches))return false;
-        const auto work=[](const auto& x){return std::tie(x.considered_tiles,x.field_node_reads,x.scalar_queries,
-                                                          x.boundary_tiles,x.unavailable_sign_tiles,x.owned_capacity_bytes);};
-        return work(a.projection_cache_stats_)==work(b.projection_cache_stats_);
-    }
-};
-} // namespace voxics
 using namespace voxics;
 using namespace voxics::lab;
 namespace {
@@ -104,7 +76,8 @@ void pos(std::ostream* out,const World& w,unsigned pass,BodyId id){
         <<q.w<<','<<q.x<<','<<q.y<<','<<q.z<<','<<b.linear_velocity.y<<','<<w.stateHash()<<'\n';
 }
 std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
-                       CollisionFieldBuild mode=CollisionFieldBuild::Reference){
+                       CollisionFieldBuild mode=CollisionFieldBuild::Reference,
+                       ToySupportFieldSchedule schedule=ToySupportFieldSchedule::Serial){
     Arena a(workers),reference(workers);
     check(a.w.stateHash()==reference.w.stateHash(),"independent full native baseline changed");
     const auto baseline=a.w.stateHash();
@@ -137,7 +110,9 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
                     expected[i].released=StaticSplitExperiment::cut(reference.w,sources[i],toy_support_b,
                                                                     reference.models[i].anchors);
             const auto ref=reference.w.step();
-            const auto step=mode==CollisionFieldBuild::Reference?stepToySupportBatch(a.w,presented):
+            const auto step=schedule==ToySupportFieldSchedule::ParallelFields?
+                            stepToySupportBatch(a.w,presented,mode,schedule):
+                            mode==CollisionFieldBuild::Reference?stepToySupportBatch(a.w,presented):
                             stepToySupportBatch(a.w,presented,mode);
             check(step.source_tick==t-1&&a.w.tick()==t&&step.physics.geometry_refreshes==a.w.config().substeps,
                   "batch did not integrate exactly one stock tick");
@@ -184,27 +159,30 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
         check(first_sleep[0]&&first_sleep[1],"both stock bodies failed to settle");
         if(!pass&&workers==1)
             std::cout<<(mode==CollisionFieldBuild::Reference?"reference ":
-                         mode==CollisionFieldBuild::ReuseCompletedHalos?"reuse ":"reuse+bounds ")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
+                         mode==CollisionFieldBuild::ReuseCompletedHalos?"reuse ":"reuse+bounds ")
+                     <<(schedule==ToySupportFieldSchedule::ParallelFields?"prepared ":"")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
                      <<"sleep_ticks="<<first_sleep[0]<<','<<first_sleep[1]<<" final_hash="<<a.w.stateHash()<<'\n';
     }
     return tape;
 }
 template<class Requests>
-void rejects(World& w,const Requests& requests,std::string_view expected,std::ostream* out,CollisionFieldBuild mode){
+void rejects(World& w,const Requests& requests,std::string_view expected,std::ostream* out,CollisionFieldBuild mode,
+             ToySupportFieldSchedule schedule){
     const auto hash=w.stateHash(),tick=w.tick(),n=w.bodies().size();
     std::vector<const CollisionShape*> shapes;
     for(const auto& b:w.bodies())shapes.push_back(b.shape.get());
     std::string reason;
-    try{(void)stepToySupportBatch(w,requests,mode);}
+    try{(void)stepToySupportBatch(w,requests,mode,schedule);}
     catch(const std::exception& e){reason=e.what();}
     check(reason.find(expected)!=std::string::npos,"expected batch rejection "+std::string(expected)+"; got: "+reason);
     check(w.stateHash()==hash&&w.tick()==tick&&w.bodies().size()==n,"batch rejection changed physical world");
     for(unsigned i=0;i<n;++i)check(w.body(i).shape.get()==shapes[i],"batch rejection changed native shape identity");
     if(out)*out<<tick<<','<<n<<','<<hash<<','<<reason<<'\n';
 }
-void negative(unsigned workers,std::ostream* trace,CollisionFieldBuild mode){
+void negative(unsigned workers,std::ostream* trace,CollisionFieldBuild mode,
+              ToySupportFieldSchedule schedule=ToySupportFieldSchedule::Serial){
     const auto reject=[&](World& w,const auto& requests,std::string_view expected,std::ostream* output){
-        rejects(w,requests,expected,output,mode);
+        rejects(w,requests,expected,output,mode,schedule);
     };
     Arena a(workers);
     const auto baseline=a.w.stateHash();
@@ -268,7 +246,8 @@ void negative(unsigned workers,std::ostream* trace,CollisionFieldBuild mode){
     reject(a.w,a.models,"cannot apply impulse to static body",trace);
     a.w.resetBaseline();check(a.w.stateHash()==baseline,"failed stock tick disturbed caller baseline or events");
     a.author();
-    const auto s=stepToySupportBatch(a.w,a.models,mode);
+    rejects(a.w,a.models,"unsupported toy support field schedule",nullptr,mode,static_cast<ToySupportFieldSchedule>(255));
+    const auto s=stepToySupportBatch(a.w,a.models,mode,schedule);
     check(a.w.tick()==boundary+1&&s.sources[0].released==std::vector<BodyId>{4}&&
           s.sources[1].released==std::vector<BodyId>{5},"executor/world could not recover after rejected staged updates");
 }
@@ -311,6 +290,13 @@ int main(int argc,char** argv){
         negative(4,nullptr,CollisionFieldBuild::ReuseCompletedHalos);
         negative(1,nullptr,CollisionFieldBuild::ReuseHalosAndTreeBounds);
         negative(4,nullptr,CollisionFieldBuild::ReuseHalosAndTreeBounds);
+        for(unsigned workers:{1u,4u}){
+            constexpr auto fields=CollisionFieldBuild::ReuseHalosAndTreeBounds;
+            constexpr auto schedule=ToySupportFieldSchedule::ParallelFields;
+            check(one==run(workers,nullptr,nullptr,fields,schedule),
+                  "independent field preparation changed the native batch tape");
+            negative(workers,nullptr,fields,schedule);
+        }
         sparseFieldEquivalence();
         if(argc==4){
             steps.close();poses.close();errors.close();
