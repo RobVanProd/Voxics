@@ -72,6 +72,6 @@ is **not** part of the default tests and is not another acceptance pass.
 The runner builds only scratch substitutes against the existing engine
 and writes native traces, hard comparison runs, and a summary whose
 `accepted` field is false. Runtime remains stock by default. The
-experiment does not prove why all of the larger benchmark props
-settled less often, so broadening or shipping the contact exception
-is not justified by the smaller success.
+[measurement-only follow-up](plane-coverage-attribution.md) traced the
+first changed impulse, and recorded that it can propagate to a prop
+that has not queried the floor. It does not change this rejection.
