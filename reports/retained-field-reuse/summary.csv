@@ -1,0 +1,4 @@
+side,retained_cells,pairs,whole_prior_median_ms,whole_reuse_median_ms,whole_prior_p95_ms,whole_reuse_p95_ms,median_paired_cut_reduction_pct,retained_prior_median_ms,retained_reuse_median_ms,retained_bricks,prior_copied_bricks,reuse_copied_bricks,reuse_rebuilt_bricks,retained_prior_evals,retained_reuse_evals,retained_eval_reduction_pct,detached_evals_both
+4,64,12,15.667995,15.048175,16.836830,16.997493,0.894517,8.976138,9.078624,125,0,0,125,85184,85184,0.000000,69696
+12,1728,12,41.515065,41.350725,44.718358,45.391072,0.401297,34.753282,35.571526,343,0,0,343,216000,216000,0.000000,69696
+24,13824,12,125.528319,79.007993,142.524591,150.989475,36.950644,116.767455,70.286632,999,0,608,391,592960,245056,58.672423,69696

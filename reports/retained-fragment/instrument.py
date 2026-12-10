@@ -29,8 +29,10 @@ transform("src/lab/live_split.cpp",[
      "    phase::Timer remove(&phase::Counts::remove);\n    for (const auto& f : fragments) if (!f.anchored_cells)"),
     ("    const auto mass = retained.massProperties();",
      "    remove.stop();\n    phase::Timer mass_check(&phase::Counts::retained_mass);\n    const auto mass = retained.massProperties();\n    mass_check.stop();"),
-    ("    cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);",
-     "    phase::Timer field(&phase::Counts::retained_field);\n    cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);\n    field.stop();"),
+    ("    const auto& parent=world.body(cut.source);",
+     "    phase::Timer field(&phase::Counts::retained_field);\n    const auto& parent=world.body(cut.source);"),
+    ("    // Copy for failure atomicity, as in the original one-source path.",
+     "    field.stop();\n    // Copy for failure atomicity, as in the original one-source path."),
     ("    World staged = world;",
      "    phase::Timer stage_copy(&phase::Counts::stage_copy);\n    World staged = world;\n    stage_copy.stop();\n    phase::Timer handoff(&phase::Counts::handoff);"),
 ])

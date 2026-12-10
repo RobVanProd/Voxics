@@ -6,6 +6,7 @@
 #include <array>
 #include <bit>
 #include <chrono>
+#include <cfenv>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -22,6 +23,13 @@ struct CollisionFieldReuseTestAccess {
     static CollisionShape independent(const BrickMap& map,DeterministicPairExecutor& workers) {
         return CollisionShape(map,CollisionFieldBuild::ReuseHalosAndTreeBounds,workers);
     }
+    static CollisionShape retained(const BrickMap& map,const CollisionShape& old,IVec3 first,IVec3 last) {
+        const CollisionShape::RetainedFieldSource prior{old,first,last};
+        return CollisionShape(map,CollisionFieldBuild::ReuseHalosAndTreeBounds,prior);
+    }
+    static std::optional<std::int8_t> node(const CollisionShape& s,IVec3 p){return s.fieldNode(p);}
+    static bool compatibleArithmetic(const CollisionShape& s){return s.nearest_binary64_field_;}
+
     struct Work {
         std::uint64_t bricks{},nodes{},copied{},regions{},negative_bricks{},no_predecessor{};
         std::uint64_t certificates{},certificate_rows{},certificate_planes{},certificate_bytes{},owned_bytes{},field_hash{14695981039346656037ULL};
@@ -271,6 +279,67 @@ void correctness(std::ostream* output){
     }
     check(near>0&&inside>0&&negative_valid>0&&outside>0,"corpus did not cover near/interior/valid negative/outside queries");
 }
+void retainedEditCorrectness(){
+    constexpr auto newer=CollisionFieldBuild::ReuseHalosAndTreeBounds;
+    // A newly exposed interior face changes a known old negative node more
+    // than one full field brick away, despite that sample's sign staying solid.
+    BrickMap cavity({24,24,24},.103,{{0},{128}});
+    for(int z=0;z<24;++z)for(int y=0;y<24;++y)for(int x=0;x<24;++x)cavity.setVoxel(x,y,z,1);
+    const CollisionShape closed(cavity); // native Reference as on initial World add
+    const IVec3 drilled{3,16,12},distant{21,32,24}; // field half-coordinates, 6.5h from the nearest new face
+    check(distant.x/8-drilled.x/4>=2,"distal probe must skip at least one whole field-brick index");
+    cavity.setVoxel(drilled,0);
+    const CollisionShape hole(cavity,newer),fast=Access::retained(cavity,closed,drilled,drilled);
+    check(Access::exact(hole,fast),"retained hole/seam byte or certificate mismatch");
+    const auto before=Access::node(closed,distant),after=Access::node(hole,distant);
+    check(before&&after&&*before<*after&&*after<0,
+          "hole test did not alter a non-adjacent previously stored inside node");
+    checkQueries(cavity,hole,fast,fast);
+    // Remove the unique closest exposed tip. The next face is farther away
+    // from the same negative-coordinate outside node, not an occupancy change.
+    BrickMap tip({24,16,16},.125,{{0},{128}});
+    for(int z=0;z<16;++z)for(int y=0;y<16;++y)for(int x=1;x<24;++x)tip.setVoxel(x,y,z,1);
+    const IVec3 peg{0,7,8},negative{-1,15,17};
+    tip.setVoxel(peg,1);
+    const CollisionShape with_tip(tip,newer);
+    tip.setVoxel(peg,0);
+    const CollisionShape without_tip(tip,newer),reuse_tip=Access::retained(tip,with_tip,peg,peg);
+    check(Access::exact(without_tip,reuse_tip),"removed nearest face changed retained raw output");
+    const auto near_tip=Access::node(with_tip,negative),next_face=Access::node(without_tip,negative);
+    check(near_tip&&next_face&&*near_tip>0&&*near_tip<*next_face,
+          "negative-coordinate test did not lose its uniquely closest face");
+    checkQueries(tip,without_tip,reuse_tip,reuse_tip);
+
+    const CollisionShape mismatched(BrickMap({2,1,1},.15));
+    check(Access::exact(hole,Access::retained(cavity,mismatched,drilled,drilled)),
+          "mismatched source metadata did not fall back to the whole rebuild");
+    struct RoundingRestore {
+        int prior=std::fegetround();
+        ~RoundingRestore(){std::fesetround(prior);}
+    };
+    {
+        const RoundingRestore restore;
+        if(std::fesetround(FE_DOWNWARD)==0){
+            tip.setVoxel(peg,1);
+            const CollisionShape directed(tip,newer);
+            check(!Access::compatibleArithmetic(directed),"non-nearest source was wrongly marked as reusable");
+            check(std::fesetround(restore.prior)==0,"could not restore round-to-nearest mode");
+            tip.setVoxel(peg,0);
+            const CollisionShape rebuilt(tip,newer);
+            check(Access::exact(rebuilt,Access::retained(tip,directed,peg,peg)),
+                  "incompatible old arithmetic did not fall back to a whole rebuild");
+        }
+    }
+    const IVec3 left_seam{7,16,12},right_seam{8,16,12};
+    cavity.setVoxel(left_seam,0);cavity.setVoxel(right_seam,0);
+    const CollisionShape seam(cavity,newer);
+    check(Access::exact(seam,Access::retained(cavity,fast,left_seam,right_seam)),
+          "a second exact edit across the signed brick seam changed the rebuilt result");
+
+    std::cout<<"incremental hole changes distal raw node "<<int(*before)<<" to "<<int(*after)
+             <<"; negative tip node "<<int(*near_tip)<<" to "<<int(*next_face)
+             <<"; exact all fields/certificates and fallback.\n";
+}
 void profile(std::ostream& out,unsigned rounds,bool compare_bounds){
     check(rounds>=12,"at least 12 paired rounds required");
     std::vector<BrickMap> maps;
@@ -301,10 +370,11 @@ void profile(std::ostream& out,unsigned rounds,bool compare_bounds){
 
 int main(int argc,char** argv){
     try{
-        if(argc==1)correctness(nullptr);
+        if(argc==1){correctness(nullptr);retainedEditCorrectness();}
         else if(argc==2){
             std::ofstream out(argv[1]);check(bool(out),"cannot create field corpus receipts");
             correctness(&out);out.close();check(bool(out),"cannot save exact corpus receipts");
+            retainedEditCorrectness();
         }else if((argc==3||argc==4)&&(std::string_view(argv[1])=="--profile"||
                                      std::string_view(argv[1])=="--profile-bounds")){
             std::ofstream out(argv[2]);check(bool(out),"cannot create paired corpus timings");

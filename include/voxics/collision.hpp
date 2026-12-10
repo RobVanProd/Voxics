@@ -128,7 +128,16 @@ private:
     CollisionShape(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor& field_workers) {
         rebuild(map,mode,&field_workers);
     }
-    void rebuild(const BrickMap&,CollisionFieldBuild,DeterministicPairExecutor*);
+    struct RetainedFieldSource {
+        const CollisionShape& before;
+        IVec3 first_removed,last_removed;
+    };
+    // The caller proves this is the same grid with only the enclosed cells
+    // removed, and owns the old immutable source for this call's lifetime.
+    CollisionShape(const BrickMap& map,CollisionFieldBuild mode,const RetainedFieldSource& old) {
+        rebuild(map,mode,nullptr,&old);
+    }
+    void rebuild(const BrickMap&,CollisionFieldBuild,DeterministicPairExecutor*,const RetainedFieldSource* old=nullptr);
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
                                    double,NarrowphaseStats&,double,std::vector<Contact>*,
                                    const ManifoldHistory*);
@@ -157,6 +166,7 @@ private:
     IVec3 occupancy_table_dimensions_{};
     Aabb bounds_{};
     bool solid_cuboid_{}; // Checked occupancy certificate, never inferred from bounds alone.
+    bool nearest_binary64_field_{}; // Required only for exact optional reuse across edits.
     std::vector<std::int32_t> sdf_table_;
     std::vector<SdfBrick> sdf_bricks_;
     std::vector<SurfaceSample> samples_;

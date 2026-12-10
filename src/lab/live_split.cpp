@@ -17,6 +17,7 @@ struct StaticSplitExperiment::PreparedCut {
     std::vector<PreparedFragment> fragments;
     std::shared_ptr<const CollisionShape> retained_shape;
     std::vector<std::shared_ptr<const CollisionShape>> child_shapes;
+    IVec3 first_removed,last_removed;
 };
 
 bool StaticSplitExperiment::hasQueuedSourceEvents(const World& world, BodyId source) {
@@ -34,10 +35,20 @@ std::vector<BodyId> StaticSplitExperiment::cutWithoutRetainedFragmentMap(World& 
         std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
     return cutTransaction(world,{source,voxel,anchors},field_build,true);
 }
+std::vector<BodyId> StaticSplitExperiment::cutWithRetainedFieldReuse(World& world,BodyId source,IVec3 voxel,
+        std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
+    return cutTransaction(world,{source,voxel,anchors},field_build,false,true);
+}
 std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const CutRequest& request,
-        CollisionFieldBuild field_build,bool omit_anchor_map) {
-    auto cut=prepare(world,request,omit_anchor_map);
-    cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);
+        CollisionFieldBuild field_build,bool omit_anchor_map,bool reuse_retained) {
+    auto cut=prepare(world,request,omit_anchor_map,reuse_retained);
+    const auto& parent=world.body(cut.source);
+    if(reuse_retained&&parent.shape&&parent.shape->revision()==parent.map.revision()) {
+        const CollisionShape::RetainedFieldSource before{*parent.shape,cut.first_removed,cut.last_removed};
+        cut.retained_shape=std::shared_ptr<const CollisionShape>(new CollisionShape(cut.retained,field_build,before));
+    }else{
+        cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);
+    }
 
     // Copy for failure atomicity, as in the original one-source path.
     World staged = world;
@@ -47,7 +58,7 @@ std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const Cut
     return children;
 }
 StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& world,const CutRequest& request,
-                                                                  bool omit_anchor_map) {
+                                                                  bool omit_anchor_map,bool record_removals) {
     const auto& [source,voxel,anchors]=request;
     const auto& parent = world.body(source);
     if (parent.kind != BodyKind::Voxel || !parent.is_static)
@@ -79,15 +90,23 @@ StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& w
         }));
     }
     if(anchored_islands!=1)throw std::invalid_argument("split lab needs exactly one retained island");
+    IVec3 first_removed=voxel,last_removed=voxel;
     for (const auto& f : fragments) if (!f.anchored_cells)
-        for (auto c : f.map.solidVoxels()) retained.setVoxel(c + f.source_grid_offset, 0);
+        for (auto c : f.map.solidVoxels()) {
+            const auto at=c+f.source_grid_offset;
+            retained.setVoxel(at,0);
+            if(record_removals)for(unsigned a=0;a<3;++a) {
+                first_removed[a]=std::min(first_removed[a],at[a]);
+                last_removed[a]=std::max(last_removed[a],at[a]);
+            }
+        }
 
     const auto mass = retained.massProperties();
-    return {source,std::move(retained),mass,pose,std::move(fragments),{},{}};
+    return {source,std::move(retained),mass,pose,std::move(fragments),{},{},first_removed,last_removed};
 }
 std::vector<BodyId> StaticSplitExperiment::applyPrepared(World& staged,PreparedCut cut,
                                                        CollisionFieldBuild field_build) {
-    auto& [source,retained,mass,pose,fragments,shape,child_shapes]=cut;
+    auto& [source,retained,mass,pose,fragments,shape,child_shapes,first_removed,last_removed]=cut;
     staged.wakeIsland(source); // Wake old contact neighbors before dropping stale links.
     const auto touches = [source](const auto& key) { return key.a == source || key.b == source; };
     std::erase_if(staged.cache_, [&](const auto& row) { return touches(row.first); });

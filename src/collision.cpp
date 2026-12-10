@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -17,6 +18,15 @@ namespace {
 
 int floorDiv8(int x) { return x >= 0 ? x / 8 : -((-x + 7) / 8); }
 int floorDiv2(int x) { return x >= 0 ? x / 2 : -((-x + 1) / 2); }
+
+bool boundedFieldArithmetic() {
+#if defined(__FAST_MATH__) || defined(_M_FP_FAST)
+    return false;
+#else
+    return std::numeric_limits<double>::is_iec559&&std::numeric_limits<double>::digits==53&&
+           std::numeric_limits<double>::radix==2&&std::fegetround()==FE_TONEAREST;
+#endif
+}
 std::size_t index3(IVec3 p, IVec3 dimensions) {
     return static_cast<std::size_t>(p.x) + static_cast<std::size_t>(dimensions.x)
         * (static_cast<std::size_t>(p.y) + static_cast<std::size_t>(dimensions.y) * static_cast<std::size_t>(p.z));
@@ -157,7 +167,8 @@ void CollisionShape::rebuild(const BrickMap& map) {
 void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
     rebuild(map,mode,nullptr);
 }
-void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor* field_workers) {
+void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor* field_workers,
+                             const RetainedFieldSource* old) {
     if(field_workers&&mode!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("independent collision nodes require exact halo and tree-bound reuse");
     if(mode!=CollisionFieldBuild::Reference&&mode!=CollisionFieldBuild::ReuseCompletedHalos&&
@@ -167,12 +178,22 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,Determ
     field_spacing_=0.5*h_;
     dimensions_=map.dimensions();
     revision_=map.revision();
+    nearest_binary64_field_=boundedFieldArithmetic();
+    // No inference from an old shape's bounds, occupied slots or surface
+    // ordering. A private retained-cut owner supplies the actual edit box.
+    bool reuse_retained=old&&!field_workers&&this!=&old->before&&nearest_binary64_field_&&
+         old->before.nearest_binary64_field_&&old->before.h_==h_&&old->before.dimensions_==dimensions_&&
+         old->before.revision_<revision_&&h_>=0x1p-16&&h_<=0x1p16&&map.inBounds(old->first_removed)&&
+         map.inBounds(old->last_removed);
+    if(reuse_retained)for(unsigned a=0;a<3;++a)
+        reuse_retained=reuse_retained&&dimensions_[a]<=(1<<20)&&old->first_removed[a]<=old->last_removed[a];
     // Six physical voxels span twelve field cells. Two exterior field bricks
     // on either side preserve that band; halos supply derivative stencils.
     table_dimensions_={floorDiv8(2*dimensions_.x+12)+3,
                        floorDiv8(2*dimensions_.y+12)+3,
                        floorDiv8(2*dimensions_.z+12)+3};
     occupancy_table_dimensions_=map.brickDimensions()+IVec3{2,2,2};
+    if(reuse_retained)reuse_retained=old->before.table_dimensions_==table_dimensions_;
     const std::size_t table_size=static_cast<std::size_t>(table_dimensions_.x)
         *static_cast<std::size_t>(table_dimensions_.y)*static_cast<std::size_t>(table_dimensions_.z);
     sdf_table_.assign(table_size,-1);
@@ -316,6 +337,26 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,Determ
             id=static_cast<std::int32_t>(sdf_bricks_.size());
             sdf_bricks_.push_back({});
             auto& values=sdf_bricks_.back().values;
+            if(reuse_retained) {
+                const auto source=old->before.sdf_table_[index3(b,table_dimensions_)];
+                if(source>=0) {
+                    // In half-voxel integer coordinates, the 12^3 stored nodes
+                    // include both halos. Changed exposed faces are contained
+                    // by the removed cells' union. A common axis with >34
+                    // half-steps of separation clears the entire 16h cap
+                    // with >1h of rounding slack, and cannot change the sign.
+                    const IVec3 low{(x-2)*8-2,(y-2)*8-2,(z-2)*8-2};
+                    const IVec3 high=low+IVec3{11,11,11};
+                    bool separated=false;
+                    for(unsigned a=0;a<3;++a)
+                        separated=separated||low[a]-2*(old->last_removed[a]+1)>34||
+                                             2*old->first_removed[a]-high[a]>34;
+                    if(separated) {
+                        values=old->before.sdf_bricks_[source].values;
+                        continue;
+                    }
+                }
+            }
             std::int32_t previous_x=-1,previous_y=-1,previous_z=-1;
             if constexpr(reuse) {
                 const auto completed=[&](IVec3 p) {
