@@ -109,3 +109,7 @@ build/test_rubble_spread: tests/test_rubble_spread.cpp tests/overlap_oracle.hpp 
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 rubble-spread-check: build/test_rubble_spread
 	./build/test_rubble_spread
+
+# Rejected research fixture: opt-in evidence only, intentionally not in all/test/CTest.
+build/settled_pile_diagnostic: reports/settled-pile-rejected.cpp tests/overlap_oracle.hpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
