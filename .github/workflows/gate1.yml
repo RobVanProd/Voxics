@@ -13,15 +13,26 @@ jobs:
         run: make -j2
       - name: Component tests
         run: make test
+      - name: Cycle 6 assessment contract tests
+        run: python3 tests/test_cycle6_assessment.py
       - name: Six-cube Cycle 5 prerequisite
         run: python3 scripts/run_cycle5_column.py --label ci-column
-      - name: Strict 216-body acceptance
-        run: python3 scripts/run_gate.py --label ci
+      # Keep the historical strict result visible. The current authorized
+      # regression floor and unchanged timing goal are enforced below.
+      - name: Serial 216-body run with historical strict result
+        continue-on-error: true
+        run: python3 scripts/run_gate.py --label ci-t1 --threads 1 --substeps 4
+      - name: Parallel 216-body run with historical strict result
+        continue-on-error: true
+        run: python3 scripts/run_gate.py --label ci-t4 --threads 4 --substeps 4
+      - name: Cycle 6 regression floor and cross-thread replay
+        run: |
+          python3 scripts/assess_cycle6.py --label ci-t1
+          python3 scripts/assess_cycle6.py --label ci-t4 --reference reports/ci-t1.csv --require-performance
       - name: Preserve evidence even on failure
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: gate1-evidence
           path: |
-            reports/ci.*
-            reports/ci-column*
+            reports/ci-*

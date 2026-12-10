@@ -1,112 +1,137 @@
 # Voxics
 
 Voxics is a voxel-native physics engine for **precision demolition and weaponized
-gravity**. Its first deliverable is a deterministic, headless C++20 physics
-baseline with reproducible tests and measured gate results.
+gravity**. The current deliverable is a deterministic, headless C++20 baseline
+with reproducible tests and measured results.
 
-**Status: Gate 1 FAILED Cycle 5; the six-cube prerequisite passes.** All three
-authorized candidates are exhausted. All **22 component executables pass**, and
-the 216-body fixture completes 360 ticks with exact reset/replay. Independent
-overlap, five-second sleeping and physics time still fail. Engine changes are
-stopped pending direction. Gates 2 and 3 remain blocked; there is no playable demo.
+**Cycle 6: the four-substep correctness regression floor passes; the performance
+gate still fails.** The retained engine improves narrowphase throughput **7.55×**
+against a fresh frozen Cycle 5 run. At eight total threads, physics measures
+**8.196 / 32.693 / 44.227 ms** median/P99/maximum, against a maximum-step target
+of **<4.5 ms**. All **24 C++ components** and **10 assessment tests** pass.
 
-Implementation branch: `research/gate1-baseline`. Final measured engine:
-`2b21edcf97fcdddf23c7404e686efdb93a9fd7fd`. Later commits preserve evidence and
-documentation. This repository contains the research baseline and its complete
-measured failure record.
+All three authorized candidates are complete. The two-substep experiment is
+rejected. Four substeps remain the default, with worker count explicitly
+selectable. Further engine changes await a new bounded direction. Gates 2 and 3
+remain blocked; there is no playable demo or structural-stress solver yet.
 
-Read the [complete Cycle 5 result](docs/cycle5-status.md),
-[raw gate result](reports/cycle5-attempt3-gate1.json),
-[component summary](reports/cycle5-attempt3-suite.json),
-[six-cube prerequisite](reports/cycle5-attempt3-column.json), and
+Implementation branch: `research/gate1-baseline`. Retained measured engine:
+`7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`. Later commits archive results,
+documentation and CI. Read the [complete Cycle 6 report](docs/cycle6-status.md),
+[machine-readable summary](reports/cycle6-summary.json),
+[thread matrix](reports/cycle6-attempt2-results.json),
+[independent audit](reports/cycle6-attempt2-audit.json), and
 [debugging ledger](reports/debug-ledger.md).
-[Cycle 4](docs/cycle4-status.md), [Cycle 3](docs/cycle3-status.md),
-[Cycle 2](docs/cycle2-status.md) and [Cycle 1](docs/status-cycle1.md) remain preserved.
 
-| Final Cycle 5 full-gate result | Measurement |
+## Current result
+
+| Check | Four substeps, tested at 1/2/4/8 threads |
 |---|---:|
-| Fixture | 216 unchanged irregular chunks over an explicit infinite plane |
-| Completed ticks | **360/360**, no exception, finite state |
-| Geometry work | Four substeps; one discovery per substep; zero in-solver/final geometry refreshes |
-| Correction settings | 1.5 mm slop; 0.25 strength; both 5 mm caps |
-| Maximum SAT overlap / floor intrusion | **26.870541 / 6.022347 mm**, against 25 mm limits |
+| Fixture | 216 unchanged irregular chunks over an infinite analytical plane |
+| Completed ticks | 360/360, finite state, no motion-budget abort |
+| Independent SAT overlap / floor intrusion | **26.870541 / 6.022347 mm** |
 | Sleeping at five / six seconds | **210/216 / 210/216 (97.2222%)** |
-| Actual warm matches / all generated rows | **435,155 / 471,118 (92.3665%)** |
-| Physics median / P99 / maximum | **41.033283 / 180.709089 / 198.809268 ms**; maximum-step target <4.5 ms |
-| Narrowphase share | **96.757236%** |
-| Exact reset / replay | **0.042514 ms; 360/360 matching hashes** |
-| Engine peak / process RSS | **57,851,494 / 60,387,328 bytes** |
+| Actual warm matches / generated rows | **435,155 / 471,118 (92.3665%)** |
+| Reset and replay | Exact reset; **360/360** within and across thread counts |
+| Physical trajectory versus Cycle 5 | Exact initial state and all **360 hashes** |
+| Geometry work | One discovery per substep; zero mid-solver/final refreshes |
+| Eight-thread peak engine capacity / process RSS | **59,284,116 / 62,210,048 bytes** |
 
-The unchanged six-cube falling column now sleeps persistently at **1.866667 s**,
-with **7.340305 mm** maximum SAT and **91.7354%** actual warm matches. Cycle 5
-repairs contact admission, guarded cache matching, support persistence and row
-order. Bounded coherent position increments replace sequential per-row shoves.
-No physical settings, sleep thresholds, gate limits or discovery counts changed.
+The user's explicit Cycle 6 regression floor is SAT <=27 mm and >=97% sleeping
+at five seconds, with exact reset/replay. It passes. The historical strict
+25 mm/all-body-sleep gate remains separately recorded as a failure; the timing
+goal has not changed.
 
-More sleeping bodies reduce the full-pile median from Cycle 4's 162.671625 ms;
-this does not isolate per-pair collision speed. The column's overall median is
-also dominated by sleeping ticks; its contact-active median/P99 is
-4.096922 / 6.648452 ms. No general performance work or threading was done.
+| Candidate 2 total threads | Median ms | P99 ms | Maximum ms | Narrowphase % |
+|---:|---:|---:|---:|---:|
+| 1 | 35.012675 | 131.675195 | 148.175604 | 95.8238% |
+| 2 | 18.059477 | 78.713676 | 93.454421 | 92.3364% |
+| 4 | 12.502544 | 43.174859 | 46.404231 | 86.8170% |
+| 8 | **8.196379** | **32.692717** | **44.227276** | **79.1673%** |
 
-These are single-thread GCC/Linux measurements on an AMD EPYC 9V74 in a shared
-environment. Independent observers run outside physics timing. The named
-`infinite-plane-v2` fixture deliberately differs from historical finite-pad runs.
-No forced sleeping, velocity damping, changed acceptance limit or general CCD
-guarantee is used to qualify the baseline.
+The fresh Cycle 5 baseline is 43.466228/197.885571/236.734792 ms. These are
+sequential single observations on a shared AMD EPYC 9V74 host with nine logical
+CPU slots available. N threads includes the caller. Independent geometry
+observers run outside physics timing. Results do not guarantee another machine's
+latency.
 
-Specifications are in [docs/specs](docs/specs/), the bounded plan in
-[docs/cycle5-plan.md](docs/cycle5-plan.md), and research in [docs/research](docs/research/).
-The engine lives in `include/voxics/` and `src/`; benchmarks in `apps/`; component
-tests and independent SAT in `tests/`; evidence runners in `scripts/`; raw
-measurements and minimal reproductions in `reports/`.
+Profiling led to scalar-only field probes, conservative ordered projection
+pruning and deterministic parallel pair discovery. Results merge in sorted pair
+order before serial wake, cache and solver work. The accepted runs preserve
+collision arithmetic, solver settings, sleep conditions and physical trajectory.
 
-## Build
+Two substeps fail substantially: **81.236104 mm SAT**, **17.123801 mm floor
+intrusion**, **1/216 asleep at five seconds**, and **15/216 at six seconds**.
+Their mutually identical 1/8-thread hashes establish deterministic failure, not
+qualification. The [rejected experiment](reports/cycle6-attempt3-results.json)
+and [minimal static peak repro](reports/cycle6-attempt3-peak-repro.cpp) are retained.
 
-Only a C++20 compiler and the standard library are required. No package download,
-graphics driver, API key or network connection is needed to build or run tests.
-The evidence wrapper additionally uses Python 3 and a Git checkout. From a source
-archive without Git metadata, run `./build/gate1_bench --output reports/local`
-directly, or restore the supplied Git bundle for the complete evidence workflow.
+The unchanged six-cube prerequisite still passes: **7.340305 mm SAT**,
+**91.7354% warm reuse**, persistent 6/6 sleep at **1.866667 s**, and 360/360 replay.
+The full report explains memory accounting, the remaining serial solver cost,
+static-repro limits and all measured configurations.
+
+## Build and verify
+
+A C++20 compiler, the standard library and platform thread support are sufficient.
+The evidence wrappers also use Python 3 and Git. No API key, graphics driver or
+network connection is needed to build or run the engine. The default is four
+substeps and one thread.
 
 ```sh
 make -j2
 make test
+python3 tests/test_cycle6_assessment.py
 python3 scripts/run_cycle5_column.py --label local-column
-python3 scripts/run_gate.py --label local-gate1
+python3 scripts/run_gate.py --label local-t1 --threads 1 --substeps 4
+python3 scripts/assess_cycle6.py --label local-t1
+python3 scripts/run_gate.py --label local-t8 --threads 8 --substeps 4
+python3 scripts/assess_cycle6.py --label local-t8 --reference reports/local-t1.csv --require-performance
 ```
 
-Or use CMake 3.20 or later:
+Run these as separate commands. `run_gate.py` retains the historical strict gate
+and currently returns nonzero. `assess_cycle6.py` separately checks the current
+user-authorized floor; `--require-performance` also enforces the unchanged timing
+target. Evidence labels cannot be reused. Smaller body/frame counts are diagnostic
+runs and cannot qualify the 216-body gate.
+
+From a source archive without Git metadata, use the benchmark directly:
+
+```sh
+./build/gate1_bench --output reports/local --threads 8 --substeps 4
+```
+
+An alternate CMake setup is supplied:
 
 ```sh
 cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build/cmake --parallel 2
 ctest --test-dir build/cmake --output-on-failure
-./build/cmake/gate1_bench --output reports/gate1
+./build/cmake/gate1_bench --output reports/local-cmake --threads 8 --substeps 4
 ```
 
-Run the full gate only after components and the column prerequisite pass.
-The benchmark returns a nonzero exit code if the gate fails. It writes complete
-per-tick metrics to CSV and an acceptance summary to JSON. Its default scene uses
-216 irregular Tier-1 chunks; smaller `--count` or `--frames` values are diagnostic
-reproductions and cannot qualify the gate.
+The Make build and tests were executed; CMake was not executed in this sandbox.
+CI retains historical strict results, assesses the Cycle 6 floor and serial-vs-
+parallel replay, and still fails while the maximum-step performance gate fails.
 
-The Make build and component tests were executed. CMake is supplied as an
-alternate build path but was not installed in the execution sandbox. The CI
-workflow intentionally enforces the unrelaxed gate and will fail while the
-baseline is unqualified.
+## Project layout and engineering rules
 
-## Engineering rules
+Specifications live in [docs/specs](docs/specs/), plans and research in
+[docs](docs/), the engine in `include/voxics/` and `src/`, benchmarks in `apps/`,
+components and the independent SAT observer in `tests/`, evidence runners in
+`scripts/`, and measurements/reproductions in `reports/`.
 
-* The brickmap is the authoritative collision geometry. Tier-1 collisions use
-  quantized local SDFs and bounded contact manifolds, with explicit diagnostics.
-* Mass and full inertia update incrementally. Snapshot reset restores changed
-  bricks and all replay-relevant world state.
-* Fixed ticks, deterministic action ordering and canonical per-tick hashes make
-  failures reproducible on the same build.
-* No hidden damping, forced sleeping, bounding-box collision substitutes, fake
-  stress failure or premature graphics work.
-* Spec budgets are targets. Reports contain measurements and distinguish local
-  test results from guarantees about other hardware or arbitrary geometry.
+- The brickmap remains authoritative. Tier-1 contacts use quantized local SDFs
+  and bounded manifolds with explicit failures.
+- Full mass/inertia updates and dirty-brick reset preserve replay-relevant state.
+- Fixed ticks, canonical action/contact order and state hashes make failures
+  reproducible. Thread scheduling must not change physics.
+- No hidden damping, forced sleeping, box-only collision substitutes, scripted
+  structural failure or premature graphics work qualifies a gate.
+- Budgets are targets; reports distinguish observations from broader guarantees.
 
-This research baseline implements its own algorithms from the cited primary
-literature; it does not embed an external rigid-body engine.
+Historical reports remain available for [Cycle 5](docs/cycle5-status.md),
+[Cycle 4](docs/cycle4-status.md), [Cycle 3](docs/cycle3-status.md),
+[Cycle 2](docs/cycle2-status.md) and [Cycle 1](docs/status-cycle1.md).
+This engine implements its algorithms from cited primary literature and does
+not embed an external rigid-body engine.

@@ -1154,3 +1154,44 @@ Do not retune slop, damping, margins, sleeping or contact geometry after observi
 its result. A regression-floor failure rejects two substeps and retains the
 qualified four-substep default. This is the final authorized candidate; after
 recording it, stop engine changes and publish evidence before requesting direction.
+
+
+Candidate 3 experiment freeze: `9b31c2810d7a2ffccf0a359a6069241abc04d9b4`.
+The retained engine and executable remain Candidate 2's measured source/binary;
+no algorithm or physical parameter except substeps changed. Both one- and
+eight-thread two-substep runs complete all 360 ticks, reset exactly and replay
+360/360, with exact initial/cross-thread hashes. The configuration is REJECTED:
+SAT 81.236104 mm, floor 17.123801 mm, retained contact penetration 54.734559 mm,
+sleeping 1/216 at five seconds and 15/216 at six seconds, warm reuse 83.962844%.
+Pair work increases to 269,420 calls because the pile does not settle.
+
+Two-substep one-thread median/P99/maximum is 69.671113/89.606591/98.844866 ms;
+eight-thread is 13.939107/19.490902/21.434985 ms. These failing-workload timings
+cannot qualify as a speedup over the accepted four-substep trajectory. No
+follow-up physical revision, extra discovery sweep or threshold adjustment occurs.
+
+A read-only static repro exports the saved two-body poses with hexadecimal
+binary64 literals and performs zero World::step calls. Tick 47 bodies 153/189
+reproduce 81.236104193241 mm SAT exactly; a fresh base-margin query returns only
+one contact at 2.664111827423 mm. Tick 38 floor/body 26 reproduce 17.123801197488 mm
+exactly with four plane contacts. This documents poor geometric coverage at the
+deep pose but does not restore historical cache, travel-expanded margin or
+surrounding bodies, so it is not a causal dynamic reconstruction. See the peak
+sidecars, `cycle6-attempt3-peak-repro.cpp` and `cycle6-attempt3-peak-geometry.log`.
+The first wrapper call refused a label already used by the exported .cpp file;
+no test executed or evidence was overwritten. The distinct geometry-check label
+then ran successfully on the unchanged engine.
+
+**STOP: all THREE Cycle 6 candidates are complete.** Retain Candidate 2 at four
+substeps. All 24 components and 10 assessment tests pass, as do the column and
+explicit full-pile regression floor. Narrowphase throughput improves 7.550x
+against the fresh frozen Cycle 5 run. Eight-thread median/P99/maximum is
+8.196379/32.692717/44.227276 ms; the 4.5 ms maximum target remains unqualified.
+Measured time outside narrowphase also reaches 7.031 ms on this shared host,
+including a 6.252 ms serial solver sample, so further performance work should not
+be described as only adding workers. No Gate 2/3 work begins.
+
+Publish the retained implementation, rejected experiment, exact provenance,
+research, test/benchmark evidence and updated status as already authorized.
+Request further bounded direction only after delivery. Current source defaults
+remain four substeps and one total thread; worker count is explicitly selectable.

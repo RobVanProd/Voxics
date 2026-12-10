@@ -143,7 +143,7 @@ do not loosen independent geometry or acceptance checks. After a third failed
 candidate stop, archive the exact failure and ask for direction. The user's
 publication permission persists for completed work and its evidence.
 
-## Cycle 5 stop (current)
+## Cycle 5 stop (historical)
 
 All THREE physical candidates are exhausted. Final measured engine
 `2b21edcf97fcdddf23c7404e686efdb93a9fd7fd` passes 22 components and the unchanged
@@ -184,3 +184,31 @@ the regression floor. No new correctness micro-tuning or extra geometry sweeps.
 Freeze each complete candidate before measured execution. After three candidates,
 stop engine changes and publish results, including any rejected two-substep mode.
 Publication permission persists. Gate 2/3 work remains outside this cycle.
+
+
+## Cycle 6 stop (current)
+
+All THREE authorized candidates are complete. Retained engine
+`7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd` passes all 24 C++ components, the
+six-cube prerequisite and the explicit four-substep Cycle 6 regression floor.
+All 1/2/4/8-thread runs preserve the initial state and every one of the 360
+Cycle 5 physical hashes. SAT is 26.870541 mm, floor 6.022347 mm, sleeping
+210/216 at five and six seconds, warm reuse 92.3665%.
+
+The fastest measured accepted configuration uses eight total threads:
+8.196379/32.692717/44.227276 ms median/P99/maximum. Narrowphase throughput is
+7.550x the fresh frozen baseline, but the maximum-step target still fails.
+The default remains four substeps and one total thread; select worker count
+explicitly. Historical strict 25 mm/all-body-sleep results remain failures.
+
+Candidate 3's two-substep experiment is rejected: 81.236104 mm SAT,
+17.123801 mm floor, 1/216 asleep at five seconds and 15/216 at six seconds.
+Its 1/8-thread runs are mutually bit-identical, but fail the correctness floor.
+Do not adopt two substeps or repair that experiment within this exhausted cycle.
+Read `docs/cycle6-status.md`, the summary, raw matrices and static peak repro.
+
+No fourth performance/physical candidate or Gate 2/3 work is authorized.
+Documentation, read-only checks and publication remain allowed. Publish the
+completed code and evidence using ordinary non-force updates as already
+requested. Ask for the next bounded direction only after delivery; do not ask
+again for publication permission.
