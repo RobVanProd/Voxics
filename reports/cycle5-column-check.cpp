@@ -66,6 +66,19 @@ void architecture(const StepMetrics& m,const WorldConfig& c) {
             &&std::isfinite(m.max_position_surface_motion_m)
             &&m.max_position_surface_motion_m<=c.max_position_surface_motion_m+1e-12,
             "position correction exceeds frozen bounds");
+    require(std::isfinite(m.max_position_virtual_surface_motion_m)&&m.max_position_virtual_surface_motion_m>=0
+            &&m.max_position_virtual_surface_motion_m<=c.max_position_surface_motion_m+1e-12,
+            "virtual position row exceeds frozen surface-motion bound");
+    require(std::isfinite(m.min_position_island_scale)&&m.min_position_island_scale>0
+            &&m.min_position_island_scale<=1,"invalid common position-island scale");
+    require(std::isfinite(m.max_position_linear_rate)&&m.max_position_linear_rate>=0
+            &&std::isfinite(m.max_position_angular_rate)&&m.max_position_angular_rate>=0
+            &&std::isfinite(m.max_position_virtual_linear_rate)&&m.max_position_virtual_linear_rate>=0
+            &&std::isfinite(m.max_position_virtual_angular_rate)&&m.max_position_virtual_angular_rate>=0,
+            "nonfinite or negative actual/virtual position path rate");
+    require(m.position_body_updates<=std::uint64_t(required_bodies)*c.substeps*c.position_iterations,
+            "more than one applied body transform per position sweep");
+    require(m.position_workspace_peak_bytes<=m.memory_bytes,"position workspace exceeds reported engine memory");
     require(m.warm_hits<=m.total_contact_rows,"warm-hit numerator exceeds actual solver rows");
     require(m.warm_exact_hits+m.warm_geometric_hits==m.warm_hits,
             "warm-hit classifications do not sum to hits");
@@ -139,6 +152,44 @@ struct Warm {
         normal_impulse_sum+=m.warm_normal_impulse_sum;
     }
 };
+struct PositionTelemetry {
+    std::uint64_t row_corrections{},body_updates{},island_scale_events{},anchor_updates{},final_anchor_updates{};
+    double min_island_scale=1,correction{},surface_motion{},rotation{},linear_rate{},angular_rate{};
+    double virtual_surface_motion{},virtual_linear_rate{},virtual_angular_rate{};
+    std::size_t workspace_bytes{};
+    void add(const StepMetrics& m) {
+        row_corrections+=m.position_correction_count;body_updates+=m.position_body_updates;
+        island_scale_events+=m.position_island_scale_events;
+        anchor_updates+=m.position_anchor_updates;final_anchor_updates+=m.final_anchor_updates;
+        min_island_scale=std::min(min_island_scale,m.min_position_island_scale);
+        correction=std::max(correction,m.max_position_correction_m);
+        surface_motion=std::max(surface_motion,m.max_position_surface_motion_m);
+        rotation=std::max(rotation,m.max_position_rotation_rad);
+        linear_rate=std::max(linear_rate,m.max_position_linear_rate);
+        angular_rate=std::max(angular_rate,m.max_position_angular_rate);
+        virtual_surface_motion=std::max(virtual_surface_motion,m.max_position_virtual_surface_motion_m);
+        virtual_linear_rate=std::max(virtual_linear_rate,m.max_position_virtual_linear_rate);
+        virtual_angular_rate=std::max(virtual_angular_rate,m.max_position_virtual_angular_rate);
+        workspace_bytes=std::max(workspace_bytes,m.position_workspace_peak_bytes);
+    }
+};
+void positionJson(std::ostream& out,const PositionTelemetry& p) {
+    out<<"{\"model\":\"frozen-Jacobian virtual Gauss-Seidel; common constraint-island scale; one applied transform per body per sweep; approximate linearized solve, not an exact LCP\""
+       <<",\"counter_scope\":\"completed forward-run ticks only; replay excluded\""
+       <<",\"actual_path_contract\":\"sum of actual body-transform increment lengths over the fixed tick divided by fixed_dt; retained for sleep eligibility\""
+       <<",\"virtual_path_contract\":\"sum of temporary per-row displacement increment lengths over the fixed tick divided by fixed_dt; diagnostic only\""
+       <<",\"position_correction_count\":"<<p.row_corrections<<",\"position_body_updates\":"<<p.body_updates
+       <<",\"position_island_scale_events\":"<<p.island_scale_events<<",\"min_position_island_scale\":"<<p.min_island_scale
+       <<",\"position_anchor_updates\":"<<p.anchor_updates<<",\"final_anchor_updates\":"<<p.final_anchor_updates
+       <<",\"max_position_correction_m\":"<<p.correction<<",\"max_position_surface_motion_m\":"<<p.surface_motion
+       <<",\"max_position_rotation_rad\":"<<p.rotation<<",\"max_position_linear_rate_m_s\":"<<p.linear_rate
+       <<",\"max_position_angular_rate_rad_s\":"<<p.angular_rate
+       <<",\"max_position_virtual_surface_motion_m\":"<<p.virtual_surface_motion
+       <<",\"max_position_virtual_linear_rate_m_s\":"<<p.virtual_linear_rate
+       <<",\"max_position_virtual_angular_rate_rad_s\":"<<p.virtual_angular_rate
+       <<",\"position_workspace_peak_bytes\":"<<p.workspace_bytes
+       <<",\"workspace_included_in_engine_memory\":true}";
+}
 void warmJson(std::ostream& out,const Warm& w) {
     out<<"{\"ticks\":"<<w.ticks<<",\"hits\":"<<w.hits<<",\"solver_rows\":"<<w.rows
        <<",\"misses\":"<<(w.rows-w.hits)<<",\"hit_rate\":";
@@ -179,7 +230,7 @@ int main(int argc,char** argv) {
         std::ofstream ticks(prefix+"-ticks.csv"),body_log(prefix+"-bodies.csv");
         require(bool(ticks)&&bool(body_log),"could not open column evidence files");
         ticks<<std::setprecision(17);body_log<<std::setprecision(17);
-        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures\n";
+        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes\n";
         body_log<<"tick,id,x,y,z,qw,qx,qy,qz,vx,vy,vz,wx,wy,wz,mass,lowest_y,sleeping,sleep_timer\n";
         WorldConfig config;config.friction=.7;config.restitution=0;configContract(config);
         World world(config);world.addStaticPlane();
@@ -221,7 +272,12 @@ int main(int argc,char** argv) {
                      <<m.warm_cold_kind<<','<<m.warm_cold_normal<<','<<m.warm_cold_anchor<<','
                      <<m.warm_cold_conflict<<','<<m.warm_max_anchor_displacement_m<<','
                      <<m.warm_normal_impulse_sum<<','<<m.rejected_penetrating_normals<<','
-                     <<m.compatible_exit_recoveries<<','<<m.compatible_exit_failures<<'\n';
+                     <<m.compatible_exit_recoveries<<','<<m.compatible_exit_failures<<','
+                     <<m.position_correction_count<<','<<m.position_body_updates<<','<<m.position_island_scale_events<<','
+                     <<m.min_position_island_scale<<','<<m.position_anchor_updates<<','<<m.final_anchor_updates<<','
+                     <<m.max_position_linear_rate<<','<<m.max_position_angular_rate<<','<<m.max_position_rotation_rad<<','
+                     <<m.max_position_virtual_linear_rate<<','<<m.max_position_virtual_angular_rate<<','
+                     <<m.max_position_virtual_surface_motion_m<<','<<m.position_workspace_peak_bytes<<'\n';
                 if(tick%60==0)std::cout<<"column tick="<<tick<<" sleep="<<m.sleeping_bodies
                     <<" sat_m="<<row.sat.max_overlap<<" floor_m="<<row.geometry.floor
                     <<" warm="<<m.warm_hits<<'/'<<m.total_contact_rows<<std::endl;
@@ -239,6 +295,7 @@ int main(int argc,char** argv) {
         }catch(const std::exception& e){replay_fault=e.what();}
 
         Warm all,beginning,middle,last100,wake,first_quiet_window;
+        PositionTelemetry position;
         unsigned first_contact=0,first_quiet=0,first_all_sleep=0,last_not_all_sleep=0,sleep300=0,sleep360=0;
         unsigned sat_tick=0,floor_tick=0;double max_sat=0,max_floor=0,total_ms=0,narrow_ms=0,max_anchor=0;
         BodyId sat_a=0,sat_b=0,floor_body=0;
@@ -246,6 +303,7 @@ int main(int argc,char** argv) {
         std::size_t memory=0;
         std::vector<double> times,active_times,awake_times;
         for(const auto& row:rows) {
+            position.add(row.m);
             all.add(row);if(row.tick<=60)beginning.add(row);
             if(row.tick>60&&row.tick<=120)middle.add(row);
             if(row.tick>260)last100.add(row);
@@ -302,6 +360,9 @@ int main(int argc,char** argv) {
             <<"    \"impulse_sum_contract\":\"sum of copied scalar normal impulses over accepted rows/substeps, in kg m/s; not a net whole-column impulse or force\"\n  },\n"
             <<"  \"normal_admission\":{\"rejected_penetrating_normals\":"<<rejected_penetrating
             <<",\"compatible_exit_recoveries\":"<<compatible_recoveries<<",\"compatible_exit_failures\":"<<compatible_failures<<"},\n"
+            <<"  \"position_correction\":";
+        positionJson(summary,position);
+        summary<<",\n"
             <<"  \"physics_ms\":{\"ticks\":"<<times.size()<<",\"median\":"<<median(times)<<",\"p99\":"<<percentile(times,.99)<<",\"max\":"<<(times.empty()?0:*std::max_element(times.begin(),times.end()))<<"},\n"
             <<"  \"contact_active_physics_ms\":{\"ticks\":"<<active_times.size()<<",\"median\":"<<median(active_times)<<",\"p99\":"<<percentile(active_times,.99)<<",\"max\":"<<(active_times.empty()?0:*std::max_element(active_times.begin(),active_times.end()))<<"},\n"
             <<"  \"active_physics_ms\":{\"ticks\":"<<awake_times.size()<<",\"median\":"<<median(awake_times)<<",\"p99\":"<<percentile(awake_times,.99)<<",\"max\":"<<(awake_times.empty()?0:*std::max_element(awake_times.begin(),awake_times.end()))<<"},\n"
@@ -309,6 +370,7 @@ int main(int argc,char** argv) {
             <<"  \"timing_contract\":\"World::step only; independent SAT/floor/CSV/hash observations and replay excluded; median averages central samples, P99 nearest-rank\",\n"
             <<"  \"narrowphase_fraction\":"<<(total_ms?narrow_ms/total_ms:0)<<",\n  \"peak_contacts\":"<<peak_contacts
             <<",\n  \"peak_engine_bytes\":"<<memory<<",\n  \"discovery_envelope_exceedances\":"<<envelope_excesses
+            <<",\n  \"engine_memory_scope\":\"persistent engine allocations plus named peak staged-manifold and position-workspace capacities; workspace is already included, not added again by this observer\""
             <<",\n  \"initial_state_hash\":"<<initial_hash<<",\n  \"reset_exact\":"<<boolean(reset_exact)
             <<",\n  \"replay_hash_matches\":"<<replay_matches<<",\n  \"replay_fault\":";
         quoted(summary,replay_fault);

@@ -164,6 +164,24 @@ void archivedSupportPair() {
         require(r.manifold.contacts[i].normal.y<-.99,"tick131 retained a wrong-facing lateral constraint");
     pairOrdering(w,r);
 }
+void openEdgeIncidence() {
+    World w;final_failure_fixture::staticWorst131(w);
+    const Body& source=w.body(1);
+    bool found=false;
+    for(const auto& patch:source.shape->surfacePatches())if(patch.feature_id==988) {
+        found=true;
+        // The endpoints touch different +X face planes, x=.4 and x=.5.
+        // Sharing the direction does not put +X on this open v=0 edge.
+        require((patch.corner_masks[0]&1U)!=0&&(patch.corner_masks[1]&1U)!=0,
+                "edge-incidence regression lost its endpoint-only +X faces");
+        const Vec3 midpoint=patch.origin+patch.edge_u*.5;
+        const unsigned exact_mask=incidentMask(source.map,midpoint);
+        require(exact_mask==24,"independent edge incidence differs from frozen -Y,+Z geometry");
+        require(patch.edge_masks[2]==exact_mask&&(patch.edge_masks[2]&1U)==0,
+                "open edge borrowed +X from different endpoint face planes");
+    }
+    require(found,"edge-incidence regression patch is absent");
+}
 void trueEdgeAndCorner() {
     for(bool corner:{false,true}) {
         World w;w.addBody(cubeMap(),{});w.addBody(cubeMap(),{{.498,.498,corner?.498:0},{}});
@@ -178,7 +196,7 @@ void trueEdgeAndCorner() {
 }
 int main() {
     try {
-        supportAndCovariance();archivedRotatedPair();archivedSupportPair();trueEdgeAndCorner();
+        supportAndCovariance();archivedRotatedPair();archivedSupportPair();openEdgeIncidence();trueEdgeAndCorner();
         std::cout<<"PASS Cycle 5 normals: four flat supports, archived rotated coverage, first-zero anchors, edge/corner coverage, pair order and rigid covariance\n";
         return 0;
     }catch(const std::exception& e){std::cerr<<"FAIL Cycle 5 normals: "<<e.what()<<'\n';return 1;}

@@ -65,6 +65,9 @@ struct SurfacePatch {
     std::uint64_t feature_id{};
     std::uint8_t incident_normal_mask{};
     std::array<std::uint8_t,4> corner_masks{};
+    // Exact open-edge incidence, ordered u=0, u=1, v=0, v=1.
+    // Endpoint masks can share a direction supplied by different face planes.
+    std::array<std::uint8_t,4> edge_masks{};
 };
 
 struct CollisionBodyView;

@@ -169,6 +169,8 @@ void CollisionShape::rebuild(const BrickMap& map) {
 
     std::vector<BoundaryFace> faces;
     std::map<std::array<int,3>,std::uint8_t> unique_samples;
+    // Incidence metadata only: these midpoints are not collision samples.
+    std::map<std::array<int,3>,std::uint8_t> edge_incidence;
     const auto& surface=map.surfaceVoxels();
     faces.reserve(surface.size()*3);
     for(const IVec3 p:surface) {
@@ -208,6 +210,12 @@ void CollisionShape::rebuild(const BrickMap& map) {
                 corner[static_cast<std::size_t>(v)]=2*p[static_cast<std::size_t>(v)]+((i&2)?2:0);
                 unique_samples[corner]|=face_bit;
             }
+            for(unsigned edge=0;edge<4;++edge) {
+                auto midpoint=center;
+                const auto axis_index=static_cast<std::size_t>(edge<2?u:v);
+                midpoint[axis_index]=2*p[axis_index]+((edge&1)?2:0);
+                edge_incidence[midpoint]|=face_bit;
+            }
         }
     }
     if(surface.empty()) {
@@ -232,12 +240,22 @@ void CollisionShape::rebuild(const BrickMap& map) {
         for(const SurfaceSample& p:points) { group.bounds.include(p.local_position); samples_.push_back(p); }
         groups_.push_back(group);
     }
-    for(auto& patch:patches_) for(unsigned corner=0;corner<4;++corner) {
-        const Vec3 point=patch.origin+patch.edge_u*((corner&1)?1.0:0.0)
-            +patch.edge_v*((corner&2)?1.0:0.0);
-        const std::array<int,3> doubled{static_cast<int>(std::llround(2*point.x/h_)),
+    const auto doubled_coordinates=[&](Vec3 point) {
+        return std::array<int,3>{static_cast<int>(std::llround(2*point.x/h_)),
             static_cast<int>(std::llround(2*point.y/h_)),static_cast<int>(std::llround(2*point.z/h_))};
-        patch.corner_masks[corner]=unique_samples.at(doubled);
+    };
+    for(auto& patch:patches_) {
+        for(unsigned corner=0;corner<4;++corner) {
+            const Vec3 point=patch.origin+patch.edge_u*((corner&1)?1.0:0.0)
+                +patch.edge_v*((corner&2)?1.0:0.0);
+            patch.corner_masks[corner]=unique_samples.at(doubled_coordinates(point));
+        }
+        for(unsigned edge=0;edge<4;++edge) {
+            const double side=(edge&1)?1.0:0.0;
+            const Vec3 point=patch.origin+patch.edge_u*(edge<2?side:.5)
+                +patch.edge_v*(edge<2?.5:side);
+            patch.edge_masks[edge]=edge_incidence.at(doubled_coordinates(point));
+        }
     }
 
     BoundaryDistanceTree tree(std::move(faces));
@@ -748,10 +766,10 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             // shape revisions and normal direction, with one old row per match.
             const std::uint64_t id=(std::uint64_t{1}<<62)|patch.feature_id;
             std::uint8_t mask=patch.incident_normal_mask;
-            if(best_u==0) mask|=patch.corner_masks[0]&patch.corner_masks[2];
-            if(best_u==1) mask|=patch.corner_masks[1]&patch.corner_masks[3];
-            if(best_v==0) mask|=patch.corner_masks[0]&patch.corner_masks[1];
-            if(best_v==1) mask|=patch.corner_masks[2]&patch.corner_masks[3];
+            const bool u_edge=best_u==0||best_u==1,v_edge=best_v==0||best_v==1;
+            if(u_edge&&v_edge)mask=patch.corner_masks[(best_u==1?1U:0U)|(best_v==1?2U:0U)];
+            else if(u_edge)mask=patch.edge_masks[best_u==1?1U:0U];
+            else if(v_edge)mask=patch.edge_masks[best_v==1?3U:2U];
             // Use exactly the stored witness transform for the final query;
             // reordered affine arithmetic can otherwise disagree at a zero.
             const Vec3 target_point=relative.apply(position);

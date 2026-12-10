@@ -815,3 +815,63 @@ remaining correction work needs a separate coherent-constraint diagnosis.
 The 216-body benchmark is **not run**, because both the small-case settling
 prerequisite and one component check fail. All original Attempt 1 evidence is
 preserved under `cycle5-attempt1-*`.
+
+### Attempt 2 of 3 — exact edge incidence and coherent split-position sweeps
+
+Proposed complete candidate, to be frozen before its first measured execution.
+The read-only Attempt 1 observers reproduce all 360 hashes and all 2,160 body
+rows. Their timing is not a performance comparison. Cache misses are legitimate
+feature jumps; the 5 mm match guard remains unchanged. The correction-vector
+trace locates cancellation primarily BETWEEN adjacent body pairs: at tick 360,
+Body 1's row angular path is 0.0818483 rad/s, per-pair accumulated path remains
+0.0674752 rad/s, but accumulation across a complete sweep gives 0.00242508 rad/s.
+Bodies 2 and 3 show the same pattern. This evidence rejects a per-pair block
+solve as the proposed repair and does not justify changing a sleep threshold.
+
+The candidate contains two related contact-coherence repairs:
+
+- Construct exact open-edge normal incidence from exposed faces using doubled
+  lattice edge-midpoint keys. An endpoint direction shared by faces on different
+  planes no longer becomes a false open-edge normal. Keep actual corner cones,
+  all existing collision samples, five-degree admission tolerance, witness IDs
+  and the certified SDF-exit rules unchanged. The archived patch-988 regression
+  checks the independent mask 24 instead of the old erroneous 25.
+- During each of the existing two position sweeps, freeze body transforms,
+  inverse inertias and contact Jacobians. Accumulate the existing deterministic
+  unilateral Gauss-Seidel corrections in temporary translations and rotations;
+  later rows evaluate their affine gap using these accumulated displacements.
+  Apply one real pose update per body at the end of the sweep. Use a common
+  factor per actual dynamic constraint island to keep every accumulated body
+  update within the existing 5 mm surface-motion cap; static floors do not join
+  independent dynamic islands. Keep the original per-row caps as well.
+
+This changes the integration algorithm, not just the motion counter. Frozen
+Jacobian sweeps are a bounded linear approximation, not an exact nonlinear or
+complementarity solve. Later rows can reopen earlier rows, as in the previous
+solver. A common scale preserves an initially slack affine constraint only when
+the unscaled final proposal also satisfies it. Recompute Jacobians at the next
+existing sweep and keep independent SAT as the geometry authority. Report the
+virtual row path and actual applied path separately, including island scaling
+and temporary memory. Every actual pose update remains motion-guarded. Sleep
+uses the unchanged predicates on actual applied motion.
+
+Keep all four substeps, four velocity iterations, two position iterations,
+1.5 mm slop, 0.25 relaxation, both 5 mm caps, material parameters, physical
+velocities, discovery budgets, cache guards and acceptance thresholds unchanged.
+Do not warm-start position impulses or query geometry during the position
+solver. Add analytical row response/full-inertia tests and an actual World
+velocity/replay check. The original 18 checks and both previous new tests remain.
+The six-cube prerequisite still must pass before any 216-body benchmark.
+The GitHub Actions workflow now enforces that same sequence after the component
+suite and preserves the column evidence if the prerequisite fails.
+
+Pre-freeze test-contract repair: the original `test_world` actual-motion guard
+fixture assumed a flat cube's intermediate corner rotation was applied. Replace
+that fixture with one tilted corner against the exact plane, retaining the
+same custom 1 mm motion limit, zero slop and unit relaxation. Its 0.9 mm initial
+penetration stays inside discovery; the independent homogeneous-cube formula
+predicts 1.4948343065 mm of actual surface path, below both 5 mm correction caps
+but above the motion guard. The next exposed lattice corner is 39.926252 mm
+higher. This preserves the actual-transform guard assertion without requiring
+a virtual row excursion to be mistaken for physical motion. No engine or
+candidate execution was used to choose this test change.

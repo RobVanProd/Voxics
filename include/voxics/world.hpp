@@ -32,7 +32,9 @@ struct WorldConfig {
     double penetration_slop_m{0.0015};
     double position_relaxation{0.25};
     double max_position_correction_m{0.005}; // Scalar separation correction per row.
-    double max_position_surface_motion_m{0.005}; // Per-body |dx| + radius*|dtheta| per row.
+    // Per-body |dx| + radius*|dtheta|, for both each virtual row and the
+    // actual accumulated pose update at the end of a position sweep.
+    double max_position_surface_motion_m{0.005};
     double contact_margin_voxels{0.05};
     // A bounded speculative contact domain, NOT general continuous collision.
     // Exceeding it raises CCD_BUDGET_EXCEEDED; no velocity is silently clamped.
@@ -92,11 +94,20 @@ struct StepMetrics {
     std::uint64_t position_anchor_updates{};
     std::uint64_t final_anchor_updates{};
     std::uint64_t position_correction_count{};
+    std::uint64_t position_body_updates{};
+    std::uint64_t position_island_scale_events{};
+    double min_position_island_scale{1};
+    // Row corrections occur in temporary displacement variables. Actual poses
+    // update once per body/sweep; keep both paths visible and distinct.
     double max_position_correction_m{};
     double max_position_surface_motion_m{};
+    double max_position_virtual_surface_motion_m{};
     double max_position_rotation_rad{};
     double max_position_linear_rate{};
     double max_position_angular_rate{};
+    double max_position_virtual_linear_rate{};
+    double max_position_virtual_angular_rate{};
+    std::size_t position_workspace_peak_bytes{};
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t duplicate_contacts{};
@@ -179,6 +190,7 @@ private:
     // The focused cache-contract test accesses the same matcher used by step;
     // no synthetic contact or cache API is exposed to engine clients.
     friend struct Cycle5CacheTestAccess;
+    friend struct Cycle5PositionTestAccess;
     struct ContactKey {
         BodyId a{}, b{};
         std::uint64_t revision_a{}, revision_b{}, feature{};
@@ -207,6 +219,15 @@ private:
     static CacheMatches matchContactCache(const ContactManifold& current,
         const std::vector<CachedContact>& previous,const ContactKey& pair,
         double match_distance,double base_margin);
+    struct PositionRowCorrection {
+        Vec3 translation_a{}, translation_b{}, rotation_a{}, rotation_b{};
+        double virtual_separation{}, scalar_correction{}, max_surface_motion{};
+        bool active{};
+    };
+    static PositionRowCorrection projectPositionRow(const Body& a,const Body& b,
+        const Contact& contact,const Mat3& inverse_inertia_a,const Mat3& inverse_inertia_b,
+        Vec3 displacement_a,Vec3 displacement_b,Vec3 rotation_a,Vec3 rotation_b,
+        double radius_a,double radius_b,const WorldConfig& config);
     struct Link {
         BodyId a{}, b{};
         auto operator<=>(const Link&) const = default;

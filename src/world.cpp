@@ -152,6 +152,53 @@ World::CacheMatches World::matchContactCache(const ContactManifold& current,
     return matches;
 }
 
+World::PositionRowCorrection World::projectPositionRow(const Body& a,const Body& b,
+        const Contact& contact,const Mat3& inverse_inertia_a,const Mat3& inverse_inertia_b,
+        Vec3 displacement_a,Vec3 displacement_b,Vec3 rotation_a,Vec3 rotation_b,
+        double radius_a,double radius_b,const WorldConfig& config) {
+    PositionRowCorrection result;
+    const Vec3 ra=rotate(a.orientation,contact.local_a-a.local_com);
+    const Vec3 rb=rotate(b.orientation,contact.local_b-b.local_com);
+    const Vec3 n=contact.normal;
+    const Vec3 ja=cross(ra,n),jb=cross(rb,n);
+    // The physical pose/Jacobian is fixed for this sweep. Every row sees the
+    // temporary displacement produced by earlier rows, including other pairs.
+    // A separated start gap may close in these variables; never pre-skip it.
+    result.virtual_separation=contact.separation+dot(n,displacement_a-displacement_b)
+        +dot(ja,rotation_a)-dot(jb,rotation_b);
+    if(!std::isfinite(result.virtual_separation))
+        throw std::runtime_error("NONFINITE_VIRTUAL_POSITION_SEPARATION");
+    if(result.virtual_separation>=-config.penetration_slop_m)return result;
+    const double k=inverseEffectiveMass(a,b,ra,rb,n,inverse_inertia_a,inverse_inertia_b);
+    if(!(k>0) || !std::isfinite(k))
+        throw std::runtime_error("NONPOSITIVE_POSITION_EFFECTIVE_MASS");
+    const double scalar=std::min(config.max_position_correction_m,
+        config.position_relaxation*(-result.virtual_separation-config.penetration_slop_m));
+    double lambda=scalar/k;
+    const Vec3 unit_j=n*lambda;
+    const Vec3 dx_a=unit_j*a.inv_mass,dx_b=-unit_j*b.inv_mass;
+    const Vec3 dw_a=inverse_inertia_a*cross(ra,unit_j);
+    const Vec3 dw_b=-(inverse_inertia_b*cross(rb,unit_j));
+    const double surface_a=length(dx_a)+radius_a*length(dw_a);
+    const double surface_b=length(dx_b)+radius_b*length(dw_b);
+    const double surface=std::max(surface_a,surface_b);
+    if(!std::isfinite(surface_a) || !std::isfinite(surface_b) || !std::isfinite(lambda))
+        throw std::runtime_error("NONFINITE_VIRTUAL_POSITION_CORRECTION");
+    // Preserve both endpoints' mass/full-inertia response with one multiplier.
+    if(surface>config.max_position_surface_motion_m)
+        lambda*=config.max_position_surface_motion_m/surface;
+    const Vec3 j=n*lambda;
+    result.translation_a=j*a.inv_mass;
+    result.translation_b=-j*b.inv_mass;
+    result.rotation_a=inverse_inertia_a*cross(ra,j);
+    result.rotation_b=-(inverse_inertia_b*cross(rb,j));
+    result.scalar_correction=lambda*k;
+    result.max_surface_motion=std::max(length(result.translation_a)+radius_a*length(result.rotation_a),
+        length(result.translation_b)+radius_b*length(result.rotation_b));
+    result.active=true;
+    return result;
+}
+
 World::World(WorldConfig config) : config_(config) {
     const bool finite_settings=std::isfinite(config_.friction) && std::isfinite(config_.restitution)
         && std::isfinite(config_.max_motion_voxels_per_substep)
@@ -332,6 +379,9 @@ StepMetrics World::step() {
         0.5*config_.contact_margin_voxels*minimum_voxel_size:0;
     std::vector<double> discovery_travel(count,0),actual_motion(count,0);
     std::vector<double> position_translation(count,0),position_rotation(count,0);
+    std::vector<double> position_virtual_translation(count,0),position_virtual_rotation(count,0);
+    std::vector<Vec3> position_displacement(count),position_angle(count);
+    std::vector<double> position_island_scale(count,1);
     std::vector<double> discovery_penetration(count,0);
     std::vector<bool> envelope_exceeded_substep(count,false),envelope_valid_tick(count,true);
 
@@ -748,57 +798,89 @@ StepMetrics World::step() {
         }
         metrics.solver_ms+=elapsed(velocity_start);
 
-        // Split position-only NGS. Discovery geometry is frozen for this short
-        // substep; every row updates only its algebraic gap and current inertia.
+        // Only dynamic endpoints of actual solver rows share a scale. A common
+        // static floor must not merge unrelated bodies into a single island.
+        const auto position_island_start=Clock::now();
+        UnionFind position_uf(count);
+        for(const auto& c:constraints)
+            if(!bodies_[c.key.a].is_static && !bodies_[c.key.b].is_static)
+                position_uf.join(c.key.a,c.key.b);
+        // Named position workspace, including actual/virtual path telemetry and
+        // the inverse-inertia buffer reused from the velocity solve. No row or
+        // geometry cache is allocated by the position stage.
+        metrics.position_workspace_peak_bytes=std::max(metrics.position_workspace_peak_bytes,
+            (position_translation.capacity()+position_rotation.capacity()
+             +position_virtual_translation.capacity()+position_virtual_rotation.capacity()
+             +position_island_scale.capacity())*sizeof(double)
+            +(position_displacement.capacity()+position_angle.capacity())*sizeof(Vec3)
+            +position_uf.parent.capacity()*sizeof(std::size_t)+inverse_inertia.capacity()*sizeof(Mat3));
+        metrics.solver_ms+=elapsed(position_island_start);
+        // Split position solve in temporary displacements. Each sweep freezes
+        // the physical poses, full inertia and contact Jacobians, then commits
+        // one combined rigid update per body. Opposing rows may cancel before
+        // any pose actually moves; their full virtual path remains observable.
         for(unsigned iteration=0;iteration<config_.position_iterations;++iteration) {
             const auto position_start=Clock::now();
+            std::fill(position_displacement.begin(),position_displacement.end(),Vec3{});
+            std::fill(position_angle.begin(),position_angle.end(),Vec3{});
+            std::fill(position_island_scale.begin(),position_island_scale.end(),1);
+            for(const Body& b:bodies_)inverse_inertia[b.id]=b.worldInverseInertia();
             for(auto& c:constraints) {
-                if(!updateAnchor(c) || c.contact.separation>=-c.slop)continue;
-                Body& a=bodies_[c.key.a];Body& b=bodies_[c.key.b];
-                const Vec3 ra=rotate(a.orientation,c.contact.local_a-a.local_com);
-                const Vec3 rb=rotate(b.orientation,c.contact.local_b-b.local_com);
-                const Vec3 n=c.contact.normal;
-                const Mat3 ia=a.worldInverseInertia(),ib=b.worldInverseInertia();
-                const double k=inverseEffectiveMass(a,b,ra,rb,n,ia,ib);
-                if(!(k>0))throw std::runtime_error("NONPOSITIVE_POSITION_EFFECTIVE_MASS");
-                const double scalar=std::min(config_.max_position_correction_m,
-                    config_.position_relaxation*(-c.contact.separation-c.slop));
-                double lambda=scalar/k;
-                const Vec3 unit_j=n*lambda;
-                const Vec3 dx_a=unit_j*a.inv_mass,dx_b=-unit_j*b.inv_mass;
-                const Vec3 dw_a=ia*cross(ra,unit_j),dw_b=-(ib*cross(rb,unit_j));
-                const double surface_a=length(dx_a)+radii[a.id]*length(dw_a);
-                const double surface_b=length(dx_b)+radii[b.id]*length(dw_b);
-                const double surface=std::max(surface_a,surface_b);
-                // Scale the same multiplier for both bodies, retaining the
-                // mass/inertia response. Never clamp translation/rotation alone.
-                if(surface>config_.max_position_surface_motion_m)
-                    lambda*=config_.max_position_surface_motion_m/surface;
-                const Vec3 j=n*lambda;
+                (void)updateAnchor(c);
+                const Body& a=bodies_[c.key.a];const Body& b=bodies_[c.key.b];
+                const auto delta=projectPositionRow(a,b,c.contact,inverse_inertia[a.id],inverse_inertia[b.id],
+                    position_displacement[a.id],position_displacement[b.id],
+                    position_angle[a.id],position_angle[b.id],radii[a.id],radii[b.id],config_);
+                if(!delta.active)continue;
                 ++metrics.position_correction_count;
-                metrics.max_position_correction_m=std::max(metrics.max_position_correction_m,lambda*k);
+                metrics.max_position_correction_m=std::max(metrics.max_position_correction_m,delta.scalar_correction);
+                metrics.max_position_virtual_surface_motion_m=std::max(metrics.max_position_virtual_surface_motion_m,
+                    delta.max_surface_motion);
                 if(!a.is_static) {
-                    const Vec3 translation=j*a.inv_mass,rotation=ia*cross(ra,j);
-                    position_translation[a.id]+=length(translation);
-                    position_rotation[a.id]+=length(rotation);
-                    metrics.max_position_surface_motion_m=std::max(metrics.max_position_surface_motion_m,
-                        length(translation)+radii[a.id]*length(rotation));
-                    metrics.max_position_rotation_rad=std::max(metrics.max_position_rotation_rad,length(rotation));
-                    recordMotion(a,translation,rotation,substep,"position");
-                    a.position+=translation;
-                    a.orientation=integrateRotation(a.orientation,rotation);
+                    position_displacement[a.id]+=delta.translation_a;
+                    position_angle[a.id]+=delta.rotation_a;
+                    position_virtual_translation[a.id]+=length(delta.translation_a);
+                    position_virtual_rotation[a.id]+=length(delta.rotation_a);
                 }
                 if(!b.is_static) {
-                    const Vec3 translation=-j*b.inv_mass,rotation=-(ib*cross(rb,j));
-                    position_translation[b.id]+=length(translation);
-                    position_rotation[b.id]+=length(rotation);
-                    metrics.max_position_surface_motion_m=std::max(metrics.max_position_surface_motion_m,
-                        length(translation)+radii[b.id]*length(rotation));
-                    metrics.max_position_rotation_rad=std::max(metrics.max_position_rotation_rad,length(rotation));
-                    recordMotion(b,translation,rotation,substep,"position");
-                    b.position+=translation;
-                    b.orientation=integrateRotation(b.orientation,rotation);
+                    position_displacement[b.id]+=delta.translation_b;
+                    position_angle[b.id]+=delta.rotation_b;
+                    position_virtual_translation[b.id]+=length(delta.translation_b);
+                    position_virtual_rotation[b.id]+=length(delta.rotation_b);
                 }
+            }
+            for(const Body& b:bodies_)if(!b.is_static) {
+                const double surface=length(position_displacement[b.id])+radii[b.id]*length(position_angle[b.id]);
+                if(!std::isfinite(surface) || !std::isfinite(position_virtual_translation[b.id])
+                    || !std::isfinite(position_virtual_rotation[b.id]))
+                    throw std::runtime_error("NONFINITE_POSITION_ACCUMULATION");
+                if(surface>config_.max_position_surface_motion_m) {
+                    const auto island=position_uf.root(b.id);
+                    position_island_scale[island]=std::min(position_island_scale[island],
+                        config_.max_position_surface_motion_m/surface);
+                }
+            }
+            for(std::size_t island=0;island<count;++island)if(position_island_scale[island]<1) {
+                if(!(position_island_scale[island]>0) || !std::isfinite(position_island_scale[island]))
+                    throw std::runtime_error("INVALID_POSITION_ISLAND_SCALE");
+                ++metrics.position_island_scale_events;
+                metrics.min_position_island_scale=std::min(metrics.min_position_island_scale,
+                    position_island_scale[island]);
+            }
+            for(Body& b:bodies_)if(!b.is_static) {
+                const double scale=position_island_scale[position_uf.root(b.id)];
+                const Vec3 translation=position_displacement[b.id]*scale;
+                const Vec3 rotation=position_angle[b.id]*scale;
+                if(lengthSquared(translation)==0 && lengthSquared(rotation)==0)continue;
+                ++metrics.position_body_updates;
+                position_translation[b.id]+=length(translation);
+                position_rotation[b.id]+=length(rotation);
+                metrics.max_position_surface_motion_m=std::max(metrics.max_position_surface_motion_m,
+                    length(translation)+radii[b.id]*length(rotation));
+                metrics.max_position_rotation_rad=std::max(metrics.max_position_rotation_rad,length(rotation));
+                recordMotion(b,translation,rotation,substep,"position_island");
+                b.position+=translation;
+                b.orientation=integrateRotation(b.orientation,rotation);
             }
             metrics.solver_ms+=elapsed(position_start);
             validateFinite();
@@ -857,6 +939,10 @@ StepMetrics World::step() {
         metrics.max_angular_speed=std::max(metrics.max_angular_speed,angular);
         metrics.max_position_linear_rate=std::max(metrics.max_position_linear_rate,correction_speed);
         metrics.max_position_angular_rate=std::max(metrics.max_position_angular_rate,correction_angular);
+        metrics.max_position_virtual_linear_rate=std::max(metrics.max_position_virtual_linear_rate,
+            position_virtual_translation[b.id]/dt);
+        metrics.max_position_virtual_angular_rate=std::max(metrics.max_position_virtual_angular_rate,
+            position_virtual_rotation[b.id]/dt);
         const bool quiet=speed<config_.sleep_linear_speed && angular<config_.sleep_angular_speed
             && correction_speed<config_.sleep_linear_speed && correction_angular<config_.sleep_angular_speed
             && body_penetration[b.id]<=2*config_.penetration_slop_m
@@ -889,7 +975,7 @@ StepMetrics World::step() {
         throw std::runtime_error("CONTACT_CACHE_ACCOUNTING_MISMATCH");
     // Report this named transient allocation as well as persistent engine data.
     // Other general allocator overhead remains observable through process RSS.
-    metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes;
+    metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes;
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }

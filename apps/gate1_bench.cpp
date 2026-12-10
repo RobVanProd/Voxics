@@ -243,7 +243,7 @@ int main(int argc,char** argv) {
         std::ofstream csv(opt.output+".csv");
         csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes";
         for(const auto& field:coherence_counters)csv<<','<<field.name;
-        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum\n";
+        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -320,6 +320,10 @@ int main(int argc,char** argv) {
         int max_floor_tick=-1,max_voxel_tick=-1;
         std::int64_t max_floor_body=-1,max_voxel_body_a=-1,max_voxel_body_b=-1;
         std::uint64_t total_position_anchor_updates=0,total_final_anchor_updates=0,total_position_corrections=0;
+        std::uint64_t total_position_body_updates=0,total_position_island_scale_events=0;
+        double min_position_island_scale=1,max_position_virtual_linear_rate=0,max_position_virtual_angular_rate=0;
+        double max_position_virtual_surface_motion=0;
+        std::size_t peak_position_workspace_bytes=0;
         std::uint64_t total_contact_wake_events=0,total_discarded_sleeping_rows=0;
         std::size_t peak_staged_manifold_bytes=0;
         double max_position_correction=0,max_position_surface_motion=0,max_position_rotation=0;
@@ -371,12 +375,32 @@ int main(int argc,char** argv) {
                     && metrics.analytic_refresh_queries==0;
                 architecture_pass=architecture_pass&&geometry_budget_ok;
                 const double cap_rounding=1+64*std::numeric_limits<double>::epsilon();
-                const bool correction_caps_ok=metrics.max_position_correction_m<=config.max_position_correction_m*cap_rounding
-                    && metrics.max_position_surface_motion_m<=config.max_position_surface_motion_m*cap_rounding;
+                const bool correction_caps_ok=std::isfinite(metrics.max_position_correction_m)
+                    &&metrics.max_position_correction_m>=0
+                    &&metrics.max_position_correction_m<=config.max_position_correction_m*cap_rounding
+                    &&std::isfinite(metrics.max_position_surface_motion_m)&&metrics.max_position_surface_motion_m>=0
+                    &&metrics.max_position_surface_motion_m<=config.max_position_surface_motion_m*cap_rounding
+                    &&std::isfinite(metrics.max_position_virtual_surface_motion_m)&&metrics.max_position_virtual_surface_motion_m>=0
+                    &&metrics.max_position_virtual_surface_motion_m<=config.max_position_surface_motion_m*cap_rounding
+                    &&std::isfinite(metrics.min_position_island_scale)&&metrics.min_position_island_scale>0
+                    &&metrics.min_position_island_scale<=1
+                    &&std::isfinite(metrics.max_position_linear_rate)&&metrics.max_position_linear_rate>=0
+                    &&std::isfinite(metrics.max_position_angular_rate)&&metrics.max_position_angular_rate>=0
+                    &&std::isfinite(metrics.max_position_virtual_linear_rate)&&metrics.max_position_virtual_linear_rate>=0
+                    &&std::isfinite(metrics.max_position_virtual_angular_rate)&&metrics.max_position_virtual_angular_rate>=0
+                    &&metrics.position_body_updates<=std::uint64_t(opt.count)*config.substeps*config.position_iterations
+                    &&metrics.position_workspace_peak_bytes<=metrics.memory_bytes;
                 position_caps_pass=position_caps_pass&&correction_caps_ok;
                 total_position_anchor_updates+=metrics.position_anchor_updates;
                 total_final_anchor_updates+=metrics.final_anchor_updates;
                 total_position_corrections+=metrics.position_correction_count;
+                total_position_body_updates+=metrics.position_body_updates;
+                total_position_island_scale_events+=metrics.position_island_scale_events;
+                min_position_island_scale=std::min(min_position_island_scale,metrics.min_position_island_scale);
+                max_position_virtual_linear_rate=std::max(max_position_virtual_linear_rate,metrics.max_position_virtual_linear_rate);
+                max_position_virtual_angular_rate=std::max(max_position_virtual_angular_rate,metrics.max_position_virtual_angular_rate);
+                max_position_virtual_surface_motion=std::max(max_position_virtual_surface_motion,metrics.max_position_virtual_surface_motion_m);
+                peak_position_workspace_bytes=std::max(peak_position_workspace_bytes,metrics.position_workspace_peak_bytes);
                 total_contact_wake_events+=metrics.contact_wake_events;
                 total_discarded_sleeping_rows+=metrics.discarded_sleeping_contact_rows;
                 peak_staged_manifold_bytes=std::max(peak_staged_manifold_bytes,metrics.staged_manifold_peak_bytes);
@@ -454,7 +478,11 @@ int main(int argc,char** argv) {
                     <<geometry_budget_ok<<','<<correction_caps_ok<<','<<metrics.contact_wake_events<<','
                     <<metrics.discarded_sleeping_contact_rows<<','<<metrics.staged_manifold_peak_bytes;
                 for(const auto& field:coherence_counters)csv<<','<<(metrics.*(field.member));
-                csv<<','<<metrics.warm_max_anchor_displacement_m<<','<<metrics.warm_normal_impulse_sum<<'\n';
+                csv<<','<<metrics.warm_max_anchor_displacement_m<<','<<metrics.warm_normal_impulse_sum<<','
+                    <<metrics.position_body_updates<<','<<metrics.position_island_scale_events<<','
+                    <<metrics.min_position_island_scale<<','<<metrics.max_position_virtual_linear_rate<<','
+                    <<metrics.max_position_virtual_angular_rate<<','<<metrics.max_position_virtual_surface_motion_m<<','
+                    <<metrics.position_workspace_peak_bytes<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -550,16 +578,26 @@ int main(int argc,char** argv) {
             <<",\n  \"total_contact_wake_events\": "<<total_contact_wake_events
             <<",\n  \"total_discarded_sleeping_contact_rows\": "<<total_discarded_sleeping_rows
             <<",\n  \"peak_staged_manifold_bytes\": "<<peak_staged_manifold_bytes
-            <<",\n  \"engine_memory_scope\": \"persistent engine allocations plus named peak staged-manifold capacity; process RSS also includes other temporaries and allocator overhead\""
+            <<",\n  \"engine_memory_scope\": \"persistent engine allocations plus named peak staged-manifold and position-workspace capacities, already included in step memory_bytes; process RSS also includes other temporaries and allocator overhead\""
             <<",\n  \"position_correction_caps_pass\": "<<position_caps_pass
+            <<",\n  \"position_correction_model\": \"frozen-Jacobian virtual Gauss-Seidel; common constraint-island scale; one applied transform per body per sweep; approximate linearized solve, not an exact LCP\""
+            <<",\n  \"actual_position_path_contract\": \"sum of actual body-transform increment lengths over the fixed tick divided by fixed_dt; retained for sleep eligibility\""
+            <<",\n  \"virtual_position_path_contract\": \"sum of temporary per-row displacement increment lengths over the fixed tick divided by fixed_dt; diagnostic only\""
             <<",\n  \"total_position_anchor_updates\": "<<total_position_anchor_updates
             <<",\n  \"total_final_anchor_updates\": "<<total_final_anchor_updates
             <<",\n  \"total_position_corrections\": "<<total_position_corrections
+            <<",\n  \"total_position_body_updates\": "<<total_position_body_updates
+            <<",\n  \"total_position_island_scale_events\": "<<total_position_island_scale_events
+            <<",\n  \"min_position_island_scale\": "<<min_position_island_scale
             <<",\n  \"max_position_correction_m\": "<<max_position_correction
             <<",\n  \"max_position_surface_motion_m\": "<<max_position_surface_motion
             <<",\n  \"max_position_rotation_rad\": "<<max_position_rotation
             <<",\n  \"max_position_linear_rate_m_s\": "<<max_position_linear_rate
             <<",\n  \"max_position_angular_rate_rad_s\": "<<max_position_angular_rate
+            <<",\n  \"max_position_virtual_linear_rate_m_s\": "<<max_position_virtual_linear_rate
+            <<",\n  \"max_position_virtual_angular_rate_rad_s\": "<<max_position_virtual_angular_rate
+            <<",\n  \"max_position_virtual_surface_motion_m\": "<<max_position_virtual_surface_motion
+            <<",\n  \"peak_position_workspace_bytes\": "<<peak_position_workspace_bytes
             <<",\n  \"total_omitted_normal_groups\": "<<total_omitted_normal_groups
             <<",\n  \"total_rejected_speculative_normals\": "<<total_rejected_speculative_normals
             <<",\n  \"max_geometry_refreshes_per_tick\": "<<max_geometry_refreshes
