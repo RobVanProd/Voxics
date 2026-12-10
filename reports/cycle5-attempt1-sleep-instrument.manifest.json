@@ -1,0 +1,10 @@
+{
+  "engine_commit": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "export": "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-sleep-observer",
+  "original_world_sha256": "84efbb94aba074320afd8785236f4387ccd1f5fe40b64a332ec200ea1edfd640",
+  "instrumented_world_sha256": "b8d7fab83f388c35eafe31cc34cd0b40d8d810845d9af187469b064f5a3f0031",
+  "insertion": "        // Observation only: values below do not feed any simulation computation.\n        // Read the union-find parent chain without path compression or mutation.\n        {\n            std::size_t observed_root=b.id;\n            while(sleep_uf.parent[observed_root]!=observed_root)\n                observed_root=sleep_uf.parent[observed_root];\n            static std::ofstream observed_sleep_trace(\"/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-sleep-predicates.csv\");\n            static std::uint64_t observed_sleep_row=0;\n            if(observed_sleep_row==0)\n                observed_sleep_trace<<\"row,tick,body,island,speed,angular_speed,correction_speed,correction_angular_speed,body_penetration,discovery_penetration,envelope_valid,supported,gravity_zero,quiet,sleep_timer_before,sleeping_before\\n\";\n            observed_sleep_trace<<std::setprecision(17)<<observed_sleep_row++<<','<<tick_+1<<','<<b.id<<','\n                <<observed_root<<','<<speed<<','<<angular<<','<<correction_speed<<','<<correction_angular<<','\n                <<body_penetration[b.id]<<','<<discovery_penetration[b.id]<<','<<envelope_valid_tick[b.id]<<','\n                <<supported[observed_root]<<','<<(lengthSquared(config_.gravity)==0)<<','<<quiet<<','\n                <<b.sleep_timer<<','<<b.sleeping<<'\\n';\n        }\n",
+  "trace_path": "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-sleep-predicates.csv",
+  "physical_edits": false,
+  "observation": "After quiet predicate evaluation; read existing scalar values and nonmutating union-find root; no response or configuration changes."
+}

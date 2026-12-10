@@ -1,0 +1,1520 @@
+{
+  "engine_commit": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "observation_only": true,
+  "first_run_body_samples": 2160,
+  "replay_sleep_predicates_identical": true,
+  "full_state_hash_comparisons": 360,
+  "byte_identical_body_rows": 2160,
+  "thresholds": {
+    "linear_m_s": 0.05,
+    "angular_rad_s": 0.05,
+    "correction_linear_path_m_s": 0.05,
+    "correction_angular_path_rad_s": 0.05,
+    "final_anchor_m": 0.003,
+    "last_discovery_m": 0.003,
+    "sleep_quiet_seconds": 0.4
+  },
+  "all_body_physical_quiet": {
+    "ticks": 49,
+    "start": 312,
+    "end": 360,
+    "seconds": 0.8166666666666667
+  },
+  "all_body_complete_quiet": {
+    "ticks": 3,
+    "start": 274,
+    "end": 276,
+    "seconds": 0.05
+  },
+  "bodies": [
+    {
+      "body": 1,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 34,
+            "support": 19,
+            "angular_speed": 22,
+            "correction_angular_path_rate": 323,
+            "correction_linear_path_rate": 57,
+            "final_anchor_penetration": 7,
+            "discovery_envelope": 8,
+            "last_discovery_penetration": 6
+          },
+          "sole_fail_counts": {
+            "linear_speed": 1,
+            "correction_angular_path_rate": 257
+          },
+          "physically_quiet_samples": 318,
+          "completely_quiet_samples": 13,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 3.7072188635957137,
+          "maximum_physical_angular_speed": 0.7315139021129785
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "correction_linear_path_rate": 45,
+            "correction_angular_path_rate": 290,
+            "angular_speed": 6,
+            "final_anchor_penetration": 2,
+            "last_discovery_penetration": 2
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 240
+          },
+          "physically_quiet_samples": 294,
+          "completely_quiet_samples": 10,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.9094478974014708,
+          "maximum_physical_angular_speed": 0.06058527699543781
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "correction_angular_path_rate": 91
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 91
+          },
+          "physically_quiet_samples": 100,
+          "completely_quiet_samples": 9,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.18839170546495085,
+          "maximum_physical_angular_speed": 0.029223895331101774
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 23,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "linear_speed",
+            "angular_speed"
+          ]
+        },
+        {
+          "tick": 28,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed",
+            "angular_speed",
+            "correction_linear_path_rate",
+            "correction_angular_path_rate",
+            "final_anchor_penetration",
+            "discovery_envelope"
+          ]
+        },
+        {
+          "tick": 208,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 277,
+          "timer_before": 0.09999999999999999,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 292,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 311,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        }
+      ]
+    },
+    {
+      "body": 2,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 37,
+            "support": 24,
+            "angular_speed": 33,
+            "correction_angular_path_rate": 321,
+            "discovery_envelope": 7,
+            "correction_linear_path_rate": 34,
+            "final_anchor_penetration": 7,
+            "last_discovery_penetration": 6
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 275
+          },
+          "physically_quiet_samples": 303,
+          "completely_quiet_samples": 12,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 2.473301809063026,
+          "maximum_physical_angular_speed": 2.5678954219299905
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "correction_angular_path_rate": 290,
+            "correction_linear_path_rate": 25,
+            "angular_speed": 17,
+            "final_anchor_penetration": 2,
+            "last_discovery_penetration": 2
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 257
+          },
+          "physically_quiet_samples": 283,
+          "completely_quiet_samples": 10,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.7030443152407351,
+          "maximum_physical_angular_speed": 0.09157145283508387
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "correction_angular_path_rate": 90
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 90
+          },
+          "physically_quiet_samples": 100,
+          "completely_quiet_samples": 10,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.15845225629352044,
+          "maximum_physical_angular_speed": 0.04399229720310361
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 28,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed",
+            "angular_speed",
+            "correction_angular_path_rate",
+            "discovery_envelope"
+          ]
+        },
+        {
+          "tick": 277,
+          "timer_before": 0.09999999999999999,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 292,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 298,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 312,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        }
+      ]
+    },
+    {
+      "body": 3,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 64,
+            "support": 27,
+            "angular_speed": 63,
+            "correction_angular_path_rate": 310,
+            "discovery_envelope": 6,
+            "correction_linear_path_rate": 15,
+            "final_anchor_penetration": 4,
+            "last_discovery_penetration": 4
+          },
+          "sole_fail_counts": {
+            "angular_speed": 2,
+            "correction_angular_path_rate": 237
+          },
+          "physically_quiet_samples": 256,
+          "completely_quiet_samples": 18,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 1.8380163397160985,
+          "maximum_physical_angular_speed": 1.0711070118362023
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "correction_angular_path_rate": 282,
+            "linear_speed": 21,
+            "angular_speed": 45,
+            "correction_linear_path_rate": 7
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 225
+          },
+          "physically_quiet_samples": 244,
+          "completely_quiet_samples": 18,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.5621630199754641,
+          "maximum_physical_angular_speed": 0.10652651413355
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "angular_speed": 2,
+            "correction_angular_path_rate": 82
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 80
+          },
+          "physically_quiet_samples": 98,
+          "completely_quiet_samples": 18,
+          "longest_complete_quiet": {
+            "ticks": 6,
+            "start": 271,
+            "end": 276,
+            "seconds": 0.1
+          },
+          "maximum_correction_angular_path_rate": 0.12454010582991712,
+          "maximum_physical_angular_speed": 0.05325812898554708
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 277,
+          "timer_before": 0.09999999999999999,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 293,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 299,
+          "timer_before": 0.05,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 313,
+          "timer_before": 0.05,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 318,
+          "timer_before": 0.05,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 332,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        }
+      ]
+    },
+    {
+      "body": 4,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 117,
+            "support": 30,
+            "angular_speed": 74,
+            "correction_linear_path_rate": 6,
+            "correction_angular_path_rate": 271,
+            "discovery_envelope": 3,
+            "final_anchor_penetration": 2,
+            "last_discovery_penetration": 2
+          },
+          "sole_fail_counts": {
+            "linear_speed": 3,
+            "correction_angular_path_rate": 179
+          },
+          "physically_quiet_samples": 229,
+          "completely_quiet_samples": 50,
+          "longest_complete_quiet": {
+            "ticks": 11,
+            "start": 290,
+            "end": 300,
+            "seconds": 0.18333333333333332
+          },
+          "maximum_correction_angular_path_rate": 1.3199779920722006,
+          "maximum_physical_angular_speed": 1.180296822000982
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "linear_speed": 66,
+            "angular_speed": 58,
+            "correction_angular_path_rate": 250,
+            "correction_linear_path_rate": 1
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 172,
+            "linear_speed": 1
+          },
+          "physically_quiet_samples": 220,
+          "completely_quiet_samples": 48,
+          "longest_complete_quiet": {
+            "ticks": 11,
+            "start": 290,
+            "end": 300,
+            "seconds": 0.18333333333333332
+          },
+          "maximum_correction_angular_path_rate": 0.3907464151549227,
+          "maximum_physical_angular_speed": 0.12100539393247715
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "linear_speed": 6,
+            "angular_speed": 5,
+            "correction_angular_path_rate": 56
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 52,
+            "linear_speed": 1
+          },
+          "physically_quiet_samples": 94,
+          "completely_quiet_samples": 42,
+          "longest_complete_quiet": {
+            "ticks": 11,
+            "start": 290,
+            "end": 300,
+            "seconds": 0.18333333333333332
+          },
+          "maximum_correction_angular_path_rate": 0.09532702985638233,
+          "maximum_physical_angular_speed": 0.05828110941291558
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 46,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 48,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 130,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 167,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 171,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 209,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 277,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 301,
+          "timer_before": 0.18333333333333332,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 319,
+          "timer_before": 0.18333333333333332,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 334,
+          "timer_before": 0.08333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 353,
+          "timer_before": 0.08333333333333333,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        }
+      ]
+    },
+    {
+      "body": 5,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 177,
+            "support": 33,
+            "angular_speed": 78,
+            "correction_angular_path_rate": 175,
+            "correction_linear_path_rate": 2,
+            "discovery_envelope": 1
+          },
+          "sole_fail_counts": {
+            "linear_speed": 21,
+            "angular_speed": 3,
+            "correction_angular_path_rate": 66
+          },
+          "physically_quiet_samples": 179,
+          "completely_quiet_samples": 113,
+          "longest_complete_quiet": {
+            "ticks": 60,
+            "start": 301,
+            "end": 360,
+            "seconds": 1.0
+          },
+          "maximum_correction_angular_path_rate": 0.7004689535968806,
+          "maximum_physical_angular_speed": 0.6721110516588628
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "linear_speed": 124,
+            "angular_speed": 61,
+            "correction_angular_path_rate": 164
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 66,
+            "linear_speed": 18
+          },
+          "physically_quiet_samples": 175,
+          "completely_quiet_samples": 109,
+          "longest_complete_quiet": {
+            "ticks": 60,
+            "start": 301,
+            "end": 360,
+            "seconds": 1.0
+          },
+          "maximum_correction_angular_path_rate": 0.21151735907109123,
+          "maximum_physical_angular_speed": 0.12804438921697417
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "linear_speed": 20,
+            "angular_speed": 5,
+            "correction_angular_path_rate": 12
+          },
+          "sole_fail_counts": {
+            "correction_angular_path_rate": 6,
+            "linear_speed": 9
+          },
+          "physically_quiet_samples": 80,
+          "completely_quiet_samples": 74,
+          "longest_complete_quiet": {
+            "ticks": 60,
+            "start": 301,
+            "end": 360,
+            "seconds": 1.0
+          },
+          "maximum_correction_angular_path_rate": 0.06062301061010875,
+          "maximum_physical_angular_speed": 0.05983938798212919
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 49,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "angular_speed"
+          ]
+        },
+        {
+          "tick": 53,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 104,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed",
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 130,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 153,
+          "timer_before": 0.08333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 178,
+          "timer_before": 0.24999999999999997,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 184,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 210,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 219,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 223,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "correction_angular_path_rate"
+          ]
+        },
+        {
+          "tick": 258,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 278,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 288,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 299,
+          "timer_before": 0.11666666666666665,
+          "blockers": [
+            "linear_speed"
+          ]
+        }
+      ]
+    },
+    {
+      "body": 6,
+      "windows": {
+        "all360": {
+          "samples": 360,
+          "fail_counts": {
+            "linear_speed": 213,
+            "support": 36,
+            "angular_speed": 73,
+            "correction_angular_path_rate": 16
+          },
+          "sole_fail_counts": {
+            "linear_speed": 102,
+            "angular_speed": 2,
+            "correction_angular_path_rate": 2
+          },
+          "physically_quiet_samples": 145,
+          "completely_quiet_samples": 143,
+          "longest_complete_quiet": {
+            "ticks": 49,
+            "start": 312,
+            "end": 360,
+            "seconds": 0.8166666666666667
+          },
+          "maximum_correction_angular_path_rate": 0.18092970291566213,
+          "maximum_physical_angular_speed": 0.671467478878032
+        },
+        "after_tick60": {
+          "samples": 300,
+          "fail_counts": {
+            "linear_speed": 159,
+            "angular_speed": 59,
+            "correction_angular_path_rate": 14
+          },
+          "sole_fail_counts": {
+            "linear_speed": 96,
+            "correction_angular_path_rate": 2
+          },
+          "physically_quiet_samples": 141,
+          "completely_quiet_samples": 139,
+          "longest_complete_quiet": {
+            "ticks": 49,
+            "start": 312,
+            "end": 360,
+            "seconds": 0.8166666666666667
+          },
+          "maximum_correction_angular_path_rate": 0.05992719238174731,
+          "maximum_physical_angular_speed": 0.1292372111553565
+        },
+        "last100": {
+          "samples": 100,
+          "fail_counts": {
+            "linear_speed": 33,
+            "angular_speed": 5
+          },
+          "sole_fail_counts": {
+            "linear_speed": 28
+          },
+          "physically_quiet_samples": 67,
+          "completely_quiet_samples": 67,
+          "longest_complete_quiet": {
+            "ticks": 49,
+            "start": 312,
+            "end": 360,
+            "seconds": 0.8166666666666667
+          },
+          "maximum_correction_angular_path_rate": 0.020756354124574366,
+          "maximum_physical_angular_speed": 0.05946011409003192
+        }
+      },
+      "timer_resets": [
+        {
+          "tick": 49,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "linear_speed",
+            "angular_speed"
+          ]
+        },
+        {
+          "tick": 53,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 80,
+          "timer_before": 0.11666666666666665,
+          "blockers": [
+            "linear_speed",
+            "angular_speed"
+          ]
+        },
+        {
+          "tick": 104,
+          "timer_before": 0.26666666666666666,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 120,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 130,
+          "timer_before": 0.016666666666666666,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 142,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 152,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 164,
+          "timer_before": 0.09999999999999999,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 171,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 184,
+          "timer_before": 0.13333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 193,
+          "timer_before": 0.13333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 202,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 209,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 218,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 225,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 258,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 267,
+          "timer_before": 0.03333333333333333,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 277,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 287,
+          "timer_before": 0.05,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 297,
+          "timer_before": 0.06666666666666667,
+          "blockers": [
+            "linear_speed"
+          ]
+        },
+        {
+          "tick": 308,
+          "timer_before": 0.09999999999999999,
+          "blockers": [
+            "linear_speed"
+          ]
+        }
+      ]
+    }
+  ],
+  "selected_ticks": {
+    "48": [
+      {
+        "body": 1,
+        "island": 1,
+        "speed": 0.004749239125361286,
+        "angular_speed": 0.0354795520386946,
+        "correction_speed": 0.05090823946469988,
+        "correction_angular_speed": 0.3968611540143966,
+        "final_anchor_penetration": 0.0023198157664283095,
+        "last_discovery_penetration": 0.002336588583589594,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_linear_path_rate",
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 2,
+        "island": 1,
+        "speed": 0.024258638902881442,
+        "angular_speed": 0.0271054482557195,
+        "correction_speed": 0.036468141395811615,
+        "correction_angular_speed": 0.2517266342348828,
+        "final_anchor_penetration": 0.0023198157664283095,
+        "last_discovery_penetration": 0.002336588583589594,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 3,
+        "island": 1,
+        "speed": 0.03766737663797095,
+        "angular_speed": 0.012021999828948766,
+        "correction_speed": 0.024588837151148103,
+        "correction_angular_speed": 0.16820543640373908,
+        "final_anchor_penetration": 0.0021540237061846174,
+        "last_discovery_penetration": 0.0021283019110178714,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 4,
+        "island": 1,
+        "speed": 0.03674921878220163,
+        "angular_speed": 0.030797828337029775,
+        "correction_speed": 0.0085212371200225,
+        "correction_angular_speed": 0.059070851277342816,
+        "final_anchor_penetration": 0.0016763150340956114,
+        "last_discovery_penetration": 0.0016739266960653643,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.016666666666666666,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 5,
+        "island": 1,
+        "speed": 0.03415465713064885,
+        "angular_speed": 0.03068963499867819,
+        "correction_speed": 7.786546337648894e-05,
+        "correction_angular_speed": 0.0005427192981189062,
+        "final_anchor_penetration": 0.0014990966378631472,
+        "last_discovery_penetration": 0.0015000472231648798,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.0,
+        "blockers": []
+      },
+      {
+        "body": 6,
+        "island": 1,
+        "speed": 0.03755347842470438,
+        "angular_speed": 0.03148035695069335,
+        "correction_speed": 7.786546337648894e-05,
+        "correction_angular_speed": 0.0005438464561874499,
+        "final_anchor_penetration": 0.0014990966378631472,
+        "last_discovery_penetration": 0.0015000472231648798,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.0,
+        "blockers": []
+      }
+    ],
+    "149": [
+      {
+        "body": 1,
+        "island": 1,
+        "speed": 0.0009647971739197045,
+        "angular_speed": 0.003567132573790918,
+        "correction_speed": 0.013894308898159487,
+        "correction_angular_speed": 0.10792446196839914,
+        "final_anchor_penetration": 0.0017572327861136486,
+        "last_discovery_penetration": 0.0017561636384574864,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 2,
+        "island": 1,
+        "speed": 0.0028138731514804095,
+        "angular_speed": 0.005096511637791462,
+        "correction_speed": 0.012689082352250435,
+        "correction_angular_speed": 0.09049623306665366,
+        "final_anchor_penetration": 0.0017572327861136486,
+        "last_discovery_penetration": 0.0017561636384574864,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 3,
+        "island": 1,
+        "speed": 0.00491324285777114,
+        "angular_speed": 0.00674317189591367,
+        "correction_speed": 0.011413770005435834,
+        "correction_angular_speed": 0.08256669206549995,
+        "final_anchor_penetration": 0.001708229726550018,
+        "last_discovery_penetration": 0.001707871012769202,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 4,
+        "island": 1,
+        "speed": 0.007460005741935675,
+        "angular_speed": 0.008429804384706748,
+        "correction_speed": 0.009314529775591046,
+        "correction_angular_speed": 0.06820239134056713,
+        "final_anchor_penetration": 0.0016516049336865889,
+        "last_discovery_penetration": 0.0016510488229669051,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 5,
+        "island": 1,
+        "speed": 0.01075186860794856,
+        "angular_speed": 0.009127878872686925,
+        "correction_speed": 0.006022993756813157,
+        "correction_angular_speed": 0.04441443260072673,
+        "final_anchor_penetration": 0.0015959912054826508,
+        "last_discovery_penetration": 0.0015959355214378856,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.016666666666666666,
+        "blockers": []
+      },
+      {
+        "body": 6,
+        "island": 1,
+        "speed": 0.014653142330458021,
+        "angular_speed": 0.008939688078656308,
+        "correction_speed": 0.0020742041716673176,
+        "correction_angular_speed": 0.01522833539449983,
+        "final_anchor_penetration": 0.001543303492989398,
+        "last_discovery_penetration": 0.0015433250513338104,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.016666666666666666,
+        "blockers": []
+      }
+    ],
+    "150": [
+      {
+        "body": 1,
+        "island": 1,
+        "speed": 0.0008002679643462696,
+        "angular_speed": 0.007821926913647761,
+        "correction_speed": 0.01408574150370077,
+        "correction_angular_speed": 0.10923403628326525,
+        "final_anchor_penetration": 0.001747869539793904,
+        "last_discovery_penetration": 0.001751884372912571,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 2,
+        "island": 1,
+        "speed": 0.004361847258638092,
+        "angular_speed": 0.010840208317987503,
+        "correction_speed": 0.012801314747851731,
+        "correction_angular_speed": 0.09125290756765102,
+        "final_anchor_penetration": 0.001747869539793904,
+        "last_discovery_penetration": 0.001751884372912571,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 3,
+        "island": 1,
+        "speed": 0.009496706429188172,
+        "angular_speed": 0.011797461954940757,
+        "correction_speed": 0.0110910661840314,
+        "correction_angular_speed": 0.08009461720244064,
+        "final_anchor_penetration": 0.0016985646283789657,
+        "last_discovery_penetration": 0.0017023658816567866,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 4,
+        "island": 1,
+        "speed": 0.015286104194016653,
+        "angular_speed": 0.012411601946589235,
+        "correction_speed": 0.008928600556752412,
+        "correction_angular_speed": 0.0651739442161749,
+        "final_anchor_penetration": 0.0016450426877380848,
+        "last_discovery_penetration": 0.0016477871149649381,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 5,
+        "island": 1,
+        "speed": 0.021435014988202265,
+        "angular_speed": 0.012525898445414898,
+        "correction_speed": 0.005781227045609745,
+        "correction_angular_speed": 0.04258230443566169,
+        "final_anchor_penetration": 0.0015914197053895035,
+        "last_discovery_penetration": 0.0015932051203493836,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.03333333333333333,
+        "blockers": []
+      },
+      {
+        "body": 6,
+        "island": 1,
+        "speed": 0.027655936920178613,
+        "angular_speed": 0.012455559757832796,
+        "correction_speed": 0.0019947338351378303,
+        "correction_angular_speed": 0.01465281141115672,
+        "final_anchor_penetration": 0.0015409814173725363,
+        "last_discovery_penetration": 0.0015419060069878365,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.03333333333333333,
+        "blockers": []
+      }
+    ],
+    "300": [
+      {
+        "body": 1,
+        "island": 1,
+        "speed": 0.001989770394438396,
+        "angular_speed": 0.01822816911011377,
+        "correction_speed": 0.012705364275800374,
+        "correction_angular_speed": 0.10221961854637564,
+        "final_anchor_penetration": 0.00164618983975116,
+        "last_discovery_penetration": 0.0016506103970562735,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 2,
+        "island": 1,
+        "speed": 0.007512760933018257,
+        "angular_speed": 0.024853460971814036,
+        "correction_speed": 0.011023092798744015,
+        "correction_angular_speed": 0.0819230390959466,
+        "final_anchor_penetration": 0.00164618983975116,
+        "last_discovery_penetration": 0.0016506103970562735,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 3,
+        "island": 1,
+        "speed": 0.018710312427277522,
+        "angular_speed": 0.030655511970336623,
+        "correction_speed": 0.009155022482920157,
+        "correction_angular_speed": 0.06568266166222488,
+        "final_anchor_penetration": 0.0016402640947165313,
+        "last_discovery_penetration": 0.0016449670013315432,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 4,
+        "island": 1,
+        "speed": 0.033445632087318364,
+        "angular_speed": 0.03519989706557355,
+        "correction_speed": 0.006881264010546054,
+        "correction_angular_speed": 0.048607963262744275,
+        "final_anchor_penetration": 0.001625672275283663,
+        "last_discovery_penetration": 0.0016283336782037527,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.16666666666666666,
+        "blockers": []
+      },
+      {
+        "body": 5,
+        "island": 1,
+        "speed": 0.05085294373246899,
+        "angular_speed": 0.03712871081107146,
+        "correction_speed": 0.004195044443341958,
+        "correction_angular_speed": 0.029670898978834025,
+        "final_anchor_penetration": 0.0015879417449070532,
+        "last_discovery_penetration": 0.0015876364255890674,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "linear_speed"
+        ]
+      },
+      {
+        "body": 6,
+        "island": 1,
+        "speed": 0.06925801533453314,
+        "angular_speed": 0.03694742990196231,
+        "correction_speed": 0.001401967204279712,
+        "correction_angular_speed": 0.009880688079043161,
+        "final_anchor_penetration": 0.0015402101690201921,
+        "last_discovery_penetration": 0.0015396703018663582,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "linear_speed"
+        ]
+      }
+    ],
+    "360": [
+      {
+        "body": 1,
+        "island": 1,
+        "speed": 0.00032162328777038147,
+        "angular_speed": 0.003528623625871421,
+        "correction_speed": 0.010425852145602483,
+        "correction_angular_speed": 0.08184833198347348,
+        "final_anchor_penetration": 0.0016873252730056363,
+        "last_discovery_penetration": 0.0016892867139224887,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 2,
+        "island": 1,
+        "speed": 0.0018818819499491206,
+        "angular_speed": 0.004601597408930038,
+        "correction_speed": 0.009400826819070493,
+        "correction_angular_speed": 0.06669973844497097,
+        "final_anchor_penetration": 0.0016873252730056363,
+        "last_discovery_penetration": 0.0016892867139224887,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 3,
+        "island": 1,
+        "speed": 0.0044134304064200125,
+        "angular_speed": 0.007760995682099337,
+        "correction_speed": 0.007919651617436007,
+        "correction_angular_speed": 0.05534328713637755,
+        "final_anchor_penetration": 0.001668697728253391,
+        "last_discovery_penetration": 0.0016697112862847918,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": false,
+        "timer_before": 0.0,
+        "blockers": [
+          "correction_angular_path_rate"
+        ]
+      },
+      {
+        "body": 4,
+        "island": 1,
+        "speed": 0.008072195646519948,
+        "angular_speed": 0.00852892602039132,
+        "correction_speed": 0.005963244996827464,
+        "correction_angular_speed": 0.042005774138549404,
+        "final_anchor_penetration": 0.0016261235336611113,
+        "last_discovery_penetration": 0.0016266309024672299,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.08333333333333333,
+        "blockers": []
+      },
+      {
+        "body": 5,
+        "island": 1,
+        "speed": 0.012247816394153068,
+        "angular_speed": 0.008781948476385385,
+        "correction_speed": 0.0037000372292722607,
+        "correction_angular_speed": 0.026150265263583355,
+        "final_anchor_penetration": 0.0015835819954785656,
+        "last_discovery_penetration": 0.0015841891769963201,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.9833333333333347,
+        "blockers": []
+      },
+      {
+        "body": 6,
+        "island": 1,
+        "speed": 0.016588049594871528,
+        "angular_speed": 0.008744437877662888,
+        "correction_speed": 0.0012690152822642865,
+        "correction_angular_speed": 0.008889949685426545,
+        "final_anchor_penetration": 0.0015380822713849697,
+        "last_discovery_penetration": 0.0015385172383552415,
+        "envelope_valid": true,
+        "supported": true,
+        "quiet": true,
+        "timer_before": 0.8000000000000008,
+        "blockers": []
+      }
+    ]
+  },
+  "late_island_membership": {
+    "1": [
+      1
+    ],
+    "2": [
+      1
+    ],
+    "3": [
+      1
+    ],
+    "4": [
+      1
+    ],
+    "5": [
+      1
+    ],
+    "6": [
+      1
+    ]
+  },
+  "zero_late_failures": {
+    "final_anchor_penetration": 4,
+    "last_discovery_penetration": 4,
+    "discovery_envelope": 0,
+    "support": 0
+  },
+  "last100_full_warm_correlation": {
+    "full_warm_ticks": 39,
+    "bottom_angular_correction_blocked_ticks": 37,
+    "blocked_ticks": [
+      261,
+      262,
+      263,
+      264,
+      266,
+      267,
+      268,
+      270,
+      282,
+      284,
+      285,
+      286,
+      287,
+      288,
+      294,
+      295,
+      296,
+      304,
+      306,
+      307,
+      309,
+      314,
+      315,
+      320,
+      322,
+      323,
+      330,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      359,
+      360
+    ],
+    "interpretation": "Same-tick cache misses are not necessary for the observed correction-path blocker; this does not rule out effects inherited from earlier ticks."
+  }
+}

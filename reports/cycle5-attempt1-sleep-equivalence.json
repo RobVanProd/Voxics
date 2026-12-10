@@ -1,0 +1,8 @@
+{
+  "matching_state_hashes": 360,
+  "expected_state_hashes": 360,
+  "body_csv_byte_identical": true,
+  "body_rows": 2160,
+  "body_csv_sha256": "47fcb29e2583ac4653c12b1d812cd831a0439384eaaac3b1d6ff2c1ce099c7fd",
+  "observation_cannot_be_used_for_timing": true
+}

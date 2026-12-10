@@ -1,0 +1,47 @@
+{
+  "engine": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "observer_only": true,
+  "compile_command": [
+    "g++",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/include",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/tests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-column-check.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-position-trace-world.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/brickmap.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/collision.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/manifold.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/plane.o",
+    "-o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/cache_observer"
+  ],
+  "run_command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-position-observer/cache_observer",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-position-replay"
+  ],
+  "exit_code": 1,
+  "wall_s": 3.0859675829997286,
+  "source_sha256": "3ce8847a37872b96986ca17e4d7aa41aeb4bf6964838093413af50fe306f4e55",
+  "binary_sha256": "8a439a7378af63f8fa8d73c60fc691d0986305a91f4b3040caf9e025096b851d",
+  "frozen_export_matches_manifest": true,
+  "main_worktree_changed_concurrently": false,
+  "ticks": 360,
+  "matching_state_hashes": 360,
+  "all_non_timing_tick_fields_identical": true,
+  "body_rows_byte_identical": true,
+  "trace_replay_byte_identical": true,
+  "trace_records_including_replay": 912,
+  "differences": [],
+  "output_sha256": {
+    "reports/cycle5-attempt1-position-trace.jsonl": "79f4ecd61bf3f01d5f77bbff9507038212f3b3d049089c10a1363f35b464e4c0",
+    "reports/cycle5-attempt1-position-replay.json": "eb96069cd987747f6f5343a830f7128bb3445d73d3748b7ccb4713e2a4f704c4",
+    "reports/cycle5-attempt1-position-replay-ticks.csv": "7deab75ab8303d240b54099dba8e7f49d65411162a49f3b6eed6568cb978fc5e",
+    "reports/cycle5-attempt1-position-replay-bodies.csv": "47fcb29e2583ac4653c12b1d812cd831a0439384eaaac3b1d6ff2c1ce099c7fd"
+  }
+}
