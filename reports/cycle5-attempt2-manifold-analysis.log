@@ -1,0 +1,131 @@
+{
+  "scope": "Fresh static geometry at saved outer-tick poses, ticks60-170 inclusive, adjacent dynamic pairs1/2 through5/6. No World::step, altered reducer, or alternative physical candidate. 5mm independent-nearest anchor comparisons do not emulate one-to-one substep cache assignment.",
+  "hull_contract": "Convex hull of admitted penetrating raw points in the deepest normal tangent plane, using body A world anchors. The observer drops numerical collinear hull vertices at 1e-14 m^2. This has no effect on source candidates or mandatory depths.",
+  "geometric_subset_contract": "Maximum areas are finite enumeration of already admitted raw-hull vertices. They are geometric capacity comparisons, not proposed dynamic solver results. No contacts are invented or enlarged.",
+  "pair_pose_count": 555,
+  "all_bucket": 3,
+  "all_selected_count": 4,
+  "all_deepest_retained": true,
+  "deepest_interior_raw_hull_count": 0,
+  "retained_raw_hull_area_fraction": {
+    "min": 0.7193867601602462,
+    "median": 0.8419314709761332,
+    "max": 0.9969470519816948
+  },
+  "retained_fraction_of_max_4_with_deepest": {
+    "min": 0.9793878948947323,
+    "median": 0.9999999999999999,
+    "max": 1.0000000000000002
+  },
+  "max_5_with_deepest_raw_area_fraction": {
+    "min": 0.8067225776431619,
+    "median": 0.9092888622718663,
+    "max": 0.999190593789427
+  },
+  "deepest_constraint_area_cost_m2": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.004701846246130348
+  },
+  "extra_row_area_gain_m2": {
+    "min": 0.000354873713389936,
+    "median": 0.010365752376959858,
+    "max": 0.02211087031941339
+  },
+  "retained_area_below_90pct_count": 509,
+  "old_selected_rows": 2220,
+  "old_selected_raw_available": 2195,
+  "old_selected_raw_available_but_lost": 153,
+  "old_selected_not_raw_available": 25,
+  "current_rows_without_near_previous": 178,
+  "deepest_id_changed_count": 78,
+  "current_cold_rows_on_deepest_change": 134,
+  "current_cold_rows_without_deepest_change": 44,
+  "deepest_changed_winning_depth_gap_m": {
+    "min": 3.601750009352145e-10,
+    "median": 1.3830983089380133e-06,
+    "max": 7.68749360404164e-05
+  },
+  "lost_old_raw_anchor_distance_m": {
+    "min": 7.051702115682755e-06,
+    "median": 9.850888854507529e-05,
+    "max": 0.00038160304687866924
+  },
+  "lost_old_nearest_selected_anchor_distance_m": {
+    "min": 0.05908154715859927,
+    "median": 0.06906594670903836,
+    "max": 0.13834344694202788
+  },
+  "strict_current_hull_hint_availability": {
+    "all_old_rows": {
+      "raw_available": 2195,
+      "hull_available": 2187
+    },
+    "lost_old_rows": {
+      "raw_available": 153,
+      "hull_available": 145
+    },
+    "lost_nonmandatory_old_rows": {
+      "raw_available": 92,
+      "hull_available": 88
+    }
+  },
+  "lost_raw_available_rows_without_hull_correspondence": [
+    {
+      "tick": 62,
+      "a": 2,
+      "b": 3,
+      "old_index": 0,
+      "old_feature": 9223372036854776050
+    },
+    {
+      "tick": 78,
+      "a": 4,
+      "b": 5,
+      "old_index": 1,
+      "old_feature": 9223372036854777026
+    },
+    {
+      "tick": 90,
+      "a": 4,
+      "b": 5,
+      "old_index": 0,
+      "old_feature": 4611686018427388004
+    },
+    {
+      "tick": 142,
+      "a": 3,
+      "b": 4,
+      "old_index": 1,
+      "old_feature": 240
+    },
+    {
+      "tick": 145,
+      "a": 5,
+      "b": 6,
+      "old_index": 0,
+      "old_feature": 9223372036854776898
+    },
+    {
+      "tick": 148,
+      "a": 5,
+      "b": 6,
+      "old_index": 1,
+      "old_feature": 240
+    },
+    {
+      "tick": 165,
+      "a": 1,
+      "b": 2,
+      "old_index": 1,
+      "old_feature": 118
+    },
+    {
+      "tick": 167,
+      "a": 3,
+      "b": 4,
+      "old_index": 0,
+      "old_feature": 9223372036854776898
+    }
+  ]
+}

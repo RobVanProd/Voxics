@@ -3,6 +3,7 @@
 #include "voxics/brickmap.hpp"
 #include "voxics/collision.hpp"
 
+#include <array>
 #include <cstdint>
 #include <compare>
 #include <map>
@@ -31,7 +32,9 @@ struct WorldConfig {
     double penetration_slop_m{0.0015};
     double position_relaxation{0.25};
     double max_position_correction_m{0.005}; // Scalar separation correction per row.
-    double max_position_surface_motion_m{0.005}; // Per-body |dx| + radius*|dtheta| per row.
+    // Per-body |dx| + radius*|dtheta|, for both each virtual row and the
+    // actual accumulated pose update at the end of a position sweep.
+    double max_position_surface_motion_m{0.005};
     double contact_margin_voxels{0.05};
     // A bounded speculative contact domain, NOT general continuous collision.
     // Exceeding it raises CCD_BUDGET_EXCEEDED; no velocity is silently clamped.
@@ -91,11 +94,20 @@ struct StepMetrics {
     std::uint64_t position_anchor_updates{};
     std::uint64_t final_anchor_updates{};
     std::uint64_t position_correction_count{};
+    std::uint64_t position_body_updates{};
+    std::uint64_t position_island_scale_events{};
+    double min_position_island_scale{1};
+    // Row corrections occur in temporary displacement variables. Actual poses
+    // update once per body/sweep; keep both paths visible and distinct.
     double max_position_correction_m{};
     double max_position_surface_motion_m{};
+    double max_position_virtual_surface_motion_m{};
     double max_position_rotation_rad{};
     double max_position_linear_rate{};
     double max_position_angular_rate{};
+    double max_position_virtual_linear_rate{};
+    double max_position_virtual_angular_rate{};
+    std::size_t position_workspace_peak_bytes{};
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t duplicate_contacts{};
@@ -114,7 +126,41 @@ struct StepMetrics {
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
     std::uint64_t rejected_speculative_normals{};
+    std::uint64_t rejected_penetrating_normals{};
+    std::uint64_t compatible_exit_recoveries{};
+    std::uint64_t compatible_exit_failures{};
+    // Reduction may use guarded history only to select freshly queried rows.
+    // These counters are not velocity-cache hits and never enter warm_hits.
+    std::uint64_t manifold_history_buckets{};
+    std::uint64_t manifold_history_matched_hints{};
+    std::uint64_t manifold_history_subsets{};
+    std::uint64_t manifold_history_replacements{};
+    std::uint64_t manifold_history_retained_rows{};
+    std::uint64_t manifold_history_area_rejections{};
+    std::uint64_t manifold_history_degenerate_fallbacks{};
+    double max_manifold_history_area_loss_m2{};
+    double max_manifold_history_area_budget_m2{};
+    double max_manifold_history_area_loss_ratio{};
+    std::size_t manifold_history_workspace_peak_bytes{};
+    // One-to-one matches to the immediately preceding discovered manifold.
+    // Denominator is total_contact_rows, including initially cold/speculative rows.
     std::uint64_t warm_hits{};
+    std::uint64_t warm_exact_hits{};
+    std::uint64_t warm_geometric_hits{};
+    std::uint64_t warm_dynamic_hits{};
+    std::uint64_t warm_optimized_hits{};
+    std::uint64_t warm_positive_impulse_hits{};
+    std::uint64_t dynamic_contact_rows{};
+    std::uint64_t optimized_contact_rows{};
+    std::uint64_t warm_cold_no_pair{};
+    std::uint64_t warm_cold_revision{};
+    std::uint64_t warm_cold_separated{};
+    std::uint64_t warm_cold_kind{};
+    std::uint64_t warm_cold_normal{};
+    std::uint64_t warm_cold_anchor{};
+    std::uint64_t warm_cold_conflict{};
+    double warm_max_anchor_displacement_m{};
+    double warm_normal_impulse_sum{};
     std::uint64_t sleeping_bodies{};
     std::uint64_t active_bodies{};
     std::uint64_t ccd_budget_failures{};
@@ -154,6 +200,10 @@ public:
     std::size_t memoryBytes() const;
 
 private:
+    // The focused cache-contract test accesses the same matcher used by step;
+    // no synthetic contact or cache API is exposed to engine clients.
+    friend struct Cycle5CacheTestAccess;
+    friend struct Cycle5PositionTestAccess;
     struct ContactKey {
         BodyId a{}, b{};
         std::uint64_t revision_a{}, revision_b{}, feature{};
@@ -164,7 +214,33 @@ private:
         Vec3 normal{};
         Vec3 tangent{};
         double normal_impulse{};
+        Vec3 local_a{}, local_b{};
     };
+    struct CachedContact {
+        ContactKey key;
+        CachedImpulse impulse;
+    };
+    enum class CacheMiss : std::uint8_t {
+        None, NoPair, Revision, Separated, Kind, Normal, Anchor, Conflict
+    };
+    struct CacheMatches {
+        std::array<int,8> previous;
+        std::array<CacheMiss,8> miss{};
+        std::array<double,8> anchor_distance{};
+        CacheMatches() { previous.fill(-1); }
+    };
+    static CacheMatches matchContactCache(const ContactManifold& current,
+        const std::vector<CachedContact>& previous,const ContactKey& pair,
+        double match_distance,double base_margin);
+    struct PositionRowCorrection {
+        Vec3 translation_a{}, translation_b{}, rotation_a{}, rotation_b{};
+        double virtual_separation{}, scalar_correction{}, max_surface_motion{};
+        bool active{};
+    };
+    static PositionRowCorrection projectPositionRow(const Body& a,const Body& b,
+        const Contact& contact,const Mat3& inverse_inertia_a,const Mat3& inverse_inertia_b,
+        Vec3 displacement_a,Vec3 displacement_b,Vec3 rotation_a,Vec3 rotation_b,
+        double radius_a,double radius_b,const WorldConfig& config);
     struct Link {
         BodyId a{}, b{};
         auto operator<=>(const Link&) const = default;

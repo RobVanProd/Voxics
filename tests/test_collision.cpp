@@ -262,7 +262,23 @@ void speculativeNormalConeTests() {
     NarrowphaseStats penetration_stats;
     const auto real_overlap=collide(a,penetrated,0,penetration_stats);
     require(real_overlap.count>0 && penetration_stats.candidate_contacts>8,"real penetrating candidates remain available");
-    require(penetration_stats.rejected_speculative_normals==0,"source cone never rejects a genuine penetrating candidate");
+    // Cycle 5 supersedes the policy that every negative field query is an
+    // admissible row. Wrong-facing exits are rejected or recovered from a
+    // compatible raw field derivative; keep the real deepest floor support.
+    require(penetration_stats.rejected_speculative_normals==0,
+            "penetrating rejection diagnostics remain separate from speculative rejections");
+    require(penetration_stats.compatible_exit_failures==0&&penetration_stats.projection_failures==0,
+            "penetrating admission does not conceal a failed outward-exit certificate");
+    double exact_intrusion=0,retained_intrusion=0;
+    for(const auto& sample:body.surfaceSamples())if(sample.is_corner)
+        exact_intrusion=std::max(exact_intrusion,-penetrated.transform.apply(sample.local_position).y);
+    for(unsigned i=0;i<real_overlap.count;++i) {
+        const auto& c=real_overlap.contacts[i];
+        const Vec3 pa=a.transform.apply(c.local_a),pb=penetrated.transform.apply(c.local_b);
+        retained_intrusion=std::max(retained_intrusion,pa.y-pb.y);
+        require(c.normal.y<-.99,"deep planar overlap retains floor-facing support normals");
+    }
+    near(retained_intrusion,exact_intrusion,1e-10,"penetrating admission retains deepest exact floor corner");
 }
 
 void constructionMeasurement() {

@@ -1,0 +1,4 @@
+cycle3_incoming_pair tick=1 initial_sat_m=0 sat_m=0.012615672396525598 fresh_depth_m=0.011436726007273024 retained_depth_m=0.009064955067244241 fresh_contacts=4 actual_motion_voxels=0.34078791622938698 envelope_excesses=4
+cycle3_incoming_pair tick=60 initial_sat_m=0 sat_m=0 fresh_depth_m=0 retained_depth_m=0 fresh_contacts=0 actual_motion_voxels=0.60332590718775525 envelope_excesses=0
+cycle3_incoming_pair max_sat_m=0.012615672396525598 max_fresh_depth_m=0.011436726007273024 max_retained_depth_m=0.009064955067244241 max_actual_motion_voxels=0.60332590718775525 envelope_excesses=5 exact_reset=true replay_hashes=60/60
+PASS cycle3_cluster: captured incoming pair, independent SAT, fresh contacts, finite state, exact reset/replay

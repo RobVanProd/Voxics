@@ -1,0 +1,3 @@
+cycle4_wake separated_neighbor sleeping_preserved=true both_sleep=true replay=73/73
+cycle4_wake speculative_impact woke=true earlier_floor_retained=true replay=31/31
+PASS cycle4_wake

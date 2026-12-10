@@ -1,0 +1,23 @@
+{
+  "engine_commit": "7726c0f39c82afab04daab132de6cce87c437824",
+  "export": "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-sleep-observer",
+  "original_world_sha256": "6fbc0ec4f6b3b6270657320264f2db155124bb1fccf3d311caef1dc4b9e513ce",
+  "instrumented_world_sha256": "cd2730c284e6d5149e518e654c95ced1c7d78177701e275f92503fdcb714eeeb",
+  "frozen_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "7f16e465d1430cdab9e0ad110faabac55f22608d25bb7994cfa58a2019bfa655",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "d375acaeda5aca001f0dc7ec990366959b2b993269b43fae202b10c1063fe44c",
+    "reports/cycle5-column-check.cpp": "a92e2c4d5163b18874948f92effd682b85951a539f52feee6c68e2d4e70cc7ec",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "ab1a1d3b805fd701277676a1e85e42110842ec01cb956bf1be47e58424534076",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "src/world.cpp": "6fbc0ec4f6b3b6270657320264f2db155124bb1fccf3d311caef1dc4b9e513ce",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "insertion": "        // Observation only: no value below feeds the simulation.\n        // Inspect the existing union-find without invoking path compression.\n        {\n            std::size_t observed_root=b.id;\n            while(sleep_uf.parent[observed_root]!=observed_root)\n                observed_root=sleep_uf.parent[observed_root];\n            static std::ofstream observed_sleep_trace(\"/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-sleep-predicates.csv\");\n            static std::uint64_t observed_sleep_row=0;\n            if(observed_sleep_row==0)\n                observed_sleep_trace<<\"row,tick,body,island,speed,angular_speed,correction_speed,correction_angular_speed,body_penetration,discovery_penetration,envelope_valid,supported,gravity_zero,quiet,sleep_timer_before,sleeping_before,virtual_correction_speed,virtual_correction_angular_speed\\n\";\n            observed_sleep_trace<<std::setprecision(17)<<observed_sleep_row++<<','<<tick_+1<<','<<b.id<<','\n                <<observed_root<<','<<speed<<','<<angular<<','<<correction_speed<<','<<correction_angular<<','\n                <<body_penetration[b.id]<<','<<discovery_penetration[b.id]<<','<<envelope_valid_tick[b.id]<<','\n                <<supported[observed_root]<<','<<(lengthSquared(config_.gravity)==0)<<','<<quiet<<','\n                <<b.sleep_timer<<','<<b.sleeping<<','<<position_virtual_translation[b.id]/dt<<','\n                <<position_virtual_rotation[b.id]/dt<<'\\n';\n        }\n",
+  "trace_path": "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-sleep-predicates.csv",
+  "physical_edits": false,
+  "observation": "After the unchanged quiet predicate, before timer update; read-only values and nonmutating island root."
+}

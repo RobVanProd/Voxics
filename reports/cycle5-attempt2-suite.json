@@ -1,0 +1,134 @@
+{
+  "source_commit": "7726c0f39c82afab04daab132de6cce87c437824",
+  "tests": [
+    {
+      "program": "build/test_math",
+      "exit_code": 0,
+      "wrapper_wall_ms": 46.06077000062214,
+      "manifest": "reports/cycle5-attempt2-check-math.manifest.json"
+    },
+    {
+      "program": "build/test_brickmap",
+      "exit_code": 0,
+      "wrapper_wall_ms": 93.47290900041116,
+      "manifest": "reports/cycle5-attempt2-check-brickmap.manifest.json"
+    },
+    {
+      "program": "build/test_collision",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1219.1738130022713,
+      "manifest": "reports/cycle5-attempt2-check-collision.manifest.json"
+    },
+    {
+      "program": "build/test_world",
+      "exit_code": 0,
+      "wrapper_wall_ms": 3795.9783699989202,
+      "manifest": "reports/cycle5-attempt2-check-world.manifest.json"
+    },
+    {
+      "program": "build/test_overlap",
+      "exit_code": 0,
+      "wrapper_wall_ms": 159.5050350006204,
+      "manifest": "reports/cycle5-attempt2-check-overlap.manifest.json"
+    },
+    {
+      "program": "build/test_cycle2_geometry",
+      "exit_code": 0,
+      "wrapper_wall_ms": 323.7195200017595,
+      "manifest": "reports/cycle5-attempt2-check-cycle2-geometry.manifest.json"
+    },
+    {
+      "program": "build/test_manifold_priority",
+      "exit_code": 0,
+      "wrapper_wall_ms": 46.547334000933915,
+      "manifest": "reports/cycle5-attempt2-check-manifold-priority.manifest.json"
+    },
+    {
+      "program": "build/test_plane",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1101.403553999262,
+      "manifest": "reports/cycle5-attempt2-check-plane.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_floor",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1288.3240320006735,
+      "manifest": "reports/cycle5-attempt2-check-cycle3-floor.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_cluster",
+      "exit_code": 0,
+      "wrapper_wall_ms": 133.45316399863805,
+      "manifest": "reports/cycle5-attempt2-check-cycle3-cluster.manifest.json"
+    },
+    {
+      "program": "build/test_sdf_boundary",
+      "exit_code": 0,
+      "wrapper_wall_ms": 193.34253999841167,
+      "manifest": "reports/cycle5-attempt2-check-sdf-boundary.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_incoming",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1075.823303002835,
+      "manifest": "reports/cycle5-attempt2-check-cycle3-incoming.manifest.json"
+    },
+    {
+      "program": "build/test_candidate_pool",
+      "exit_code": 0,
+      "wrapper_wall_ms": 178.31031699824962,
+      "manifest": "reports/cycle5-attempt2-check-candidate-pool.manifest.json"
+    },
+    {
+      "program": "build/test_infinite_plane",
+      "exit_code": 0,
+      "wrapper_wall_ms": 202.99056300063967,
+      "manifest": "reports/cycle5-attempt2-check-infinite-plane.manifest.json"
+    },
+    {
+      "program": "build/test_cycle4_solver",
+      "exit_code": 0,
+      "wrapper_wall_ms": 127.58661699990625,
+      "manifest": "reports/cycle5-attempt2-check-cycle4-solver.manifest.json"
+    },
+    {
+      "program": "build/test_projection_cache",
+      "exit_code": 0,
+      "wrapper_wall_ms": 354.5223770015582,
+      "manifest": "reports/cycle5-attempt2-check-projection-cache.manifest.json"
+    },
+    {
+      "program": "build/test_cycle4_wake",
+      "exit_code": 0,
+      "wrapper_wall_ms": 236.95905999920797,
+      "manifest": "reports/cycle5-attempt2-check-cycle4-wake.manifest.json"
+    },
+    {
+      "program": "build/repro_floor",
+      "exit_code": 0,
+      "wrapper_wall_ms": 644.8989730015455,
+      "manifest": "reports/cycle5-attempt2-check-repro-floor.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_normals",
+      "exit_code": 0,
+      "wrapper_wall_ms": 486.61336499935715,
+      "manifest": "reports/cycle5-attempt2-check-cycle5-normals.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_cache",
+      "exit_code": 0,
+      "wrapper_wall_ms": 190.73760699757258,
+      "manifest": "reports/cycle5-attempt2-check-cycle5-cache.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_position",
+      "exit_code": 0,
+      "wrapper_wall_ms": 97.48630999820307,
+      "manifest": "reports/cycle5-attempt2-check-cycle5-position.manifest.json"
+    }
+  ],
+  "passed": 21,
+  "total": 21,
+  "pass": true
+}

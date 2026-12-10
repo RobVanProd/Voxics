@@ -1,0 +1,49 @@
+{
+  "engine": "7726c0f39c82afab04daab132de6cce87c437824",
+  "observer_only": true,
+  "compile_command": [
+    "g++",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/include",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/tests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/reports/cycle5-column-check.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-cache-trace-world.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/brickmap.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/collision.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/manifold.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/plane.o",
+    "-o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/cache_observer"
+  ],
+  "run_command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-observer/cache_observer",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-cache-replay"
+  ],
+  "exit_code": 1,
+  "wall_s": 7.507733455000562,
+  "source_sha256": "549f209edc62712f2ce574bcccccf4c60e77db1fa433d632c7629f58c42d50ef",
+  "binary_sha256": "09defed5ce8c6fb9ea80d3bc29f8e3f3c5ec24829a6ed076d2c9e2e08ca61bfd",
+  "engine_source_unchanged": true,
+  "ticks": 360,
+  "matching_state_hashes": 360,
+  "all_non_timing_tick_fields_identical": true,
+  "body_rows_byte_identical": true,
+  "trace_replay_byte_identical": true,
+  "trace_records_including_replay": 14144,
+  "differences": [],
+  "output_sha256": {
+    "reports/cycle5-attempt2-cache-replay.json": "d7e9a672899164a552e564d04d74fe9c12c36f7fd320d5dda0ac7594aa431499",
+    "reports/cycle5-attempt2-cache-replay-ticks.csv": "66c60f67796e4d9f9e1e087e3c108a47fe436846d18441a5468eb42da9dc5c61",
+    "reports/cycle5-attempt2-cache-replay-bodies.csv": "6356be4dabb031efca48e6be8787917a0f522e8b1f282b2d035dabe91d44e53c",
+    "reports/cycle5-attempt2-cache-trace.jsonl.gz": "fea9b5090307ac8282a5ba2feb53b774ba2c0f051674bbadb32b95f97f10b59e"
+  },
+  "uncompressed_trace_sha256": "f892baa6388a805a44b1f3d1e438ab81ac9ac23411330e3c2403b08a4629f0a2",
+  "uncompressed_trace_location": "build/cycle5-attempt2-cache-observer/cache-trace.jsonl",
+  "trace_compression": "gzip with empty filename and mtime=0"
+}

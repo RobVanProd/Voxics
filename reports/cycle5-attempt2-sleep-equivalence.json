@@ -1,0 +1,23 @@
+{
+  "engine_commit": "7726c0f39c82afab04daab132de6cce87c437824",
+  "observation_only": true,
+  "state_hashes_equal": 360,
+  "body_rows_byte_identical": 2160,
+  "body_csv_sha256": "6356be4dabb031efca48e6be8787917a0f522e8b1f282b2d035dabe91d44e53c",
+  "noncost_tick_fields_equal": true,
+  "excluded_tick_fields": [
+    "broadphase_ms",
+    "narrowphase_ms",
+    "physics_ms",
+    "solver_ms"
+  ],
+  "noncost_summary_fields_equal": true,
+  "excluded_summary_fields": [
+    "active_physics_ms",
+    "contact_active_physics_ms",
+    "narrowphase_fraction",
+    "physics_ms"
+  ],
+  "replay_predicate_rows_equal": 2160,
+  "timing_note": "Logging occurs inside World::step; none of the observed cost fields are valid performance evidence."
+}

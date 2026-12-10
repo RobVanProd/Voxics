@@ -1,0 +1,23 @@
+{
+  "scope": "Read-only source/control-flow review; no compilation or execution",
+  "engine_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "sha256": {
+    "src/manifold.cpp": "0139f5ab92baf7a75e4ec85e800e82267a4b9c73b7ea7ae09d98a64101f0ea2e",
+    "include/voxics/collision.hpp": "46346e849ad1fa403bbed431299a1d0759b0a56250434cf32e7f5c1742eeb042",
+    "reports/cycle5-attempt3-build.log": "43ef44e81478167f4d5459c6e59587d6ae443be3e81d460b56b5667ca8fc7559",
+    "reports/cycle5-attempt3-bounds-audit.md": "df438780247134cb963044e04a15645ca5835c697658aac11ddf3f35fe7f52d8",
+    "/usr/include/c++/14/bits/stl_algo.h": "0598c5b12d038b2e5b1c7d5e7b4982f8e8689a42d01af75cd919a76557a2dfcf",
+    "reports/cycle5-attempt3-persistence-asan-ubsan.log": "0aae3da0de75017ac4f3b6f7f3ca36745169bbc6707ba7625552281e790e903e",
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json": "1a0b3184bb99f51b8566076934de47b690da4e10f379506443c064b8c3bf6f16",
+    "reports/cycle5-attempt3-persistence-sanitized.log": "a6d55f753cfe63b1b3fbe0062b8500cd80b9960f92ad3ef64bd5fa94b454ad1e",
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json": "01cee6a3ea1ec3184a767cd943d797692f2bc88d7fcf0dc37903f718ddfb586a"
+  },
+  "subsequent_parent_verification": {
+    "target": "test_cycle5_persistence",
+    "asan_ubsan": "pass",
+    "exit_code": 0,
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "leak_check": "not verified; default LeakSanitizer run failed because ptrace is unsupported",
+    "concurrent_benchmark_diagnostics": false
+  }
+}

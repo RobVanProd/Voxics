@@ -1,0 +1,43 @@
+{
+  "scope": "Fresh frozen geometry at saved outer-tick poses 59-170; no World::step or alternative response; static manifold selections only",
+  "source_commit": "7726c0f39c82afab04daab132de6cce87c437824",
+  "engine_matches_frozen_attempt2": true,
+  "inputs": {
+    "include/voxics/collision.hpp": "7f16e465d1430cdab9e0ad110faabac55f22608d25bb7994cfa58a2019bfa655",
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "ab1a1d3b805fd701277676a1e85e42110842ec01cb956bf1be47e58424534076",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "fbc00653f5c493152aa1d8e1a188ac164c53ed7417b5d4a12cc50d04a25aaae8",
+    "build/manifold.o": "b913b71504485a69ff4174c9ac9d71450e5665104b7cd431a98751bd1557e2b2",
+    "build/plane.o": "bb8977e78688d0ddc0e4980475cd2a7d4e0cf8968a3a38fd640e6554485d67c1",
+    "reports/cycle5-attempt2-manifold-observer.cpp": "717c8c59beb6b711f5c9ef34e3e12cea148b296e0b77113a92599015eb899c00",
+    "reports/cycle5-attempt2-column-bodies.csv": "6356be4dabb031efca48e6be8787917a0f522e8b1f282b2d035dabe91d44e53c"
+  },
+  "build_command": [
+    "g++",
+    "-Iinclude",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "reports/cycle5-attempt2-manifold-observer.cpp",
+    "build/brickmap.o",
+    "build/collision.o",
+    "build/manifold.o",
+    "build/plane.o",
+    "-o",
+    "build/cycle5_attempt2_manifold_observer"
+  ],
+  "binary_sha256": "ac287c63f92b4502af9bc2660a264b3a367c4bde62d82ab210f9ac571fc006f9",
+  "execution_returncode": 0,
+  "execution_stderr": "",
+  "wall_s": 0.23093959700054256,
+  "output_sha256": "c0df2f2e2f1452a207844978b3d7b7a7718053d7df0ba354a6c318fbfa43d355"
+}

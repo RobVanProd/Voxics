@@ -48,7 +48,8 @@ struct SurfaceSample {
     Vec3 local_position{};
     std::uint64_t feature_id{};
     // Incident exposed voxel-face directions: +X,-X,+Y,-Y,+Z,-Z. This is
-    // used to validate a speculative source feature, never as its response normal.
+    // used to validate the source feature for both signs of separation, never
+    // as its response normal.
     std::uint8_t incident_normal_mask{};
     bool is_corner{}; // Integer lattice vertex, not a face-center or optimized witness.
 };
@@ -64,12 +65,16 @@ struct SurfacePatch {
     std::uint64_t feature_id{};
     std::uint8_t incident_normal_mask{};
     std::array<std::uint8_t,4> corner_masks{};
+    // Exact open-edge incidence, ordered u=0, u=1, v=0, v=1.
+    // Endpoint masks can share a direction supplied by different face planes.
+    std::array<std::uint8_t,4> edge_masks{};
 };
 
 struct CollisionBodyView;
 struct Contact;
 struct ContactManifold;
 struct NarrowphaseStats;
+struct ManifoldHistory;
 
 // An immutable collision representation between voxel edits. SDF samples are
 // signed int8 at h/4 increments, clamped to [-16h,+16h]. Field nodes have spacing
@@ -103,7 +108,8 @@ private:
     // projection-cache test translation unit, never in the production solver.
     friend struct ProjectionCacheTestAccess;
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
-                                   double,NarrowphaseStats&,double,std::vector<Contact>*);
+                                   double,NarrowphaseStats&,double,std::vector<Contact>*,
+                                   const ManifoldHistory*);
     SdfQuery evaluateField(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
@@ -162,6 +168,16 @@ struct ContactManifold {
     std::uint8_t count{};
 };
 
+// Selection hints from the immediately preceding discovery only. The caller
+// certifies the ordered body pair and both geometry revisions. No old contact
+// geometry becomes a response row: the reducer can select only fresh admitted
+// candidates. Old separation is unused; kind, normal, both anchors and identity
+// are correspondence data. The radius must not exceed the base priority margin.
+struct ManifoldHistory {
+    ContactManifold previous;
+    double match_distance_m{};
+};
+
 struct NarrowphaseStats {
     std::uint64_t sdf_queries{};
     std::uint64_t candidate_contacts{};
@@ -172,6 +188,9 @@ struct NarrowphaseStats {
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
     std::uint64_t rejected_speculative_normals{};
+    std::uint64_t rejected_penetrating_normals{};
+    std::uint64_t compatible_exit_recoveries{};
+    std::uint64_t compatible_exit_failures{};
     std::uint64_t optimized_patches{};
     std::uint64_t patch_search_limit_hits{};
     std::uint64_t boundary_normal_queries{};
@@ -182,6 +201,19 @@ struct NarrowphaseStats {
     std::uint64_t analytic_queries{}; // All plane-distance evaluations, including refresh.
     std::uint64_t analytic_refresh_queries{}; // Subset of analytic_queries.
     std::uint64_t analytic_contacts{}; // Reduced analytical rows produced by discovery.
+    std::uint64_t manifold_history_buckets{}; // Reference buckets examined with nonempty history.
+    std::uint64_t manifold_history_matched_hints{}; // Distinct fresh hull rows mapped one-to-one to old rows.
+    std::uint64_t manifold_history_subsets{}; // Same-cardinality/class, mandatory-minimum subsets examined.
+    std::uint64_t manifold_history_replacements{}; // Buckets whose selected fresh row set changes.
+    std::uint64_t manifold_history_retained_rows{}; // Guarded one-to-one matches in the chosen full manifold; no impulse copied here.
+    std::uint64_t manifold_history_area_rejections{}; // Candidate sets outside the declared area budget.
+    std::uint64_t manifold_history_degenerate_fallbacks{}; // Reference count<4, rank<2, or area budget>=reference area.
+    double max_manifold_history_area_loss_m2{}; // Accepted row-set replacements only.
+    double max_manifold_history_area_budget_m2{};
+    double max_manifold_history_area_loss_ratio{};
+    // Peak explicitly owned helper vector capacities and fixed work arrays;
+    // excludes input/raw storage and allocator bookkeeping. Count once in World.
+    std::size_t manifold_history_workspace_peak_bytes{};
     std::uint64_t first_invalid_feature{};
     Vec3 first_invalid_query{};
     double first_invalid_distance{};
@@ -192,7 +224,8 @@ struct NarrowphaseStats {
 ContactManifold reduceContacts(const std::vector<Contact>& candidates,
                                const Transform& transform_a,
                                NarrowphaseStats& stats,
-                               double priority_margin=std::numeric_limits<double>::infinity());
+                               double priority_margin=std::numeric_limits<double>::infinity(),
+                               const ManifoldHistory* history=nullptr);
 
 // AABBs only cull queries. All response contacts come from surface samples and
 // quantized SDF queries in BOTH directions. Finite sampling is not general CCD.
@@ -201,7 +234,8 @@ ContactManifold reduceContacts(const std::vector<Contact>& candidates,
 ContactManifold collide(const CollisionBodyView& a, const CollisionBodyView& b,
                         double margin, NarrowphaseStats& stats,
                         double priority_margin=std::numeric_limits<double>::infinity(),
-                        std::vector<Contact>* candidates_out=nullptr);
+                        std::vector<Contact>* candidates_out=nullptr,
+                        const ManifoldHistory* history=nullptr);
 
 // Exact top-face specialization only when a certified static solid cuboid and
 // the source's whole-substep movement envelope fit the finite interior domain.
@@ -212,7 +246,8 @@ std::optional<ContactManifold> tryCollideAnalyticTop(
     const CollisionBodyView& a,const CollisionBodyView& b,double margin,
     double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,
     double priority_margin=std::numeric_limits<double>::infinity(),
-    std::vector<Contact>* candidates_out=nullptr);
+    std::vector<Contact>* candidates_out=nullptr,
+    const ManifoldHistory* history=nullptr);
 
 // Keep the source corner fixed in its body's coordinates and re-evaluate the
 // current plane distance/anchor. Invalid type, certificate or domain throws;
@@ -228,6 +263,7 @@ void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
 ContactManifold collideInfinitePlane(
     const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
     double margin,NarrowphaseStats& stats,
-    double priority_margin=std::numeric_limits<double>::infinity());
+    double priority_margin=std::numeric_limits<double>::infinity(),
+    const ManifoldHistory* history=nullptr);
 
 } // namespace voxics

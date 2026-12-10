@@ -1,0 +1,1167 @@
+{
+  "audit_scope": "read-only evidence arithmetic, file provenance, source contract review; no physics executable run",
+  "frozen_engine_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "audit_consistency_pass": true,
+  "gate1_pass": false,
+  "failed_checks": [],
+  "checks": {
+    "cycle4-attempt3-gate1:360_ticks": true,
+    "cycle4-attempt3-gate1:numeric_csv_finite": true,
+    "cycle4-attempt3-gate1:median": true,
+    "cycle4-attempt3-gate1:p50": true,
+    "cycle4-attempt3-gate1:p95": true,
+    "cycle4-attempt3-gate1:p99": true,
+    "cycle4-attempt3-gate1:max": true,
+    "cycle4-attempt3-gate1:physics_total": true,
+    "cycle4-attempt3-gate1:narrowphase_total": true,
+    "cycle4-attempt3-gate1:narrowphase_fraction": true,
+    "cycle4-attempt3-gate1:total_sdf_queries": true,
+    "cycle4-attempt3-gate1:total_projection_face_tests": true,
+    "cycle4-attempt3-gate1:total_contact_rows_generated": true,
+    "cycle4-attempt3-gate1:total_discovery_envelope_exceedances": true,
+    "cycle4-attempt3-gate1:SAT_peak": true,
+    "cycle4-attempt3-gate1:floor_peak": true,
+    "cycle4-attempt3-gate1:sleep_5s": true,
+    "cycle4-attempt3-gate1:sleep_6s": true,
+    "cycle4-attempt3-gate1:reported_reset_replay": true,
+    "cycle4-attempt3-gate1:body_count": true,
+    "cycle4-attempt3-gate1:four_discoveries": true,
+    "cycle4-attempt3-gate1:zero_geometry_refresh_work": true,
+    "cycle4-attempt3-gate1:architecture_and_caps_rows": true,
+    "cycle4-attempt3-gate1:motion_guard": true,
+    "cycle4-attempt3-gate1:threshold_bools": true,
+    "cycle5-attempt3-gate1:360_ticks": true,
+    "cycle5-attempt3-gate1:numeric_csv_finite": true,
+    "cycle5-attempt3-gate1:median": true,
+    "cycle5-attempt3-gate1:p50": true,
+    "cycle5-attempt3-gate1:p95": true,
+    "cycle5-attempt3-gate1:p99": true,
+    "cycle5-attempt3-gate1:max": true,
+    "cycle5-attempt3-gate1:physics_total": true,
+    "cycle5-attempt3-gate1:narrowphase_total": true,
+    "cycle5-attempt3-gate1:narrowphase_fraction": true,
+    "cycle5-attempt3-gate1:total_sdf_queries": true,
+    "cycle5-attempt3-gate1:total_projection_face_tests": true,
+    "cycle5-attempt3-gate1:total_contact_rows_generated": true,
+    "cycle5-attempt3-gate1:total_discovery_envelope_exceedances": true,
+    "cycle5-attempt3-gate1:SAT_peak": true,
+    "cycle5-attempt3-gate1:floor_peak": true,
+    "cycle5-attempt3-gate1:sleep_5s": true,
+    "cycle5-attempt3-gate1:sleep_6s": true,
+    "cycle5-attempt3-gate1:reported_reset_replay": true,
+    "cycle5-attempt3-gate1:body_count": true,
+    "cycle5-attempt3-gate1:four_discoveries": true,
+    "cycle5-attempt3-gate1:zero_geometry_refresh_work": true,
+    "cycle5-attempt3-gate1:architecture_and_caps_rows": true,
+    "cycle5-attempt3-gate1:motion_guard": true,
+    "cycle5-attempt3-gate1:threshold_bools": true,
+    "reports/cycle4-attempt3-gate1.manifest.json:commit": true,
+    "reports/cycle4-attempt3-gate1.manifest.json:frozen_sources": true,
+    "reports/cycle4-attempt3-gate1.manifest.json:recorded_outputs": true,
+    "reports/cycle5-attempt3-gate1.manifest.json:commit": true,
+    "reports/cycle5-attempt3-gate1.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-gate1.manifest.json:binary": true,
+    "reports/cycle5-attempt3-gate1.manifest.json:recorded_outputs": true,
+    "reports/cycle5-attempt3-column.manifest.json:commit": true,
+    "reports/cycle5-attempt3-column.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-column.manifest.json:binary": true,
+    "reports/cycle5-attempt3-column.manifest.json:recorded_outputs": true,
+    "suite:frozen_commit": true,
+    "suite:22_of_22": true,
+    "reports/cycle5-attempt3-check-math.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-math.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-math.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-math.manifest.json:recorded_outputs": true,
+    "build/test_math:exit": true,
+    "reports/cycle5-attempt3-check-brickmap.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-brickmap.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-brickmap.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-brickmap.manifest.json:recorded_outputs": true,
+    "build/test_brickmap:exit": true,
+    "reports/cycle5-attempt3-check-collision.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-collision.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-collision.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-collision.manifest.json:recorded_outputs": true,
+    "build/test_collision:exit": true,
+    "reports/cycle5-attempt3-check-world.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-world.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-world.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-world.manifest.json:recorded_outputs": true,
+    "build/test_world:exit": true,
+    "reports/cycle5-attempt3-check-overlap.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-overlap.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-overlap.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-overlap.manifest.json:recorded_outputs": true,
+    "build/test_overlap:exit": true,
+    "reports/cycle5-attempt3-check-cycle2-geometry.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle2-geometry.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle2-geometry.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle2-geometry.manifest.json:recorded_outputs": true,
+    "build/test_cycle2_geometry:exit": true,
+    "reports/cycle5-attempt3-check-manifold-priority.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-manifold-priority.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-manifold-priority.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-manifold-priority.manifest.json:recorded_outputs": true,
+    "build/test_manifold_priority:exit": true,
+    "reports/cycle5-attempt3-check-plane.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-plane.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-plane.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-plane.manifest.json:recorded_outputs": true,
+    "build/test_plane:exit": true,
+    "reports/cycle5-attempt3-check-cycle3-floor.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle3-floor.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle3-floor.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle3-floor.manifest.json:recorded_outputs": true,
+    "build/test_cycle3_floor:exit": true,
+    "reports/cycle5-attempt3-check-cycle3-cluster.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle3-cluster.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle3-cluster.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle3-cluster.manifest.json:recorded_outputs": true,
+    "build/test_cycle3_cluster:exit": true,
+    "reports/cycle5-attempt3-check-sdf-boundary.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-sdf-boundary.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-sdf-boundary.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-sdf-boundary.manifest.json:recorded_outputs": true,
+    "build/test_sdf_boundary:exit": true,
+    "reports/cycle5-attempt3-check-cycle3-incoming.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle3-incoming.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle3-incoming.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle3-incoming.manifest.json:recorded_outputs": true,
+    "build/test_cycle3_incoming:exit": true,
+    "reports/cycle5-attempt3-check-candidate-pool.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-candidate-pool.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-candidate-pool.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-candidate-pool.manifest.json:recorded_outputs": true,
+    "build/test_candidate_pool:exit": true,
+    "reports/cycle5-attempt3-check-infinite-plane.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-infinite-plane.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-infinite-plane.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-infinite-plane.manifest.json:recorded_outputs": true,
+    "build/test_infinite_plane:exit": true,
+    "reports/cycle5-attempt3-check-cycle4-solver.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle4-solver.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle4-solver.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle4-solver.manifest.json:recorded_outputs": true,
+    "build/test_cycle4_solver:exit": true,
+    "reports/cycle5-attempt3-check-projection-cache.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-projection-cache.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-projection-cache.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-projection-cache.manifest.json:recorded_outputs": true,
+    "build/test_projection_cache:exit": true,
+    "reports/cycle5-attempt3-check-cycle4-wake.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle4-wake.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle4-wake.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle4-wake.manifest.json:recorded_outputs": true,
+    "build/test_cycle4_wake:exit": true,
+    "reports/cycle5-attempt3-check-repro-floor.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-repro-floor.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-repro-floor.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-repro-floor.manifest.json:recorded_outputs": true,
+    "build/repro_floor:exit": true,
+    "reports/cycle5-attempt3-check-cycle5-normals.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle5-normals.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle5-normals.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle5-normals.manifest.json:recorded_outputs": true,
+    "build/test_cycle5_normals:exit": true,
+    "reports/cycle5-attempt3-check-cycle5-cache.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle5-cache.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle5-cache.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle5-cache.manifest.json:recorded_outputs": true,
+    "build/test_cycle5_cache:exit": true,
+    "reports/cycle5-attempt3-check-cycle5-position.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle5-position.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle5-position.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle5-position.manifest.json:recorded_outputs": true,
+    "build/test_cycle5_position:exit": true,
+    "reports/cycle5-attempt3-check-cycle5-persistence.manifest.json:commit": true,
+    "reports/cycle5-attempt3-check-cycle5-persistence.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-check-cycle5-persistence.manifest.json:binary": true,
+    "reports/cycle5-attempt3-check-cycle5-persistence.manifest.json:recorded_outputs": true,
+    "build/test_cycle5_persistence:exit": true,
+    "execution_order:suite_before_column": true,
+    "execution_order:column_before_pile": true,
+    "same_fixture_and_numeric_config": true,
+    "gate:all_row_warm_accounting": true,
+    "gate:exact_plus_geometric": true,
+    "gate:warm_summary": true,
+    "gate:sat_saved_pose_matches_csv": true,
+    "gate:floor_saved_pose_matches_csv": true,
+    "column:360_ticks_2160_bodies": true,
+    "column:checks_pass": true,
+    "column:reported_reset_replay": true,
+    "column:SAT_csv": true,
+    "column:floor_csv": true,
+    "column:sleep_before_150_persists": true,
+    "column:all_row_warm_accounting": true,
+    "column:warm_above_90pct": true,
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json:commit": true,
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json:binary": true,
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json:recorded_outputs": true,
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json:commit": true,
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json:frozen_sources": true,
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json:binary": true,
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json:recorded_outputs": true,
+    "sanitizer:same_frozen_binary": true,
+    "sanitizer:ASan_UBSan_pass": true
+  },
+  "exact_failure_gaps": {
+    "SAT_limit_mm": 25,
+    "SAT_measured_mm": 26.870541008420567,
+    "SAT_over_limit_mm": 1.8705410084205663,
+    "SAT_percent_above_limit": 7.48216403368227,
+    "sleeping_at_5s": 210,
+    "sleeping_at_6s": 210,
+    "required_sleeping": 216,
+    "missing_sleepers_at_5s": 6,
+    "sleeping_percent_at_5s": 97.22222222222223,
+    "physics_limit_ms": 4.5,
+    "physics_gate_statistic": "maximum over all completed forward ticks",
+    "median_over_4_5_ms": 36.533283,
+    "median_times_4_5_ms": 9.118507333333334,
+    "p99_over_4_5_ms": 176.209089,
+    "p99_times_4_5_ms": 40.157575333333334,
+    "max_over_4_5_ms": 194.309268,
+    "max_times_4_5_ms": 44.17983733333333
+  },
+  "comparison_reductions": {
+    "median_physics_percent": 74.77538991442235,
+    "P99_physics_percent": 20.895794442297245,
+    "total_physics_percent": 59.531151535947636,
+    "SAT_peak_percent": 18.671109330041403,
+    "floor_peak_percent": 58.31676842302744,
+    "solver_rows_percent": 75.19191174534636,
+    "sdf_queries_percent": 61.19282581393695
+  },
+  "same_fixture_numeric_config": {
+    "cpu": {
+      "cycle4": "AMD EPYC 9V74 80-Core Processor",
+      "cycle5": "AMD EPYC 9V74 80-Core Processor",
+      "same": true
+    },
+    "compiler": {
+      "cycle4": "14.2.0",
+      "cycle5": "14.2.0",
+      "same": true
+    },
+    "threads": {
+      "cycle4": 1,
+      "cycle5": 1,
+      "same": true
+    },
+    "fixture": {
+      "cycle4": "infinite-plane-v2",
+      "cycle5": "infinite-plane-v2",
+      "same": true
+    },
+    "fixture_revision": {
+      "cycle4": 2,
+      "cycle5": 2,
+      "same": true
+    },
+    "seed": {
+      "cycle4": 1448040521,
+      "cycle5": 1448040521,
+      "same": true
+    },
+    "bodies": {
+      "cycle4": 216,
+      "cycle5": 216,
+      "same": true
+    },
+    "dynamic_voxels": {
+      "cycle4": 23368,
+      "cycle5": 23368,
+      "same": true
+    },
+    "min_chunk_voxels": {
+      "cycle4": 102,
+      "cycle5": 102,
+      "same": true
+    },
+    "max_chunk_voxels": {
+      "cycle4": 115,
+      "cycle5": 115,
+      "same": true
+    },
+    "initial_state_hash": {
+      "cycle4": "11370402964725632251",
+      "cycle5": "11370402964725632251",
+      "same": true
+    },
+    "fixed_dt_s": {
+      "cycle4": 0.0166666666667,
+      "cycle5": 0.0166666666667,
+      "same": true
+    },
+    "substeps": {
+      "cycle4": 4,
+      "cycle5": 4,
+      "same": true
+    },
+    "velocity_iterations": {
+      "cycle4": 4,
+      "cycle5": 4,
+      "same": true
+    },
+    "position_iterations": {
+      "cycle4": 2,
+      "cycle5": 2,
+      "same": true
+    },
+    "penetration_slop_m": {
+      "cycle4": 0.0015,
+      "cycle5": 0.0015,
+      "same": true
+    },
+    "position_relaxation": {
+      "cycle4": 0.25,
+      "cycle5": 0.25,
+      "same": true
+    },
+    "position_correction_cap_m": {
+      "cycle4": 0.005,
+      "cycle5": 0.005,
+      "same": true
+    },
+    "position_surface_motion_cap_m": {
+      "cycle4": 0.005,
+      "cycle5": 0.005,
+      "same": true
+    },
+    "contact_margin_voxels": {
+      "cycle4": 0.05,
+      "cycle5": 0.05,
+      "same": true
+    },
+    "max_motion_voxels_per_substep": {
+      "cycle4": 2,
+      "cycle5": 2,
+      "same": true
+    },
+    "friction": {
+      "cycle4": 0.7,
+      "cycle5": 0.7,
+      "same": true
+    },
+    "restitution": {
+      "cycle4": 0,
+      "cycle5": 0,
+      "same": true
+    },
+    "sleep_enabled": {
+      "cycle4": true,
+      "cycle5": true,
+      "same": true
+    }
+  },
+  "cycle4_final": {
+    "timing_ms": {
+      "samples": 360,
+      "median": 162.6716245,
+      "p50": 162.669153,
+      "p95": 185.149435,
+      "p99": 228.444351,
+      "max": 252.143781,
+      "total": 54370.611945
+    },
+    "sat_peak": {
+      "tick": "357",
+      "oracle_max_overlap_m": "0.033039355125922126",
+      "oracle_body_a": "46",
+      "oracle_body_b": "10",
+      "state_hash": "10805324683078380010"
+    },
+    "floor_peak": {
+      "tick": "337",
+      "floor_intrusion_m": "0.014447889962174077",
+      "floor_intrusion_body": "28",
+      "state_hash": "12447143334668515326"
+    },
+    "windows": [
+      {
+        "first_tick": 1,
+        "last_tick": 60,
+        "physics_ms": {
+          "samples": 60,
+          "median": 51.569810000000004,
+          "p50": 49.100127,
+          "p95": 159.121128,
+          "p99": 228.444351,
+          "max": 228.444351,
+          "total": 4485.417564
+        },
+        "mean_active_bodies": 216.0,
+        "sleeping_at_end": 0,
+        "solver_rows": 147649,
+        "sdf_queries": 30075903,
+        "narrowphase_total_ms": 4311.396836
+      },
+      {
+        "first_tick": 61,
+        "last_tick": 120,
+        "physics_ms": {
+          "samples": 60,
+          "median": 162.538566,
+          "p50": 162.407979,
+          "p95": 193.489187,
+          "p99": 252.143781,
+          "max": 252.143781,
+          "total": 9969.952803
+        },
+        "mean_active_bodies": 216.0,
+        "sleeping_at_end": 0,
+        "solver_rows": 324590,
+        "sdf_queries": 66094040,
+        "narrowphase_total_ms": 9593.671025
+      },
+      {
+        "first_tick": 121,
+        "last_tick": 180,
+        "physics_ms": {
+          "samples": 60,
+          "median": 169.434708,
+          "p50": 169.390615,
+          "p95": 190.474898,
+          "p99": 215.843909,
+          "max": 215.843909,
+          "total": 10361.274066
+        },
+        "mean_active_bodies": 216.0,
+        "sleeping_at_end": 0,
+        "solver_rows": 353986,
+        "sdf_queries": 67519970,
+        "narrowphase_total_ms": 9936.033537
+      },
+      {
+        "first_tick": 181,
+        "last_tick": 240,
+        "physics_ms": {
+          "samples": 60,
+          "median": 167.57036399999998,
+          "p50": 167.309396,
+          "p95": 180.110606,
+          "p99": 188.196134,
+          "max": 188.196134,
+          "total": 10113.496735
+        },
+        "mean_active_bodies": 215.96666666666667,
+        "sleeping_at_end": 2,
+        "solver_rows": 358539,
+        "sdf_queries": 67623723,
+        "narrowphase_total_ms": 9702.193141
+      },
+      {
+        "first_tick": 241,
+        "last_tick": 300,
+        "physics_ms": {
+          "samples": 60,
+          "median": 161.3683115,
+          "p50": 160.948578,
+          "p95": 181.646583,
+          "p99": 249.493967,
+          "max": 249.493967,
+          "total": 9931.633914
+        },
+        "mean_active_bodies": 212.76666666666668,
+        "sleeping_at_end": 4,
+        "solver_rows": 359827,
+        "sdf_queries": 66585488,
+        "narrowphase_total_ms": 9514.678365
+      },
+      {
+        "first_tick": 301,
+        "last_tick": 360,
+        "physics_ms": {
+          "samples": 60,
+          "median": 157.7917495,
+          "p50": 157.552749,
+          "p95": 179.33074,
+          "p99": 188.14874,
+          "max": 188.14874,
+          "total": 9508.836863
+        },
+        "mean_active_bodies": 211.78333333333333,
+        "sleeping_at_end": 5,
+        "solver_rows": 354459,
+        "sdf_queries": 65354014,
+        "narrowphase_total_ms": 9107.56325
+      }
+    ],
+    "total_solver_rows": 1899050,
+    "warm_hits": 1346808,
+    "reported_warm_fraction": 0.7092009162475975,
+    "scope_warning": "Cycle4 used a different cache correspondence implementation. This audit does not treat its historical warm fraction as equivalent to Cycle5's guarded one-to-one accepted-reuse metric."
+  },
+  "cycle5_final": {
+    "timing_ms": {
+      "samples": 360,
+      "median": 41.033283,
+      "p50": 40.833291,
+      "p95": 159.461542,
+      "p99": 180.709089,
+      "max": 198.809268,
+      "total": 22003.160557
+    },
+    "sat_peak": {
+      "tick": "34",
+      "oracle_max_overlap_m": "0.026870541008420568",
+      "oracle_body_a": "137",
+      "oracle_body_b": "173",
+      "state_hash": "3181779490748338551"
+    },
+    "floor_peak": {
+      "tick": "35",
+      "floor_intrusion_m": "0.0060223474309335006",
+      "floor_intrusion_body": "26",
+      "state_hash": "4611458411852970569"
+    },
+    "windows": [
+      {
+        "first_tick": 1,
+        "last_tick": 60,
+        "physics_ms": {
+          "samples": 60,
+          "median": 55.604867,
+          "p50": 51.425371,
+          "p95": 157.32815,
+          "p99": 184.0304,
+          "max": 184.0304,
+          "total": 4193.594895
+        },
+        "mean_active_bodies": 216.0,
+        "sleeping_at_end": 0,
+        "solver_rows": 110093,
+        "sdf_queries": 26899453,
+        "narrowphase_total_ms": 4064.657863
+      },
+      {
+        "first_tick": 61,
+        "last_tick": 120,
+        "physics_ms": {
+          "samples": 60,
+          "median": 152.8248125,
+          "p50": 152.510622,
+          "p95": 178.051429,
+          "p99": 198.809268,
+          "max": 198.809268,
+          "total": 9011.090035
+        },
+        "mean_active_bodies": 199.0,
+        "sleeping_at_end": 78,
+        "solver_rows": 193811,
+        "sdf_queries": 56783041,
+        "narrowphase_total_ms": 8795.335649
+      },
+      {
+        "first_tick": 121,
+        "last_tick": 180,
+        "physics_ms": {
+          "samples": 60,
+          "median": 77.86782199999999,
+          "p50": 77.656093,
+          "p95": 97.223786,
+          "p99": 106.335722,
+          "max": 106.335722,
+          "total": 4659.336489
+        },
+        "mean_active_bodies": 95.1,
+        "sleeping_at_end": 144,
+        "solver_rows": 93701,
+        "sdf_queries": 29767879,
+        "narrowphase_total_ms": 4517.458678
+      },
+      {
+        "first_tick": 181,
+        "last_tick": 240,
+        "physics_ms": {
+          "samples": 60,
+          "median": 40.646870500000006,
+          "p50": 40.601652,
+          "p95": 56.835554,
+          "p99": 111.119279,
+          "max": 111.119279,
+          "total": 2666.269904
+        },
+        "mean_active_bodies": 45.5,
+        "sleeping_at_end": 186,
+        "solver_rows": 44860,
+        "sdf_queries": 17846636,
+        "narrowphase_total_ms": 2570.176257
+      },
+      {
+        "first_tick": 241,
+        "last_tick": 300,
+        "physics_ms": {
+          "samples": 60,
+          "median": 18.4712065,
+          "p50": 18.463515,
+          "p95": 25.304585,
+          "p99": 36.866928,
+          "max": 36.866928,
+          "total": 1180.809115
+        },
+        "mean_active_bodies": 22.4,
+        "sleeping_at_end": 210,
+        "solver_rows": 22893,
+        "sdf_queries": 7999586,
+        "narrowphase_total_ms": 1107.592907
+      },
+      {
+        "first_tick": 301,
+        "last_tick": 360,
+        "physics_ms": {
+          "samples": 60,
+          "median": 4.754753,
+          "p50": 4.754032,
+          "p95": 5.10412,
+          "p99": 8.190376,
+          "max": 8.190376,
+          "total": 292.060119
+        },
+        "mean_active_bodies": 6.0,
+        "sleeping_at_end": 210,
+        "solver_rows": 5760,
+        "sdf_queries": 1671683,
+        "narrowphase_total_ms": 234.428608
+      }
+    ],
+    "total_solver_rows": 471118,
+    "warm_hits": 435155,
+    "reported_warm_fraction": 0.9236645596220056,
+    "scope_warning": null
+  },
+  "provenance": {
+    "cycle4_gate": {
+      "commit": "b7853470860729a88fc20f7ca617a00122eb5614",
+      "source_files_verified": 34,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [],
+      "current_binary_matches_run_manifest": null,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 1,
+      "start_utc": "2026-12-09T23:05:42Z",
+      "end_utc": "2026-12-09T23:07:38Z"
+    },
+    "final_gate": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 38,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 1,
+      "start_utc": "2026-12-10T01:36:32Z",
+      "end_utc": "2026-12-10T01:37:25Z"
+    },
+    "final_column": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 45,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {
+        "reports/cycle5-attempt3-column.json": true,
+        "reports/cycle5-attempt3-column.log": true,
+        "reports/cycle5-attempt3-column-ticks.csv": true,
+        "reports/cycle5-attempt3-column-bodies.csv": true
+      },
+      "run_manifest_has_output_hashes": true,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:39Z",
+      "end_utc": "2026-12-10T01:34:40Z"
+    },
+    "build/test_math": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:24Z",
+      "end_utc": "2026-12-10T01:34:24Z"
+    },
+    "build/test_brickmap": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:24Z",
+      "end_utc": "2026-12-10T01:34:24Z"
+    },
+    "build/test_collision": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:24Z",
+      "end_utc": "2026-12-10T01:34:26Z"
+    },
+    "build/test_world": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:26Z",
+      "end_utc": "2026-12-10T01:34:29Z"
+    },
+    "build/test_overlap": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:29Z",
+      "end_utc": "2026-12-10T01:34:29Z"
+    },
+    "build/test_cycle2_geometry": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:30Z",
+      "end_utc": "2026-12-10T01:34:30Z"
+    },
+    "build/test_manifold_priority": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:30Z",
+      "end_utc": "2026-12-10T01:34:30Z"
+    },
+    "build/test_plane": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:30Z",
+      "end_utc": "2026-12-10T01:34:31Z"
+    },
+    "build/test_cycle3_floor": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:31Z",
+      "end_utc": "2026-12-10T01:34:32Z"
+    },
+    "build/test_cycle3_cluster": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:32Z",
+      "end_utc": "2026-12-10T01:34:32Z"
+    },
+    "build/test_sdf_boundary": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:32Z",
+      "end_utc": "2026-12-10T01:34:32Z"
+    },
+    "build/test_cycle3_incoming": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:33Z",
+      "end_utc": "2026-12-10T01:34:34Z"
+    },
+    "build/test_candidate_pool": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:34Z",
+      "end_utc": "2026-12-10T01:34:34Z"
+    },
+    "build/test_infinite_plane": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:34Z",
+      "end_utc": "2026-12-10T01:34:34Z"
+    },
+    "build/test_cycle4_solver": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:34Z",
+      "end_utc": "2026-12-10T01:34:34Z"
+    },
+    "build/test_projection_cache": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:34Z",
+      "end_utc": "2026-12-10T01:34:34Z"
+    },
+    "build/test_cycle4_wake": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:34Z",
+      "end_utc": "2026-12-10T01:34:35Z"
+    },
+    "build/repro_floor": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:35Z",
+      "end_utc": "2026-12-10T01:34:35Z"
+    },
+    "build/test_cycle5_normals": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:35Z",
+      "end_utc": "2026-12-10T01:34:36Z"
+    },
+    "build/test_cycle5_cache": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:36Z",
+      "end_utc": "2026-12-10T01:34:36Z"
+    },
+    "build/test_cycle5_position": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:36Z",
+      "end_utc": "2026-12-10T01:34:36Z"
+    },
+    "build/test_cycle5_persistence": {
+      "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+      "source_files_verified": 44,
+      "source_mismatches": [],
+      "untracked_python_bytecode_excluded_from_git_check": [
+        "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+        "scripts/__pycache__/run_gate.cpython-312.pyc",
+        "scripts/__pycache__/run_suite.cpython-312.pyc"
+      ],
+      "current_binary_matches_run_manifest": true,
+      "recorded_output_hashes_verified": {},
+      "run_manifest_has_output_hashes": false,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T01:34:36Z",
+      "end_utc": "2026-12-10T01:34:36Z"
+    }
+  },
+  "column": {
+    "first_persistent_sleep_tick": 112,
+    "sleep_seconds": 1.8666666666666667,
+    "SAT_mm": 7.340305206855316,
+    "floor_mm": 4.421017908030254,
+    "warm_hits": 7337,
+    "solver_rows": 7998,
+    "active_timing": {
+      "ticks": 93,
+      "median": 4.096922,
+      "p99": 6.648452,
+      "max": 6.648452
+    },
+    "full_timing": {
+      "ticks": 360,
+      "median": 0.014822,
+      "p99": 4.786353,
+      "max": 6.648452
+    }
+  },
+  "sanitizer": {
+    "runs": {
+      "cycle5-attempt3-persistence-sanitized": {
+        "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+        "source_files_verified": 44,
+        "source_mismatches": [],
+        "untracked_python_bytecode_excluded_from_git_check": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "current_binary_matches_run_manifest": true,
+        "recorded_output_hashes_verified": {},
+        "run_manifest_has_output_hashes": false,
+        "exit_code": 1,
+        "start_utc": "2026-12-10T01:36:10Z",
+        "end_utc": "2026-12-10T01:36:10Z"
+      },
+      "cycle5-attempt3-persistence-asan-ubsan": {
+        "commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+        "source_files_verified": 44,
+        "source_mismatches": [],
+        "untracked_python_bytecode_excluded_from_git_check": [
+          "scripts/__pycache__/compare_cycle4_cache.cpython-312.pyc",
+          "scripts/__pycache__/run_gate.cpython-312.pyc",
+          "scripts/__pycache__/run_suite.cpython-312.pyc"
+        ],
+        "current_binary_matches_run_manifest": true,
+        "recorded_output_hashes_verified": {},
+        "run_manifest_has_output_hashes": false,
+        "exit_code": 0,
+        "start_utc": "2026-12-10T01:36:27Z",
+        "end_utc": "2026-12-10T01:36:27Z"
+      }
+    },
+    "scope": "test_cycle5_persistence.cpp and src/manifold.cpp only; no sanitized World or full-pile run; leak checking unavailable under ptrace",
+    "successful_environment": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    }
+  },
+  "limitations": [
+    "Final Gate1 manifest hashes sources and binary at launch; it does not contain output hashes or an end-of-run source check. This audit independently matches source hashes to frozen Git blobs and records current evidence hashes.",
+    "Reset/replay was performed inside each benchmark. The audit checks the published outcome and source logic; no second replay trace is independently serialized for the full pile.",
+    "Same machine/compiler/config and initial hash are verified. No CPU-frequency/host-load control or isolated constant-active-body performance comparison was recorded.",
+    "791 speculative discovery-envelope exceedances remain; successful 2-voxel travel guards do not establish complete contact discovery or continuous collision detection.",
+    "Floor tunneling check detects a whole occupied chunk below the plane; SAT only samples completed-tick poses. Neither proves zero between-tick tunneling."
+  ],
+  "input_sha256": {
+    "reports/cycle4-attempt3-gate1.json": "bc00b64df668d23c2a249586ba2c65ac0e247973af96b130889ed6007e27c352",
+    "reports/cycle4-attempt3-gate1.csv": "ba9dba7ae8d6d5dba958f188ad9551cb7b340d588aa870954ef3ca869898b675",
+    "reports/cycle5-attempt3-gate1.json": "7685661063cb7ccf17bb1f553a22eef5f8cbf234d817ec956b31979e69f7e838",
+    "reports/cycle5-attempt3-gate1.csv": "8db65c0049890ed12dc32329824dcd554c1c6643fecdbf558de6b3a595e286ee",
+    "reports/cycle4-attempt3-gate1.manifest.json": "61b89b9a6eb18fe284fafa8eeb339354e596958a38a70be8789a5d250f5ac010",
+    "reports/cycle5-attempt3-gate1.manifest.json": "42a9fab5e5b7ee3ee41038b3e6ebbd190aec8c61b8b0dab49cb12ba7d4a2c519",
+    "reports/cycle5-attempt3-column.manifest.json": "c9bd12cbc3a2c122553be81b3e5d597c24bdfe99fa019c0372a6068a5a7f02b0",
+    "reports/cycle5-attempt3-column.json": "e038567b5f0cb612425bbcf7928aa43fe36a1ed64de7080ccffdf9a448e88535",
+    "reports/cycle5-attempt3-column.log": "3c79c3a5c5c98e941eac69f6d7008571cc33ad887b9d74a61400dbb9f17ea66b",
+    "reports/cycle5-attempt3-column-ticks.csv": "711da36e018114d36fe6113a091de5f707ff74a66e671def756fce7f42c45912",
+    "reports/cycle5-attempt3-column-bodies.csv": "70b3dcdf64a3905886ef110d16e740a9fa7135789abc21b03519b4dd6fc9831d",
+    "reports/cycle5-attempt3-suite.json": "d665fcc8d64d0f828b2490bf2a13c0ce7fdc9142c63c91afad16b51ab8cb2dea",
+    "reports/cycle5-attempt3-check-math.manifest.json": "43356bf846a3788b00466e01845c2df9157947a362d4ffd417f0356d689f4b22",
+    "reports/cycle5-attempt3-check-math.log": "b33c968d1fa04946f43ededad0c454d020278947a6f81f52489da1142a972501",
+    "reports/cycle5-attempt3-check-brickmap.manifest.json": "e54a5d0bb11dacf52e3256e7ee48dcfdecd1c067992efcffeb35e3be7cf60ba0",
+    "reports/cycle5-attempt3-check-brickmap.log": "43397fdf40cfce5944140a6b31cad8cfb946a804570b4b8574f7470b4ce81f93",
+    "reports/cycle5-attempt3-check-collision.manifest.json": "d90499e102795576ade5198c04a4a44b26682fa5c08d941352045ac82470e6d5",
+    "reports/cycle5-attempt3-check-collision.log": "5119f4188431aa3d3bb5fdeffc82dcefd55ec202a76a5aa2c11d1eb5e515875c",
+    "reports/cycle5-attempt3-check-world.manifest.json": "4575cdc38188d00d736c23622aedec00bd3f0c9ad50cac478745fdc6871bf845",
+    "reports/cycle5-attempt3-check-world.log": "5a4dcdc2b470b47e00e4e9a9b56c1c7c7e5b10e710258f413c19b1146d2374b2",
+    "reports/cycle5-attempt3-check-overlap.manifest.json": "b878f4c919e6d8acb1579a9bf4de0d7f544b05c8f100f401f273e558be3031d8",
+    "reports/cycle5-attempt3-check-overlap.log": "70f8aeb3842fb4144ecdb2b54e150aed04d1db6916cca839ba46f6e1105d4f16",
+    "reports/cycle5-attempt3-check-cycle2-geometry.manifest.json": "ac4ed937d6897d7416e7f91f4925b444ca20eb6626f2330ddaf586d10c0761a9",
+    "reports/cycle5-attempt3-check-cycle2-geometry.log": "37d437df76732c1108b7457b6196c95f74d43543890aaefb8dba08f279088617",
+    "reports/cycle5-attempt3-check-manifold-priority.manifest.json": "ad88cc3288c03cd74c10bdecf076b3c78c7bf2daf540883f3ca13da95bb2e3c3",
+    "reports/cycle5-attempt3-check-manifold-priority.log": "1ce6ef6fbca4566011bd11b3b533ec68fbe18063ea3b037feeb7f380f05457e4",
+    "reports/cycle5-attempt3-check-plane.manifest.json": "96c66b1f281751a8d9f00aee308827c7d894075e51e1d3090128a7cf0a5b1b5f",
+    "reports/cycle5-attempt3-check-plane.log": "0509cfce270121428d832e6483fa725f50260de18b716483401e1d36a92cf3f5",
+    "reports/cycle5-attempt3-check-cycle3-floor.manifest.json": "e2fb61582af331eb78645be9229bdd17685016624d6baa601e4e886f4111d06a",
+    "reports/cycle5-attempt3-check-cycle3-floor.log": "480b0cadfc17c9a5f7a836b20484684a79db22896e05403e56b7f86f4e34e758",
+    "reports/cycle5-attempt3-check-cycle3-cluster.manifest.json": "95713b255e806568a5bf2c57dcfb1679e65ae3fda5f731cb339ce6a974e5832e",
+    "reports/cycle5-attempt3-check-cycle3-cluster.log": "33288d1fc334c69819dd1baf18a528b574de035baf36b1a23615aa65f87346d7",
+    "reports/cycle5-attempt3-check-sdf-boundary.manifest.json": "fd2b73fe5b19610f8fde2215415df69d7c33c50fad69d6c4dbd0ea14ca12e9f1",
+    "reports/cycle5-attempt3-check-sdf-boundary.log": "78132ac3046c183683253e1ff7d8a1cb3c7ff6571976e166340824861c3c0c02",
+    "reports/cycle5-attempt3-check-cycle3-incoming.manifest.json": "5a0d35e238cdcd4c62edf7ff5103812f81e0c090f11a49ccce133b6e7138c70c",
+    "reports/cycle5-attempt3-check-cycle3-incoming.log": "77bd722d9f0b94dde9c804e259ac50818148cf9be608877f94f716152f8acf04",
+    "reports/cycle5-attempt3-check-candidate-pool.manifest.json": "d978462f9ee83069e6b2084914eb136a05cd7fcc62d4ae4f86136f4b41760a04",
+    "reports/cycle5-attempt3-check-candidate-pool.log": "84b55ced45d2a71d991a70bc1d8dca8a78f0f63881d33a5bc5e4982f98b235da",
+    "reports/cycle5-attempt3-check-infinite-plane.manifest.json": "c9b5178e61a58b1cd9efbfb22132ed48209dd6dd5b1f21003365647e8105936b",
+    "reports/cycle5-attempt3-check-infinite-plane.log": "802fcece4504e6db37e3701feafc73d48261ad5e7bd2c67cfc0a79eb0e3a57d6",
+    "reports/cycle5-attempt3-check-cycle4-solver.manifest.json": "dd87f6540aee2f3dbc5cd3ac14a1aa76d839a0b05beb266999e2d2053c5af88b",
+    "reports/cycle5-attempt3-check-cycle4-solver.log": "0ec2c27570a7fd05c1080026fc4985a3e481892e0c8e1c98868950e8ecdf98a9",
+    "reports/cycle5-attempt3-check-projection-cache.manifest.json": "6884c38540e27781d876d45d18add5d03bbc74e4220616fbff189194db33f08b",
+    "reports/cycle5-attempt3-check-projection-cache.log": "32787d5022972aede729624cd73ae0e0b511eedfda0009b87a2ace50b7543248",
+    "reports/cycle5-attempt3-check-cycle4-wake.manifest.json": "a6a6129cebf6d44ca71a3f3a107a0d36fa775526258fdc12e10404c94f1ea9dd",
+    "reports/cycle5-attempt3-check-cycle4-wake.log": "7350e2d2443e062f68bc4e570b055b70adcbaa93fcbd955b3630217f8dac198f",
+    "reports/cycle5-attempt3-check-repro-floor.manifest.json": "a226300d899f9e640023ebd656dd2bdffbb8e4bc3c9934108e68ad190ec58d7e",
+    "reports/cycle5-attempt3-check-repro-floor.log": "210669629e030551ad3b3b8c88532ee8816e4a05921f126ab4e06bd7dd7da218",
+    "reports/cycle5-attempt3-check-cycle5-normals.manifest.json": "46a8bc35f7c6f989fdbd06ae47f4bf174ad7b2c9ad59c8d2ebe79b2ce38d5eaf",
+    "reports/cycle5-attempt3-check-cycle5-normals.log": "10d92359c909d93a71637b289ecabab30101bc0125b623a6c84a3c2df3de3596",
+    "reports/cycle5-attempt3-check-cycle5-cache.manifest.json": "65ca8278a392c0b060f9582e041224e5d0ca363550c0d08c46dd247b51ff8747",
+    "reports/cycle5-attempt3-check-cycle5-cache.log": "fe7b23997446fcc1a906c5965975653a25dc62b76dea82f5caab3750ddb410d6",
+    "reports/cycle5-attempt3-check-cycle5-position.manifest.json": "ebbef7238555e45b04b566f4a6872107dc1ce9eb995464477a3e77134ad95c6c",
+    "reports/cycle5-attempt3-check-cycle5-position.log": "671d431a93013ea02dbea6f467e0907dea2310ae0d8978a0144c27ad3e039f61",
+    "reports/cycle5-attempt3-check-cycle5-persistence.manifest.json": "a1d1c97042a94ba6fa95aeaa2724d5236f5ed2e912f0d1de51ad0fe0d499f290",
+    "reports/cycle5-attempt3-check-cycle5-persistence.log": "0aae3da0de75017ac4f3b6f7f3ca36745169bbc6707ba7625552281e790e903e",
+    "reports/cycle5-attempt3-gate1-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+    "reports/cycle5-attempt3-gate1-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1",
+    "reports/cycle5-attempt3-persistence-sanitized.manifest.json": "01cee6a3ea1ec3184a767cd943d797692f2bc88d7fcf0dc37903f718ddfb586a",
+    "reports/cycle5-attempt3-persistence-sanitized.log": "a6d55f753cfe63b1b3fbe0062b8500cd80b9960f92ad3ef64bd5fa94b454ad1e",
+    "reports/cycle5-attempt3-persistence-asan-ubsan.manifest.json": "1a0b3184bb99f51b8566076934de47b690da4e10f379506443c064b8c3bf6f16",
+    "reports/cycle5-attempt3-persistence-asan-ubsan.log": "0aae3da0de75017ac4f3b6f7f3ca36745169bbc6707ba7625552281e790e903e",
+    "reports/cycle5-attempt3-sanitizer-build.manifest.json": "ef9c9d18f851765004bca88f65b534ff01232af24b4ce2df65a3dfa4aabe9e3f",
+    "reports/cycle5-attempt3-bounds-audit.md": "df438780247134cb963044e04a15645ca5835c697658aac11ddf3f35fe7f52d8"
+  },
+  "audit_script_sha256": "cdc44a0abe89afd66ef3a43545a44dfd3ceaa574213d1e9b1037a61864dee5c7"
+}

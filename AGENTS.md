@@ -91,7 +91,7 @@ test-contract updates must not hide physical changes. After the third failed
 candidate, stop, preserve evidence/reproduction and ask for direction. Gate 2/3
 remain blocked. The user's LOCAL/PRIVATE instruction persists: do not push.
 
-## Cycle 4 stop (current)
+## Cycle 4 stop (historical)
 
 All three authorized candidates are exhausted. The final measured engine is
 `b7853470860729a88fc20f7ca617a00122eb5614`. All 18 component executables pass, but
@@ -115,3 +115,48 @@ restrictions. Publish the completed checkpoint, code, tests, research and failur
 evidence with ordinary non-force Git updates. Preserve the Gate 1 failure status
 and measured engine provenance. This publication authorization does not start
 Cycle 5 or lift the three-attempt stop on further physics development.
+
+## Current authorization: Cycle 5 contact coherence
+
+The user has now authorized Cycle 5, with at most THREE physical fix attempts.
+This supersedes the Cycle 4 engineering stop for that bounded scope. Read
+`docs/cycle5-plan.md` and the Cycle 5 research before changing physics.
+
+Keep the infinite-plane-v2 fixture, four substeps, one discovery per substep,
+zero mid-solver/final geometry refreshes and all current position-correction
+settings. No general narrowphase optimization, threading, substep reduction,
+Gate 2 or Gate 3 work belongs in this cycle.
+
+Fix contact normal admissibility and witness persistence. First qualify the
+unchanged six-cube falling column, preserve archived tick-329 and tick-131
+geometry coverage, and pass all 18 existing component executables. Only then
+run the unchanged 216-body/360-tick full gate. The small-column targets are
+independent SAT below 15 mm, all six sleeping before 2.5 s and persistent through
+6 s, actual internal warm matches / all generated solver rows above 90%, and
+exact reset/replay. Report new, zero-impulse and continuing support rows honestly;
+external optimized-witness ID reuse is not the whole solver cache hit rate.
+
+Freeze and commit each complete candidate before its first measured execution.
+Every subsequent physical revision consumes the next attempt. Preserve failed
+evidence and the reason for any obsolete policy-test assertion replacement;
+do not loosen independent geometry or acceptance checks. After a third failed
+candidate stop, archive the exact failure and ask for direction. The user's
+publication permission persists for completed work and its evidence.
+
+## Cycle 5 stop (current)
+
+All THREE physical candidates are exhausted. Final measured engine
+`2b21edcf97fcdddf23c7404e686efdb93a9fd7fd` passes 22 components and the unchanged
+six-cube prerequisite: 7.340305 mm SAT, 91.7354% actual warm matches, persistent
+6/6 sleep at 1.866667 s and 360/360 exact replay hashes.
+
+The full 216-body gate still FAILS: 360 ticks complete; maximum SAT 26.870541 mm;
+floor 6.022347 mm; 210/216 sleeping at 5 s and 6 s; 92.3665% warm matches;
+physics median/P99/maximum 41.033283/180.709089/198.809268 ms. Reset is exact in
+0.042514 ms and 360 replay hashes match. Read `docs/cycle5-status.md` and the audits.
+
+No engine edits, changed limits, extra discovery passes, Cycle 6 or Gate 2/3 work
+are authorized. Frozen read-only diagnosis, docs and publication remain allowed.
+The user already authorized publishing to RobVanProd/Voxics; do not ask again.
+Use ordinary non-force updates, preserve measured commit ancestry and report
+the failed gate honestly. Further physical work requires the user's direction.

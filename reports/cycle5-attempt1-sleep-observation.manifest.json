@@ -1,0 +1,35 @@
+{
+  "engine_commit": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "scope": "isolated observation-only sleep logging; no production source or physical settings changed",
+  "export_source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "82ef2627aeca7fc5cc601baf999cfbc44141636da17a9041922e35ca4397c944",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "2bab5642e03a2c6fb85d0e09e5ff2b903dbff98460a9173c29c6257c86cb540c",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "db22c4eac1f1e7c81b0ab4fc8400adbb4d0aa51993721033bc56d0b7044cdba9",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "src/world.cpp": "b8d7fab83f388c35eafe31cc34cd0b40d8d810845d9af187469b064f5a3f0031",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "reports/cycle5-column-check.cpp": "5eabe458137474c5ecdf55f8cc183a17f406ffc0184b4c5e68a52182ba19bb14"
+  },
+  "binary_sha256": "fbd24df6e5d5a156ce92ead51f15f07650bf801528db78f8506e258a309fe063",
+  "flags": "-Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-sleep-observer/cycle5_sleep_observer",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-sleep-observation"
+  ],
+  "timings_are_instrumented_do_not_compare": true,
+  "start_utc": "2026-12-10T00:41:06Z",
+  "exit_code": 1,
+  "wall_s": 2.9847903929985478,
+  "export_sources_unchanged_during_run": true,
+  "output_sha256": {
+    "reports/cycle5-attempt1-sleep-observation.json": "e6c2a6ca4114edc6ae31e6df6fe29e1a5a709e10fb33c14f239acda7d29e3f8f",
+    "reports/cycle5-attempt1-sleep-observation.log": "0c13a29fc16aa7750eaffb8bd3a27ecc17a34d9bd108e5409a33e22484df9a10",
+    "reports/cycle5-attempt1-sleep-observation-ticks.csv": "c44e676d8068965230261e23755c4df46dc751c5c269967fe9d061142cd7c7dd",
+    "reports/cycle5-attempt1-sleep-observation-bodies.csv": "47fcb29e2583ac4653c12b1d812cd831a0439384eaaac3b1d6ff2c1ce099c7fd",
+    "reports/cycle5-attempt1-sleep-predicates.csv": "b7c59a04c190fd4e11cada2709684f8963b6a1b1b9640019ebf6800a78176da1"
+  }
+}

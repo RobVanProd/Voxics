@@ -1,0 +1,9 @@
+projection_cache shape=convex tiles=24 unavailable=0 considered=98304 build_node_reads=98457 build_scalar_queries=48 owned_capacity_bytes=432 shape_bytes=113332 cache_build_ms=0.96104999999999996
+projection_cache shape=field_seams tiles=576 unavailable=0 considered=307200 build_node_reads=310701 build_scalar_queries=1152 owned_capacity_bytes=7056 shape_bytes=390748 cache_build_ms=3.070703
+projection_cache shape=concave_edge tiles=88 unavailable=0 considered=184320 build_node_reads=184868 build_scalar_queries=176 owned_capacity_bytes=1296 shape_bytes=214792 cache_build_ms=1.7968919999999999
+projection_cache shape=concave_corner tiles=96 unavailable=0 considered=190464 build_node_reads=191061 build_scalar_queries=192 owned_capacity_bytes=1440 shape_bytes=222008 cache_build_ms=1.893408
+projection_cache shape=sparse_owners tiles=624 unavailable=0 considered=384000 build_node_reads=387794 build_scalar_queries=1248 owned_capacity_bytes=7680 shape_bytes=479284 cache_build_ms=5.4575060000000004
+projection_cache shape=fractional_spacing tiles=128 unavailable=0 considered=192000 build_node_reads=192785 build_scalar_queries=256 owned_capacity_bytes=1680 shape_bytes=224616 cache_build_ms=1.922161
+projection_cache shape=edited tiles=288 unavailable=0 considered=192000 build_node_reads=193760 build_scalar_queries=576 owned_capacity_bytes=3744 shape_bytes=239176 cache_build_ms=1.944645
+projection_cache shape=rebuilt tiles=264 unavailable=0 considered=192000 build_node_reads=193607 build_scalar_queries=528 owned_capacity_bytes=3312 shape_bytes=238184 cache_build_ms=2.001811
+PASS projection_cache queries=1724 independent_interior_oracles=777 saved_probe_queries=795 runtime_field_probes=6017 reference_field_probes=40499 cached_tile_candidates=43625 reference_tiles_after_radius_filter=18602 statuses=1620,72,0,8,24, exact_outputs=true edits_and_reset=true ordered_errors=true

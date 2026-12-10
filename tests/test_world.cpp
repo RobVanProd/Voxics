@@ -102,15 +102,28 @@ void explicitFailures() {
     correction_config.gravity={};
     correction_config.sleep_enabled=false;
     correction_config.max_motion_voxels_per_substep=.01;
-    // Stay inside the 1 mm discovery penetration domain, then exercise actual
-    // corner motion. A full-strength 0.9 mm corner correction moves the cube's
-    // bounded surface path by about 1.052 mm. This is an adversarial guard test,
-    // not the candidate's default relaxation/slop setting.
+    // One tilted corner keeps the discovery penetration below 1 mm while its
+    // first REAL combined pose update must exceed that same motion budget.
+    // The previous flat four-corner fixture depended on intermediate row
+    // excursions; virtual position rows no longer apply those separate poses.
+    // This is an adversarial guard test, not the default relaxation/slop.
     correction_config.penetration_slop_m=0;
     correction_config.position_relaxation=1;
     World correction(correction_config);
-    correction.addBody(solid({8,2,8}),{{0,0,0},{}},true);
-    const auto correcting_body=correction.addBody(solid({4,4,4}),{{.2,.1991,.2},{}});
+    correction.addStaticPlane();
+    const Quat tilt=axisAngle({1,0,1},.6);
+    const Vec3 lowest_corner{0,0,.4};
+    const double lowest_y=rotate(tilt,lowest_corner).y;
+    const Vec3 lever=rotate(tilt,lowest_corner-Vec3{.2,.2,.2});
+    const double r_perpendicular=length(cross(lever,Vec3{0,1,0}));
+    const double inertia_over_mass=.4*.4/6;
+    const double surface_path=.0009*(1+std::sqrt(.12)*r_perpendicular/inertia_over_mass)
+        /(1+r_perpendicular*r_perpendicular/inertia_over_mass);
+    require(surface_path>.001&&surface_path<.005,
+            "single-corner guard fixture must exceed 1 mm before reaching the 5 mm cap");
+    // Analytic surface path is 1.4948343065 mm. The next exposed lattice corner
+    // is 39.926252 mm higher, so no second row can cancel this correction.
+    const auto correcting_body=correction.addBody(solid({4,4,4}),{{.2,-.0009-lowest_y,.2},tilt});
     rejected=false;
     try { correction.step(); } catch(const std::runtime_error& e) {
         const std::string message=e.what();

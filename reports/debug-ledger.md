@@ -725,3 +725,287 @@ earlier physical failure remains. No irregular rerun, configuration variant or
 new engine change was made. Its diagnostic median/P99 are 4.441835/6.489580 ms,
 not a 216-body qualification result. Source, object, executable and input hashes
 are archived with both reproductions.
+
+## Cycle 5 — authorized contact coherence, three-candidate limit
+
+The user explicitly authorized a new bounded Cycle 5 and publication of completed
+work. This supersedes the historical Cycle 4 implementation/no-push stop for the
+specified scope. Keep four substeps, one discovery per substep and all correction,
+sleep, material and motion settings. No general speed work or threading.
+
+### Preflight — frozen baseline and negative geometry control
+
+The new observational six-cube prerequisite reproduces the final Cycle 4 engine
+exactly: 41.471531690254818 mm SAT at tick 245, 14.762954434126951 mm floor intrusion
+at tick 247, 0/6 sleeping at five seconds and persistent 6/6 sleep from tick 351
+(5.85 s), with all 360 reset/replay hashes matching. Actual internal warm matches
+are 30,341 / 50,655 rows (59.8973448%). The previously reported 0% optimized
+witness reuse was an external observer statistic, not the complete cache rate.
+See `cycle5-baseline-column.*` and its immutable observer/equivalence record.
+
+Read-only static analysis finds that blindly applying the source-cone filter to
+penetration removes ALL eight raw contacts in the tick-329 repro. Four of those
+witnesses instead have source-compatible raw SDF gradients, and the existing
+bounded first-exit trace succeeds for all four. Reduction yields three contacts
+with 40.740853 mm deepest ray separation for 38.723826 mm independent SAT. The
+captured flat stack retains four vertical supports; its five laterals have no
+compatible raw-gradient recovery. This is the reason for a qualified fallback,
+not a license to prune the archived edge contact.
+
+### Attempt 1 of 3 — compatible exits and guarded coherent cache
+
+Proposed complete candidate, to be frozen before its first measured execution:
+
+- Keep a nearest certified SDF exit only when its outward direction opposes the
+  source feature cone. Otherwise, a penetrating witness with a compatible raw
+  SDF gradient may use the existing bounded first genuine exit along that
+  gradient, with its zero-boundary certificate. Count rejected penetrating
+  rows, successful recoveries and failed recoveries separately. This recovered
+  constraint is a field-derived ray constraint, not an exact common-normal MTD.
+- Name optimized witnesses by their immutable local source patch. Retain the
+  query-direction bit and original lattice-sample identities. Match old/new rows
+  only within the same pair/revisions/kind, normal dot >0.98 and BOTH local
+  anchors within min(base margin, 0.25*minimum voxel size), here 5 mm. Deterministic
+  one-to-one matching prioritizes guarded exact features, then anchor proximity.
+- Keep only the immediately preceding active discovery cohort; clear absent or
+  empty active contacts, preserve unqueried sleeping caches with revision guards,
+  and store/hash both local anchors. Apply warm impulses once per substep, never
+  warm position corrections, and keep final solved impulses without rehydration.
+- Report exact/geometric matches, cold causes, dynamic/optimized rows and
+  positive cached impulses. The primary >90% criterion retains ALL generated
+  rows in its denominator. Add two focused component executables; retain the
+  original 18 and explain any replaced obsolete admission-policy assertion.
+
+No candidate result is claimed in this preflight entry. Small-column success and
+the component suite are prerequisites to any new 216-body run.
+
+Attempt 1 result: **FAIL**, frozen engine
+`530bad5fd1c7a5635b86a953eef522477921d9f2`. Release compilation succeeds. All 18
+original component executables and the new cache executable pass; the new
+normals executable fails, giving 19/20. The failure is a real optimized-edge
+incidence bug in the immutable tick-131 pose, not an obsolete expected result:
+patch 988 borrows +X from two different endpoint planes and incorrectly assigns
+it to an open-edge witness. Correct incidence is mask 24; the engine uses 25.
+The offending raw row is not selected into that pose's reduced manifold.
+
+The six-cube prerequisite completes 360/360 ticks with exact reset and 360/360
+replay hash matches. Independent peak SAT improves to **8.424212723 mm** at
+tick 31, floor intrusion to **3.871384426 mm** at tick 37, and actual internal
+warm matches to **30,405 / 31,820 = 95.5531113%**. Dynamic rows match at 94.7679709%
+and optimized rows at 91.3380594%; 28,969 matches carry a positive prior normal
+impulse. Accepted anchor drift stays within 4.285049 mm. Four discoveries/tick,
+zero forbidden geometry refreshes and the original correction caps all hold.
+Measured small-case physics median/P99 are **3.955196 / 7.831233 ms**, peak contact
+count 24 and engine-accounted memory 1,590,010 bytes. These are six-body timings,
+not a new full-pile result.
+
+Settling fails: **0/6 sleeping at both five and six seconds**. The cubes remain
+in a column, but the top COM drifts horizontally by as much as 153.54 mm. Read-only
+instrumented replays preserve every state hash and all body records. They show
+that the last 49 ticks are physically quiet, while sequential position-correction
+angular path rates keep resetting the lower bodies' timers. At tick 360 those
+rates are 0.0818483 / 0.0666997 / 0.0553433 rad/s for bodies 1/2/3, above the
+unchanged 0.05 limit; physical angular speeds and other late sleep predicates
+pass. No sleep criterion is relaxed.
+
+The 331 late cold-anchor rows represent real feature changes: closest previous
+anchors are 36.8–133.9 mm away, not small continuous drift inside the 5 mm guard.
+Widening that guard would incorrectly reuse another location's impulse. The
+remaining correction work needs a separate coherent-constraint diagnosis.
+The 216-body benchmark is **not run**, because both the small-case settling
+prerequisite and one component check fail. All original Attempt 1 evidence is
+preserved under `cycle5-attempt1-*`.
+
+### Attempt 2 of 3 — exact edge incidence and coherent split-position sweeps
+
+Proposed complete candidate, to be frozen before its first measured execution.
+The read-only Attempt 1 observers reproduce all 360 hashes and all 2,160 body
+rows. Their timing is not a performance comparison. Cache misses are legitimate
+feature jumps; the 5 mm match guard remains unchanged. The correction-vector
+trace locates cancellation primarily BETWEEN adjacent body pairs: at tick 360,
+Body 1's row angular path is 0.0818483 rad/s, per-pair accumulated path remains
+0.0674752 rad/s, but accumulation across a complete sweep gives 0.00242508 rad/s.
+Bodies 2 and 3 show the same pattern. This evidence rejects a per-pair block
+solve as the proposed repair and does not justify changing a sleep threshold.
+
+The candidate contains two related contact-coherence repairs:
+
+- Construct exact open-edge normal incidence from exposed faces using doubled
+  lattice edge-midpoint keys. An endpoint direction shared by faces on different
+  planes no longer becomes a false open-edge normal. Keep actual corner cones,
+  all existing collision samples, five-degree admission tolerance, witness IDs
+  and the certified SDF-exit rules unchanged. The archived patch-988 regression
+  checks the independent mask 24 instead of the old erroneous 25.
+- During each of the existing two position sweeps, freeze body transforms,
+  inverse inertias and contact Jacobians. Accumulate the existing deterministic
+  unilateral Gauss-Seidel corrections in temporary translations and rotations;
+  later rows evaluate their affine gap using these accumulated displacements.
+  Apply one real pose update per body at the end of the sweep. Use a common
+  factor per actual dynamic constraint island to keep every accumulated body
+  update within the existing 5 mm surface-motion cap; static floors do not join
+  independent dynamic islands. Keep the original per-row caps as well.
+
+This changes the integration algorithm, not just the motion counter. Frozen
+Jacobian sweeps are a bounded linear approximation, not an exact nonlinear or
+complementarity solve. Later rows can reopen earlier rows, as in the previous
+solver. A common scale preserves an initially slack affine constraint only when
+the unscaled final proposal also satisfies it. Recompute Jacobians at the next
+existing sweep and keep independent SAT as the geometry authority. Report the
+virtual row path and actual applied path separately, including island scaling
+and temporary memory. Every actual pose update remains motion-guarded. Sleep
+uses the unchanged predicates on actual applied motion.
+
+Keep all four substeps, four velocity iterations, two position iterations,
+1.5 mm slop, 0.25 relaxation, both 5 mm caps, material parameters, physical
+velocities, discovery budgets, cache guards and acceptance thresholds unchanged.
+Do not warm-start position impulses or query geometry during the position
+solver. Add analytical row response/full-inertia tests and an actual World
+velocity/replay check. The original 18 checks and both previous new tests remain.
+The six-cube prerequisite still must pass before any 216-body benchmark.
+The GitHub Actions workflow now enforces that same sequence after the component
+suite and preserves the column evidence if the prerequisite fails.
+
+Pre-freeze test-contract repair: the original `test_world` actual-motion guard
+fixture assumed a flat cube's intermediate corner rotation was applied. Replace
+that fixture with one tilted corner against the exact plane, retaining the
+same custom 1 mm motion limit, zero slop and unit relaxation. Its 0.9 mm initial
+penetration stays inside discovery; the independent homogeneous-cube formula
+predicts 1.4948343065 mm of actual surface path, below both 5 mm correction caps
+but above the motion guard. The next exposed lattice corner is 39.926252 mm
+higher. This preserves the actual-transform guard assertion without requiring
+a virtual row excursion to be mistaken for physical motion. No engine or
+candidate execution was used to choose this test change.
+
+Attempt 2 result: **FAIL against the recorded <2.5 s column target**, frozen
+engine `7726c0f39c82afab04daab132de6cce87c437824`. Release compilation succeeds and
+all **21/21** component executables pass, including all 18 original executables,
+the repaired edge-incidence regression, cache guards, virtual displacement/full
+inertia checks and the actual-motion guard. The six-cube scene completes all
+360 ticks with exact reset and **360/360** matching replay hashes. All six first
+sleep at tick **194 = 3.233333 s** and remain asleep through tick 360, so both the
+five-second and six-second sleeping populations are 6/6. That meets five-second
+settling but does not meet this cycle's recorded <2.5 s prerequisite.
+
+Peak independent SAT is **13.488735230 mm** at tick 34 (bodies 4/5); floor
+intrusion is **5.265014556 mm** at tick 37. Actual cache matches are
+**14,701 / 15,888 = 92.5289527%**, including 14,283 positive-impulse matches.
+Dynamic matches are 91.3129771%, optimized matches 78.3707865%. Correction caps,
+four discoveries/tick and zero forbidden refreshes hold. One common island
+scale event uses 0.98460527; actual body updates total 7,805, versus 28,049
+temporary row corrections. Peak contacts are 24 and reported engine memory is
+1,603,474 bytes, including 1,176 bytes of named position workspace.
+
+All-tick physics median/P99 are **0.036505 / 14.210370 ms**. The low median
+includes 166 entirely asleep ticks and 19 free-flight/no-contact ticks; it is
+not evidence of a narrowphase optimization. Contact-active median/P99 are
+**4.433682 / 19.771224 ms** over 175 ticks. These remain six-body measurements.
+
+The remaining settling delay now involves real physical motion in the upper
+bodies. The whole column's final uninterrupted physical quiet period starts at
+tick 170; Body 6's last speed failure is tick 169. Ticks 95/96, 102/103/104 and
+112 fail speed despite 96/96 cache matches, so a same-tick miss is not necessary
+for the remaining motion. Read-only predicate/constraint traces will distinguish
+contact-induced excitation from an ordinary decay transient before choosing
+the third and final candidate. The full 216-body run remains **not run**.
+
+### Attempt 3 of 3 — persistent fresh support and stable solver-row order
+
+This is the FINAL authorized physical candidate; freeze before its first test.
+The exact Attempt 2 predicate replay shows no correction-motion, overlap,
+support or discovery-envelope failure during ticks 60–194. Real upper-body
+motion causes every interruption. A separate exact velocity trace shows later
+neighbor pairs reopening previously solved floor constraints, including fully
+warm intervals. These observations reject another sleep/correction adjustment
+and do not justify a local normal-block solve as the final repair.
+
+The independent saved-pose manifold audit finds 78/555 deepest-feature changes.
+They account for 134/178 newly selected rows lacking a nearby old row, despite
+a median winning-depth advantage of only 0.001383 mm. Of 2,220 previous support
+rows, 2,195 still have valid nearby fresh raw geometry; reduction nevertheless
+loses 153. Matching directly against current raw hull vertices preserves 145
+of those 153 cases under the existing correspondence guards. These are static
+outer-tick observations, not replacement measurements of the internal cache.
+
+The proposed bounded persistence policy leaves the fresh raw discovery and
+current geometric reducer available as its reference and fallback. It receives
+only pair/revision-valid hints from the immediately preceding solver cohort.
+Every selected response row must still be a fresh admitted SDF/plane candidate:
+history never supplies geometry or another projection. Reuse requires the same
+kind, normal dot >0.98, fresh separation <= the base margin and BOTH local
+anchors within the unchanged min(base margin, 0.25*voxel size), here 5 mm.
+Matching is deterministic and one-to-one. Nonmandatory hint rows must be current
+projected-hull vertices; the exact mandatory deepest row may be interior.
+
+For each eligible two-dimensional normal bucket, enumerate the bounded union
+of its fresh reference rows and guarded fresh matches. Preserve the reference's
+cardinality, per-priority-class counts and mandatory deepest point. Keep at
+most FOUR rows per normal cluster and EIGHT per pair, as Doc 02 requires. Choose
+the candidate with the most guarded previous-row matches, then largest area,
+then canonical identities, only within the explicit area-quality allowance
+
+    A_reference - A_candidate <= P_reference*rho + pi*rho*rho,
+
+where rho is the existing correspondence distance. This is a declared bounded
+quality allowance, not proof that the old and new hulls are identical. Leave
+the current fresh result unchanged for point/line supports, deficient rank,
+ineligible/truncated buckets, or a budget at least as large as the reference
+area. Record matching, tested subsets, replacements, area rejections, fallback
+counts, actual accepted area loss/budget ratios and extra workspace explicitly.
+
+After ordinary cache hydration, sort the World solver constraints by their
+existing canonical ContactKey. This stops a deepest-rank change from reordering
+unchanged rows in the four-iteration solver. Public manifold priority ordering
+and admission invariants remain intact. The two changes address support
+membership and solver order, respectively; neither changes a normal, distance,
+cache radius, impulse equation, iteration count, sleep criterion or gate.
+
+No new persistent state, geometry pass, damping, force, physical parameter,
+benchmark fixture or acceptance limit is authorized. Compile and run all 22
+component executables, then the same column. Only if both pass run the unchanged
+216-body gate. If this third candidate fails, stop physical revisions, archive
+the exact result, publish the checkpoint and ask for direction.
+
+#### Attempt 3 measured outcome — prerequisite PASS; full gate FAIL
+
+Frozen engine `2b21edcf97fcdddf23c7404e686efdb93a9fd7fd` builds and passes 22/22
+component executables, including all original 18. The unchanged column passes:
+360/360 ticks, 7.340305 mm independent SAT, 4.421018 mm floor intrusion,
+persistent 6/6 sleep from tick 112 (1.866667 s), 7,337/7,998 actual warm matches
+(91.7354%), exact reset and 360/360 replay hashes. Overall median/P99 is
+0.014822/4.786353 ms; 93 contact-active ticks measure 4.096922/6.648452 ms.
+Do not present the sleeping-tick median as a narrowphase speedup.
+
+Only after these passes, the unchanged 216-body infinite-plane-v2 gate runs
+all 360 ticks. It FAILS: SAT 26.870541 mm at tick 34, bodies 137/173, exceeds
+25 mm; 210/216 sleep at both 5 s and 6 s. Floor intrusion is 6.022347 mm at
+35/Body 26. Warm matching is 435,155/471,118 rows (92.3665%). Physics
+median/P99/maximum is 41.033283/180.709089/198.809268 ms, versus the unchanged
+maximum-step budget <4.5 ms. Narrowphase is 96.757236%. Reset is exact in
+0.042514 ms; 360/360 replay hashes match. Peak contacts: 875; engine peak:
+57,851,494 bytes; process RSS: 60,387,328 bytes.
+
+Architecture/caps pass: four discoveries/tick and zero candidate, position-SDF
+or final-SDF refreshes. State is finite; no tunneling occurs under the declared
+floor test. Maximum actual motion is 0.363891 voxels/substep. The separate
+sufficient discovery envelope records 791 exceedances; preserve that limitation.
+
+GCC's 12 bounds warnings remain in the log and receive a reachable-index audit.
+Focused persistence ASan/UBSan passes on the same source. Default LeakSanitizer
+fails under ptrace; its failure is preserved. The successful retry disables
+leak checks only, with no full-engine sanitizer or memory-leak pass claimed.
+
+Frozen read-only observers reproduce the SAT peak exactly, with 23.735771 mm
+fresh SDF depth and six contacts. Independent floor depth equals the analytical
+plane result. The final awake island is 25/61/97/133/169/205. At tick 360 all
+instantaneous predicates pass, but Body 205 has 0.366667 s quiet time after a
+tick-338 speed failure, below 0.4 s. At tick 300 its speed is 0.0931460 m/s.
+The sleep observer matches all 360 official hashes and non-timing CSV fields.
+No exported static pose is claimed to restore causal cache/impulse history.
+
+**STOP: all three Cycle 5 candidates are exhausted.** Overlap, complete timely
+sleep and physics time still fail. No fourth repair, changed threshold, extra
+discovery sweep, Cycle 6 or Gate 2/3 work is authorized. Publish completed code
+and evidence as already authorized, then request the next bounded direction.
+See `docs/cycle5-status.md`, the attempt3 column/gate JSON/CSV/manifests and the
+final overlap, sleep and independent result audits. Evidence commits preserve
+the identity of the original measured engine.

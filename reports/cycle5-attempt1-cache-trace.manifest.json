@@ -1,0 +1,46 @@
+{
+  "engine": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "observer_only": true,
+  "compile_command": [
+    "g++",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/include",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/tests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-column-check.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-cache-trace-world.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/brickmap.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/collision.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/manifold.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/plane.o",
+    "-o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/cache_observer"
+  ],
+  "run_command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt1-cache-observer/cache_observer",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt1-cache-replay"
+  ],
+  "exit_code": 1,
+  "wall_s": 3.229681521001112,
+  "source_sha256": "e3a9a988c579c1d9544cfe50e3fdf0f5783800b1f07cea0192f8c6be1e9db1a8",
+  "binary_sha256": "e364a688185305fb92fa3f27f67e53d4e9d91daa787a801eeaf7d018712a4d30",
+  "engine_source_unchanged": true,
+  "ticks": 360,
+  "matching_state_hashes": 360,
+  "all_non_timing_tick_fields_identical": true,
+  "body_rows_byte_identical": true,
+  "trace_replay_byte_identical": true,
+  "trace_records_including_replay": 662,
+  "differences": [],
+  "output_sha256": {
+    "reports/cycle5-attempt1-cache-trace.jsonl": "91517f083a6de7b071de93c228477839d540e7f6998f4227c6f756fa780d22fa",
+    "reports/cycle5-attempt1-cache-replay.json": "695eacafca054638cbb182a89f0322f7f1d5110b6dbecfcd748dcf1a8e13bd37",
+    "reports/cycle5-attempt1-cache-replay-ticks.csv": "7dd965fc25a71169931696458f6c27fdffe807a35f08e1ef04544b0a201fa98a",
+    "reports/cycle5-attempt1-cache-replay-bodies.csv": "47fcb29e2583ac4653c12b1d812cd831a0439384eaaac3b1d6ff2c1ce099c7fd"
+  }
+}

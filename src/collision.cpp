@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <bit>
 #include <chrono>
 #include <cmath>
 #include <limits>
@@ -170,6 +169,8 @@ void CollisionShape::rebuild(const BrickMap& map) {
 
     std::vector<BoundaryFace> faces;
     std::map<std::array<int,3>,std::uint8_t> unique_samples;
+    // Incidence metadata only: these midpoints are not collision samples.
+    std::map<std::array<int,3>,std::uint8_t> edge_incidence;
     const auto& surface=map.surfaceVoxels();
     faces.reserve(surface.size()*3);
     for(const IVec3 p:surface) {
@@ -209,6 +210,12 @@ void CollisionShape::rebuild(const BrickMap& map) {
                 corner[static_cast<std::size_t>(v)]=2*p[static_cast<std::size_t>(v)]+((i&2)?2:0);
                 unique_samples[corner]|=face_bit;
             }
+            for(unsigned edge=0;edge<4;++edge) {
+                auto midpoint=center;
+                const auto axis_index=static_cast<std::size_t>(edge<2?u:v);
+                midpoint[axis_index]=2*p[axis_index]+((edge&1)?2:0);
+                edge_incidence[midpoint]|=face_bit;
+            }
         }
     }
     if(surface.empty()) {
@@ -233,12 +240,22 @@ void CollisionShape::rebuild(const BrickMap& map) {
         for(const SurfaceSample& p:points) { group.bounds.include(p.local_position); samples_.push_back(p); }
         groups_.push_back(group);
     }
-    for(auto& patch:patches_) for(unsigned corner=0;corner<4;++corner) {
-        const Vec3 point=patch.origin+patch.edge_u*((corner&1)?1.0:0.0)
-            +patch.edge_v*((corner&2)?1.0:0.0);
-        const std::array<int,3> doubled{static_cast<int>(std::llround(2*point.x/h_)),
+    const auto doubled_coordinates=[&](Vec3 point) {
+        return std::array<int,3>{static_cast<int>(std::llround(2*point.x/h_)),
             static_cast<int>(std::llround(2*point.y/h_)),static_cast<int>(std::llround(2*point.z/h_))};
-        patch.corner_masks[corner]=unique_samples.at(doubled);
+    };
+    for(auto& patch:patches_) {
+        for(unsigned corner=0;corner<4;++corner) {
+            const Vec3 point=patch.origin+patch.edge_u*((corner&1)?1.0:0.0)
+                +patch.edge_v*((corner&2)?1.0:0.0);
+            patch.corner_masks[corner]=unique_samples.at(doubled_coordinates(point));
+        }
+        for(unsigned edge=0;edge<4;++edge) {
+            const double side=(edge&1)?1.0:0.0;
+            const Vec3 point=patch.origin+patch.edge_u*(edge<2?side:.5)
+                +patch.edge_v*(edge<2?.5:side);
+            patch.edge_masks[edge]=edge_incidence.at(doubled_coordinates(point));
+        }
     }
 
     BoundaryDistanceTree tree(std::move(faces));
@@ -583,7 +600,7 @@ std::size_t CollisionShape::memoryBytes() const {
 
 ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,
                         NarrowphaseStats& stats,double priority_margin,
-                        std::vector<Contact>* candidates_out) {
+                        std::vector<Contact>* candidates_out,const ManifoldHistory* history) {
     if(!a.shape||!b.shape) throw std::invalid_argument("null collision shape");
     if(!std::isfinite(margin)||margin<0) throw std::invalid_argument("invalid contact margin");
     if(std::isnan(priority_margin)||priority_margin<0) throw std::invalid_argument("invalid contact priority margin");
@@ -612,32 +629,75 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
         const auto emit=[&](const SurfaceSample& sample,Vec3 target_point,const SdfQuery& raw) {
             // Optimization uses the raw scalar and its derivative. Only a final
             // penetrating witness needs the bounded surface-exit projection.
-            const SdfQuery q=target.shape->projectInside(target_point,raw);
+            SdfQuery q=target.shape->projectInside(target_point,raw);
             stats.sdf_queries+=q.projection_probes;
             stats.projection_probes+=q.projection_probes;
             stats.projection_face_tests+=q.projection_face_tests;
             if(q.distance>margin) return;
-            if(q.status!=SdfStatus::Valid) {
+            const auto record_invalid=[&](const SdfQuery& invalid) {
                 if(stats.invalid_gradients+stats.saturated_queries+stats.outside_band_queries+stats.projection_failures==0) {
                     stats.first_invalid_feature=sample.feature_id;
                     stats.first_invalid_query=target_point;
-                    stats.first_invalid_distance=q.distance;
-                    stats.first_invalid_status=q.status;
+                    stats.first_invalid_distance=invalid.distance;
+                    stats.first_invalid_status=invalid.status;
                     stats.first_invalid_reverse=reverse;
                 }
-                if(q.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
-                else if(q.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
-                else if(q.status==SdfStatus::ProjectionUnresolved) ++stats.projection_failures;
+                if(invalid.status==SdfStatus::DegenerateGradient) ++stats.invalid_gradients;
+                else if(invalid.status==SdfStatus::SaturatedInterior) ++stats.saturated_queries;
+                else if(invalid.status==SdfStatus::ProjectionUnresolved) ++stats.projection_failures;
                 else ++stats.outside_band_queries;
+            };
+            if(q.status!=SdfStatus::Valid) {
+                record_invalid(q);
                 return;
             }
-            const Vec3 n=rotate(target.transform.rotation,q.normal_local);
-            // Nonpenetrating candidates include exact boundary zeros. Their
-            // source normal cone must oppose the target normal; every strictly
-            // negative field constraint remains admitted without this filter.
-            if(q.distance>=0 && !sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,n))) {
-                ++stats.rejected_speculative_normals;
-                return;
+            Vec3 n=rotate(target.transform.rotation,q.normal_local);
+            const auto source_compatible=[&](Vec3 target_normal) {
+                return sourceConeCompatible(sample,-inverseRotate(source.transform.rotation,
+                    rotate(target.transform.rotation,target_normal)));
+            };
+            if(!source_compatible(q.normal_local)) {
+                if(q.distance>=0) {
+                    ++stats.rejected_speculative_normals;
+                    return;
+                }
+                // A patch's minimum can have a source-compatible raw FIELD
+                // derivative while the nearest certified exit switches to an
+                // incompatible side face. Preserve that derivative only with a
+                // verified first outward exit. This is an SDF ray constraint,
+                // not an exact common-normal closest-feature or MTD result.
+                if(raw.status!=SdfStatus::Valid || raw.field_value>=0
+                   ||!source_compatible(raw.normal_local)) {
+                    ++stats.rejected_penetrating_normals;
+                    return;
+                }
+                SdfQuery recovered=target.shape->traceFirstExit(target_point,raw);
+                stats.sdf_queries+=recovered.projection_probes;
+                stats.projection_probes+=recovered.projection_probes;
+                bool verified=recovered.status==SdfStatus::Valid && recovered.distance<0
+                    &&source_compatible(recovered.normal_local);
+                if(verified) {
+                    const Vec3 anchor=target_point-recovered.normal_local*recovered.distance;
+                    const SdfQuery boundary=target.shape->evaluateField(anchor);
+                    stats.sdf_queries+=boundary.field_probes;
+                    stats.projection_probes+=boundary.field_probes;
+                    const double tolerance=1e-12*target.shape->voxelSize()
+                        +64*std::numeric_limits<double>::epsilon()*std::max({target.shape->voxelSize(),
+                          std::abs(target_point.x),std::abs(target_point.y),std::abs(target_point.z),
+                          -recovered.distance});
+                    verified=finite(anchor) && boundary.status!=SdfStatus::OutsideBand
+                        &&boundary.status!=SdfStatus::SaturatedInterior
+                        &&std::isfinite(boundary.field_value)&&std::abs(boundary.field_value)<=tolerance;
+                }
+                if(!verified) {
+                    ++stats.compatible_exit_failures;
+                    recovered.status=SdfStatus::ProjectionUnresolved;
+                    record_invalid(recovered);
+                    return;
+                }
+                ++stats.compatible_exit_recoveries;
+                q=recovered;
+                n=rotate(target.transform.rotation,q.normal_local);
             }
             Contact contact;
             contact.separation=q.distance;
@@ -701,19 +761,15 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             }
             if(!terminated) ++stats.patch_search_limit_hits;
             const Vec3 position=patch.origin+patch.edge_u*best_u+patch.edge_v*best_v;
-            // Exact position bits prevent warm-start reuse after an optimized
-            // witness slides along its patch. The original samples keep IDs.
-            std::uint64_t hash=1469598103934665603ULL;
-            for(const std::uint64_t word:{patch.feature_id,std::bit_cast<std::uint64_t>(position.x),
-                    std::bit_cast<std::uint64_t>(position.y),std::bit_cast<std::uint64_t>(position.z)}) {
-                hash^=word;hash*=1099511628211ULL;
-            }
-            const std::uint64_t id=(std::uint64_t{1}<<62)|(hash&((std::uint64_t{1}<<62)-1));
+            // A patch identifies a stable feature family, not an exact sliding
+            // witness. Warm-start matching separately guards both local anchors,
+            // shape revisions and normal direction, with one old row per match.
+            const std::uint64_t id=(std::uint64_t{1}<<62)|patch.feature_id;
             std::uint8_t mask=patch.incident_normal_mask;
-            if(best_u==0) mask|=patch.corner_masks[0]&patch.corner_masks[2];
-            if(best_u==1) mask|=patch.corner_masks[1]&patch.corner_masks[3];
-            if(best_v==0) mask|=patch.corner_masks[0]&patch.corner_masks[1];
-            if(best_v==1) mask|=patch.corner_masks[2]&patch.corner_masks[3];
+            const bool u_edge=best_u==0||best_u==1,v_edge=best_v==0||best_v==1;
+            if(u_edge&&v_edge)mask=patch.corner_masks[(best_u==1?1U:0U)|(best_v==1?2U:0U)];
+            else if(u_edge)mask=patch.edge_masks[best_u==1?1U:0U];
+            else if(v_edge)mask=patch.edge_masks[best_v==1?3U:2U];
             // Use exactly the stored witness transform for the final query;
             // reordered affine arithmetic can otherwise disagree at a zero.
             const Vec3 target_point=relative.apply(position);
@@ -724,7 +780,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
     directional(b,a,true);
     stats.candidate_contacts+=candidates.size();
     if(candidates_out)*candidates_out=candidates;
-    return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
+    return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin),history);
 }
 
 } // namespace voxics

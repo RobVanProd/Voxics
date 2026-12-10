@@ -1,0 +1,20 @@
+{
+  "scope": "Offline arithmetic over the frozen static-observer JSONL; no engine linked or executed",
+  "source_engine_commit": "7726c0f39c82afab04daab132de6cce87c437824",
+  "source": {
+    "reports/cycle5-attempt2-manifold-analyze.py": "5673ac25d31e305d2339ed16281bfe135aea18c6da91c79fa64fb839e7145f3a"
+  },
+  "input": {
+    "reports/cycle5-attempt2-manifold-observer.jsonl": "c0df2f2e2f1452a207844978b3d7b7a7718053d7df0ba354a6c318fbfa43d355"
+  },
+  "outputs": {
+    "reports/cycle5-attempt2-manifold-analysis.json": "0adf98ba169aebc883395187b90522d0bda6eae950cecbeefd1031a6077952ac",
+    "reports/cycle5-attempt2-manifold-analysis.log": "189b1f30ae3cc3ea8a814503cb0979deab3737b234b93176c7771d7e6d0fb65f",
+    "reports/cycle5-attempt2-manifold-cases.json": "eb264198532be9ef429fd0f40f74fb7e92afc682c513f1a4566a0715dd8d247d",
+    "reports/cycle5-attempt2-manifold-lost-rows.json": "e5af961b1c675b0f7b5df32f2976c20a10a750f1f645f7ccf236c5d928b9bdd4"
+  },
+  "command": [
+    "python3",
+    "reports/cycle5-attempt2-manifold-analyze.py"
+  ]
+}

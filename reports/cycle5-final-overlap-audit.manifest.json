@@ -1,0 +1,60 @@
+{
+  "scope": "Static frozen pair137/173 SAT/SDF/raw-candidate/normal-admission audit; zero World steps; no response or altered reducer",
+  "source_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "46346e849ad1fa403bbed431299a1d0759b0a56250434cf32e7f5c1742eeb042",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "1e59890ee6ebf6f1876e8ef3dba0085ee0a79fcc2481079511833436e570958d",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "9c2c42968a1e131ca970aa787433b9b617b746a65fee032145d35345bd4a8e78",
+    "src/manifold.cpp": "0139f5ab92baf7a75e4ec85e800e82267a4b9c73b7ea7ae09d98a64101f0ea2e",
+    "src/plane.cpp": "1cf2551c81345c16e8d52b0f61fdafc1eca39b925bf5f5cd262e5ff112475b23",
+    "src/world.cpp": "75fdf1a84f24707c980cd9169c0e13d861dc5d511ed2c6911c79a9180df31b50",
+    "reports/cycle5-final-overlap-audit.cpp": "1ffe8b6db472ce435029512780be333dda73b931916e973b5b0d41af950f8e39",
+    "reports/cycle5-final-overlap-repro.cpp": "ce8417ce8be8b7bde84f4c0f9242906d203837de8ffe191d74dea59dd141537b",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "object_sha256": {
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "9f8eee25882a03a16d73b70ae4d240567d05f73928680dd00dfefd20920f566c",
+    "build/manifold.o": "dfefebd8f8a5b75021bdef3e117d10712814fac12bf696a9afd361b96391ee3d",
+    "build/plane.o": "93f137d012e63d9b30c1dff43ed7d8674350d7c4a894de8a4370f7ac967c3628",
+    "build/world.o": "b5d986937144f7c612ddb8ea707f31a9d671c79e9ae5cfd98cf6920c9dd01a85"
+  },
+  "input_sha256": {
+    "reports/cycle5-attempt3-gate1-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+    "reports/cycle5-attempt3-gate1-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1"
+  },
+  "binary_sha256": "e47c07d0f1ddb06ef60097dfb18dd0788a312836028719033bdcbe3d860f1aed",
+  "build_command": [
+    "g++",
+    "-Iinclude",
+    "-Itests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "reports/cycle5-final-overlap-audit.cpp",
+    "build/brickmap.o",
+    "build/collision.o",
+    "build/manifold.o",
+    "build/plane.o",
+    "build/world.o",
+    "-o",
+    "build/cycle5_final_overlap_audit"
+  ],
+  "command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5_final_overlap_audit"
+  ],
+  "exit_code": 0,
+  "wall_s": 0.0709947640025348,
+  "output_sha256": {
+    "reports/cycle5-final-overlap-audit.json": "da15815ecee3ed04f4c04a6e9b99f658797c4d5ee487c1e3d8d7e7ac5798db68",
+    "reports/cycle5-final-overlap-audit.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "audit_note_sha256": "d2f0e5bb0a1bb2896eb7c26def654732f92214c62b1cbe8aefa13143b59d6c5a"
+}
