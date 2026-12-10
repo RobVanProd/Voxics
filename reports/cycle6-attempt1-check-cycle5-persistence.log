@@ -1,0 +1,6 @@
+cycle5_persistence depth_flip=true old_reuse=0 retained=3 fresh_only=true independent_area=true permutations=true
+cycle5_persistence both_anchor_normal_kind_margin_guards=true explicit_failures=true
+cycle5_persistence current_hull_only=true hull_aliases=true area_rejection=true
+cycle5_persistence deepest_priority_caps=true degenerate_and_truncated_fallbacks=true
+cycle5_persistence global_one_to_one=true
+PASS cycle5_persistence

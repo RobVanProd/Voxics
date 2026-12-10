@@ -1054,3 +1054,28 @@ Compile succeeded before freeze; existing GCC manifold bounds warnings remain
 archived. Freeze all source before executing 23 components, the assessment
 contract tests, the original column and the full 216-body four-substep run.
 No execution or speedup result is claimed by this pre-run entry.
+
+#### Candidate 1 measured result — exact trajectory preserved; performance improved
+
+Frozen ab92efcc82e9f94a2f2f0eda8104c02172846229 passes 23/23 component executables,
+10 assessment-contract tests and the unchanged column (sleep at tick112,
+7.340305 mm SAT, 91.7354% warm, 360/360 replay). The full216-body run completes
+360 ticks, matches the initial state and all360 Cycle5 hashes, and passes the
+explicit Cycle6 regression floor. SAT26.870541 mm, floor6.022347 mm, sleep210/216
+at5/6 seconds and warm92.3665% are unchanged exactly in the physical trajectory.
+
+Single-thread median/P99/maximum is36.970508/141.705466/154.368992 ms, compared
+with the fresh43.466228/197.885571/236.734792 ms reference. Narrowphase is
+95.869825% and17,051.640568 ms total, down from22,509.923348 ms. Actual calls
+remain129,980 (108,202 SDF;21,778 plane), so inclusive narrowphase wall cost falls
+from173.179900 to131.186648 us/call on identical work/trajectory. Timing remains
+far above4.5 ms; this is not an order-of-magnitude speedup.
+
+Counters expose125,036,458 scalar and45,999,872 full probes. Total logical field
+calls rise because selected patch probes receive scalar and full evaluations;
+full derivative work falls. All360 pair-count and scalar+full accounting
+identities hold. Ordered culling prunes51,129,102 plane ranges and31,291,486 row
+ranges. Peak engine capacities58,909,222 bytes; processRSS61,296,640 bytes; peak
+retained contacts875. Reset is exact in0.076105 ms. Proceed to the already
+planned deterministic-parallel candidate; no scalar or physics revision is made
+after this measurement. See cycle6-attempt1-results.json and raw artifacts.

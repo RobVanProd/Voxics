@@ -1,0 +1,5 @@
+cycle6_queries scalar_bit_checks=13632 cell_seams=true owner_boundaries=true
+cycle6_queries clamp_fallback=true malformed_fields=true missing_owner=true nonfinite=true
+cycle6_queries full_trace_matches=250 plane_prunes=538 row_prunes=1376 scalar_projection_probes=1683
+cycle6_queries pair_probes=1746 scalar=1308 full=438 exact_axis_reuse=true
+PASS cycle6_queries: scalar bits/availability, clamp fallback, explicit errors, full-probe exit equivalence, exact axes and accounting

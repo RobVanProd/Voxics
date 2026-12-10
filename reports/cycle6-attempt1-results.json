@@ -1,0 +1,61 @@
+{
+  "engine": "ab92efcc82e9f94a2f2f0eda8104c02172846229",
+  "candidate": 1,
+  "components_passed": 23,
+  "components_total": 23,
+  "assessment_contract_tests_passed": 10,
+  "column_pass": true,
+  "regression_pass": true,
+  "cross_cycle5_hashes": {
+    "file": "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt3-gate1.csv",
+    "sha256": "8db65c0049890ed12dc32329824dcd554c1c6643fecdbf558de6b3a595e286ee",
+    "compared_ticks": 360,
+    "matching_hashes": 360,
+    "initial_state_hash_equal": true,
+    "physical_configuration_equal": true,
+    "pass": true,
+    "first_mismatch_tick": null
+  },
+  "timing_goal_pass": false,
+  "baseline_physics_ms": {
+    "median": 43.466228,
+    "p50": 41.94297,
+    "p95": 173.718148,
+    "p99": 197.885571,
+    "max": 236.734792
+  },
+  "candidate_physics_ms": {
+    "median": 36.970508,
+    "p50": 36.486028,
+    "p95": 129.891931,
+    "p99": 141.705466,
+    "max": 154.368992
+  },
+  "narrowphase_reduction_fraction": 0.24248340145880454,
+  "performance_work": {
+    "scope": "completed forward ticks; actual summed pair calls across substeps; replay excluded",
+    "pair_elapsed_contract": "sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput",
+    "narrowphase_pair_calls": 129980,
+    "narrowphase_sdf_pair_calls": 108202,
+    "narrowphase_plane_pair_calls": 21778,
+    "scalar_field_probes": 125036458,
+    "full_field_probes": 45999872,
+    "projection_pruned_planes": 51129102,
+    "projection_pruned_rows": 31291486,
+    "narrowphase_pair_elapsed_ms": 16885.753246,
+    "pair_elapsed_mean_us": 129.910395799,
+    "inclusive_narrowphase_wall_per_call_us": 131.186648469
+  },
+  "projection_face_tests": 38937481,
+  "baseline_projection_face_tests": 264026567,
+  "all_tick_pair_accounting_pass": true,
+  "all_tick_query_accounting_pass": true,
+  "evidence_hashes": {
+    "reports/cycle6-attempt1-gate1.json": "2b32096e4ed4557a15ffd9215f96c05902ca2fafb8cb790638a2e26c429b9bec",
+    "reports/cycle6-attempt1-gate1.csv": "5823efb335b10af3259c78aff2c2b641780d2a990d10d120a884d492bc56eddd",
+    "reports/cycle6-attempt1-column.json": "2c7b76a63c4198c75c209810dbe88e09740ae5cbb154b9dad490d2477d444f33",
+    "reports/cycle6-attempt1-suite.json": "6be528b46b67faaa886b1fe4eb644c071ce42662df981be6d078a402a0ec1a90",
+    "reports/cycle6-attempt1-assessment-tests.log": "56503fd6f1f95eaf4ac63bd5914b51724aaf6878bf902d3a478599bb4ab76f8d",
+    "tests/test_cycle6_assessment.py": "884081197c6f83d52fef5e8c9fd190358238f81be19b1521ad3a0892184a9a14"
+  }
+}
