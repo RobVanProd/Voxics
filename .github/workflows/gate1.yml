@@ -13,6 +13,8 @@ jobs:
         run: make -j2
       - name: Component tests
         run: make test
+      - name: Six-cube Cycle 5 prerequisite
+        run: python3 scripts/run_cycle5_column.py --label ci-column
       - name: Strict 216-body acceptance
         run: python3 scripts/run_gate.py --label ci
       - name: Preserve evidence even on failure
@@ -20,4 +22,6 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: gate1-evidence
-          path: reports/ci.*
+          path: |
+            reports/ci.*
+            reports/ci-column*
