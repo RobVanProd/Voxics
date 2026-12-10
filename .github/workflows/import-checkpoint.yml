@@ -1,0 +1,31 @@
+name: Import verified Voxics checkpoint
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'publication/bundle.part*'
+      - '.github/workflows/import-checkpoint.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'RobVanProd/Voxics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Verify and publish original commit history
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle_path="$RUNNER_TEMP/voxics-checkpoint.bundle"
+          cat publication/bundle.part[0-9][0-9][0-9] > "$bundle_path"
+          printf '%s  %s\n' '5bf00213f68c461c1643db50bc864bf5976f93a7810ced3bbcc68b1554483a3f' "$bundle_path" | sha256sum --check
+          git bundle verify "$bundle_path"
+          git fetch "$bundle_path" refs/heads/research/gate1-baseline:refs/heads/imported-checkpoint
+          test "$(git rev-parse imported-checkpoint)" = 'd1c8d621c9b26a533be0555c1477178060b741dc'
+          test "$(git rev-parse imported-checkpoint^{tree})" = 'e8c2ba79a6af941b3f7b1ef809e4edadd324b4da'
+          git fsck --full
+          git push origin refs/heads/imported-checkpoint:refs/heads/research/gate1-baseline
