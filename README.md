@@ -191,3 +191,20 @@ python3 scripts/fragment_contact_sheet.py geometry.csv fragments.csv handoff.png
 The sheet plots measured body cell centers and orientations at ticks 0, 12 and
 180. Teal/amber are diagnostic anchor states rather than material colors. The
 engine and all native tests build without Python or image dependencies.
+
+### Live-world static split experiment (sandbox research)
+
+`make live-split-check` applies a single cut to an existing static voxel body
+between simulation steps after 40 ticks. The side cut leaves the structure in
+place. The bridge cut keeps the anchored 97 cells on the same body ID and
+releases a 64-cell rigid body into the same world. The test covers unrelated
+sleeping bodies, waking an old support neighbor, rejection without state
+mutation, exact rollback to the warmed pre-edit snapshot, and 180 subsequent
+ticks matching across both replay and one/four total threads.
+
+This lab path copies the entire world for atomic publication and rebuilds
+connectivity. It is not the latency-bounded engine path. It accepts connected
+static parents with one retained anchor island; dynamic parents, absent or
+split anchors, and pending events on the parent fail closed. It does not add
+stress-driven fracture or change the normal cut or solver. Gate 1 acceptance
+criteria and status are unchanged. No renderer or gameplay is implemented here.

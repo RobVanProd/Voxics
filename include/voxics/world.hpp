@@ -13,6 +13,7 @@
 namespace voxics {
 
 class DeterministicPairExecutor;
+namespace lab { struct StaticSplitExperiment; }
 
 using BodyId = std::uint32_t;
 enum class BodyKind : std::uint8_t { Voxel, InfinitePlane };
@@ -227,6 +228,7 @@ private:
     friend struct Cycle5CacheTestAccess;
     friend struct Cycle5PositionTestAccess;
     friend struct Cycle6ParallelTestAccess;
+    friend struct lab::StaticSplitExperiment;
     struct ContactKey {
         BodyId a{}, b{};
         std::uint64_t revision_a{}, revision_b{}, feature{};
