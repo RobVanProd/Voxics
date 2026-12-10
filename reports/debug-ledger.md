@@ -1108,3 +1108,31 @@ Memory reports include owned executor/result capacities and an observed
 per-pair history maximum multiplied by possible concurrency as a capacity
 bound. OS stacks, allocator overhead and other untracked collision temporaries
 are excluded from that accounting; process peak RSS remains separate.
+
+
+Candidate 2 measured source: `7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`.
+Forced compilation succeeds. All 24 C++ components and all 10 Python assessment
+tests pass. The unchanged six-cube column again passes: 7.340305 mm SAT,
+4.421018 mm floor, 91.7354% warm matches, persistent sleep at tick 112
+(1.866667 s), exact reset and 360/360 replay.
+
+All four 216-body runs complete 360 ticks, pass the explicit Cycle 6 regression
+floor, reset exactly and replay 360/360. Initial state and all 360 hashes match
+across 1/2/4/8 threads and Candidate 1, hence also frozen Cycle 5. SAT remains
+26.870541 mm; floor 6.022347 mm; sleeping 210/216 at 5 and 6 s; warm matches
+92.3665%. No physical or query-work regression is accepted.
+
+| Total threads | Median ms | P99 ms | Maximum ms | Narrowphase % | Narrowphase wall us/call |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 35.012675 | 131.675195 | 148.175604 | 95.823837 | 126.614192 |
+| 2 | 18.059477 | 78.713676 | 93.454421 | 92.336423 | 66.741323 |
+| 4 | 12.502544 | 43.174859 | 46.404231 | 86.816990 | 39.164799 |
+| 8 | 8.196379 | 32.692717 | 44.227276 | 79.167294 | 22.937082 |
+
+Each row is one sequential run on the same shared host with CPUs 0–8 available.
+There is no competing compilation or physics run. Narrowphase wall cost per call
+is batch throughput, not individual query latency. Eight-thread summed individual
+pair elapsed time averages 147.032299 us versus 125.230162 us at one thread.
+Scheduling/contention is included in those elapsed values; they are not CPU time.
+The maximum-step performance target still fails. See the complete raw matrix,
+assessments, manifests and `cycle6-attempt2-results.json`.

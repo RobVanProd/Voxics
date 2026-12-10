@@ -1,0 +1,5 @@
+PASS candidate_pool sdf raw=123 reduced=4 sdf_queries=1112
+PASS candidate_pool analytic reverse=0 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool analytic reverse=1 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool empty_sdf empty_plane ineligible_fallback
+PASS candidate_pool: exact output/work equivalence, raw reduction, source identities, empty and fallback semantics

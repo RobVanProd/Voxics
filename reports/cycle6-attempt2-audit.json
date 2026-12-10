@@ -1,0 +1,1199 @@
+{
+  "audit_scope": "read-only file and Git-object audit; no physics, compilation or engine mutation",
+  "candidate2_engine_commit": "7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd",
+  "candidate2_binary_sha256": "20249aa6909390588cca89a453679593cdd083e98efd212b84b254f6b0938b14",
+  "candidate1_engine_commit": "ab92efcc82e9f94a2f2f0eda8104c02172846229",
+  "candidate1_binary_sha256": "758fa386b015a99aab112b905bb42650f439d03d9fb5ab89e5461f8a98437564",
+  "checks_passed": 4526,
+  "checks_failed": 0,
+  "method": {
+    "reference": "cycle6-attempt1-gate1",
+    "compared_csv_columns": [
+      "tick",
+      "simulation_s",
+      "candidate_pairs",
+      "dynamic_contact_pairs",
+      "raw_contacts",
+      "contacts",
+      "sleeping",
+      "active",
+      "max_penetration_m",
+      "max_linear_m_s",
+      "max_angular_rad_s",
+      "warm_hits",
+      "lowest_surface_y_m",
+      "state_hash",
+      "sdf_queries",
+      "invalid_gradients",
+      "saturated_queries",
+      "outside_band_queries",
+      "omitted_normal_groups",
+      "max_motion_ratio",
+      "oracle_max_overlap_m",
+      "oracle_voxel_pairs",
+      "centers_outside_pad",
+      "dynamic_impulse_pairs",
+      "oracle_body_a",
+      "oracle_body_b",
+      "rejected_speculative_normals",
+      "geometry_refreshes",
+      "total_contact_rows",
+      "position_sdf_queries",
+      "final_sdf_queries",
+      "final_retained_contacts",
+      "projection_probes",
+      "projection_failures",
+      "optimized_patches",
+      "patch_search_limit_hits",
+      "boundary_normal_queries",
+      "max_actual_motion_ratio",
+      "max_discovery_envelope_ratio",
+      "discovery_envelope_exceedances",
+      "analytic_pairs",
+      "analytic_queries",
+      "analytic_refresh_queries",
+      "analytic_contacts",
+      "duplicate_contacts",
+      "projection_face_tests",
+      "candidate_refresh_passes",
+      "candidate_refresh_evaluations",
+      "candidate_refresh_admitted",
+      "candidate_refresh_contacts",
+      "peak_candidate_witnesses",
+      "floor_intrusion_m",
+      "floor_intrusion_body",
+      "position_anchor_updates",
+      "final_anchor_updates",
+      "position_correction_count",
+      "max_position_correction_m",
+      "max_position_surface_motion_m",
+      "max_position_rotation_rad",
+      "max_position_linear_rate",
+      "max_position_angular_rate",
+      "geometry_budget_ok",
+      "position_correction_caps_ok",
+      "contact_wake_events",
+      "discarded_sleeping_contact_rows",
+      "warm_exact_hits",
+      "warm_geometric_hits",
+      "warm_dynamic_hits",
+      "warm_optimized_hits",
+      "warm_positive_impulse_hits",
+      "dynamic_contact_rows",
+      "optimized_contact_rows",
+      "warm_cold_no_pair",
+      "warm_cold_revision",
+      "warm_cold_separated",
+      "warm_cold_kind",
+      "warm_cold_normal",
+      "warm_cold_anchor",
+      "warm_cold_conflict",
+      "rejected_penetrating_normals",
+      "compatible_exit_recoveries",
+      "compatible_exit_failures",
+      "warm_max_anchor_displacement_m",
+      "warm_normal_impulse_sum",
+      "position_body_updates",
+      "position_island_scale_events",
+      "min_position_island_scale",
+      "max_position_virtual_linear_rate",
+      "max_position_virtual_angular_rate",
+      "max_position_virtual_surface_motion_m",
+      "manifold_history_buckets",
+      "manifold_history_matched_hints",
+      "manifold_history_subsets",
+      "manifold_history_replacements",
+      "manifold_history_retained_rows",
+      "manifold_history_area_rejections",
+      "manifold_history_degenerate_fallbacks",
+      "max_manifold_history_area_loss_m2",
+      "max_manifold_history_area_budget_m2",
+      "max_manifold_history_area_loss_ratio",
+      "narrowphase_pair_calls",
+      "narrowphase_sdf_pair_calls",
+      "narrowphase_plane_pair_calls",
+      "scalar_field_probes",
+      "full_field_probes",
+      "projection_pruned_planes",
+      "projection_pruned_rows"
+    ],
+    "excluded_timing_columns": [
+      "broadphase_ms",
+      "narrowphase_ms",
+      "narrowphase_pair_elapsed_ms",
+      "oracle_ms",
+      "physics_ms",
+      "solver_ms"
+    ],
+    "excluded_capacity_columns": [
+      "candidate_pool_peak_bytes",
+      "manifold_history_workspace_peak_bytes",
+      "memory_bytes",
+      "narrowphase_executor_bytes",
+      "narrowphase_history_workspace_bound_bytes",
+      "narrowphase_task_slot_peak_bytes",
+      "position_workspace_peak_bytes",
+      "staged_manifold_peak_bytes"
+    ],
+    "excluded_execution_policy_columns": [
+      "narrowphase_threads"
+    ],
+    "row_checks": "All 360 ticks: exact string equality for physical/work columns and hashes; scalar+full=SDF probes; SDF+plane=pair calls; warm+cold=rows; exact+geometric=warm; positive impulses<=warm. Every saved assessment digest and reference hash comparison independently verified.",
+    "summary_checks": "Full-precision CSV maxima and sleeping samples; JSON summaries within serialization precision; median/nearest-rank P99/max; timer sums and per-call ratios; capacity maxima; same initial state, exact reset and complete replay.",
+    "provenance": "All four runs share one frozen source commit and binary SHA256. All 43 recorded Candidate2 source hashes and all 40 Candidate1 source hashes match their Git objects. Present measured binary matches Candidate2 manifests.",
+    "timing_limit": "Separate sequential host measurements; no claim that summed task elapsed equals CPU time. Pair elapsed and wall throughput retain distinct meanings."
+  },
+  "input_sha256": {
+    "reports/cycle6-attempt2-t1.json": "3c26c37c147113aa8e323ed86a2e9fdfc50d31ac3dfafbbfede1ed32a75cc4b6",
+    "reports/cycle6-attempt2-t1.csv": "d6af9c5bade26355c625acdab1d71bdb37dad9951253caf57521c7ba99ed1966",
+    "reports/cycle6-attempt2-t1.manifest.json": "4bc47f376736bb19f63bcbd57435187ba187a78449fb6ab40c74940d935e12d5",
+    "reports/cycle6-attempt2-t1-cycle6.json": "864e81919a10a63dce5067a4e3206406bffd38490d47ca63f87d902b5e98f1b6",
+    "reports/cycle6-attempt2-t2.json": "399adf0058704106b338ed0af00548511af16daf39798e9afce78781c409752c",
+    "reports/cycle6-attempt2-t2.csv": "f362ea8f0114d90d81035e67d77a4a6424c70bf96115ad914d8991b1595be724",
+    "reports/cycle6-attempt2-t2.manifest.json": "6c62c5ed14298a07918a587e6c6079e946e8bb40dccee4501b2f15f14dcede68",
+    "reports/cycle6-attempt2-t2-cycle6.json": "8eff1067a9f1b06ce56148476f128695bb431687e39621ac8ef3ca63795e4763",
+    "reports/cycle6-attempt2-t4.json": "07e4976f4ae608fa1c3beb509adecb635fc714e9e7c4d3a9c8109c4cb26f8a96",
+    "reports/cycle6-attempt2-t4.csv": "02c70f1fe426aa3fe047f1eb2e4a181eca34792a9b4d1d94a5268cc8385b3624",
+    "reports/cycle6-attempt2-t4.manifest.json": "497e04e504f7d585036603974947bae4058e605a34cc3143c005945be8b6c8fc",
+    "reports/cycle6-attempt2-t4-cycle6.json": "d7e58b0f3039bc13d978bb4d30eba373ae027eafa4fe0b171a0821e32c477dce",
+    "reports/cycle6-attempt2-t8.json": "94b590285db758f1318a4b3a0f241d51513831abf8603fc7ae2cf3d96acbd6c4",
+    "reports/cycle6-attempt2-t8.csv": "70d4f80294f932d4a64440c0ee658912d156653965ea325d130c355426d1c6b0",
+    "reports/cycle6-attempt2-t8.manifest.json": "aeb18dc9ceeb4ffbf3df2448c20c0731aa19133145f97e8a71fed38319d28076",
+    "reports/cycle6-attempt2-t8-cycle6.json": "2dfcad59a4a367379a75c0b793aa2f7330ba8201d990a83f407124685dfc8426",
+    "reports/cycle6-attempt1-gate1.json": "2b32096e4ed4557a15ffd9215f96c05902ca2fafb8cb790638a2e26c429b9bec",
+    "reports/cycle6-attempt1-gate1.csv": "5823efb335b10af3259c78aff2c2b641780d2a990d10d120a884d492bc56eddd",
+    "reports/cycle6-attempt1-gate1.manifest.json": "4d1fbfdcc6290529184d31561c13aea12507f3c2cd97ad2a08bb50ea8241fa8c",
+    "reports/cycle6-attempt1-gate1-cycle6.json": "8f6fcbe0f43bc2b563ce882a79d3a97f6e021e6d049fae2227e90f0948f9cdb1"
+  },
+  "results_by_threads": {
+    "1": {
+      "initial_and_forward_hash_matches": 360,
+      "replay_hash_matches": 360,
+      "physical_work_columns_equal": 107,
+      "sat_m": 0.026870541008420568,
+      "floor_m": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "warm_hits": 435155,
+      "solver_rows": 471118,
+      "warm_hit_rate": 0.923664559622,
+      "physics_ms": {
+        "median": 35.012675,
+        "p50": 34.824461,
+        "p95": 123.57098,
+        "p99": 131.675195,
+        "max": 148.175604
+      },
+      "narrowphase_percent": 95.8238371029,
+      "performance_work": {
+        "scope": "completed forward ticks; actual summed pair calls across substeps; replay excluded",
+        "pair_elapsed_contract": "sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput",
+        "narrowphase_pair_calls": 129980,
+        "narrowphase_sdf_pair_calls": 108202,
+        "narrowphase_plane_pair_calls": 21778,
+        "scalar_field_probes": 125036458,
+        "full_field_probes": 45999872,
+        "projection_pruned_planes": 51129102,
+        "projection_pruned_rows": 31291486,
+        "narrowphase_threads": 1,
+        "executor_peak_capacity_bytes": 0,
+        "task_slot_peak_capacity_bytes": 0,
+        "history_workspace_capacity_bound_bytes": 16760,
+        "memory_scope": "executor and task capacities counted; history is an observed per-pair maximum times concurrent capacity bound; OS thread stacks, allocator overhead and other untracked collision temporaries excluded; process RSS separate",
+        "narrowphase_pair_elapsed_ms": 16277.416477,
+        "pair_elapsed_mean_us": 125.230162156,
+        "inclusive_narrowphase_wall_per_call_us": 126.614192214
+      },
+      "peak_engine_memory_bytes": 58909238,
+      "peak_process_rss_bytes": 61194240,
+      "reset_ms": 0.032599,
+      "provisional_correctness_pass": true,
+      "legacy_gate_pass": false,
+      "performance_pass": false
+    },
+    "2": {
+      "initial_and_forward_hash_matches": 360,
+      "replay_hash_matches": 360,
+      "physical_work_columns_equal": 107,
+      "sat_m": 0.026870541008420568,
+      "floor_m": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "warm_hits": 435155,
+      "solver_rows": 471118,
+      "warm_hit_rate": 0.923664559622,
+      "physics_ms": {
+        "median": 18.0594765,
+        "p50": 18.008184,
+        "p95": 64.919453,
+        "p99": 78.713676,
+        "max": 93.454421
+      },
+      "narrowphase_percent": 92.3364233445,
+      "performance_work": {
+        "scope": "completed forward ticks; actual summed pair calls across substeps; replay excluded",
+        "pair_elapsed_contract": "sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput",
+        "narrowphase_pair_calls": 129980,
+        "narrowphase_sdf_pair_calls": 108202,
+        "narrowphase_plane_pair_calls": 21778,
+        "scalar_field_probes": 125036458,
+        "full_field_probes": 45999872,
+        "projection_pruned_planes": 51129102,
+        "projection_pruned_rows": 31291486,
+        "narrowphase_threads": 2,
+        "executor_peak_capacity_bytes": 2112,
+        "task_slot_peak_capacity_bytes": 256736,
+        "history_workspace_capacity_bound_bytes": 33520,
+        "memory_scope": "executor and task capacities counted; history is an observed per-pair maximum times concurrent capacity bound; OS thread stacks, allocator overhead and other untracked collision temporaries excluded; process RSS separate",
+        "narrowphase_pair_elapsed_ms": 16824.330502,
+        "pair_elapsed_mean_us": 129.437840452,
+        "inclusive_narrowphase_wall_per_call_us": 66.7413232343
+      },
+      "peak_engine_memory_bytes": 59184648,
+      "peak_process_rss_bytes": 61464576,
+      "reset_ms": 0.046971,
+      "provisional_correctness_pass": true,
+      "legacy_gate_pass": false,
+      "performance_pass": false
+    },
+    "4": {
+      "initial_and_forward_hash_matches": 360,
+      "replay_hash_matches": 360,
+      "physical_work_columns_equal": 107,
+      "sat_m": 0.026870541008420568,
+      "floor_m": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "warm_hits": 435155,
+      "solver_rows": 471118,
+      "warm_hit_rate": 0.923664559622,
+      "physics_ms": {
+        "median": 12.502544,
+        "p50": 12.501878,
+        "p95": 40.402136,
+        "p99": 43.174859,
+        "max": 46.404231
+      },
+      "narrowphase_percent": 86.8169900988,
+      "performance_work": {
+        "scope": "completed forward ticks; actual summed pair calls across substeps; replay excluded",
+        "pair_elapsed_contract": "sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput",
+        "narrowphase_pair_calls": 129980,
+        "narrowphase_sdf_pair_calls": 108202,
+        "narrowphase_plane_pair_calls": 21778,
+        "scalar_field_probes": 125036458,
+        "full_field_probes": 45999872,
+        "projection_pruned_planes": 51129102,
+        "projection_pruned_rows": 31291486,
+        "narrowphase_threads": 4,
+        "executor_peak_capacity_bytes": 2144,
+        "task_slot_peak_capacity_bytes": 256736,
+        "history_workspace_capacity_bound_bytes": 67040,
+        "memory_scope": "executor and task capacities counted; history is an observed per-pair maximum times concurrent capacity bound; OS thread stacks, allocator overhead and other untracked collision temporaries excluded; process RSS separate",
+        "narrowphase_pair_elapsed_ms": 18806.655468,
+        "pair_elapsed_mean_us": 144.688840345,
+        "inclusive_narrowphase_wall_per_call_us": 39.164798846
+      },
+      "peak_engine_memory_bytes": 59217804,
+      "peak_process_rss_bytes": 61665280,
+      "reset_ms": 0.035683,
+      "provisional_correctness_pass": true,
+      "legacy_gate_pass": false,
+      "performance_pass": false
+    },
+    "8": {
+      "initial_and_forward_hash_matches": 360,
+      "replay_hash_matches": 360,
+      "physical_work_columns_equal": 107,
+      "sat_m": 0.026870541008420568,
+      "floor_m": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "warm_hits": 435155,
+      "solver_rows": 471118,
+      "warm_hit_rate": 0.923664559622,
+      "physics_ms": {
+        "median": 8.1963785,
+        "p50": 8.168131,
+        "p95": 23.982267,
+        "p99": 32.692717,
+        "max": 44.227276
+      },
+      "narrowphase_percent": 79.1672942434,
+      "performance_work": {
+        "scope": "completed forward ticks; actual summed pair calls across substeps; replay excluded",
+        "pair_elapsed_contract": "sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput",
+        "narrowphase_pair_calls": 129980,
+        "narrowphase_sdf_pair_calls": 108202,
+        "narrowphase_plane_pair_calls": 21778,
+        "scalar_field_probes": 125036458,
+        "full_field_probes": 45999872,
+        "projection_pruned_planes": 51129102,
+        "projection_pruned_rows": 31291486,
+        "narrowphase_threads": 8,
+        "executor_peak_capacity_bytes": 2208,
+        "task_slot_peak_capacity_bytes": 256736,
+        "history_workspace_capacity_bound_bytes": 134080,
+        "memory_scope": "executor and task capacities counted; history is an observed per-pair maximum times concurrent capacity bound; OS thread stacks, allocator overhead and other untracked collision temporaries excluded; process RSS separate",
+        "narrowphase_pair_elapsed_ms": 19111.258255,
+        "pair_elapsed_mean_us": 147.032299238,
+        "inclusive_narrowphase_wall_per_call_us": 22.9370818972
+      },
+      "peak_engine_memory_bytes": 59284116,
+      "peak_process_rss_bytes": 62210048,
+      "reset_ms": 0.095033,
+      "provisional_correctness_pass": true,
+      "legacy_gate_pass": false,
+      "performance_pass": false
+    }
+  },
+  "cross_thread_pairs_checked": 6,
+  "cross_thread_hashes_per_pair": 360,
+  "compact_checks": [
+    {
+      "name": "t1:360 ordered complete ticks",
+      "pass": true
+    },
+    {
+      "name": "t1:thread provenance",
+      "pass": true
+    },
+    {
+      "name": "t1:four-substep provenance",
+      "pass": true
+    },
+    {
+      "name": "t1:initial and full hashes equal Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t1:all physical and work CSV columns equal Candidate1",
+      "pass": true,
+      "detail": {
+        "columns": 107,
+        "compared_values": 38520,
+        "differences": []
+      }
+    },
+    {
+      "name": "t1:summed narrowphase_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t1:summed narrowphase_sdf_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t1:summed narrowphase_plane_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t1:summed scalar_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t1:summed full_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t1:summed projection_pruned_planes",
+      "pass": true
+    },
+    {
+      "name": "t1:summed projection_pruned_rows",
+      "pass": true
+    },
+    {
+      "name": "t1:aggregate field accounting",
+      "pass": true
+    },
+    {
+      "name": "t1:aggregate warm counts",
+      "pass": true
+    },
+    {
+      "name": "t1:warm summary identical Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t1:capacity aggregation executor_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t1:capacity aggregation task_slot_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t1:capacity aggregation history_workspace_capacity_bound_bytes",
+      "pass": true
+    },
+    {
+      "name": "t1:exact geometry and sleep versus Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t1:JSON geometry summary",
+      "pass": true
+    },
+    {
+      "name": "t1:same-build exact reset/replay",
+      "pass": true
+    },
+    {
+      "name": "t1:provisional floor independently passes",
+      "pass": true
+    },
+    {
+      "name": "t1:timing statistics reflect CSV",
+      "pass": true
+    },
+    {
+      "name": "t1:timing/work ratios consistent",
+      "pass": true
+    },
+    {
+      "name": "t1:saved assessment truthful",
+      "pass": true
+    },
+    {
+      "name": "t1:assessment input digests",
+      "pass": true
+    },
+    {
+      "name": "t1:assessment reference digest and actual comparison",
+      "pass": true
+    },
+    {
+      "name": "t1:same frozen source and binary",
+      "pass": true
+    },
+    {
+      "name": "t1:expected strict-gate exit",
+      "pass": true
+    },
+    {
+      "name": "t2:360 ordered complete ticks",
+      "pass": true
+    },
+    {
+      "name": "t2:thread provenance",
+      "pass": true
+    },
+    {
+      "name": "t2:four-substep provenance",
+      "pass": true
+    },
+    {
+      "name": "t2:initial and full hashes equal Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t2:all physical and work CSV columns equal Candidate1",
+      "pass": true,
+      "detail": {
+        "columns": 107,
+        "compared_values": 38520,
+        "differences": []
+      }
+    },
+    {
+      "name": "t2:summed narrowphase_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t2:summed narrowphase_sdf_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t2:summed narrowphase_plane_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t2:summed scalar_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t2:summed full_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t2:summed projection_pruned_planes",
+      "pass": true
+    },
+    {
+      "name": "t2:summed projection_pruned_rows",
+      "pass": true
+    },
+    {
+      "name": "t2:aggregate field accounting",
+      "pass": true
+    },
+    {
+      "name": "t2:aggregate warm counts",
+      "pass": true
+    },
+    {
+      "name": "t2:warm summary identical Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t2:capacity aggregation executor_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t2:capacity aggregation task_slot_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t2:capacity aggregation history_workspace_capacity_bound_bytes",
+      "pass": true
+    },
+    {
+      "name": "t2:exact geometry and sleep versus Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t2:JSON geometry summary",
+      "pass": true
+    },
+    {
+      "name": "t2:same-build exact reset/replay",
+      "pass": true
+    },
+    {
+      "name": "t2:provisional floor independently passes",
+      "pass": true
+    },
+    {
+      "name": "t2:timing statistics reflect CSV",
+      "pass": true
+    },
+    {
+      "name": "t2:timing/work ratios consistent",
+      "pass": true
+    },
+    {
+      "name": "t2:saved assessment truthful",
+      "pass": true
+    },
+    {
+      "name": "t2:assessment input digests",
+      "pass": true
+    },
+    {
+      "name": "t2:assessment reference digest and actual comparison",
+      "pass": true
+    },
+    {
+      "name": "t2:same frozen source and binary",
+      "pass": true
+    },
+    {
+      "name": "t2:expected strict-gate exit",
+      "pass": true
+    },
+    {
+      "name": "t4:360 ordered complete ticks",
+      "pass": true
+    },
+    {
+      "name": "t4:thread provenance",
+      "pass": true
+    },
+    {
+      "name": "t4:four-substep provenance",
+      "pass": true
+    },
+    {
+      "name": "t4:initial and full hashes equal Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t4:all physical and work CSV columns equal Candidate1",
+      "pass": true,
+      "detail": {
+        "columns": 107,
+        "compared_values": 38520,
+        "differences": []
+      }
+    },
+    {
+      "name": "t4:summed narrowphase_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t4:summed narrowphase_sdf_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t4:summed narrowphase_plane_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t4:summed scalar_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t4:summed full_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t4:summed projection_pruned_planes",
+      "pass": true
+    },
+    {
+      "name": "t4:summed projection_pruned_rows",
+      "pass": true
+    },
+    {
+      "name": "t4:aggregate field accounting",
+      "pass": true
+    },
+    {
+      "name": "t4:aggregate warm counts",
+      "pass": true
+    },
+    {
+      "name": "t4:warm summary identical Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t4:capacity aggregation executor_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t4:capacity aggregation task_slot_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t4:capacity aggregation history_workspace_capacity_bound_bytes",
+      "pass": true
+    },
+    {
+      "name": "t4:exact geometry and sleep versus Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t4:JSON geometry summary",
+      "pass": true
+    },
+    {
+      "name": "t4:same-build exact reset/replay",
+      "pass": true
+    },
+    {
+      "name": "t4:provisional floor independently passes",
+      "pass": true
+    },
+    {
+      "name": "t4:timing statistics reflect CSV",
+      "pass": true
+    },
+    {
+      "name": "t4:timing/work ratios consistent",
+      "pass": true
+    },
+    {
+      "name": "t4:saved assessment truthful",
+      "pass": true
+    },
+    {
+      "name": "t4:assessment input digests",
+      "pass": true
+    },
+    {
+      "name": "t4:assessment reference digest and actual comparison",
+      "pass": true
+    },
+    {
+      "name": "t4:same frozen source and binary",
+      "pass": true
+    },
+    {
+      "name": "t4:expected strict-gate exit",
+      "pass": true
+    },
+    {
+      "name": "t8:360 ordered complete ticks",
+      "pass": true
+    },
+    {
+      "name": "t8:thread provenance",
+      "pass": true
+    },
+    {
+      "name": "t8:four-substep provenance",
+      "pass": true
+    },
+    {
+      "name": "t8:initial and full hashes equal Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t8:all physical and work CSV columns equal Candidate1",
+      "pass": true,
+      "detail": {
+        "columns": 107,
+        "compared_values": 38520,
+        "differences": []
+      }
+    },
+    {
+      "name": "t8:summed narrowphase_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t8:summed narrowphase_sdf_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t8:summed narrowphase_plane_pair_calls",
+      "pass": true
+    },
+    {
+      "name": "t8:summed scalar_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t8:summed full_field_probes",
+      "pass": true
+    },
+    {
+      "name": "t8:summed projection_pruned_planes",
+      "pass": true
+    },
+    {
+      "name": "t8:summed projection_pruned_rows",
+      "pass": true
+    },
+    {
+      "name": "t8:aggregate field accounting",
+      "pass": true
+    },
+    {
+      "name": "t8:aggregate warm counts",
+      "pass": true
+    },
+    {
+      "name": "t8:warm summary identical Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t8:capacity aggregation executor_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t8:capacity aggregation task_slot_peak_capacity_bytes",
+      "pass": true
+    },
+    {
+      "name": "t8:capacity aggregation history_workspace_capacity_bound_bytes",
+      "pass": true
+    },
+    {
+      "name": "t8:exact geometry and sleep versus Candidate1",
+      "pass": true
+    },
+    {
+      "name": "t8:JSON geometry summary",
+      "pass": true
+    },
+    {
+      "name": "t8:same-build exact reset/replay",
+      "pass": true
+    },
+    {
+      "name": "t8:provisional floor independently passes",
+      "pass": true
+    },
+    {
+      "name": "t8:timing statistics reflect CSV",
+      "pass": true
+    },
+    {
+      "name": "t8:timing/work ratios consistent",
+      "pass": true
+    },
+    {
+      "name": "t8:saved assessment truthful",
+      "pass": true
+    },
+    {
+      "name": "t8:assessment input digests",
+      "pass": true
+    },
+    {
+      "name": "t8:assessment reference digest and actual comparison",
+      "pass": true
+    },
+    {
+      "name": "t8:same frozen source and binary",
+      "pass": true
+    },
+    {
+      "name": "t8:expected strict-gate exit",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 1/2:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 1/4:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 1/8:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 2/4:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 2/8:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "cross-thread 4/8:360 hashes",
+      "pass": true
+    },
+    {
+      "name": "source Git object include/voxics/brickmap.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object include/voxics/collision.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object include/voxics/math.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object include/voxics/narrowphase_executor.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object include/voxics/world.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/brickmap.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/collision.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/manifold.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/narrowphase_executor.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object src/world.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/fixtures/cycle2_pair.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/fixtures/cycle3_attempt1_incoming.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/fixtures/cycle3_floor.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/fixtures/cycle3_incoming_pair.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/overlap_oracle.hpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_brickmap.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_candidate_pool.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_collision.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle2_geometry.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle3_cluster.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle3_floor.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle3_incoming.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle4_solver.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle4_wake.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle5_cache.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle5_normals.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle5_persistence.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle5_position.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle6_assessment.py",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle6_parallel.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_cycle6_queries.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_infinite_plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_manifold_priority.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_math.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_overlap.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_projection_cache.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_sdf_boundary.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object tests/test_world.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object apps/audit_cycle2_geometry.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object apps/diagnose_gate1.cpp",
+      "pass": true
+    },
+    {
+      "name": "source Git object apps/gate1_bench.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object include/voxics/brickmap.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object include/voxics/collision.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object include/voxics/math.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object include/voxics/world.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object src/brickmap.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object src/collision.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object src/manifold.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object src/plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object src/world.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/fixtures/cycle2_pair.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/fixtures/cycle3_attempt1_incoming.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/fixtures/cycle3_floor.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/fixtures/cycle3_incoming_pair.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/overlap_oracle.hpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_brickmap.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_candidate_pool.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_collision.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle2_geometry.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle3_cluster.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle3_floor.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle3_incoming.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle4_solver.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle4_wake.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle5_cache.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle5_normals.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle5_persistence.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle5_position.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle6_assessment.py",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_cycle6_queries.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_infinite_plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_manifold_priority.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_math.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_overlap.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_plane.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_projection_cache.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_sdf_boundary.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object tests/test_world.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object apps/audit_cycle2_geometry.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object apps/diagnose_gate1.cpp",
+      "pass": true
+    },
+    {
+      "name": "Candidate1 source Git object apps/gate1_bench.cpp",
+      "pass": true
+    },
+    {
+      "name": "current measured binary matches matrix manifests",
+      "pass": true
+    }
+  ],
+  "summary": "All thread counts preserve Candidate1 physical trajectory, work counters and provisional correctness exactly. Timing improves with workers but every maximum remains above4.5ms; legacy gate remains failed."
+}
