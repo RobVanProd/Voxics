@@ -441,6 +441,10 @@ StepMetrics World::step() {
     const auto addStats=[&](const NarrowphaseStats& stats) {
         metrics.raw_contacts+=stats.candidate_contacts;
         metrics.sdf_queries+=stats.sdf_queries;
+        metrics.scalar_field_probes+=stats.scalar_field_probes;
+        metrics.full_field_probes+=stats.full_field_probes;
+        metrics.projection_pruned_planes+=stats.projection_pruned_planes;
+        metrics.projection_pruned_rows+=stats.projection_pruned_rows;
         metrics.duplicate_contacts+=stats.duplicate_contacts;
         metrics.analytic_pairs+=stats.analytic_pairs;
         metrics.analytic_queries+=stats.analytic_queries;
@@ -556,6 +560,7 @@ StepMetrics World::step() {
         staged.reserve(pairs.size());
         UnionFind wake_uf(count);
         for(const Link& pair:pairs) {
+            const auto pair_start=Clock::now();
             queried_pairs.insert(pair);
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
@@ -582,8 +587,10 @@ StepMetrics World::step() {
             const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
             const double discovery_margin=margin+travel[a.id]+travel[b.id];
             ContactManifold manifold;
+            bool analytic_pair=false;
             try {
                 if(a.kind==BodyKind::InfinitePlane || b.kind==BodyKind::InfinitePlane) {
+                    analytic_pair=true;
                     const bool plane_a=a.kind==BodyKind::InfinitePlane;
                     manifold=collideInfinitePlane(plane_a?view_b:view_a,
                         plane_a?a.gridTransform():b.gridTransform(),plane_a,discovery_margin,stats,margin,history_view);
@@ -592,12 +599,17 @@ StepMetrics World::step() {
                     const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
                         a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
                         b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),stats,margin,nullptr,history_view);
+                    analytic_pair=plane.has_value();
                     manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,nullptr,history_view);
                 }
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
                     std::to_string(a.id)+","+std::to_string(b.id)+" "+error.what());
             }
+            ++metrics.narrowphase_pair_calls;
+            metrics.narrowphase_plane_pair_calls+=analytic_pair;
+            metrics.narrowphase_sdf_pair_calls+=!analytic_pair;
+            metrics.narrowphase_pair_elapsed_ms+=elapsed(pair_start);
             addStats(stats);
             if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries || stats.projection_failures) {
                 std::ostringstream error;

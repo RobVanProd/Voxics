@@ -93,7 +93,37 @@ constexpr std::array coherence_counters{
     CoherenceCounter{"rejected_penetrating_normals",&StepMetrics::rejected_penetrating_normals},
     CoherenceCounter{"compatible_exit_recoveries",&StepMetrics::compatible_exit_recoveries},
     CoherenceCounter{"compatible_exit_failures",&StepMetrics::compatible_exit_failures}
+ };
+constexpr std::array performance_counters{
+    CoherenceCounter{"narrowphase_pair_calls",&StepMetrics::narrowphase_pair_calls},
+    CoherenceCounter{"narrowphase_sdf_pair_calls",&StepMetrics::narrowphase_sdf_pair_calls},
+    CoherenceCounter{"narrowphase_plane_pair_calls",&StepMetrics::narrowphase_plane_pair_calls},
+    CoherenceCounter{"scalar_field_probes",&StepMetrics::scalar_field_probes},
+    CoherenceCounter{"full_field_probes",&StepMetrics::full_field_probes},
+    CoherenceCounter{"projection_pruned_planes",&StepMetrics::projection_pruned_planes},
+    CoherenceCounter{"projection_pruned_rows",&StepMetrics::projection_pruned_rows}
 };
+void performanceCsvHeader(std::ostream& out) {
+    for(const auto& field:performance_counters)out<<','<<field.name;
+    out<<",narrowphase_pair_elapsed_ms";
+}
+void performanceCsvRow(std::ostream& out,const StepMetrics& metrics) {
+    for(const auto& field:performance_counters)out<<','<<(metrics.*(field.member));
+    out<<','<<metrics.narrowphase_pair_elapsed_ms;
+}
+void performanceJson(std::ostream& out,const StepMetrics& totals,double narrowphase_ms) {
+    out<<"{\"scope\":\"completed forward ticks; actual summed pair calls across substeps; replay excluded\""
+       <<",\"pair_elapsed_contract\":\"sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput\"";
+    for(const auto& field:performance_counters)out<<",\""<<field.name<<"\":"<<(totals.*(field.member));
+    out<<",\"narrowphase_pair_elapsed_ms\":"<<totals.narrowphase_pair_elapsed_ms
+       <<",\"pair_elapsed_mean_us\":";
+    if(totals.narrowphase_pair_calls)out<<1000*totals.narrowphase_pair_elapsed_ms/totals.narrowphase_pair_calls;
+    else out<<"null";
+    out<<",\"inclusive_narrowphase_wall_per_call_us\":";
+    if(totals.narrowphase_pair_calls)out<<1000*narrowphase_ms/totals.narrowphase_pair_calls;
+    else out<<"null";
+    out<<'}';
+}
 struct Rng {
     std::uint32_t state;
     std::uint32_t next() { state^=state<<13; state^=state>>17; state^=state<<5; return state; }
@@ -104,6 +134,7 @@ struct Options {
     std::string fixture="infinite-plane-v2";
     int count=216;
     int frames=360;
+    int substeps=4;
     std::uint32_t seed=0x564f5849U;
     bool no_sleep=false;
 };
@@ -272,16 +303,18 @@ int main(int argc,char** argv) {
         for(int i=1;i<argc;++i) {
             const std::string arg=argv[i];
             if(arg=="--no-sleep")opt.no_sleep=true;
-            else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed")&&i+1<argc) {
+            else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed"||arg=="--substeps")&&i+1<argc) {
                 const std::string value=argv[++i];
                 if(arg=="--output")opt.output=value;
                 else if(arg=="--fixture")opt.fixture=value;
                 else if(arg=="--count")opt.count=std::stoi(value);
                 else if(arg=="--frames")opt.frames=std::stoi(value);
+                else if(arg=="--substeps")opt.substeps=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--no-sleep]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--no-sleep]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
+        if(opt.substeps!=2&&opt.substeps!=4)throw std::runtime_error("substeps must be 2 or 4");
         if(opt.seed==0)throw std::runtime_error("xorshift seed must be nonzero");
         if(opt.fixture!="infinite-plane-v2"&&opt.fixture!="finite-pad-v1")
             throw std::runtime_error("fixture must be infinite-plane-v2 or finite-pad-v1");
@@ -294,9 +327,10 @@ int main(int argc,char** argv) {
         std::ofstream csv(opt.output+".csv");
         csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes";
         for(const auto& field:coherence_counters)csv<<','<<field.name;
-        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(csv);csv<<'\n';
+        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(csv);performanceCsvHeader(csv);csv<<'\n';
         csv<<std::setprecision(17);
         WorldConfig config;
+        config.substeps=static_cast<unsigned>(opt.substeps);
         config.friction=0.7;
         config.restitution=0.0;
         config.sleep_enabled=!opt.no_sleep;
@@ -353,6 +387,7 @@ int main(int argc,char** argv) {
         std::uint64_t total_analytic_pairs=0,total_analytic_queries=0,total_analytic_refresh_queries=0,total_analytic_contacts=0;
         double total_tick_ms=0,total_narrowphase_ms=0;
         StepMetrics coherence_totals;
+        StepMetrics performance_totals;
         std::uint64_t total_warm_hits=0;
         double max_warm_anchor_displacement=0,total_warm_normal_impulse=0;
         std::uint64_t total_duplicate_contacts=0,total_projection_face_tests=0;
@@ -483,6 +518,8 @@ int main(int argc,char** argv) {
                 peak_candidate_witnesses=std::max(peak_candidate_witnesses,metrics.peak_candidate_witnesses);
                 candidate_pool_peak_bytes=std::max(candidate_pool_peak_bytes,metrics.candidate_pool_peak_bytes);
                 total_tick_ms+=metrics.tick_ms;total_narrowphase_ms+=metrics.narrowphase_ms;
+                for(const auto& field:performance_counters)performance_totals.*(field.member)+=metrics.*(field.member);
+                performance_totals.narrowphase_pair_elapsed_ms+=metrics.narrowphase_pair_elapsed_ms;
                 for(const auto& field:coherence_counters)coherence_totals.*(field.member)+=metrics.*(field.member);
                 total_warm_hits+=metrics.warm_hits;
                 max_warm_anchor_displacement=std::max(max_warm_anchor_displacement,metrics.warm_max_anchor_displacement_m);
@@ -535,7 +572,7 @@ int main(int argc,char** argv) {
                     <<metrics.min_position_island_scale<<','<<metrics.max_position_virtual_linear_rate<<','
                     <<metrics.max_position_virtual_angular_rate<<','<<metrics.max_position_virtual_surface_motion_m<<','
                     <<metrics.position_workspace_peak_bytes;
-                historyCsvRow(csv,metrics);csv<<'\n';
+                historyCsvRow(csv,metrics);performanceCsvRow(csv,metrics);csv<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -692,6 +729,7 @@ int main(int argc,char** argv) {
             <<",\n  \"reset_exact\": "<<reset_exact<<",\n  \"replay_bit_identical\": "<<replay_identical
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
+        json<<",\n  \"performance_work\": ";performanceJson(json,performance_totals,total_narrowphase_ms);
         json<<",\n  \"manifold_persistence\": ";historyJson(json,history);
         json<<",\n  \"contact_coherence\": {\n    \"denominator\": \"all generated solver rows across all completed ticks/substeps, including new, cold, far-speculative and zero-impulse rows\""
             <<",\n    \"warm_hits\": "<<total_warm_hits<<",\n    \"solver_rows\": "<<total_contact_rows

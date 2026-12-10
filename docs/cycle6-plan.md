@@ -34,12 +34,12 @@ user's explicit Cycle 6 floor governs the separate two-substep experiment.
 
 ## Frozen physical controls
 
-Four substeps remain the initial reference. Keep fixed_dt=1/60, gravity9.81,
-friction0.7, restitution0, four velocity/two position sweeps per substep,
-1.5 mm slop, 0.25 relaxation, both5 mm correction caps, 5 mm base margin at
+Four substeps remain the initial reference. Keep fixed_dt=1/60, gravity 9.81,
+friction 0.7, restitution 0, four velocity/two position sweeps per substep,
+1.5 mm slop, 0.25 relaxation, both 5 mm correction caps, 5 mm base margin at
 100 mm voxels, two-voxel motion guard and existing sleep thresholds. Pair
 culling remains conservative and supplies no response normals. Preserve
-quantized SDF response, source-cone checks, deepest contacts and4/8 contact caps.
+quantized SDF response, source-cone checks, deepest contacts and 4/8 contact caps.
 
 Do not skip sleeping supports that can wake through an active query component.
 The current query-graph closure protects that case; inactive whole components
@@ -50,11 +50,11 @@ response is authorized.
 
 Independent agents audit measured costs, conservative culling/query work, and
 threading/data ownership. The profile uses an isolated frozen export and must
-match all360 official hashes and non-timing observations. Instrumented timings
+match all 360 official hashes and non-timing observations. Instrumented timings
 are diagnostic; fresh uninstrumented timings provide the comparison baseline.
 No parallel compilation or competing physics measurements during timing runs.
 
-All benchmark chunks fit in one8^3 brick. Existing sample groups already cull
+All benchmark chunks fit in one 8^3 brick. Existing sample groups already cull
 against transformed bounds. A proposed occupied-summary rejection must account
 for the actual phi/gradient contact contract; occupancy overlap alone cannot
 justify discarding SDF samples. Select changes from the measured profile.
@@ -63,18 +63,18 @@ justify discarding SDF samples. Select changes from the measured profile.
 
 1. Conservative single-thread reduction of measured redundant query work and/or
    safe spatial culling. Preserve current floating-point value/order semantics
-   where possible; certify full-trajectory identity to Cycle5. Run components,
-   the existing column and the full216-body benchmark.
+   where possible; certify full-trajectory identity to Cycle 5. Run components,
+   the existing column and the full 216-body benchmark.
 2. Parallel independent pair discovery into indexed result slots. Preserve
    sorted pair order for stats, errors, wake closure, cache hydration and solve.
    A fixed execution pool uses N total threads including the caller; shape and
-   history reads are immutable. Verify1/2/4/8 threads without concurrent runs,
+   history reads are immutable. Verify 1/2/4/8 threads without concurrent runs,
    exact cross-worker hashes, and the same regression checks. Handle World copy,
    snapshot/reset and deterministic failure reporting explicitly.
 3. Evaluate two substeps as a separate physical configuration after the above
    measurements. Compare within-configuration replay and cross-worker hashes;
    do not demand identical trajectories between two and four substeps. Reject
-   it if any Cycle6 regression check fails; retain the qualified four-substep
+   it if any Cycle 6 regression check fails; retain the qualified four-substep
    implementation without inventing a fourth repair.
 
 The sequence may change only within the three-candidate budget if a measured
@@ -93,5 +93,5 @@ physical hashes, while their memory remains visible.
 Record source/binary hashes, compiler/CPU and available affinity, thread count,
 substeps, full CSVs, reset/replay, independent SAT/floor, five/six-second sleeping,
 median/P99/maximum, narrowphase share and before/after per-pair cost. After three
-candidates stop, preserve evidence and publish the checkpoint. No Gate2/3 work
+candidates stop, preserve evidence and publish the checkpoint. No Gate 2/3 work
 or additional performance candidate is implied by this authorization.

@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--label", required=True)
     parser.add_argument("--count", type=int, default=216)
     parser.add_argument("--frames", type=int, default=360)
+    parser.add_argument("--substeps", type=int, choices=(2,4), default=4)
     parser.add_argument("--seed", type=int, default=0x564F5849)
     parser.add_argument("--fixture", choices=("infinite-plane-v2", "finite-pad-v1"),
                         default="infinite-plane-v2")
@@ -44,12 +45,13 @@ def main():
                 source_hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     command = [str(binary), "--output", str(output), "--count", str(args.count),
                "--frames", str(args.frames), "--seed", str(args.seed),
-               "--fixture", args.fixture]
+               "--fixture", args.fixture, "--substeps", str(args.substeps)]
     if args.no_sleep:
         command.append("--no-sleep")
     manifest = {
         "label": args.label,
         "fixture": args.fixture,
+        "substeps": args.substeps,
         "source_commit": git("rev-parse", "HEAD"),
         "branch": git("branch", "--show-current"),
         "worktree_status": git("status", "--porcelain"),

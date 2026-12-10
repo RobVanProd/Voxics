@@ -1019,3 +1019,38 @@ frozen baseline first, then single-thread query/culling savings, deterministic
 parallel pair discovery, and a separately counted two-substep evaluation.
 No correctness micro-tuning or extra discovery sweeps is authorized. See
 `docs/cycle6-plan.md`. Research/profile work begins before engine edits.
+
+### Cycle 6 candidate 1 of 3 — scalar probes and ordered projection pruning
+
+Frozen profile established patch walk 50.496%, surface walk 31.606% and reduction
+15.679% of instrumented narrowphase; CPU sampling attributes 47.493% to field
+evaluation and 23.334% to projection/exit excluding field evaluation. Both
+profile runs match all 360 Cycle 5 hashes and non-timing CSV fields. Fresh
+uninstrumented median/P99/maximum is 43.466228/197.885571/236.734792 ms.
+
+Candidate 1 leaves the full field evaluator unchanged, computes scalar-only
+patch/exit probes where derivatives are unused, and materializes full queries
+for selected optimization points and emitted witnesses. Clamp-dependent
+availability falls back to the original full evaluator. Projection certificates
+have immutable row indexing and same-order monotone plane/row lower bounds;
+strict axis/plane/j/k ties and unsupported-sign behavior remain intact. Patch
+axis rotation is reused with identical expressions and final witness arithmetic.
+
+New counters expose actual scalar/full probe dispatches (including duplicated
+scalar/full work on selected points), pruned planes/rows, actual summed pair
+calls and per-pair steady-clock elapsed durations. The latter are not CPU times.
+Row-index memory is included. Physics defaults, output contact caps, discovery
+counts, solver equations and thresholds are unchanged. The benchmark now accepts
+an explicit 2/4 substep option for the later separately counted experiment; only
+four substeps belong to this candidate's execution.
+
+A separate assessor applies the user's Cycle 6 floor without replacing the
+legacy pass field. It checks exact reference initial/config identity and all
+360 post-step hashes, labels five/six-second observations by actual CSV ticks,
+and preserves missing observations as null on incomplete runs. Its focused
+Python contract tests do not execute physics.
+
+Compile succeeded before freeze; existing GCC manifold bounds warnings remain
+archived. Freeze all source before executing 23 components, the assessment
+contract tests, the original column and the full 216-body four-substep run.
+No execution or speedup result is claimed by this pre-run entry.

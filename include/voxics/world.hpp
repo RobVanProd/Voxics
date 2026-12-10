@@ -70,6 +70,15 @@ struct StepMetrics {
     double broadphase_ms{};
     double narrowphase_ms{};
     double solver_ms{};
+    // Actual summed pair calls across substeps; candidate_pairs below is a peak.
+    std::uint64_t narrowphase_pair_calls{};
+    std::uint64_t narrowphase_sdf_pair_calls{};
+    std::uint64_t narrowphase_plane_pair_calls{};
+    // Sum of per-pair steady-clock elapsed durations, including history lookup.
+    // Under parallel execution this is service elapsed time, not CPU time.
+    double narrowphase_pair_elapsed_ms{};
+    std::uint64_t scalar_field_probes{}, full_field_probes{};
+    std::uint64_t projection_pruned_planes{}, projection_pruned_rows{};
     std::uint64_t candidate_pairs{};
     std::uint64_t dynamic_contact_pairs{};
     std::uint64_t dynamic_impulse_pairs{};
