@@ -15,6 +15,7 @@ not a playable build or a production release.
 | **Opt-in Gate 2 bending rule** | Both arms weigh 21 and have capacity 74; the shorter arm's moment magnitude is 66 and holds, while the longer arm's 81 opens and the piece settles. [Bending proof](docs/gate2-bending-toy-result.md) |
 | **Runnable toy support presets** | Run weak, strong and no-edit scenes from short text files. Native authored cuts, automatic failures, loads, masks and poses are visible as JSONL receipts. [Run the sample scenes](docs/support-replay.md) |
 | **Opt-in alternate support paths** | The same toy cargo shifts from path loads 4 + 8 to 12 after a single native edit. A weak survivor opens and a stronger survivor holds. [Redistribution proof](docs/gate2-support-graph-result.md) |
+| **Opt-in support changes across steps** | One authored toy edit raises loads from 6+6+6 to 9+9, opening B. Recomputing on the next boundary raises C to 18, releasing one native token while another stays attached. [Multi-boundary proof](docs/gate2-support-cascade-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The
