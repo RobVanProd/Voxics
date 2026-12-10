@@ -1,5 +1,6 @@
 // Independent exactness/work corpus for the default-off field construction.
 #include "voxics/collision.hpp"
+#include "voxics/narrowphase_executor.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,6 +19,9 @@
 
 namespace voxics {
 struct CollisionFieldReuseTestAccess {
+    static CollisionShape independent(const BrickMap& map,DeterministicPairExecutor& workers) {
+        return CollisionShape(map,CollisionFieldBuild::ReuseHalosAndTreeBounds,workers);
+    }
     struct Work {
         std::uint64_t bricks{},nodes{},copied{},regions{},negative_bricks{},no_predecessor{};
         std::uint64_t certificates{},certificate_rows{},certificate_planes{},certificate_bytes{},owned_bytes{},field_hash{14695981039346656037ULL};
@@ -240,19 +244,24 @@ void row(std::ostream& out,const char* name,const BrickMap& m,const Access::Work
 void correctness(std::ostream* output){
     std::uint64_t near=0,inside=0,negative_valid=0,outside=0;
     if(output)header(*output);
+    DeterministicPairExecutor one(1),four(4);
     for(unsigned i=0;i<ShapeCount;++i){
         const auto map=fixture(static_cast<Shape>(i));
         const CollisionShape old(map),opt(map,CollisionFieldBuild::ReuseCompletedHalos);
         const CollisionShape bounds(map,CollisionFieldBuild::ReuseHalosAndTreeBounds);
-        check(Access::exact(old,opt)&&Access::exact(old,bounds),
-              std::string(names[i])+": native SDF field or projection/surface certificate differs");
+        const auto transposed_one=Access::independent(map,one),transposed_four=Access::independent(map,four);
+        check(Access::exact(old,opt)&&Access::exact(old,bounds)&&Access::exact(old,transposed_one)&&
+              Access::exact(old,transposed_four),std::string(names[i])+": native field/certificate differs");
         const auto a=Access::observe(old),b=Access::observe(opt);
-        check(a==b&&a==Access::observe(bounds)&&a.nodes==a.bricks*1728&&a.bricks<=1000&&a.owned_bytes<=32ULL*1024*1024,
+        check(a==b&&a==Access::observe(bounds)&&a==Access::observe(transposed_four)&&
+              a.nodes==a.bricks*1728&&a.bricks<=1000&&a.owned_bytes<=32ULL*1024*1024,
               "storage or exact-work envelope failed");
         if(i==Empty)check(a.nodes==0&&a.copied==0&&a.regions==0,"empty path allocated field work");
         else check(a.nodes>0&&a.copied>0&&a.copied<a.nodes&&a.certificate_bytes>0,"nonempty work envelope invalid");
         if(i==Separated)check(a.regions>=3,"the separated fixture did not form multiple disjoint padded regions");
         const auto q=checkQueries(map,old,opt,bounds);
+        const auto transposed=checkQueries(map,old,transposed_one,transposed_four);
+        check(q.count==transposed.count&&q.hash==transposed.hash,"independent node probe receipts changed");
         if(i!=Empty)check(q.groups[Face]&&q.groups[Edge]&&q.groups[Corner]&&q.groups[SignedNegative],
                           "surface or signed-seam query generation is incomplete");
         near+=q.near;inside+=q.inside;negative_valid+=q.negative_valid;outside+=q.outside;

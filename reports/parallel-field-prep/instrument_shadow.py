@@ -21,10 +21,12 @@ after='''    std::array<std::thread::id,jobs.size()> participants{};
     };'''
 assert s.count(before)==1
 s=s.replace(before,after)
-before='    if(staged.narrowphase_executor_&&job_count>1) {'
+before='    if(prefer_nodes&&staged.narrowphase_executor_&&job_count==2) {'
 assert s.count(before)==1
-s=s.replace(before,'''    const auto launch=[&]{
-    if(shadow_mode!=2&&staged.narrowphase_executor_&&job_count>1) {''')
+s=s.replace(before,'    const auto launch=[&]{\n'+before)
+before='    }else if(staged.narrowphase_executor_&&job_count>1) {'
+assert s.count(before)==1
+s=s.replace(before,'    }else if(shadow_mode!=2&&staged.narrowphase_executor_&&job_count>1) {')
 before='    std::vector<std::vector<BodyId>> children;'
 after='''    };
     const auto describe=[&](const char* status){

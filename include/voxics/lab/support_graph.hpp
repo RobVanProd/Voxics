@@ -85,7 +85,9 @@ ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,
 
 // Optional only: prepare independently owned immutable fields using the existing
 // World worker policy, then perform the same canonical serial native handoff.
-enum class ToySupportFieldSchedule : std::uint8_t { Serial, ParallelFields };
+// The third scheduling choice requires exact halo/tree reuse. It spends the
+// same worker budget inside a field only for one retained + one moving shape.
+enum class ToySupportFieldSchedule : std::uint8_t { Serial, ParallelFields, ParallelNodesForSingleRelease };
 ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,CollisionFieldBuild,
                                       ToySupportFieldSchedule);
 

@@ -36,8 +36,8 @@ modify("src/lab/live_split.cpp",[
     ("    World staged = world;", "    probe::Timer local_copy(probe::inner);\n    World staged = world;\n    local_copy.stop();\n    probe::Timer handoff(probe::handoff);"),
 ])
 modify("src/collision.cpp",[
-    ("void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {",
-     "void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {\n    probe::Timer shape(probe::shape),construction(probe::construction);"),
+    ("void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor* field_workers) {",
+     "void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor* field_workers) {\n    probe::Timer shape(probe::shape),construction(probe::construction);"),
     ("    BoundaryDistanceTree tree(std::move(faces));","    construction.stop();\n    probe::Timer field(probe::field);\n    BoundaryDistanceTree tree(std::move(faces));"),
     ("    sdf_bricks_.reserve(allocated);", "    if(probe::active){probe::active->field_bricks+=allocated;probe::active->field_nodes+=allocated*1728ULL;}\n    sdf_bricks_.reserve(allocated);"),
     ("            for(int k=0;k<12;++k)for(int j=0;j<12;++j)for(int i=0;i<12;++i) {",

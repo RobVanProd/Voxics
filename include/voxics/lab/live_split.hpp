@@ -32,6 +32,6 @@ private:
     static std::vector<BodyId> applyPrepared(World&,PreparedCut,CollisionFieldBuild);
     // Requires a distinct, private staging World; the batch owner publishes it.
     static std::vector<std::vector<BodyId>> prepareFieldsAndApply(World&,std::span<const CutRequest>,
-                                                                 CollisionFieldBuild);
+                                                                 CollisionFieldBuild,bool prefer_nodes);
 };
 } // namespace voxics::lab

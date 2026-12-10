@@ -196,8 +196,11 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
 }
 ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
                                       CollisionFieldBuild field_build,ToySupportFieldSchedule schedule) {
-    if(schedule!=ToySupportFieldSchedule::Serial&&schedule!=ToySupportFieldSchedule::ParallelFields)
+    const bool prefer_nodes=schedule==ToySupportFieldSchedule::ParallelNodesForSingleRelease;
+    if(schedule!=ToySupportFieldSchedule::Serial&&schedule!=ToySupportFieldSchedule::ParallelFields&&!prefer_nodes)
         throw std::invalid_argument("unsupported toy support field schedule");
+    if(prefer_nodes&&field_build!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
+        throw std::invalid_argument("independent collision nodes require exact halo and tree-bound reuse");
     if(field_build!=CollisionFieldBuild::Reference&&field_build!=CollisionFieldBuild::ReuseCompletedHalos&&
        field_build!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("unsupported collision field build mode");
@@ -238,7 +241,7 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
     // shape sharing and executor policy. Any native edit or tick error
     // discards the staged state; commit is a nothrow move.
     World staged=world;
-    if(schedule==ToySupportFieldSchedule::ParallelFields){
+    if(schedule!=ToySupportFieldSchedule::Serial){
         std::array<StaticSplitExperiment::CutRequest,max_toy_support_batch_sources> cuts{};
         std::array<std::size_t,max_toy_support_batch_sources> cut_rows{};
         std::size_t count=0;
@@ -249,7 +252,8 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
             cuts[count++]={row.source,*row.opened,models[ordered[i]].anchors};
         }
         if(count){
-            auto children=StaticSplitExperiment::prepareFieldsAndApply(staged,std::span(cuts).first(count),field_build);
+            auto children=StaticSplitExperiment::prepareFieldsAndApply(staged,std::span(cuts).first(count),field_build,
+                                                                     prefer_nodes);
             for(std::size_t i=0;i<count;++i)report.sources[cut_rows[i]].released=std::move(children[i]);
         }
     }else{

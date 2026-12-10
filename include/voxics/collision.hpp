@@ -83,6 +83,9 @@ struct ContactManifold;
 struct NarrowphaseStats;
 struct ManifoldHistory;
 
+class DeterministicPairExecutor;
+namespace lab {struct StaticSplitExperiment;}
+
 enum class CollisionFieldBuild : std::uint8_t { Reference, ReuseCompletedHalos, ReuseHalosAndTreeBounds };
 
 // An immutable collision representation between voxel edits. SDF samples are
@@ -120,6 +123,12 @@ private:
     friend struct ProjectionCacheTestAccess;
     friend struct QueryOptimizationTestAccess;
     friend struct CollisionFieldReuseTestAccess;
+    friend struct lab::StaticSplitExperiment;
+    // Internal only. Called on the executor submitter, never from a job.
+    CollisionShape(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor& field_workers) {
+        rebuild(map,mode,&field_workers);
+    }
+    void rebuild(const BrickMap&,CollisionFieldBuild,DeterministicPairExecutor*);
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
                                    double,NarrowphaseStats&,double,std::vector<Contact>*,
                                    const ManifoldHistory*);

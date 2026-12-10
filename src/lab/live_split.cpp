@@ -4,7 +4,6 @@
 #include "voxics/narrowphase_executor.hpp"
 
 #include <algorithm>
-#include <cfenv>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -97,7 +96,7 @@ std::vector<BodyId> StaticSplitExperiment::applyPrepared(World& staged,PreparedC
     return children;
 }
 std::vector<std::vector<BodyId>> StaticSplitExperiment::prepareFieldsAndApply(
-        World& staged,std::span<const CutRequest> requests,CollisionFieldBuild field_build) {
+        World& staged,std::span<const CutRequest> requests,CollisionFieldBuild field_build,bool prefer_nodes) {
     constexpr std::size_t max_fragments_per_cut=6; // one original face-connected island, one removed cell
     std::vector<PreparedCut> cuts;
     cuts.reserve(requests.size());
@@ -126,25 +125,16 @@ std::vector<std::vector<BodyId>> StaticSplitExperiment::prepareFieldsAndApply(
     };
     // Each map (including its lazy surface cache) and result slot has a
     // unique owner. Workers never access the World or invoke this executor.
-    if(staged.narrowphase_executor_&&job_count>1) {
-        std::fenv_t caller_env{};
-        if(std::fegetenv(&caller_env)!=0)throw std::runtime_error("cannot capture field build floating environment");
-        const auto caller=std::this_thread::get_id();
-        staged.narrowphase_executor_->parallelFor(job_count,[&](std::size_t i) {
-            if(std::this_thread::get_id()==caller) {
-                build(i);
-                return;
-            }
-            struct RestoreEnvironment {
-                std::fenv_t saved;
-                ~RestoreEnvironment(){std::fesetenv(&saved);}
-            };
-            std::fenv_t prior{};
-            if(std::fegetenv(&prior)!=0)throw std::runtime_error("cannot capture worker floating environment");
-            const RestoreEnvironment restore{prior};
-            if(std::fesetenv(&caller_env)!=0)throw std::runtime_error("cannot use caller field build floating environment");
-            build(i);
-        });
+    if(prefer_nodes&&staged.narrowphase_executor_&&job_count==2) {
+        // The submitter builds each shape to completion, with workers only
+        // in the independent node phase. Never nest inside a shape job.
+        for(std::size_t i=0;i<job_count;++i) {
+            const auto& slot=jobs[i];
+            *slot.output=std::shared_ptr<const CollisionShape>(
+                new CollisionShape(*slot.map,field_build,*staged.narrowphase_executor_));
+        }
+    }else if(staged.narrowphase_executor_&&job_count>1) {
+        staged.narrowphase_executor_->parallelFieldJobs(job_count,build);
     }else{
         for(std::size_t i=0;i<job_count;++i)build(i);
     }

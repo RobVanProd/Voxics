@@ -24,6 +24,7 @@ not a playable build or a production release.
 | **Independent field-reuse corpus** | Six masks, including disconnected padded islands, jagged and holed volumes, preserve all signed bytes and 9,062 exact query receipts. [Work and storage coverage](docs/field-corpus-result.md) |
 | **Opt-in exact distance-tree bound reuse** | Keep already computed child bounds in the native field builder. The dense and holed toy masks improved about 28% against halo reuse alone, with exact field/query and native replay parity. [Measured result](docs/field-bound-reuse-result.md) |
 | **Opt-in independent field preparation** | Build independently owned fragment fields in parallel, publish the same IDs in native order, and take one stock physics step. The small and larger double-release medians fell 25.33 → 8.07 ms and 152.78 → 61.37 ms on the test host, with exact replay. [Measured result and limits](docs/parallel-field-prep-result.md) |
+| **Opt-in single-release field workers** | Spend the existing worker budget inside one cold field, then publish the same halo bytes and certificate. Larger single-release median dropped 51.95 → 32.91 ms on the test host; no physics behavior or default changed. [Measured result and limits](docs/intra-field-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

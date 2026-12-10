@@ -77,8 +77,11 @@ void pos(std::ostream* out,const World& w,unsigned pass,BodyId id){
 }
 std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
                        CollisionFieldBuild mode=CollisionFieldBuild::Reference,
-                       ToySupportFieldSchedule schedule=ToySupportFieldSchedule::Serial){
+                       ToySupportFieldSchedule schedule=ToySupportFieldSchedule::Serial,unsigned released_count=2){
     Arena a(workers),reference(workers);
+    check(released_count>=1&&released_count<=children.size(),"unsupported test release count");
+    for(unsigned i=released_count;i<sources.size();++i)
+        a.models[i]=reference.models[i]=toySupportModel(sources[i],13);
     check(a.w.stateHash()==reference.w.stateHash(),"independent full native baseline changed");
     const auto baseline=a.w.stateHash();
     std::vector<Stamp> tape;
@@ -101,16 +104,16 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
             std::vector<ToySupportSourceStep> expected;
             for(unsigned i=0;i<sources.size();++i){
                 auto g=inspectToySupportGraph(reference.w,reference.models[i]);
-                const bool opens=i<2&&t==boundary+1;
-                check(bLoad(g)==((i==2||opens)?12.:0.),"independent frozen load oracle failed");
+                const bool opens=i<released_count&&t==boundary+1;
+                check(bLoad(g)==((i>=released_count||opens)?12.:0.),"independent frozen load oracle failed");
                 expected.push_back({sources[i],std::move(g),opens?std::optional{toy_support_b}:std::nullopt,{}});
             }
             if(t==boundary+1)
-                for(unsigned i=0;i<children.size();++i)
+                for(unsigned i=0;i<released_count;++i)
                     expected[i].released=StaticSplitExperiment::cut(reference.w,sources[i],toy_support_b,
                                                                     reference.models[i].anchors);
             const auto ref=reference.w.step();
-            const auto step=schedule==ToySupportFieldSchedule::ParallelFields?
+            const auto step=schedule!=ToySupportFieldSchedule::Serial?
                             stepToySupportBatch(a.w,presented,mode,schedule):
                             mode==CollisionFieldBuild::Reference?stepToySupportBatch(a.w,presented):
                             stepToySupportBatch(a.w,presented,mode);
@@ -118,17 +121,17 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
                   "batch did not integrate exactly one stock tick");
             check(step.sources==expected&&a.w.stateHash()==reference.w.stateHash()&&count(step.physics)==count(ref),
                   "batch decisions or native result differ from the explicit one-step reference");
-            check(a.w.bodies().size()==6&&a.w.body(sources[2]).map.stateHash()==health&&
+            check(a.w.bodies().size()==4+released_count&&a.w.body(sources[2]).map.stateHash()==health&&
                   a.w.body(sources[2]).shape==healthy_shape&&a.w.body(sources[2]).map.occupied(toy_support_b),
                   "healthy source was changed or native batch created wrong body count");
-            if(t==boundary+1)for(unsigned i=0;i<children.size();++i)
+            if(t==boundary+1)for(unsigned i=0;i<released_count;++i)
                 check(step.sources[i].released==std::vector<BodyId>{children[i]}&&
                       step.sources[i].opened==toy_support_b&&a.w.body(sources[i]).map.solidVoxelCount()==8,
                       "source ordering or same-boundary native release changed");
-            if(t==boundary+1)for(const auto id:{sources[0],sources[1],children[0],children[1]})
+            if(t==boundary+1)for(unsigned i=0;i<released_count;++i)for(const auto id:{sources[i],children[i]})
                 check(CollisionFieldReuseTestAccess::exact(*a.w.body(id).shape,*reference.w.body(id).shape),
                       "a retained/released native field, halo or projection certificate differs");
-            for(unsigned i=0;i<children.size();++i){
+            for(unsigned i=0;i<released_count;++i){
                 const auto& down=a.w.body(children[i]);
                 check(finite(down.position)&&finite(down.orientation)&&finite(down.linear_velocity)&&
                       finite(down.angular_velocity)&&down.map.solidVoxelCount()==12,"bad native piece state");
@@ -156,8 +159,8 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
                       <<x.released.size()<<','<<(x.released.empty()?0:x.released.front())<<','
                       <<a.w.body(x.source).map.solidVoxelCount()<<','<<step.physics.geometry_refreshes<<','<<row.state<<'\n';
         }
-        check(first_sleep[0]&&first_sleep[1],"both stock bodies failed to settle");
-        if(!pass&&workers==1)
+        check(first_sleep[0]&&(released_count==1||first_sleep[1]),"the stock bodies failed to settle");
+        if(!pass&&workers==1&&released_count==2)
             std::cout<<(mode==CollisionFieldBuild::Reference?"reference ":
                          mode==CollisionFieldBuild::ReuseCompletedHalos?"reuse ":"reuse+bounds ")
                      <<(schedule==ToySupportFieldSchedule::ParallelFields?"prepared ":"")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
@@ -296,6 +299,26 @@ int main(int argc,char** argv){
             check(one==run(workers,nullptr,nullptr,fields,schedule),
                   "independent field preparation changed the native batch tape");
             negative(workers,nullptr,fields,schedule);
+        }
+        constexpr auto fields=CollisionFieldBuild::ReuseHalosAndTreeBounds;
+        constexpr auto nodes=ToySupportFieldSchedule::ParallelNodesForSingleRelease;
+        const auto single=run(1,nullptr,nullptr,fields,ToySupportFieldSchedule::ParallelFields,1);
+        for(unsigned workers:{1u,4u}){
+            check(single==run(workers,nullptr,nullptr,fields,nodes,1),"node schedule changed the single-release tape");
+            check(one==run(workers,nullptr,nullptr,fields,nodes),"node opt-in changed the double-release fallback");
+            Arena a(workers);
+            a.models[1]=toySupportModel(sources[1],13);
+            const auto baseline=a.w.stateHash();
+            a.author();
+            rejects(a.w,a.models,"require exact halo and tree-bound reuse",nullptr,CollisionFieldBuild::Reference,nodes);
+            a.w.scheduleImpulse(a.w.tick(),0,{},{});
+            rejects(a.w,a.models,"cannot apply impulse to static body",nullptr,fields,nodes);
+            a.w.resetBaseline();
+            check(a.w.stateHash()==baseline,"single-release failure lost baseline");
+            a.author();
+            const auto report=stepToySupportBatch(a.w,a.models,fields,nodes);
+            check(a.w.tick()==boundary+1&&a.w.stateHash()==single.front().state&&report.sources==single.front().sources,
+                  "single-release World did not recover the exact pre-failure replay");
         }
         sparseFieldEquivalence();
         if(argc==4){

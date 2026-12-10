@@ -1,4 +1,5 @@
 #include "voxics/collision.hpp"
+#include "voxics/narrowphase_executor.hpp"
 
 #include <algorithm>
 #include <array>
@@ -154,6 +155,11 @@ void CollisionShape::rebuild(const BrickMap& map) {
     rebuild(map,CollisionFieldBuild::Reference);
 }
 void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
+    rebuild(map,mode,nullptr);
+}
+void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,DeterministicPairExecutor* field_workers) {
+    if(field_workers&&mode!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
+        throw std::invalid_argument("independent collision nodes require exact halo and tree-bound reuse");
     if(mode!=CollisionFieldBuild::Reference&&mode!=CollisionFieldBuild::ReuseCompletedHalos&&
        mode!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("unsupported collision field build mode");
@@ -293,6 +299,15 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
     BoundaryDistanceTree tree(std::move(faces));
     const std::size_t allocated=static_cast<std::size_t>(std::count(sdf_table_.begin(),sdf_table_.end(),-2));
     sdf_bricks_.reserve(allocated);
+    const auto compute=[&]<bool reuse_bounds>(IVec3 cell) {
+        const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
+        double distance;
+        if constexpr(reuse_bounds)distance=tree.distanceWithReusedBounds(point,16*h_);
+        else distance=tree.distance(point,16*h_);
+        if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
+        const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
+        return static_cast<std::int8_t>(quantized);
+    };
     const auto fill=[&]<bool reuse,bool reuse_bounds=false>() {
         for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x) {
             const IVec3 b{x,y,z};
@@ -322,17 +337,71 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
                     if(k<4&&previous_z>=0){values[node]=sdf_bricks_[previous_z].values[node+8*12*12];continue;}
                 }
                 const IVec3 cell{(x-2)*8+i-2,(y-2)*8+j-2,(z-2)*8+k-2};
-                const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
-                double distance;
-                if constexpr(reuse_bounds)distance=tree.distanceWithReusedBounds(point,16*h_);
-                else distance=tree.distance(point,16*h_);
-                if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
-                const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
-                values[node]=static_cast<std::int8_t>(quantized);
+                values[node]=compute.template operator()<reuse_bounds>(cell);
             }
         }
     };
-    if(mode==CollisionFieldBuild::ReuseHalosAndTreeBounds)fill.template operator()<true,true>();
+    if(field_workers){
+        struct NodeJob {
+            IVec3 origin; // global node at local (0,0,0)
+            std::int32_t previous_x{-1},previous_y{-1},previous_z{-1};
+        };
+        std::vector<NodeJob> jobs;
+        jobs.reserve(allocated);
+        for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x){
+            const IVec3 b{x,y,z};
+            auto& id=sdf_table_[index3(b,table_dimensions_)];
+            if(id!=-2)continue;
+            id=static_cast<std::int32_t>(jobs.size());
+            const auto previous=[&](IVec3 p){
+                const auto n=sdf_table_[index3(p,table_dimensions_)];
+                return n>=0&&n<id?n:-1;
+            };
+            jobs.push_back({{(x-2)*8-2,(y-2)*8-2,(z-2)*8-2},
+                            x>0?previous({x-1,y,z}):-1,y>0?previous({x,y-1,z}):-1,z>0?previous({x,y,z-1}):-1});
+        }
+        sdf_bricks_.resize(allocated);
+        // The complement of the prior branch-priority halo union is one
+        // rectangle. Each worker writes only these independent node bytes.
+        const auto compute_owner=[&](std::size_t id){
+            const auto& b=jobs[id];
+            auto& values=sdf_bricks_[id].values;
+            const int start_x=b.previous_x>=0?4:0,start_y=b.previous_y>=0?4:0,start_z=b.previous_z>=0?4:0;
+            for(int k=start_z;k<12;++k)for(int j=start_y;j<12;++j)for(int i=start_x;i<12;++i){
+                const auto slot=static_cast<std::size_t>(i+12*(j+12*k));
+                values[slot]=compute.template operator()<true>(b.origin+IVec3{i,j,k});
+            }
+        };
+        // Keep the executor queue bounded even for a large field; no second
+        // pool, no nested dispatch, and no dependency on worker completion order.
+        constexpr std::size_t max_chunks=64;
+        const std::size_t chunk=std::max<std::size_t>(4,(jobs.size()+max_chunks-1)/max_chunks);
+        const auto compute_chunk=[&](std::size_t job){
+            const auto end=std::min(jobs.size(),(job+1)*chunk);
+            for(std::size_t id=job*chunk;id<end;++id)compute_owner(id);
+        };
+        field_workers->parallelFieldJobs((jobs.size()+chunk-1)/chunk,compute_chunk);
+
+        // Every predecessor has a lower ID and is complete when read. These
+        // disjoint copied regions exactly preserve the original X/Y/Z priority.
+        for(std::size_t id=0;id<jobs.size();++id){
+            const auto& b=jobs[id];
+            auto& values=sdf_bricks_[id].values;
+            const int start_x=b.previous_x>=0?4:0,start_y=b.previous_y>=0?4:0;
+            if(b.previous_x>=0)for(int k=0;k<12;++k)for(int j=0;j<12;++j){
+                const auto slot=12*(j+12*k);
+                std::copy_n(sdf_bricks_[b.previous_x].values.data()+slot+8,4,values.data()+slot);
+            }
+            if(b.previous_y>=0)for(int k=0;k<12;++k)for(int j=0;j<4;++j){
+                const auto slot=start_x+12*(j+12*k);
+                std::copy_n(sdf_bricks_[b.previous_y].values.data()+slot+8*12,12-start_x,values.data()+slot);
+            }
+            if(b.previous_z>=0)for(int k=0;k<4;++k)for(int j=start_y;j<12;++j){
+                const auto slot=start_x+12*(j+12*k);
+                std::copy_n(sdf_bricks_[b.previous_z].values.data()+slot+8*12*12,12-start_x,values.data()+slot);
+            }
+        }
+    }else if(mode==CollisionFieldBuild::ReuseHalosAndTreeBounds)fill.template operator()<true,true>();
     else if(mode==CollisionFieldBuild::ReuseCompletedHalos)fill.template operator()<true>();
     else fill.template operator()<false>();
     rebuildProjectionCache();

@@ -2,16 +2,20 @@
 
 #include <atomic>
 #include <condition_variable>
+#include <cfenv>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <thread>
 #include <type_traits>
 #include <vector>
 
 namespace voxics {
+class CollisionShape;
+namespace lab {struct StaticSplitExperiment;}
 
 // Execution policy only: no body, contact, cache or replay state is owned here.
 // Worlds may share this object through shared_ptr when a World is copied. Whole
@@ -60,6 +64,33 @@ public:
     std::size_t failureSlotCapacity() const;
 
 private:
+    friend class CollisionShape;
+    friend struct lab::StaticSplitExperiment;
+
+    // Only the two immutable field dispatches use this. Keep the established
+    // stock dynamics thread environment and executor public API unchanged.
+    template<class Function>
+    void parallelFieldJobs(std::size_t count,Function&& run) {
+        std::fenv_t caller_env{};
+        if(std::fegetenv(&caller_env)!=0)throw std::runtime_error("cannot capture field build floating environment");
+        const auto caller=std::this_thread::get_id();
+        parallelFor(count,[&](std::size_t i) {
+            if(std::this_thread::get_id()==caller) {
+                run(i);
+                return;
+            }
+            struct RestoreEnvironment {
+                std::fenv_t saved;
+                ~RestoreEnvironment(){std::fesetenv(&saved);}
+            };
+            std::fenv_t prior{};
+            if(std::fegetenv(&prior)!=0)throw std::runtime_error("cannot capture worker floating environment");
+            const RestoreEnvironment restore{prior};
+            if(std::fesetenv(&caller_env)!=0)throw std::runtime_error("cannot use caller field build floating environment");
+            run(i);
+        });
+    }
+
     using Invoke = void (*)(void*, std::size_t);
 
     void dispatch(std::size_t count, void* context, Invoke invoke);
