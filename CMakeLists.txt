@@ -41,3 +41,7 @@ target_include_directories(diagnose_gate1 PRIVATE tests)
 add_custom_target(gate1
     COMMAND gate1_bench --output ${CMAKE_CURRENT_SOURCE_DIR}/reports/gate1
     DEPENDS gate1_bench WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(support_edit_check apps/support_edit_check.cpp)
+target_link_libraries(support_edit_check PRIVATE voxics)
+add_test(NAME support_edit COMMAND support_edit_check)

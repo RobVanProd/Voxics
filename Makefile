@@ -52,3 +52,10 @@ clean:
 	rm -rf build
 
 -include $(OBJ:.o=.d)
+
+# A headless user-level check through World::scheduleCut; no change to gate1 assessment.
+.PHONY: support-check
+build/support_edit_check: apps/support_edit_check.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+support-check: build/support_edit_check
+	./build/support_edit_check

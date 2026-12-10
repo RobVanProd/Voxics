@@ -135,3 +135,15 @@ Historical reports remain available for [Cycle 5](docs/cycle5-status.md),
 [Cycle 2](docs/cycle2-status.md) and [Cycle 1](docs/status-cycle1.md).
 This engine implements its algorithms from cited primary literature and does
 not embed an external rigid-body engine.
+
+### Headless support-edit smoke test (not Gate 2)
+
+`make support-check` exercises the shipped event queue, static voxel edits,
+sleep/wake, free fall, contact, and snapshot replay in a tiny paired scene.
+One edit clears 24 side voxels from a shelf. An equal-sized edit under the
+same resting block takes away contact support. The block is a separate rigid
+module from the start: this does not claim structural fracture, rendering,
+or a change in the Gate 1 qualification. The two cases must pass exact
+180-tick replay after a warm reset and match across one and four threads.
+To inspect both trajectories, run
+`./build/support_edit_check /tmp/voxics-support.csv`.
