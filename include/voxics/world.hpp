@@ -12,6 +12,8 @@
 
 namespace voxics {
 
+class DeterministicPairExecutor;
+
 using BodyId = std::uint32_t;
 enum class BodyKind : std::uint8_t { Voxel, InfinitePlane };
 
@@ -20,6 +22,10 @@ struct WorldConfig {
     unsigned substeps{4};
     unsigned velocity_iterations{4};
     unsigned position_iterations{2};
+    // Execution policy only, excluded from physical state hashes.
+    // Total threads include the caller; one keeps direct serial discovery.
+    // Supported execution-policy range is 1..64, independent of physical state.
+    unsigned narrowphase_threads{1};
     Vec3 gravity{0, -9.81, 0};
     double friction{0.6};
     double restitution{0.0};
@@ -90,6 +96,13 @@ struct StepMetrics {
     std::uint64_t contact_wake_events{};
     std::uint64_t discarded_sleeping_contact_rows{};
     std::size_t staged_manifold_peak_bytes{};
+    unsigned narrowphase_threads{1};
+    std::size_t narrowphase_executor_bytes{}; // Already included in World::memoryBytes.
+    std::size_t narrowphase_task_slot_peak_bytes{}; // Parallel-only indexed results.
+    // Conservative concurrent bound: min(threads,pairs) times the observed
+    // per-pair history-workspace maximum in each discovery, then max over tick.
+    // Not a measured simultaneous allocation; excludes other collision scratch.
+    std::size_t narrowphase_history_workspace_bound_bytes{};
     // Retired Cycle 3 work counters remain visible as hard zero architecture checks.
     std::uint64_t candidate_refresh_passes{};
     std::uint64_t candidate_refresh_evaluations{};
@@ -213,6 +226,7 @@ private:
     // no synthetic contact or cache API is exposed to engine clients.
     friend struct Cycle5CacheTestAccess;
     friend struct Cycle5PositionTestAccess;
+    friend struct Cycle6ParallelTestAccess;
     struct ContactKey {
         BodyId a{}, b{};
         std::uint64_t revision_a{}, revision_b{}, feature{};
@@ -254,6 +268,8 @@ private:
         BodyId a{}, b{};
         auto operator<=>(const Link&) const = default;
     };
+    static void validateDiscoveredPair(const Link& pair,const ContactManifold& manifold,
+                                      const NarrowphaseStats& stats);
     enum class EventKind : std::uint8_t { Impulse, Cut };
     struct Event {
         std::uint64_t tick{}, sequence{};
@@ -286,6 +302,9 @@ private:
     void processEvents();
     void validateFinite() const;
     WorldConfig config_;
+    // Copies share execution policy, never physical state. The executor
+    // serializes complete dispatches from copied Worlds. Null for one thread.
+    std::shared_ptr<DeterministicPairExecutor> narrowphase_executor_;
     std::uint64_t tick_{};
     std::uint64_t next_sequence_{};
     std::vector<Body> bodies_;

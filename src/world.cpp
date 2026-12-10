@@ -1,4 +1,5 @@
 #include "voxics/world.hpp"
+#include "voxics/narrowphase_executor.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -210,6 +211,7 @@ World::World(WorldConfig config) : config_(config) {
         && std::isfinite(config_.sleep_quiet_time);
     if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
         || config_.velocity_iterations == 0 || config_.position_iterations == 0
+        || config_.narrowphase_threads == 0 || config_.narrowphase_threads > 64
         || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
         || !(config_.max_motion_voxels_per_substep > 0) || !finite(config_.gravity)
         || !(config_.penetration_slop_m >= 0) || !(config_.contact_margin_voxels > 0)
@@ -219,6 +221,8 @@ World::World(WorldConfig config) : config_(config) {
         || !(config_.sleep_quiet_time > 0) || !finite_settings) {
         throw std::invalid_argument("invalid WorldConfig");
     }
+    if(config_.narrowphase_threads>1)
+        narrowphase_executor_=std::make_shared<DeterministicPairExecutor>(config_.narrowphase_threads);
 }
 
 BodyId World::addBody(BrickMap map, Transform pose, bool is_static, Vec3 linear, Vec3 angular) {
@@ -361,9 +365,33 @@ void World::validateFinite() const {
             throw std::runtime_error("NONFINITE_BODY_STATE: body " + std::to_string(b.id));
 }
 
+void World::validateDiscoveredPair(const Link& pair,const ContactManifold& manifold,
+                                  const NarrowphaseStats& stats) {
+    if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries || stats.projection_failures) {
+        std::ostringstream error;
+        error<<"NARROWPHASE_QUERY_FAILURE: pair="<<pair.a<<','<<pair.b
+             <<" status="<<static_cast<int>(stats.first_invalid_status)
+             <<" feature="<<stats.first_invalid_feature
+             <<" reverse="<<stats.first_invalid_reverse
+             <<" target_local="<<stats.first_invalid_query.x<<','
+             <<stats.first_invalid_query.y<<','<<stats.first_invalid_query.z
+             <<" distance="<<stats.first_invalid_distance;
+        throw std::runtime_error(error.str());
+    }
+    if(manifold.count>8)throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
+    for(unsigned i=0;i<manifold.count;++i) {
+        const Contact& c=manifold.contacts[i];
+        if(!finite(c.normal) || !std::isfinite(c.separation)
+            || !finite(c.local_a) || !finite(c.local_b)
+            || std::abs(lengthSquared(c.normal)-1)>1e-6)
+            throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
+    }
+}
+
 StepMetrics World::step() {
     const auto tick_start=Clock::now();
     StepMetrics metrics;
+    metrics.narrowphase_threads=config_.narrowphase_threads;
     processEvents();
     validateFinite();
     const double dt=config_.fixed_dt;
@@ -556,12 +584,21 @@ StepMetrics World::step() {
 
         const auto narrow_start=Clock::now();
         struct StagedPair { Link pair; ContactManifold manifold; };
+        struct PairResult {
+            ContactManifold manifold;
+            NarrowphaseStats stats{};
+            double elapsed_ms{};
+            bool analytic_pair{};
+        };
         std::vector<StagedPair> staged;
         staged.reserve(pairs.size());
         UnionFind wake_uf(count);
-        for(const Link& pair:pairs) {
+        // No task writes World state, shared metrics, query sets or wake graph.
+        // All pair-local validity checks belong here, before indexed exception
+        // selection, so an earlier invalid-stat pair outranks a later throw.
+        const auto queryPair=[&](const Link& pair) {
+            PairResult output;
             const auto pair_start=Clock::now();
-            queried_pairs.insert(pair);
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
                 (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
@@ -582,12 +619,12 @@ StepMetrics World::step() {
                 hint.separation=0;
             }
             const ManifoldHistory* history_view=history.previous.count?&history:nullptr;
-            NarrowphaseStats stats{};
+            NarrowphaseStats& stats=output.stats;
             const CollisionBodyView view_a{a.shape.get(),a.gridTransform(),a.is_static};
             const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
             const double discovery_margin=margin+travel[a.id]+travel[b.id];
-            ContactManifold manifold;
-            bool analytic_pair=false;
+            ContactManifold& manifold=output.manifold;
+            bool& analytic_pair=output.analytic_pair;
             try {
                 if(a.kind==BodyKind::InfinitePlane || b.kind==BodyKind::InfinitePlane) {
                     analytic_pair=true;
@@ -606,36 +643,49 @@ StepMetrics World::step() {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
                     std::to_string(a.id)+","+std::to_string(b.id)+" "+error.what());
             }
+            output.elapsed_ms=elapsed(pair_start);
+            validateDiscoveredPair(pair,manifold,stats);
+            return output;
+        };
+        std::size_t batch_history_workspace=0;
+        const auto mergePair=[&](const Link& pair,const PairResult& output) {
+            queried_pairs.insert(pair);
+            const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
+            const auto& manifold=output.manifold;
             ++metrics.narrowphase_pair_calls;
-            metrics.narrowphase_plane_pair_calls+=analytic_pair;
-            metrics.narrowphase_sdf_pair_calls+=!analytic_pair;
-            metrics.narrowphase_pair_elapsed_ms+=elapsed(pair_start);
-            addStats(stats);
-            if(stats.invalid_gradients || stats.saturated_queries || stats.outside_band_queries || stats.projection_failures) {
-                std::ostringstream error;
-                error<<"NARROWPHASE_QUERY_FAILURE: pair="<<a.id<<','<<b.id
-                     <<" status="<<static_cast<int>(stats.first_invalid_status)
-                     <<" feature="<<stats.first_invalid_feature
-                     <<" reverse="<<stats.first_invalid_reverse
-                     <<" target_local="<<stats.first_invalid_query.x<<','
-                     <<stats.first_invalid_query.y<<','<<stats.first_invalid_query.z
-                     <<" distance="<<stats.first_invalid_distance;
-                throw std::runtime_error(error.str());
-            }
-            if(manifold.count>8)throw std::runtime_error("MANIFOLD_CONTACT_BUDGET_EXCEEDED");
-            for(unsigned i=0;i<manifold.count;++i) {
-                const Contact& c=manifold.contacts[i];
-                if(!finite(c.normal) || !std::isfinite(c.separation)
-                    || !finite(c.local_a) || !finite(c.local_b)
-                    || std::abs(lengthSquared(c.normal)-1)>1e-6)
-                    throw std::runtime_error("INVALID_CONTACT_GEOMETRY");
-            }
-            // Every retained solver row matters, including speculative rows:
-            // warm starting or the coupled solve can apply a positive impulse.
-            // Static supports never connect otherwise independent islands.
+            metrics.narrowphase_plane_pair_calls+=output.analytic_pair;
+            metrics.narrowphase_sdf_pair_calls+=!output.analytic_pair;
+            metrics.narrowphase_pair_elapsed_ms+=output.elapsed_ms;
+            addStats(output.stats);
+            batch_history_workspace=std::max(batch_history_workspace,
+                output.stats.manifold_history_workspace_peak_bytes);
+            // Every retained row participates in the unchanged contact-based
+            // wake closure. Static supports do not join unrelated islands.
             if(manifold.count && !a.is_static && !b.is_static)wake_uf.join(a.id,b.id);
             staged.push_back({pair,manifold});
+        };
+        if(!narrowphase_executor_) {
+            // Keep the one-thread path direct and in the original pair order.
+            // Its first exception stops discovery immediately.
+            for(const Link& pair:pairs)mergePair(pair,queryPair(pair));
+        } else {
+            // Size before launch: each callback owns one ordinary vector
+            // element, and neither resizes nor appends any shared container.
+            std::vector<PairResult> outputs(pairs.size());
+            narrowphase_executor_->parallelFor(pairs.size(),[&](std::size_t index) {
+                outputs[index]=queryPair(pairs[index]);
+            });
+            for(std::size_t index=0;index<pairs.size();++index)
+                mergePair(pairs[index],outputs[index]);
+            metrics.narrowphase_task_slot_peak_bytes=std::max(metrics.narrowphase_task_slot_peak_bytes,
+                outputs.capacity()*sizeof(PairResult));
         }
+        const std::size_t possible_concurrent=std::min<std::size_t>(config_.narrowphase_threads,pairs.size());
+        if(batch_history_workspace && possible_concurrent>
+            std::numeric_limits<std::size_t>::max()/batch_history_workspace)
+            throw std::overflow_error("NARROWPHASE_WORKSPACE_ACCOUNTING_OVERFLOW");
+        metrics.narrowphase_history_workspace_bound_bytes=std::max(
+            metrics.narrowphase_history_workspace_bound_bytes,batch_history_workspace*possible_concurrent);
         metrics.staged_manifold_peak_bytes=std::max(metrics.staged_manifold_peak_bytes,
                                                     staged.capacity()*sizeof(StagedPair));
         std::vector<bool> awake_root(count,false);
@@ -1028,8 +1078,12 @@ StepMetrics World::step() {
         throw std::runtime_error("CONTACT_CACHE_ACCOUNTING_MISMATCH");
     // Report this named transient allocation as well as persistent engine data.
     // Other general allocator overhead remains observable through process RSS.
+    metrics.narrowphase_executor_bytes=narrowphase_executor_?narrowphase_executor_->memoryBytes():0;
+    // The per-pair history maximum remains a diagnostic. Count the declared
+    // concurrency bound instead, once. Other collision temporaries, OS thread
+    // stacks and allocator overhead remain outside these named capacities.
     metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes
-        +metrics.manifold_history_workspace_peak_bytes;
+        +metrics.narrowphase_task_slot_peak_bytes+metrics.narrowphase_history_workspace_bound_bytes;
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }
@@ -1074,6 +1128,7 @@ void World::resetBaseline() {
 std::uint64_t World::stateHash() const {
     std::uint64_t hash = 1469598103934665603ULL;
     hashWord(hash, tick_); hashWord(hash, next_sequence_); hashWord(hash, bodies_.size());
+    // Thread count/scheduler state affect execution only, not this physical hash.
     hashDouble(hash, config_.fixed_dt); hashWord(hash, config_.substeps);
     hashWord(hash, config_.velocity_iterations); hashWord(hash, config_.position_iterations);
     hashVec(hash, config_.gravity); hashDouble(hash, config_.friction); hashDouble(hash, config_.restitution);
@@ -1120,6 +1175,7 @@ std::size_t World::memoryBytes() const {
         + baseline_.bodies.capacity()*sizeof(BodyState) + baseline_.events.capacity()*sizeof(Event)
         + baseline_.links.capacity()*sizeof(Link)
         + (cache_.size()+baseline_.cache.size())*(sizeof(ContactKey)+sizeof(CachedImpulse));
+    if(narrowphase_executor_)bytes+=narrowphase_executor_->memoryBytes();
     std::set<const CollisionShape*> counted;
     for (const auto& b : bodies_) {
         bytes += b.map.memoryBytes()-sizeof(BrickMap); // Body capacity already counts the value object.

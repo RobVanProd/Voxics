@@ -48,7 +48,7 @@ def main():
         source_sha256=source, object_sha256={str(p.relative_to(ROOT)): sha(p) for p in object_paths},
         binary_sha256=sha(binary), platform=platform.platform(),
         command=command,
-        build_flags='-Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off',
+        build_flags='-Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread',
         compiler=subprocess.check_output(['g++', '--version'], text=True).splitlines()[0],
         start_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
     start = time.monotonic()

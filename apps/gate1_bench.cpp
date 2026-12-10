@@ -105,16 +105,23 @@ constexpr std::array performance_counters{
 };
 void performanceCsvHeader(std::ostream& out) {
     for(const auto& field:performance_counters)out<<','<<field.name;
-    out<<",narrowphase_pair_elapsed_ms";
+    out<<",narrowphase_pair_elapsed_ms,narrowphase_threads,narrowphase_executor_bytes,narrowphase_task_slot_peak_bytes,narrowphase_history_workspace_bound_bytes";
 }
 void performanceCsvRow(std::ostream& out,const StepMetrics& metrics) {
     for(const auto& field:performance_counters)out<<','<<(metrics.*(field.member));
-    out<<','<<metrics.narrowphase_pair_elapsed_ms;
+    out<<','<<metrics.narrowphase_pair_elapsed_ms<<','<<metrics.narrowphase_threads
+       <<','<<metrics.narrowphase_executor_bytes<<','<<metrics.narrowphase_task_slot_peak_bytes
+       <<','<<metrics.narrowphase_history_workspace_bound_bytes;
 }
 void performanceJson(std::ostream& out,const StepMetrics& totals,double narrowphase_ms) {
     out<<"{\"scope\":\"completed forward ticks; actual summed pair calls across substeps; replay excluded\""
        <<",\"pair_elapsed_contract\":\"sum of steady-clock elapsed pair work including history lookup; not CPU time; parallel batch wall per call is throughput\"";
     for(const auto& field:performance_counters)out<<",\""<<field.name<<"\":"<<(totals.*(field.member));
+    out<<",\"narrowphase_threads\":"<<totals.narrowphase_threads
+       <<",\"executor_peak_capacity_bytes\":"<<totals.narrowphase_executor_bytes
+       <<",\"task_slot_peak_capacity_bytes\":"<<totals.narrowphase_task_slot_peak_bytes
+       <<",\"history_workspace_capacity_bound_bytes\":"<<totals.narrowphase_history_workspace_bound_bytes
+       <<",\"memory_scope\":\"executor and task capacities counted; history is an observed per-pair maximum times concurrent capacity bound; OS thread stacks, allocator overhead and other untracked collision temporaries excluded; process RSS separate\"";
     out<<",\"narrowphase_pair_elapsed_ms\":"<<totals.narrowphase_pair_elapsed_ms
        <<",\"pair_elapsed_mean_us\":";
     if(totals.narrowphase_pair_calls)out<<1000*totals.narrowphase_pair_elapsed_ms/totals.narrowphase_pair_calls;
@@ -135,6 +142,7 @@ struct Options {
     int count=216;
     int frames=360;
     int substeps=4;
+    int threads=1;
     std::uint32_t seed=0x564f5849U;
     bool no_sleep=false;
 };
@@ -303,17 +311,19 @@ int main(int argc,char** argv) {
         for(int i=1;i<argc;++i) {
             const std::string arg=argv[i];
             if(arg=="--no-sleep")opt.no_sleep=true;
-            else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed"||arg=="--substeps")&&i+1<argc) {
+            else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed"||arg=="--substeps"||arg=="--threads")&&i+1<argc) {
                 const std::string value=argv[++i];
                 if(arg=="--output")opt.output=value;
                 else if(arg=="--fixture")opt.fixture=value;
                 else if(arg=="--count")opt.count=std::stoi(value);
                 else if(arg=="--frames")opt.frames=std::stoi(value);
                 else if(arg=="--substeps")opt.substeps=std::stoi(value);
+                else if(arg=="--threads")opt.threads=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--no-sleep]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
+        if(opt.threads<1||opt.threads>64)throw std::runtime_error("threads must be 1..64 including the caller");
         if(opt.substeps!=2&&opt.substeps!=4)throw std::runtime_error("substeps must be 2 or 4");
         if(opt.seed==0)throw std::runtime_error("xorshift seed must be nonzero");
         if(opt.fixture!="infinite-plane-v2"&&opt.fixture!="finite-pad-v1")
@@ -331,6 +341,7 @@ int main(int argc,char** argv) {
         csv<<std::setprecision(17);
         WorldConfig config;
         config.substeps=static_cast<unsigned>(opt.substeps);
+        config.narrowphase_threads=static_cast<unsigned>(opt.threads);
         config.friction=0.7;
         config.restitution=0.0;
         config.sleep_enabled=!opt.no_sleep;
@@ -388,6 +399,7 @@ int main(int argc,char** argv) {
         double total_tick_ms=0,total_narrowphase_ms=0;
         StepMetrics coherence_totals;
         StepMetrics performance_totals;
+        performance_totals.narrowphase_threads=config.narrowphase_threads;
         std::uint64_t total_warm_hits=0;
         double max_warm_anchor_displacement=0,total_warm_normal_impulse=0;
         std::uint64_t total_duplicate_contacts=0,total_projection_face_tests=0;
@@ -520,6 +532,10 @@ int main(int argc,char** argv) {
                 total_tick_ms+=metrics.tick_ms;total_narrowphase_ms+=metrics.narrowphase_ms;
                 for(const auto& field:performance_counters)performance_totals.*(field.member)+=metrics.*(field.member);
                 performance_totals.narrowphase_pair_elapsed_ms+=metrics.narrowphase_pair_elapsed_ms;
+                performance_totals.narrowphase_threads=metrics.narrowphase_threads;
+                performance_totals.narrowphase_executor_bytes=std::max(performance_totals.narrowphase_executor_bytes,metrics.narrowphase_executor_bytes);
+                performance_totals.narrowphase_task_slot_peak_bytes=std::max(performance_totals.narrowphase_task_slot_peak_bytes,metrics.narrowphase_task_slot_peak_bytes);
+                performance_totals.narrowphase_history_workspace_bound_bytes=std::max(performance_totals.narrowphase_history_workspace_bound_bytes,metrics.narrowphase_history_workspace_bound_bytes);
                 for(const auto& field:coherence_counters)coherence_totals.*(field.member)+=metrics.*(field.member);
                 total_warm_hits+=metrics.warm_hits;
                 max_warm_anchor_displacement=std::max(max_warm_anchor_displacement,metrics.warm_max_anchor_displacement_m);
@@ -618,7 +634,7 @@ int main(int argc,char** argv) {
             <<",\n  \"legacy_pad_containment_required\": "<<!infinite_floor
             <<",\n  \"containment_pass\": "<<containment_pass
             <<",\n  \"complete\": "<<complete<<",\n  \"fault\": \""<<escaped(fault)<<"\",\n  \"cpu\": \""<<escaped(cpuName())
-            <<"\",\n  \"compiler\": \""<<escaped(compilerName())<<"\",\n  \"threads\": 1,\n  \"seed\": "<<opt.seed
+            <<"\",\n  \"compiler\": \""<<escaped(compilerName())<<"\",\n  \"threads\": "<<config.narrowphase_threads<<",\n  \"seed\": "<<opt.seed
             <<",\n  \"bodies\": "<<opt.count<<",\n  \"dynamic_voxels\": "<<voxel_count<<",\n  \"min_chunk_voxels\": "<<min_voxels
             <<",\n  \"max_chunk_voxels\": "<<max_voxels<<",\n  \"completed_ticks\": "<<hashes.size()
             <<",\n  \"fixed_dt_s\": "<<config.fixed_dt<<",\n  \"substeps\": "<<config.substeps

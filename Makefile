@@ -2,9 +2,10 @@ CXX ?= g++
 CPPFLAGS := -Iinclude -Itests
 CXXFLAGS ?= -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off
 LDFLAGS ?=
-SRC := src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp
+THREADFLAGS := -pthread
+SRC := src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp src/narrowphase_executor.cpp
 OBJ := $(SRC:src/%.cpp=build/%.o)
-TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/test_candidate_pool build/test_infinite_plane build/test_cycle4_solver build/test_projection_cache build/test_cycle4_wake build/repro_floor build/test_cycle5_normals build/test_cycle5_cache build/test_cycle5_position build/test_cycle5_persistence build/test_cycle6_queries
+TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/test_candidate_pool build/test_infinite_plane build/test_cycle4_solver build/test_projection_cache build/test_cycle4_wake build/repro_floor build/test_cycle5_normals build/test_cycle5_cache build/test_cycle5_position build/test_cycle5_persistence build/test_cycle6_queries build/test_cycle6_parallel
 
 .PHONY: all test gate1 repro clean sanitize
 all: $(TESTS) build/gate1_bench build/cycle5_column_check
@@ -13,25 +14,25 @@ build:
 	mkdir -p build
 
 build/%.o: src/%.cpp | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
 
 build/test_%: tests/test_%.cpp $(OBJ) $(wildcard include/voxics/*.hpp) $(wildcard tests/fixtures/*.hpp) | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/gate1_bench: apps/gate1_bench.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/cycle5_column_check: reports/cycle5-column-check.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/repro_floor: reports/repro_floor.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/repro_missing_contact: reports/repro_missing_contact.cpp $(OBJ) $(wildcard include/voxics/*.hpp) tests/overlap_oracle.hpp | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 build/diagnose_gate1: apps/diagnose_gate1.cpp $(OBJ) tests/overlap_oracle.hpp | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
 test: $(TESTS)
 	@set -e; for t in $(TESTS); do ./$$t; done

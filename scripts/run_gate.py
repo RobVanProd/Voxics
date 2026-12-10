@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -22,6 +23,7 @@ def main():
     parser.add_argument("--count", type=int, default=216)
     parser.add_argument("--frames", type=int, default=360)
     parser.add_argument("--substeps", type=int, choices=(2,4), default=4)
+    parser.add_argument("--threads", type=int, choices=range(1,65), default=1)
     parser.add_argument("--seed", type=int, default=0x564F5849)
     parser.add_argument("--fixture", choices=("infinite-plane-v2", "finite-pad-v1"),
                         default="infinite-plane-v2")
@@ -45,21 +47,24 @@ def main():
                 source_hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     command = [str(binary), "--output", str(output), "--count", str(args.count),
                "--frames", str(args.frames), "--seed", str(args.seed),
-               "--fixture", args.fixture, "--substeps", str(args.substeps)]
+               "--fixture", args.fixture, "--substeps", str(args.substeps), "--threads", str(args.threads)]
     if args.no_sleep:
         command.append("--no-sleep")
     manifest = {
         "label": args.label,
         "fixture": args.fixture,
         "substeps": args.substeps,
+        "threads_including_caller": args.threads,
         "source_commit": git("rev-parse", "HEAD"),
         "branch": git("branch", "--show-current"),
         "worktree_status": git("status", "--porcelain"),
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "source_sha256": source_hashes,
         "platform": platform.platform(),
+        "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+        "reported_logical_cpus": os.cpu_count(),
         "command": command,
-        "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off",
+        "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread",
         "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     started = time.monotonic()

@@ -1013,7 +1013,7 @@ the identity of the original measured engine.
 ## Cycle 6 — user-authorized performance redirect
 
 The user authorizes three new performance candidates, provisionally accepting
-Cycle5 correctness under SAT<=27mm, sleeping>=97% at5s, exact reset and360/360
+Cycle 5 correctness under SAT <=27 mm, sleeping >=97% at 5 s, exact reset and 360/360
 replay. The historical strict gate remains unchanged as evidence. Profile the
 frozen baseline first, then single-thread query/culling savings, deterministic
 parallel pair discovery, and a separately counted two-substep evaluation.
@@ -1079,3 +1079,32 @@ ranges. Peak engine capacities58,909,222 bytes; processRSS61,296,640 bytes; peak
 retained contacts875. Reset is exact in0.076105 ms. Proceed to the already
 planned deterministic-parallel candidate; no scalar or physics revision is made
 after this measurement. See cycle6-attempt1-results.json and raw artifacts.
+
+
+### Cycle 6 candidate 2 of 3 — deterministic parallel pair discovery
+
+Candidate 1 passed the explicit Cycle 6 regression floor and matched the initial
+state plus all 360 Cycle 5 hashes. This candidate keeps its collision arithmetic,
+query-active support closure, four substeps and solver settings unchanged.
+
+A persistent pool uses N total threads including the caller. Workers read frozen
+body/shape/history state and fill presized pair-local result and exception slots.
+Pair validity checks run inside each task; after all tasks drain, the earliest
+failing sorted pair determines the error. Successful results merge in sorted pair
+order before serial wake closure, cache hydration, contact sorting and solve.
+Default N=1 retains a direct serial path. Shared executor ownership preserves World
+copy behavior, with complete dispatches serialized between copies; reset and
+physical hashes exclude execution-only worker configuration.
+
+Tests cover unique task execution, exception ordering/reuse, shared dispatch,
+World copy/reset and physical hash equality across worker counts. The planned
+full benchmark matrix is four substeps with 1, 2, 4 and 8 total threads, measured
+sequentially. Each run must complete 360 ticks and match Candidate 1's initial
+state and all 360 forward hashes, in addition to its own reset/replay checks.
+No two-substep run or physical repair belongs to this candidate.
+
+Report batch wall time separately from summed individual task elapsed time.
+Memory reports include owned executor/result capacities and an observed
+per-pair history maximum multiplied by possible concurrency as a capacity
+bound. OS stacks, allocator overhead and other untracked collision temporaries
+are excluded from that accounting; process peak RSS remains separate.
