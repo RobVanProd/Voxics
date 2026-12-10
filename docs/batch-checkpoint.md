@@ -66,7 +66,9 @@ still holds for shared advancement and field reuse. The longer replay exposes
 another limit rather than changing any gravity, collision or sleep settings:
 the larger fixtures made floor contact, but did not reach joint sleep by
 tick 260, 360 or 600 on the sandbox. The compact settles with the same stock
-physics. No settlement claim is made for the larger case.
+physics. The [native sleep diagnosis](slab-sleep-diagnosis.md) reproduced the
+offset toy's real angular motion on one plane and rejected a ranking-only
+candidate. No large-fixture settlement claim or runtime change was made.
 
 Legacy **voxics_replay** file inputs, help and cached/single-source modes
 are unchanged. The checkpoint is only built with both research options.
