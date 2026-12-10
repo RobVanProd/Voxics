@@ -1,0 +1,25 @@
+reports/cycle5-attempt2-manifold-observer.cpp: In function ‘int main(int, char**)’:
+reports/cycle5-attempt2-manifold-observer.cpp:155:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  155 |                 if(!first)std::cout<<',';first=false;
+      |                 ^~
+reports/cycle5-attempt2-manifold-observer.cpp:155:42: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  155 |                 if(!first)std::cout<<',';first=false;
+      |                                          ^~~~~
+reports/cycle5-attempt2-manifold-observer.cpp:162:21: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  162 |                     if(i)std::cout<<',';const auto p=raw_hull[i];
+      |                     ^~
+reports/cycle5-attempt2-manifold-observer.cpp:162:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  162 |                     if(i)std::cout<<',';const auto p=raw_hull[i];
+      |                                         ^~~~~
+reports/cycle5-attempt2-manifold-observer.cpp:169:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  169 |                 if(i)std::cout<<',';const auto& old=previous[a].selected[i];
+      |                 ^~
+reports/cycle5-attempt2-manifold-observer.cpp:169:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  169 |                 if(i)std::cout<<',';const auto& old=previous[a].selected[i];
+      |                                     ^~~~~
+reports/cycle5-attempt2-manifold-observer.cpp:177:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  177 |                 if(i)std::cout<<',';const auto& c=now.selected[i];
+      |                 ^~
+reports/cycle5-attempt2-manifold-observer.cpp:177:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  177 |                 if(i)std::cout<<',';const auto& c=now.selected[i];
+      |                                     ^~~~~
