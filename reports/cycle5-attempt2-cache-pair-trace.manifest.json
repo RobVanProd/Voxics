@@ -1,0 +1,49 @@
+{
+  "engine": "7726c0f39c82afab04daab132de6cce87c437824",
+  "observer_only": true,
+  "compile_command": [
+    "g++",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/include",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/tests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/reports/cycle5-column-check.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-cache-pair-trace-world.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/brickmap.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/collision.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/manifold.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/plane.o",
+    "-o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/cache_observer"
+  ],
+  "run_command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-attempt2-cache-pair-observer/cache_observer",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-attempt2-cache-pair-replay"
+  ],
+  "exit_code": 1,
+  "wall_s": 2.180554618000315,
+  "source_sha256": "16797cb9720454e384fba79125799a5675d52a44c1f16fa7155ba48a39482361",
+  "binary_sha256": "c4dad81c10341475bd6e78206d4c2c748ba4d23cba52bd435e0ee86a0d6c76a5",
+  "engine_source_unchanged": true,
+  "ticks": 360,
+  "matching_state_hashes": 360,
+  "all_non_timing_tick_fields_identical": true,
+  "body_rows_byte_identical": true,
+  "trace_replay_byte_identical": true,
+  "trace_records_including_replay": 592,
+  "differences": [],
+  "uncompressed_trace_sha256": "42578510a5708d2b0b93478e0a90e3868326f58f2c6d1f9bce876c4f7ef28309",
+  "uncompressed_trace_location": "build/cycle5-attempt2-cache-pair-observer/cache-trace.jsonl",
+  "trace_compression": "gzip with empty filename and mtime=0",
+  "output_sha256": {
+    "reports/cycle5-attempt2-cache-pair-trace.jsonl.gz": "e8e2ec6fcfd17edeedba574390f6559ccd2bad3e53c9986f0dfcae2691f6fd42",
+    "reports/cycle5-attempt2-cache-pair-replay.json": "7ac07d55315b04e547e4be3b00d475728a41ceab8c6b97bd18b7bbbc2ab37f66",
+    "reports/cycle5-attempt2-cache-pair-replay-ticks.csv": "4274e41ef656ce3c2b1cbcf0aa14061a02172e44664a3d0f25cf01d07101cae3",
+    "reports/cycle5-attempt2-cache-pair-replay-bodies.csv": "6356be4dabb031efca48e6be8787917a0f522e8b1f282b2d035dabe91d44e53c"
+  }
+}
