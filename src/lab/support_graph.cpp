@@ -10,8 +10,10 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <numeric>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace voxics::lab {
@@ -157,19 +159,20 @@ ToySupportGraph inspectToySupportGraph(const World& world,const ToySupportModel&
 }
 
 namespace {
+std::optional<IVec3> chooseOpening(const ToySupportGraph& graph) {
+    const ToySupportReading* choice=nullptr;
+    for(const auto& p:graph.links)
+        if(std::abs(p.signed_load)>p.capacity&&
+           (!choice||std::abs(p.signed_load)/p.capacity>std::abs(choice->signed_load)/choice->capacity))
+            choice=&p;
+    return choice?std::optional{choice->voxel}:std::nullopt;
+}
 ToySupportStep advance(World& world,const ToySupportModel& model,ToySupportGraph graph) {
     ToySupportStep s;
     s.source_tick=world.tick();
     s.graph=std::move(graph);
-    const ToySupportReading* choice=nullptr;
-    for(const auto& p:s.graph.links)
-        if(std::abs(p.signed_load)>p.capacity&&
-           (!choice||std::abs(p.signed_load)/p.capacity>std::abs(choice->signed_load)/choice->capacity))
-            choice=&p;
-    if(choice){
-        s.opened=choice->voxel;
-        s.released=StaticSplitExperiment::cut(world,model.source,*s.opened,model.anchors);
-    }
+    s.opened=chooseOpening(s.graph);
+    if(s.opened)s.released=StaticSplitExperiment::cut(world,model.source,*s.opened,model.anchors);
     s.physics=world.step();
     return s;
 }
@@ -182,6 +185,55 @@ std::array<std::uint64_t,7> frameBits(Quat q,Vec3 g) {
 
 ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model) {
     return advance(world,model,inspectToySupportGraph(world,model));
+}
+
+ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models) {
+    if(models.empty()||models.size()>max_toy_support_batch_sources)
+        throw std::invalid_argument("toy support batch needs 1..8 source requests");
+    std::array<std::size_t,max_toy_support_batch_sources> order{};
+    std::iota(order.begin(),order.end(),0);
+    const auto ordered=std::span(order).first(models.size());
+    std::ranges::sort(ordered,[&](std::size_t a,std::size_t b){return models[a].source<models[b].source;});
+    for(std::size_t i=1;i<ordered.size();++i)
+        if(models[ordered[i-1]].source==models[ordered[i]].source)
+            throw std::invalid_argument("duplicate toy support batch source");
+
+    ToySupportBatchStep report;
+    report.source_tick=world.tick();
+    report.sources.reserve(ordered.size());
+    std::array<Aabb,max_toy_support_batch_sources> occupied_bounds{};
+    for(std::size_t i=0;i<ordered.size();++i){
+        const auto& m=models[ordered[i]];
+        auto graph=inspectToySupportGraph(world,m);
+        if(StaticSplitExperiment::hasQueuedSourceEvents(world,m.source))
+            throw std::invalid_argument("queued source edits must be resolved before toy support batch");
+        const auto& source=world.body(m.source);
+        if(!source.shape||source.shape->revision()!=source.map.revision())
+            throw std::invalid_argument("toy support batch needs a current native source shape");
+        const auto bounds=transformed(source.shape->localBounds(),source.gridTransform());
+        if(!finite(bounds.min)||!finite(bounds.max))
+            throw std::invalid_argument("nonfinite toy support batch source bounds");
+        for(std::size_t j=0;j<i;++j)
+            if(bounds.overlaps(occupied_bounds[j]))
+                throw std::invalid_argument("toy support batch source bounds overlap or touch");
+        occupied_bounds[i]=bounds;
+        const auto opening=chooseOpening(graph);
+        report.sources.push_back({m.source,std::move(graph),opening,{}});
+    }
+
+    // Deep copy of native body maps/snapshots, with the normal immutable
+    // shape sharing and executor policy. Any native edit or tick error
+    // discards the staged state; commit is a nothrow move.
+    World staged=world;
+    for(std::size_t i=0;i<ordered.size();++i){
+        auto& row=report.sources[i];
+        if(row.opened)row.released=StaticSplitExperiment::cut(staged,row.source,*row.opened,models[ordered[i]].anchors);
+    }
+    report.physics=staged.step();
+    static_assert(std::is_nothrow_move_assignable_v<World>);
+    static_assert(std::is_nothrow_move_constructible_v<ToySupportBatchStep>);
+    world=std::move(staged);
+    return report;
 }
 
 ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model,ToySupportAnalysisCache& cache) {

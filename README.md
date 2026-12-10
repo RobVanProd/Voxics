@@ -18,7 +18,8 @@ not a playable build or a production release.
 | **Opt-in support changes across steps** | One authored toy edit raises loads from 6+6+6 to 9+9, opening B. Recomputing on the next boundary raises C to 18, releasing one native token while another stays attached. [Multi-boundary proof](docs/gate2-support-cascade-result.md) |
 | **Opt-in quiet support cache** | The same two-boundary toy outcome uses 4 exact analyses and 236 safe reuses instead of 240 analyses; authored and automatic changes still rebuild. [Cache scope and measurements](docs/support-cache-result.md) |
 | **Automatic break into native debris** | A toy support release wakes an already settled prop through a measured native impulse, then both sleep again. The matched offset misses, a stronger support holds, and an unrelated prop stays asleep. [Integrated proof](docs/structural-debris-result.md) |
-| **Four modules in one native world** | Staggered hit, miss and stronger-hold outcomes match isolated references bit for bit. Two independent dynamic impulse pairs coexist; same-boundary multi-source structural steps are still unsupported. [Measured isolation and API limit](docs/multimodule-isolation-result.md) |
+| **Four modules in one native world** | Staggered hit, miss and stronger-hold outcomes match isolated references bit for bit. Two independent dynamic impulse pairs coexist; that checkpoint exposed the same-boundary API limit. [Measured isolation and API limit](docs/multimodule-isolation-result.md) |
+| **Opt-in same-boundary support batch** | Two independent toy sources release in one native physics step. Reversing input order preserves child IDs and invalid/conflicting batches leave the caller world unchanged. [Batch contract and measured proof](docs/support-batch-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

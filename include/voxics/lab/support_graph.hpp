@@ -5,6 +5,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <span>
 #include <vector>
 
 namespace voxics::lab {
@@ -56,6 +57,28 @@ ToySupportGraph inspectToySupportGraph(const World&,const ToySupportModel&);
 // with the stock atomic split. Then the normal native World step advances.
 // No implicit edit, material model, or behavior on ordinary World::step.
 ToySupportStep stepToySupportGraph(World&,const ToySupportModel&);
+
+inline constexpr std::size_t max_toy_support_batch_sources=8;
+struct ToySupportSourceStep {
+    BodyId source{};
+    ToySupportGraph graph; // shared pre-step graph, prior to any automatic cut
+    std::optional<IVec3> opened;
+    std::vector<BodyId> released;
+    bool operator==(const ToySupportSourceStep&) const=default;
+};
+struct ToySupportBatchStep {
+    std::uint64_t source_tick{};
+    std::vector<ToySupportSourceStep> sources; // ascending native source ID
+    StepMetrics physics;
+};
+
+// Opt-in correctness path: request unique static sources with disjoint
+// closed world bounds and no queued source events. Plan from their
+// shared boundary, apply native
+// cuts on a staged World, and advance it once before committing.
+// No cache, hidden retry or physics change; unsupported input and a
+// failed native split/step leave the caller's physical World untouched.
+ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>);
 
 // Optional one-entry analysis cache for consecutive steps in one World.
 // Not simulation state: callers need not restore it after a World rollback.

@@ -7,6 +7,9 @@
 #include <utility>
 
 namespace voxics::lab {
+bool StaticSplitExperiment::hasQueuedSourceEvents(const World& world, BodyId source) {
+    return std::any_of(world.events_.begin(),world.events_.end(),[&](const auto& event){return event.id==source;});
+}
 std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
         IVec3 voxel, std::span<const IVec3> anchors) {
     const auto& parent = world.body(source);
@@ -18,9 +21,7 @@ std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
             return a == voxel || !parent.map.inBounds(a) || !parent.map.occupied(a);
         }))
         throw std::invalid_argument("split lab needs occupied, uncut anchors");
-    if (std::any_of(world.events_.begin(), world.events_.end(), [&](const auto& e) {
-            return e.id == source;
-        }))
+    if (hasQueuedSourceEvents(world,source))
         throw std::invalid_argument("queued source edits must be resolved before split");
     if (analyzeConnectivity(parent.map).islands.size() != 1)
         throw std::invalid_argument("split lab needs one initial island");

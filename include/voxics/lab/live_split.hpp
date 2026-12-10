@@ -11,6 +11,7 @@ namespace voxics::lab {
 // Pending events on the source, dynamic parents, and zero/multiple retained
 // islands are rejected without changing the world. No event remapping.
 struct StaticSplitExperiment {
+    static bool hasQueuedSourceEvents(const World& world, BodyId source);
     static std::vector<BodyId> cut(World& world, BodyId source, IVec3 voxel,
                                    std::span<const IVec3> anchors);
 };
