@@ -1,0 +1,152 @@
+{
+  "source_commit": "7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd",
+  "tests": [
+    {
+      "program": "build/test_math",
+      "exit_code": 0,
+      "wrapper_wall_ms": 59.424901999591384,
+      "manifest": "reports/cycle6-attempt2-check-math.manifest.json"
+    },
+    {
+      "program": "build/test_brickmap",
+      "exit_code": 0,
+      "wrapper_wall_ms": 94.56953300104942,
+      "manifest": "reports/cycle6-attempt2-check-brickmap.manifest.json"
+    },
+    {
+      "program": "build/test_collision",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1131.700414000079,
+      "manifest": "reports/cycle6-attempt2-check-collision.manifest.json"
+    },
+    {
+      "program": "build/test_world",
+      "exit_code": 0,
+      "wrapper_wall_ms": 3757.0886489993427,
+      "manifest": "reports/cycle6-attempt2-check-world.manifest.json"
+    },
+    {
+      "program": "build/test_overlap",
+      "exit_code": 0,
+      "wrapper_wall_ms": 153.8980059995083,
+      "manifest": "reports/cycle6-attempt2-check-overlap.manifest.json"
+    },
+    {
+      "program": "build/test_cycle2_geometry",
+      "exit_code": 0,
+      "wrapper_wall_ms": 293.28329199779546,
+      "manifest": "reports/cycle6-attempt2-check-cycle2-geometry.manifest.json"
+    },
+    {
+      "program": "build/test_manifold_priority",
+      "exit_code": 0,
+      "wrapper_wall_ms": 51.380684999458026,
+      "manifest": "reports/cycle6-attempt2-check-manifold-priority.manifest.json"
+    },
+    {
+      "program": "build/test_plane",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1115.511718999187,
+      "manifest": "reports/cycle6-attempt2-check-plane.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_floor",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1252.8779929998564,
+      "manifest": "reports/cycle6-attempt2-check-cycle3-floor.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_cluster",
+      "exit_code": 0,
+      "wrapper_wall_ms": 147.96796299924608,
+      "manifest": "reports/cycle6-attempt2-check-cycle3-cluster.manifest.json"
+    },
+    {
+      "program": "build/test_sdf_boundary",
+      "exit_code": 0,
+      "wrapper_wall_ms": 233.23770799834165,
+      "manifest": "reports/cycle6-attempt2-check-sdf-boundary.manifest.json"
+    },
+    {
+      "program": "build/test_cycle3_incoming",
+      "exit_code": 0,
+      "wrapper_wall_ms": 1081.4209849995677,
+      "manifest": "reports/cycle6-attempt2-check-cycle3-incoming.manifest.json"
+    },
+    {
+      "program": "build/test_candidate_pool",
+      "exit_code": 0,
+      "wrapper_wall_ms": 164.3285870013642,
+      "manifest": "reports/cycle6-attempt2-check-candidate-pool.manifest.json"
+    },
+    {
+      "program": "build/test_infinite_plane",
+      "exit_code": 0,
+      "wrapper_wall_ms": 146.57729400278185,
+      "manifest": "reports/cycle6-attempt2-check-infinite-plane.manifest.json"
+    },
+    {
+      "program": "build/test_cycle4_solver",
+      "exit_code": 0,
+      "wrapper_wall_ms": 124.60483999893768,
+      "manifest": "reports/cycle6-attempt2-check-cycle4-solver.manifest.json"
+    },
+    {
+      "program": "build/test_projection_cache",
+      "exit_code": 0,
+      "wrapper_wall_ms": 357.7615659996809,
+      "manifest": "reports/cycle6-attempt2-check-projection-cache.manifest.json"
+    },
+    {
+      "program": "build/test_cycle4_wake",
+      "exit_code": 0,
+      "wrapper_wall_ms": 206.64089800266083,
+      "manifest": "reports/cycle6-attempt2-check-cycle4-wake.manifest.json"
+    },
+    {
+      "program": "build/repro_floor",
+      "exit_code": 0,
+      "wrapper_wall_ms": 678.323215997807,
+      "manifest": "reports/cycle6-attempt2-check-repro-floor.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_normals",
+      "exit_code": 0,
+      "wrapper_wall_ms": 519.0813449989946,
+      "manifest": "reports/cycle6-attempt2-check-cycle5-normals.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_cache",
+      "exit_code": 0,
+      "wrapper_wall_ms": 166.36096200090833,
+      "manifest": "reports/cycle6-attempt2-check-cycle5-cache.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_position",
+      "exit_code": 0,
+      "wrapper_wall_ms": 104.06863300158875,
+      "manifest": "reports/cycle6-attempt2-check-cycle5-position.manifest.json"
+    },
+    {
+      "program": "build/test_cycle5_persistence",
+      "exit_code": 0,
+      "wrapper_wall_ms": 42.445571001735516,
+      "manifest": "reports/cycle6-attempt2-check-cycle5-persistence.manifest.json"
+    },
+    {
+      "program": "build/test_cycle6_queries",
+      "exit_code": 0,
+      "wrapper_wall_ms": 242.74557500029914,
+      "manifest": "reports/cycle6-attempt2-check-cycle6-queries.manifest.json"
+    },
+    {
+      "program": "build/test_cycle6_parallel",
+      "exit_code": 0,
+      "wrapper_wall_ms": 516.8350460007787,
+      "manifest": "reports/cycle6-attempt2-check-cycle6-parallel.manifest.json"
+    }
+  ],
+  "passed": 24,
+  "total": 24,
+  "pass": true
+}

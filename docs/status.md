@@ -1,55 +1,78 @@
-# Voxics current status — 9 December 2026
+# Voxics current status — Cycle 6 complete
 
-**Gate 1 FAILED Cycle 5. The six-cube prerequisite passes; the full gate does not.**
-All three authorized physical candidates are exhausted. Engine changes are stopped
-pending direction. Gates 2 and 3 remain blocked. Publication is authorized.
+**Four-substep regression correctness passes. Gate 1 performance still fails.**
+All three authorized Cycle 6 candidates are complete, and engine changes are
+stopped pending the next bounded direction. Publication is authorized. Gates 2
+and 3 remain blocked.
 
-Final measured engine: `2b21edcf97fcdddf23c7404e686efdb93a9fd7fd`, branch
-`research/gate1-baseline`. Later commits archive evidence and documentation.
-All **22 component executables pass**, including the original 18.
+Retained measured engine: `7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`, branch
+`research/gate1-baseline`. Later commits archive evidence, documentation and CI.
+The default remains four substeps and one total thread; select `--threads`
+explicitly. Eight threads was the best measured accepted configuration on this
+host, with nine logical CPU slots available.
 
-| Check | Six-cube prerequisite | Full 216-body gate |
-|---|---:|---:|
-| Completed ticks | 360/360 | 360/360 |
-| Maximum independent voxel-SAT overlap | **7.340305 mm**, limit <15 mm | **26.870541 mm**, limit 25 mm: FAIL |
-| Maximum floor intrusion | **4.421018 mm** | **6.022347 mm**, limit 25 mm |
-| Sleeping at 5 s / 6 s | **6/6 / 6/6** | **210/216 / 210/216**: FAIL |
-| Persistent all-body sleep | **1.866667 s**, target <2.5 s | Not reached |
-| Actual warm matches / all generated rows | **7,337 / 7,998 (91.7354%)** | **435,155 / 471,118 (92.3665%)** |
-| Physics median / P99 / maximum | 0.014822 / 4.786353 / 6.648452 ms | **41.033283 / 180.709089 / 198.809268 ms** |
-| Reset and replay | Exact reset; 360/360 hashes | **0.042514 ms exact reset; 360/360 hashes** |
+| Check | Retained four-substep implementation |
+|---|---:|
+| C++ component executables | **24/24 pass** |
+| Python assessment contract tests | **10/10 pass** |
+| Full fixture | **216 irregular bodies, 360/360 ticks** |
+| Maximum SAT / floor intrusion | **26.870541 / 6.022347 mm** |
+| Sleeping at 5 s / 6 s | **210/216 / 210/216 (97.2222%)** |
+| Actual warm matches | **435,155 / 471,118 (92.3665%)** |
+| Reset / within-run replay | Exact / **360/360** |
+| Cross-thread replay | Exact initial state and **360/360**, all 1/2/4/8 pairings |
+| Trajectory versus frozen Cycle 5 | Initial state and all **360 hashes identical** |
+| Eight-thread physics median / P99 / maximum | **8.196379 / 32.692717 / 44.227276 ms** |
+| Eight-thread narrowphase share | **79.1673%** |
+| Narrowphase wall time per actual pair | **22.937 us**, versus frozen baseline **173.180 us** |
+| Peak contacts | **875** |
+| Eight-thread peak engine capacity / process RSS | **59,284,116 / 62,210,048 bytes** |
 
-The formal timing check is **maximum physics step <4.5 ms**, not P99 alone.
-The full-gate maximum is 44.18 times that budget. Narrowphase takes **96.7572%**
-of physics time. Peak contacts: **875**; engine-accounted memory:
-**57,851,494 bytes**; process RSS: **60,387,328 bytes**.
+The user's explicit Cycle 6 floor is SAT <=27 mm, >=97% sleeping at five seconds,
+exact reset and complete deterministic replay. It passes. The historical strict
+25 mm/all-body-sleep gate remains a failure. The unchanged maximum physics target
+is **<4.5 ms**; the best accepted maximum is **9.83 times** that budget.
 
-The column median includes mostly sleeping ticks. Its 93 contact-active ticks
-have median/P99 **4.096922 / 6.648452 ms**. The full-pile median falls from Cycle
-4's 162.671625 ms as more bodies sleep; this is not a standalone narrowphase
-speedup. No general performance work or threading was done in Cycle 5.
+Narrowphase throughput improves **7.55 times** against a fresh frozen Cycle 5
+run while physical/query work is identical. Scalar-only field probes and ordered
+projection pruning provide single-thread savings. A persistent pool discovers
+pairs independently; sorted merging preserves serial wake/cache/solver order.
+No physical tuning, extra geometry sweeps or forced sleeping is included.
 
-The engine now checks penetrating source features, matches cached contacts with
-stable local identities and guarded one-to-one anchors, preserves valid fresh
-support rows within an explicit area budget, and uses stable solver-row order.
-Position corrections use bounded coherent per-body increments. Four substeps,
-all solver settings and sleep thresholds remain unchanged. There is exactly one
-discovery per substep and no mid-solver/final geometry refresh.
+The six-cube prerequisite remains qualified: **7.340305 mm SAT**, **4.421018 mm
+floor intrusion**, **91.7354% warm reuse**, persistent sleep at **1.866667 s**,
+exact reset and 360/360 replay.
 
-The remaining SAT peak is tick 34, bodies **137/173**. An exact static repro gives
-**26.870541 mm SAT** and **23.735771 mm fresh SDF depth**, with six contacts.
-The final awake island is **25/61/97/133/169/205**. At tick 360 every instantaneous
-quiet check passes, but Body 205 has only 0.366667 s of the required 0.4 s quiet
-time after its tick-338 speed violation. At five seconds it is still moving at
-0.0931460 m/s. Correctness and timing both remain unresolved.
+## Rejected two-substep experiment
 
-Read the [complete Cycle 5 report](cycle5-status.md),
-[raw full gate](../reports/cycle5-attempt3-gate1.json),
-[column result](../reports/cycle5-attempt3-column.json),
-[component summary](../reports/cycle5-attempt3-suite.json),
-[result audit](research/cycle5-final-result-audit.md), and
-[debugging ledger](../reports/debug-ledger.md).
+One and eight threads both complete 360 ticks and agree exactly, but the physical
+configuration fails: **81.236104 mm SAT**, **17.123801 mm floor intrusion**,
+**54.734559 mm retained contact penetration**, **1/216 sleeping at five seconds**,
+and **15/216 at six seconds**. Warm reuse drops to **83.9628%**. Eight-thread
+timing is 13.939107/19.490902/21.434985 ms; this is a different, failing workload
+and does not qualify as a speedup.
 
-Historical reports remain in [Cycle 4](cycle4-status.md), [Cycle 3](cycle3-status.md),
-[Cycle 2](cycle2-status.md) and [Cycle 1](status-cycle1.md). Frozen read-only diagnosis,
-documentation and publication may continue. No Cycle 6 is authorized.
+The minimal static peak repro verifies tick-47 bodies 153/189 at 81.236104 mm SAT.
+A fresh base-margin query returns one contact at 2.664112 mm. It records zero
+world steps and excludes prior cache, travel-expanded margin and surrounding
+bodies; it is geometry evidence, not a causal replay. Four substeps remain in use.
+
+## Evidence and next boundary
+
+Read the [complete Cycle 6 report](cycle6-status.md),
+[summary](../reports/cycle6-summary.json),
+[thread matrix](../reports/cycle6-attempt2-results.json),
+[independent audit](../reports/cycle6-attempt2-audit.json),
+[rejected candidate](../reports/cycle6-attempt3-results.json), and
+[debugging ledger](../reports/debug-ledger.md). Reproduction commands are in the
+[README](../README.md). The report distinguishes batch wall throughput, summed
+per-task elapsed time, named capacity bounds and process RSS.
+
+The shared-host measurements also include a 7.031 ms maximum outside narrowphase,
+with a 6.252 ms serial solver sample. Further performance work should profile both
+remaining query work and that serial latency; adding workers alone does not prove
+the target. No fourth candidate or Gate 2/3 implementation is authorized.
+Documentation, read-only checks and publication may continue.
+
+Historical reports: [Cycle 5](cycle5-status.md), [Cycle 4](cycle4-status.md),
+[Cycle 3](cycle3-status.md), [Cycle 2](cycle2-status.md), [Cycle 1](status-cycle1.md).

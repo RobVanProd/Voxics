@@ -1009,3 +1009,189 @@ and evidence as already authorized, then request the next bounded direction.
 See `docs/cycle5-status.md`, the attempt3 column/gate JSON/CSV/manifests and the
 final overlap, sleep and independent result audits. Evidence commits preserve
 the identity of the original measured engine.
+
+## Cycle 6 — user-authorized performance redirect
+
+The user authorizes three new performance candidates, provisionally accepting
+Cycle 5 correctness under SAT <=27 mm, sleeping >=97% at 5 s, exact reset and 360/360
+replay. The historical strict gate remains unchanged as evidence. Profile the
+frozen baseline first, then single-thread query/culling savings, deterministic
+parallel pair discovery, and a separately counted two-substep evaluation.
+No correctness micro-tuning or extra discovery sweeps is authorized. See
+`docs/cycle6-plan.md`. Research/profile work begins before engine edits.
+
+### Cycle 6 candidate 1 of 3 — scalar probes and ordered projection pruning
+
+Frozen profile established patch walk 50.496%, surface walk 31.606% and reduction
+15.679% of instrumented narrowphase; CPU sampling attributes 47.493% to field
+evaluation and 23.334% to projection/exit excluding field evaluation. Both
+profile runs match all 360 Cycle 5 hashes and non-timing CSV fields. Fresh
+uninstrumented median/P99/maximum is 43.466228/197.885571/236.734792 ms.
+
+Candidate 1 leaves the full field evaluator unchanged, computes scalar-only
+patch/exit probes where derivatives are unused, and materializes full queries
+for selected optimization points and emitted witnesses. Clamp-dependent
+availability falls back to the original full evaluator. Projection certificates
+have immutable row indexing and same-order monotone plane/row lower bounds;
+strict axis/plane/j/k ties and unsupported-sign behavior remain intact. Patch
+axis rotation is reused with identical expressions and final witness arithmetic.
+
+New counters expose actual scalar/full probe dispatches (including duplicated
+scalar/full work on selected points), pruned planes/rows, actual summed pair
+calls and per-pair steady-clock elapsed durations. The latter are not CPU times.
+Row-index memory is included. Physics defaults, output contact caps, discovery
+counts, solver equations and thresholds are unchanged. The benchmark now accepts
+an explicit 2/4 substep option for the later separately counted experiment; only
+four substeps belong to this candidate's execution.
+
+A separate assessor applies the user's Cycle 6 floor without replacing the
+legacy pass field. It checks exact reference initial/config identity and all
+360 post-step hashes, labels five/six-second observations by actual CSV ticks,
+and preserves missing observations as null on incomplete runs. Its focused
+Python contract tests do not execute physics.
+
+Compile succeeded before freeze; existing GCC manifold bounds warnings remain
+archived. Freeze all source before executing 23 components, the assessment
+contract tests, the original column and the full 216-body four-substep run.
+No execution or speedup result is claimed by this pre-run entry.
+
+#### Candidate 1 measured result — exact trajectory preserved; performance improved
+
+Frozen ab92efcc82e9f94a2f2f0eda8104c02172846229 passes 23/23 component executables,
+10 assessment-contract tests and the unchanged column (sleep at tick112,
+7.340305 mm SAT, 91.7354% warm, 360/360 replay). The full216-body run completes
+360 ticks, matches the initial state and all360 Cycle5 hashes, and passes the
+explicit Cycle6 regression floor. SAT26.870541 mm, floor6.022347 mm, sleep210/216
+at5/6 seconds and warm92.3665% are unchanged exactly in the physical trajectory.
+
+Single-thread median/P99/maximum is36.970508/141.705466/154.368992 ms, compared
+with the fresh43.466228/197.885571/236.734792 ms reference. Narrowphase is
+95.869825% and17,051.640568 ms total, down from22,509.923348 ms. Actual calls
+remain129,980 (108,202 SDF;21,778 plane), so inclusive narrowphase wall cost falls
+from173.179900 to131.186648 us/call on identical work/trajectory. Timing remains
+far above4.5 ms; this is not an order-of-magnitude speedup.
+
+Counters expose125,036,458 scalar and45,999,872 full probes. Total logical field
+calls rise because selected patch probes receive scalar and full evaluations;
+full derivative work falls. All360 pair-count and scalar+full accounting
+identities hold. Ordered culling prunes51,129,102 plane ranges and31,291,486 row
+ranges. Peak engine capacities58,909,222 bytes; processRSS61,296,640 bytes; peak
+retained contacts875. Reset is exact in0.076105 ms. Proceed to the already
+planned deterministic-parallel candidate; no scalar or physics revision is made
+after this measurement. See cycle6-attempt1-results.json and raw artifacts.
+
+
+### Cycle 6 candidate 2 of 3 — deterministic parallel pair discovery
+
+Candidate 1 passed the explicit Cycle 6 regression floor and matched the initial
+state plus all 360 Cycle 5 hashes. This candidate keeps its collision arithmetic,
+query-active support closure, four substeps and solver settings unchanged.
+
+A persistent pool uses N total threads including the caller. Workers read frozen
+body/shape/history state and fill presized pair-local result and exception slots.
+Pair validity checks run inside each task; after all tasks drain, the earliest
+failing sorted pair determines the error. Successful results merge in sorted pair
+order before serial wake closure, cache hydration, contact sorting and solve.
+Default N=1 retains a direct serial path. Shared executor ownership preserves World
+copy behavior, with complete dispatches serialized between copies; reset and
+physical hashes exclude execution-only worker configuration.
+
+Tests cover unique task execution, exception ordering/reuse, shared dispatch,
+World copy/reset and physical hash equality across worker counts. The planned
+full benchmark matrix is four substeps with 1, 2, 4 and 8 total threads, measured
+sequentially. Each run must complete 360 ticks and match Candidate 1's initial
+state and all 360 forward hashes, in addition to its own reset/replay checks.
+No two-substep run or physical repair belongs to this candidate.
+
+Report batch wall time separately from summed individual task elapsed time.
+Memory reports include owned executor/result capacities and an observed
+per-pair history maximum multiplied by possible concurrency as a capacity
+bound. OS stacks, allocator overhead and other untracked collision temporaries
+are excluded from that accounting; process peak RSS remains separate.
+
+
+Candidate 2 measured source: `7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`.
+Forced compilation succeeds. All 24 C++ components and all 10 Python assessment
+tests pass. The unchanged six-cube column again passes: 7.340305 mm SAT,
+4.421018 mm floor, 91.7354% warm matches, persistent sleep at tick 112
+(1.866667 s), exact reset and 360/360 replay.
+
+All four 216-body runs complete 360 ticks, pass the explicit Cycle 6 regression
+floor, reset exactly and replay 360/360. Initial state and all 360 hashes match
+across 1/2/4/8 threads and Candidate 1, hence also frozen Cycle 5. SAT remains
+26.870541 mm; floor 6.022347 mm; sleeping 210/216 at 5 and 6 s; warm matches
+92.3665%. No physical or query-work regression is accepted.
+
+| Total threads | Median ms | P99 ms | Maximum ms | Narrowphase % | Narrowphase wall us/call |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 35.012675 | 131.675195 | 148.175604 | 95.823837 | 126.614192 |
+| 2 | 18.059477 | 78.713676 | 93.454421 | 92.336423 | 66.741323 |
+| 4 | 12.502544 | 43.174859 | 46.404231 | 86.816990 | 39.164799 |
+| 8 | 8.196379 | 32.692717 | 44.227276 | 79.167294 | 22.937082 |
+
+Each row is one sequential run on the same shared host with CPUs 0–8 available.
+There is no competing compilation or physics run. Narrowphase wall cost per call
+is batch throughput, not individual query latency. Eight-thread summed individual
+pair elapsed time averages 147.032299 us versus 125.230162 us at one thread.
+Scheduling/contention is included in those elapsed values; they are not CPU time.
+The maximum-step performance target still fails. See the complete raw matrix,
+assessments, manifests and `cycle6-attempt2-results.json`.
+
+
+### Cycle 6 candidate 3 of 3 — two-substep evaluation
+
+Freeze the explicit experiment in `reports/cycle6-attempt3-plan.json` before its
+first execution. Engine code and executable remain Candidate 2's tested source
+`7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`; only the requested runtime substep
+count changes from four to two. Run the unchanged 216-body fixture for 360 ticks
+at one and eight total threads. Eight was the fastest measured Candidate 2
+configuration by median, P99 and maximum; one supplies the serial reference.
+
+All other physical settings, per-substep iteration counts and guards remain
+unchanged. Evaluate two-substep reset/replay and cross-thread equality within
+that configuration, not against the intentionally different four-substep hash.
+Do not retune slop, damping, margins, sleeping or contact geometry after observing
+its result. A regression-floor failure rejects two substeps and retains the
+qualified four-substep default. This is the final authorized candidate; after
+recording it, stop engine changes and publish evidence before requesting direction.
+
+
+Candidate 3 experiment freeze: `9b31c2810d7a2ffccf0a359a6069241abc04d9b4`.
+The retained engine and executable remain Candidate 2's measured source/binary;
+no algorithm or physical parameter except substeps changed. Both one- and
+eight-thread two-substep runs complete all 360 ticks, reset exactly and replay
+360/360, with exact initial/cross-thread hashes. The configuration is REJECTED:
+SAT 81.236104 mm, floor 17.123801 mm, retained contact penetration 54.734559 mm,
+sleeping 1/216 at five seconds and 15/216 at six seconds, warm reuse 83.962844%.
+Pair work increases to 269,420 calls because the pile does not settle.
+
+Two-substep one-thread median/P99/maximum is 69.671113/89.606591/98.844866 ms;
+eight-thread is 13.939107/19.490902/21.434985 ms. These failing-workload timings
+cannot qualify as a speedup over the accepted four-substep trajectory. No
+follow-up physical revision, extra discovery sweep or threshold adjustment occurs.
+
+A read-only static repro exports the saved two-body poses with hexadecimal
+binary64 literals and performs zero World::step calls. Tick 47 bodies 153/189
+reproduce 81.236104193241 mm SAT exactly; a fresh base-margin query returns only
+one contact at 2.664111827423 mm. Tick 38 floor/body 26 reproduce 17.123801197488 mm
+exactly with four plane contacts. This documents poor geometric coverage at the
+deep pose but does not restore historical cache, travel-expanded margin or
+surrounding bodies, so it is not a causal dynamic reconstruction. See the peak
+sidecars, `cycle6-attempt3-peak-repro.cpp` and `cycle6-attempt3-peak-geometry.log`.
+The first wrapper call refused a label already used by the exported .cpp file;
+no test executed or evidence was overwritten. The distinct geometry-check label
+then ran successfully on the unchanged engine.
+
+**STOP: all THREE Cycle 6 candidates are complete.** Retain Candidate 2 at four
+substeps. All 24 components and 10 assessment tests pass, as do the column and
+explicit full-pile regression floor. Narrowphase throughput improves 7.550x
+against the fresh frozen Cycle 5 run. Eight-thread median/P99/maximum is
+8.196379/32.692717/44.227276 ms; the 4.5 ms maximum target remains unqualified.
+Measured time outside narrowphase also reaches 7.031 ms on this shared host,
+including a 6.252 ms serial solver sample, so further performance work should not
+be described as only adding workers. No Gate 2/3 work begins.
+
+Publish the retained implementation, rejected experiment, exact provenance,
+research, test/benchmark evidence and updated status as already authorized.
+Request further bounded direction only after delivery. Current source defaults
+remain four substeps and one total thread; worker count is explicitly selectable.

@@ -32,6 +32,13 @@ struct SdfQuery {
     // Cached tile candidates evaluated, including radius/depth rejections.
     // Cached certificates do not count as node reads or scalar field probes.
     std::uint32_t projection_face_tests{};
+    // Actual probe-path dispatches. A near-clamp scalar fallback counts both
+    // its scalar lookup and the original full query. Full queries can return
+    // unavailable before evaluating derivatives; these are not FLOP counters.
+    std::uint32_t scalar_field_probes{};
+    std::uint32_t full_field_probes{1};
+    std::uint32_t projection_pruned_planes{};
+    std::uint32_t projection_pruned_rows{};
 };
 
 struct ProjectionCacheStats {
@@ -107,10 +114,14 @@ private:
     // Differential reference and malformed-field coverage live only in the
     // projection-cache test translation unit, never in the production solver.
     friend struct ProjectionCacheTestAccess;
+    friend struct QueryOptimizationTestAccess;
     friend ContactManifold collide(const CollisionBodyView&,const CollisionBodyView&,
                                    double,NarrowphaseStats&,double,std::vector<Contact>*,
                                    const ManifoldHistory*);
     SdfQuery evaluateField(Vec3 grid_local) const;
+    // Scalar value and availability only; normal/gradient are not supplied.
+    // Callers requiring either must use the unchanged full evaluator.
+    SdfQuery evaluateScalar(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
     SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
     std::optional<std::int8_t> fieldNode(IVec3 cell) const;
@@ -119,7 +130,11 @@ private:
     struct SdfBrick { std::array<std::int8_t,1728> values{}; };
     enum class ProjectionTileKind : std::uint8_t { Boundary, UnavailableSign };
     struct ProjectionTile { int j{},k{}; ProjectionTileKind kind{}; };
-    struct ProjectionPlane { int plane{}; std::size_t first{},count{}; };
+    struct ProjectionRow { int j{}; std::size_t first{},count{}; };
+    struct ProjectionPlane {
+        int plane{};
+        std::size_t first{},count{},row_first{},row_count{};
+    };
     double h_{};
     double field_spacing_{};
     std::uint64_t revision_{};
@@ -137,6 +152,7 @@ private:
     // v=(axis+2)%3. Unavailable-sign entries preserve ordered query failures.
     std::array<std::vector<ProjectionTile>,3> projection_tiles_;
     std::array<std::vector<ProjectionPlane>,3> projection_planes_;
+    std::array<std::vector<ProjectionRow>,3> projection_rows_;
     ProjectionCacheStats projection_cache_stats_;
     // Copied occupancy supplies only the sign of saturated/unallocated queries.
     // It never supplies contact normals.
@@ -196,6 +212,10 @@ struct NarrowphaseStats {
     std::uint64_t boundary_normal_queries{};
     std::uint64_t projection_probes{};
     std::uint64_t projection_face_tests{};
+    std::uint64_t scalar_field_probes{};
+    std::uint64_t full_field_probes{};
+    std::uint64_t projection_pruned_planes{};
+    std::uint64_t projection_pruned_rows{};
     std::uint64_t projection_failures{};
     std::uint64_t analytic_pairs{}; // Eligible discovery calls, including empty manifolds.
     std::uint64_t analytic_queries{}; // All plane-distance evaluations, including refresh.

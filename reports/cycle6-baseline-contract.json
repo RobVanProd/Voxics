@@ -1,0 +1,23 @@
+{
+  "contract": "cycle6-user-authorized-provisional-correctness-v1",
+  "reference_file": "reports/cycle5-attempt3-gate1.json",
+  "reference_sha256": "7685661063cb7ccf17bb1f553a22eef5f8cbf234d817ec956b31979e69f7e838",
+  "reference_engine": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "checks": {
+    "completed": true,
+    "finite": true,
+    "sat_le_27mm": true,
+    "sleeping_ge_97pct_at_5s": true,
+    "floor_existing_25mm_limit": true,
+    "anchor_existing_25mm_limit": true,
+    "no_complete_floor_crossing": true,
+    "exact_reset": true,
+    "replay_360": true,
+    "architecture": true,
+    "correction_caps": true
+  },
+  "provisional_correctness_pass": true,
+  "historical_strict_gate_pass": false,
+  "timing_max_lt_4_5_ms": false,
+  "note": "No new physics run; apply the explicit Cycle6 floor to archived frozen evidence. Fresh timing/profile evidence is separate."
+}

@@ -1,0 +1,2 @@
+plane_body26 physical_intrusion_m=0.037147117143759401 contacts=4 deepest_retained=1 analytic_queries=154 sdf_queries=0
+PASS plane: frozen deepest corner, physical support area, finite-domain fallback, current-pose refresh, edit invalidation, exact reset

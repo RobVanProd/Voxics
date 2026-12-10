@@ -1,0 +1,47 @@
+{
+  "scope": "Read-only subtraction and sum of saved wall timers; not a forecast, isolated CPU cost, or rerun. Shared-host scheduling can affect maxima.",
+  "runs": {
+    "1": {
+      "label": "cycle6-attempt2-t1",
+      "physics_peak": {
+        "tick": "85",
+        "physics_ms": "148.17560399999999",
+        "broadphase_ms": "2.55274",
+        "narrowphase_ms": "142.11775600000001",
+        "solver_ms": "3.1266690000000006",
+        "contacts": "868",
+        "sleeping": "0"
+      },
+      "largest_measured_time_outside_narrowphase": {
+        "tick": 85,
+        "ms": 6.057847999999979,
+        "physics_ms": 148.175604,
+        "broadphase_ms": 2.55274,
+        "solver_ms": 3.1266690000000006
+      },
+      "summed_broadphase_ms": 129.388394,
+      "summed_solver_ms": 538.891365
+    },
+    "8": {
+      "label": "cycle6-attempt2-t8",
+      "physics_peak": {
+        "tick": "62",
+        "physics_ms": "44.227276000000003",
+        "broadphase_ms": "0.39251199999999997",
+        "narrowphase_ms": "39.938528000000005",
+        "solver_ms": "3.7218159999999996",
+        "contacts": "867",
+        "sleeping": "0"
+      },
+      "largest_measured_time_outside_narrowphase": {
+        "tick": 51,
+        "ms": 7.030836999999998,
+        "physics_ms": 31.751298,
+        "broadphase_ms": 0.380313,
+        "solver_ms": 6.2523729999999995
+      },
+      "summed_broadphase_ms": 123.255718,
+      "summed_solver_ms": 604.687974
+    }
+  }
+}

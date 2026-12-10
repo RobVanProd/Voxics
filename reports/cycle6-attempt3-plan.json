@@ -1,0 +1,35 @@
+{
+  "candidate": 3,
+  "scope": "Two-substep configuration evaluation; no engine algorithm change",
+  "engine_source_commit": "7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd",
+  "binary_sha256": "20249aa6909390588cca89a453679593cdd083e98efd212b84b254f6b0938b14",
+  "physical_change": "WorldConfig.substeps: 4 -> 2",
+  "unchanged": "Fixture, timestep, solver iterations per substep, margins, correction caps, sleep settings, collision math and cache rules",
+  "fixture": "infinite-plane-v2",
+  "bodies": 216,
+  "seed": 1448040521,
+  "frames": 360,
+  "thread_counts_including_caller": [
+    1,
+    8
+  ],
+  "thread_choice": "Eight threads had the lowest measured Candidate2 median/P99/maximum; retain one-thread reference.",
+  "regression_floor": {
+    "maximum_sat_m": 0.027,
+    "minimum_sleeping_at_5s": 210,
+    "ticks": 360,
+    "exact_reset": true,
+    "within_run_replay_hashes": 360,
+    "cross_thread_hashes": 360,
+    "existing_floor_and_anchor_limit_m": 0.025
+  },
+  "performance_goal": "Maximum physics tick <4.5 ms; also report median/P99 and narrowphase throughput",
+  "cross_configuration_hash_expectation": "Two-vs-four substeps are distinct physical configurations; compare hashes only within the two-substep runs.",
+  "failure_policy": "Archive both runs and reject two substeps if regression checks fail. Keep four-substep default and qualified Candidate2 engine. No fourth fix.",
+  "commands": [
+    "python3 scripts/run_gate.py --label cycle6-attempt3-t1 --threads 1 --substeps 2",
+    "python3 scripts/assess_cycle6.py --label cycle6-attempt3-t1",
+    "python3 scripts/run_gate.py --label cycle6-attempt3-t8 --threads 8 --substeps 2",
+    "python3 scripts/assess_cycle6.py --label cycle6-attempt3-t8 --reference reports/cycle6-attempt3-t1.csv"
+  ]
+}

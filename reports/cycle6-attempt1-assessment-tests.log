@@ -1,0 +1,15 @@
+test_209_sleepers_at_five_seconds_fails_even_if_six_seconds_has_210 (__main__.Cycle6AssessmentContract.test_209_sleepers_at_five_seconds_fails_even_if_six_seconds_has_210) ... ok
+test_authorized_floor_accepts_archived_correctness_without_relabeling_legacy_gate (__main__.Cycle6AssessmentContract.test_authorized_floor_accepts_archived_correctness_without_relabeling_legacy_gate) ... ok
+test_fixed_tick_duration_and_observed_five_second_time_are_checked (__main__.Cycle6AssessmentContract.test_fixed_tick_duration_and_observed_five_second_time_are_checked) ... ok
+test_incomplete_and_empty_runs_report_only_observed_sample_times (__main__.Cycle6AssessmentContract.test_incomplete_and_empty_runs_report_only_observed_sample_times) ... ok
+test_reference_accepts_matching_initial_configuration_and_all_360_hashes (__main__.Cycle6AssessmentContract.test_reference_accepts_matching_initial_configuration_and_all_360_hashes) ... ok
+test_reference_rejects_initial_state_mismatch_despite_matching_step_hashes (__main__.Cycle6AssessmentContract.test_reference_rejects_initial_state_mismatch_despite_matching_step_hashes) ... ok
+test_reference_rejects_substep_mismatch_despite_matching_step_hashes (__main__.Cycle6AssessmentContract.test_reference_rejects_substep_mismatch_despite_matching_step_hashes) ... ok
+test_reference_reports_a_post_step_hash_mismatch (__main__.Cycle6AssessmentContract.test_reference_reports_a_post_step_hash_mismatch) ... ok
+test_replay_mismatch_fails (__main__.Cycle6AssessmentContract.test_replay_mismatch_fails) ... ok
+test_sat_limit_is_inclusive_and_rejects_an_actual_exceedance (__main__.Cycle6AssessmentContract.test_sat_limit_is_inclusive_and_rejects_an_actual_exceedance) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.658s
+
+OK

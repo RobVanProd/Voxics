@@ -1,0 +1,174 @@
+{
+  "engine": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "qualification_scope": "read-only cost attribution; current user regression floor evaluated by parent; original strict gate fails",
+  "baseline_physics_ms": {
+    "median": 43.466228,
+    "p50": 41.94297,
+    "p95": 173.718148,
+    "p99": 197.885571,
+    "max": 236.734792
+  },
+  "baseline_total_physics_ms": 23276.101466,
+  "baseline_narrowphase_ms": 22509.923348,
+  "baseline_narrowphase_percent": 96.7083056451,
+  "baseline_geometry_dispatches": 129980,
+  "baseline_narrowphase_inclusive_us_per_dispatch": 173.1798995845515,
+  "instrumented_physics_ms": {
+    "median": 51.248452,
+    "p50": 51.049898,
+    "p95": 168.814425,
+    "p99": 193.854477,
+    "max": 232.173215
+  },
+  "instrumented_total_physics_ms": 24130.624348,
+  "observed_total_physics_delta_percent": 3.671245733518669,
+  "overhead_limit": "single adjacent sequential baseline/observer comparison; includes shared-host variability, not isolated observer overhead",
+  "coarse_phase_instrumented": [
+    {
+      "name": "world_step",
+      "calls": 360,
+      "ns": 24146542577,
+      "ms": 24146.542577,
+      "percent_of_narrowphase": 103.55431860235515,
+      "us_per_call": 67073.72938055555
+    },
+    {
+      "name": "narrowphase",
+      "calls": 1440,
+      "ns": 23317755264,
+      "ms": 23317.755264,
+      "percent_of_narrowphase": 100.0,
+      "us_per_call": 16192.8856
+    },
+    {
+      "name": "sdf_pair",
+      "calls": 108202,
+      "ns": 22700208315,
+      "ms": 22700.208315,
+      "percent_of_narrowphase": 97.3516020645717,
+      "us_per_call": 209.79472019925697
+    },
+    {
+      "name": "surface_walk",
+      "calls": 213484,
+      "ns": 7369708081,
+      "ms": 7369.708081,
+      "percent_of_narrowphase": 31.605564075792508,
+      "us_per_call": 34.5211260843904
+    },
+    {
+      "name": "patch_walk",
+      "calls": 213484,
+      "ns": 11774484050,
+      "ms": 11774.48405,
+      "percent_of_narrowphase": 50.49578708023616,
+      "us_per_call": 55.153941513181316
+    },
+    {
+      "name": "manifold_reduce",
+      "calls": 128520,
+      "ns": 3655991576,
+      "ms": 3655.991576,
+      "percent_of_narrowphase": 15.679003122759596,
+      "us_per_call": 28.446868783068783
+    },
+    {
+      "name": "infinite_plane",
+      "calls": 21778,
+      "ns": 300685574,
+      "ms": 300.685574,
+      "percent_of_narrowphase": 1.2895133798072957,
+      "us_per_call": 13.806849756635138
+    },
+    {
+      "name": "geometry_dispatch",
+      "calls": 129980,
+      "ns": 23021449003,
+      "ms": 23021.449003,
+      "percent_of_narrowphase": 98.72926764328184,
+      "us_per_call": 177.11531776427142
+    },
+    {
+      "name": "cache_hydration",
+      "calls": 1440,
+      "ns": 134479489,
+      "ms": 134.479489,
+      "percent_of_narrowphase": 0.5767257074167051,
+      "us_per_call": 93.38853402777778
+    },
+    {
+      "name": "finite_plane_try",
+      "calls": 108202,
+      "ns": 3889760,
+      "ms": 3.88976,
+      "percent_of_narrowphase": 0.0166815371203649,
+      "us_per_call": 0.03594905824291603
+    }
+  ],
+  "coarse_phase_contract": "inclusive timers; world, narrowphase and geometry_dispatch nest children and must not be summed. surface_walk, patch_walk and manifold_reduce are mutually disjoint; reduction also includes analytic-plane reduction.",
+  "sampling": {
+    "requested_interval_us": 1000,
+    "delivered_samples": 6356,
+    "world_samples": 6013,
+    "narrowphase_samples": 5824,
+    "outside_world_samples": 343,
+    "forward_process_cpu_ms": 25506.955,
+    "effective_delivered_cpu_us_per_sample": 4013.051447451227,
+    "disjoint_world_categories": [
+      {
+        "name": "field_evaluation",
+        "samples": 2766,
+        "percent_of_world_samples": 46.000332612672544,
+        "percent_of_narrowphase_samples": 47.49313186813187
+      },
+      {
+        "name": "inside_projection_and_trace_excluding_field",
+        "samples": 1359,
+        "percent_of_world_samples": 22.60103109928488,
+        "percent_of_narrowphase_samples": 23.334478021978022
+      },
+      {
+        "name": "manifold_reduction",
+        "samples": 922,
+        "percent_of_world_samples": 15.33344420422418,
+        "percent_of_narrowphase_samples": 15.831043956043956
+      },
+      {
+        "name": "patch_search_and_emission_excluding_field_projection",
+        "samples": 390,
+        "percent_of_world_samples": 6.485947114585065,
+        "percent_of_narrowphase_samples": 6.696428571428571
+      },
+      {
+        "name": "surface_walk_and_emission_excluding_field_projection",
+        "samples": 256,
+        "percent_of_world_samples": 4.257442208548146,
+        "percent_of_narrowphase_samples": 4.395604395604396
+      },
+      {
+        "name": "other_narrowphase",
+        "samples": 131,
+        "percent_of_world_samples": 2.1786130051554964,
+        "percent_of_narrowphase_samples": 2.2493131868131866
+      },
+      {
+        "name": "other_world_step",
+        "samples": 189,
+        "percent_of_world_samples": 3.1431897555296855,
+        "percent_of_narrowphase_samples": null
+      }
+    ],
+    "nested_diagnostics": {
+      "field_in_patch_search_excluding_projection_samples": 1484,
+      "field_in_surface_emission_excluding_projection_samples": 243,
+      "inside_projection_including_field_and_trace_samples": 2398
+    },
+    "limitations": "Periodic process-CPU sampling, delivered signal resolution/coalescence and correlation can bias percentages. No category milliseconds extrapolated. Scope-label and timer overhead included. Not a statistical confidence interval."
+  },
+  "certification": {
+    "official_state_hashes": 360,
+    "all_non_timing_csv_fields_equal": true,
+    "replay_hashes": 360,
+    "production_unchanged_during_runs": true
+  }
+}

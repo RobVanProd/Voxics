@@ -1,0 +1,5 @@
+cycle6_parallel executor_indexing=true canonical_errors=true reuse_after_error=true
+cycle6_parallel shared_dispatch=true
+cycle6_parallel world_1vs4=120/120 warm_copy=true queued_cut=true replay=80/80
+cycle6_parallel empty_world=true incoming_sleeping_support=true
+PASS cycle6_parallel
