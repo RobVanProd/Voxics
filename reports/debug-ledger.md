@@ -778,3 +778,40 @@ Proposed complete candidate, to be frozen before its first measured execution:
 
 No candidate result is claimed in this preflight entry. Small-column success and
 the component suite are prerequisites to any new 216-body run.
+
+Attempt 1 result: **FAIL**, frozen engine
+`530bad5fd1c7a5635b86a953eef522477921d9f2`. Release compilation succeeds. All 18
+original component executables and the new cache executable pass; the new
+normals executable fails, giving 19/20. The failure is a real optimized-edge
+incidence bug in the immutable tick-131 pose, not an obsolete expected result:
+patch 988 borrows +X from two different endpoint planes and incorrectly assigns
+it to an open-edge witness. Correct incidence is mask 24; the engine uses 25.
+The offending raw row is not selected into that pose's reduced manifold.
+
+The six-cube prerequisite completes 360/360 ticks with exact reset and 360/360
+replay hash matches. Independent peak SAT improves to **8.424212723 mm** at
+tick 31, floor intrusion to **3.871384426 mm** at tick 37, and actual internal
+warm matches to **30,405 / 31,820 = 95.5531113%**. Dynamic rows match at 94.7679709%
+and optimized rows at 91.3380594%; 28,969 matches carry a positive prior normal
+impulse. Accepted anchor drift stays within 4.285049 mm. Four discoveries/tick,
+zero forbidden geometry refreshes and the original correction caps all hold.
+Measured small-case physics median/P99 are **3.955196 / 7.831233 ms**, peak contact
+count 24 and engine-accounted memory 1,590,010 bytes. These are six-body timings,
+not a new full-pile result.
+
+Settling fails: **0/6 sleeping at both five and six seconds**. The cubes remain
+in a column, but the top COM drifts horizontally by as much as 153.54 mm. Read-only
+instrumented replays preserve every state hash and all body records. They show
+that the last 49 ticks are physically quiet, while sequential position-correction
+angular path rates keep resetting the lower bodies' timers. At tick 360 those
+rates are 0.0818483 / 0.0666997 / 0.0553433 rad/s for bodies 1/2/3, above the
+unchanged 0.05 limit; physical angular speeds and other late sleep predicates
+pass. No sleep criterion is relaxed.
+
+The 331 late cold-anchor rows represent real feature changes: closest previous
+anchors are 36.8–133.9 mm away, not small continuous drift inside the 5 mm guard.
+Widening that guard would incorrectly reuse another location's impulse. The
+remaining correction work needs a separate coherent-constraint diagnosis.
+The 216-body benchmark is **not run**, because both the small-case settling
+prerequisite and one component check fail. All original Attempt 1 evidence is
+preserved under `cycle5-attempt1-*`.

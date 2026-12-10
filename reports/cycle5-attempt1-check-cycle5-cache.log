@@ -1,0 +1,3 @@
+cycle5_cache geometry_guards=true one_to_one=true deterministic=true
+cycle5_cache lifetime=true reset=true replay=8/8 sleeping_retention=true
+PASS cycle5_cache

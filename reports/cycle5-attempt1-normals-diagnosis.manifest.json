@@ -1,0 +1,37 @@
+{
+  "purpose": "Read-only diagnosis of Attempt1 failed independent source-cone invariant",
+  "source_commit": "530bad5fd1c7a5635b86a953eef522477921d9f2",
+  "source_matches_attempt1": true,
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "82ef2627aeca7fc5cc601baf999cfbc44141636da17a9041922e35ca4397c944",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "2bab5642e03a2c6fb85d0e09e5ff2b903dbff98460a9173c29c6257c86cb540c",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "db22c4eac1f1e7c81b0ab4fc8400adbb4d0aa51993721033bc56d0b7044cdba9",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "src/world.cpp": "84efbb94aba074320afd8785236f4387ccd1f5fe40b64a332ec200ea1edfd640"
+  },
+  "object_sha256": {
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "31c29790521e05bac05d604617314d90c6b16a85ee524d497d0e6984a4351e76",
+    "build/manifold.o": "b913b71504485a69ff4174c9ac9d71450e5665104b7cd431a98751bd1557e2b2",
+    "build/plane.o": "bb8977e78688d0ddc0e4980475cd2a7d4e0cf8968a3a38fd640e6554485d67c1",
+    "build/world.o": "f79d2ce1ba33b03956198becae8d132b879ff947350c32e081f286d193972c5e"
+  },
+  "files_sha256": {
+    "tests/test_cycle5_normals.cpp": "eed282f73ccc2f1facb37eb9bb8821a3f6f937ad7d144f973ab288bfec208143",
+    "reports/cycle5-attempt1-normals-diagnosis.cpp": "bca89837262479653840aad0fc0d94f0274e36113534cda8b90afb13c9e58f2a",
+    "reports/cycle5-attempt1-normals-diagnosis.log": "1a984ca8d701be3f954c1f276e48f4137109f475b77df4e3a317a5c0b024698b",
+    "build/cycle5_attempt1_normals_diagnosis": "73f0f39c187ec58b9a339af9388ae12c7cfa219c0d4468b1df9c888c2a96af40"
+  },
+  "compile": "g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off reports/cycle5-attempt1-normals-diagnosis.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o -o build/cycle5_attempt1_normals_diagnosis",
+  "command": "./build/cycle5_attempt1_normals_diagnosis > reports/cycle5-attempt1-normals-diagnosis.log 2>&1",
+  "exit_code": 1,
+  "physical_steps": 0,
+  "observed_failures": 2,
+  "distinct_physical_rows": 1,
+  "failing_fixture": "archived tick131 bodies24/60, raw optimized source body60 patch988; appears under both pair orders",
+  "root_cause": "Intersecting endpoint normal direction masks loses the face-plane identity. Different +X faces at x=.4 and x=.5 both touch the edge endpoints, but neither contains its open interior."
+}

@@ -1,0 +1,2 @@
+infinite_plane_drop outside_legacy_pad=true ticks=120 maximum_intrusion_m=0.0016535618358868576 analytic_queries=54168 reset_exact=true replay_hashes=120/120
+PASS infinite_plane: exact corners, full footprint, pair ordering, snapshot/edit contract, query budget, live motion guard
