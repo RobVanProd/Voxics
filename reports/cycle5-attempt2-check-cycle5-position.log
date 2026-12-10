@@ -1,0 +1,4 @@
+cycle5_position analytical_relaxation=true virtual_gap_coupling=true unilateral=true
+cycle5_position full_inertia=true paired_surface_cap=true mass_center=true
+cycle5_position combined_cap=true static_island_separation=true physical_energy_zero=true replay=12/12
+PASS cycle5_position

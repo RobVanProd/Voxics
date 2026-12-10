@@ -875,3 +875,35 @@ but above the motion guard. The next exposed lattice corner is 39.926252 mm
 higher. This preserves the actual-transform guard assertion without requiring
 a virtual row excursion to be mistaken for physical motion. No engine or
 candidate execution was used to choose this test change.
+
+Attempt 2 result: **FAIL against the recorded <2.5 s column target**, frozen
+engine `7726c0f39c82afab04daab132de6cce87c437824`. Release compilation succeeds and
+all **21/21** component executables pass, including all 18 original executables,
+the repaired edge-incidence regression, cache guards, virtual displacement/full
+inertia checks and the actual-motion guard. The six-cube scene completes all
+360 ticks with exact reset and **360/360** matching replay hashes. All six first
+sleep at tick **194 = 3.233333 s** and remain asleep through tick 360, so both the
+five-second and six-second sleeping populations are 6/6. That meets five-second
+settling but does not meet this cycle's recorded <2.5 s prerequisite.
+
+Peak independent SAT is **13.488735230 mm** at tick 34 (bodies 4/5); floor
+intrusion is **5.265014556 mm** at tick 37. Actual cache matches are
+**14,701 / 15,888 = 92.5289527%**, including 14,283 positive-impulse matches.
+Dynamic matches are 91.3129771%, optimized matches 78.3707865%. Correction caps,
+four discoveries/tick and zero forbidden refreshes hold. One common island
+scale event uses 0.98460527; actual body updates total 7,805, versus 28,049
+temporary row corrections. Peak contacts are 24 and reported engine memory is
+1,603,474 bytes, including 1,176 bytes of named position workspace.
+
+All-tick physics median/P99 are **0.036505 / 14.210370 ms**. The low median
+includes 166 entirely asleep ticks and 19 free-flight/no-contact ticks; it is
+not evidence of a narrowphase optimization. Contact-active median/P99 are
+**4.433682 / 19.771224 ms** over 175 ticks. These remain six-body measurements.
+
+The remaining settling delay now involves real physical motion in the upper
+bodies. The whole column's final uninterrupted physical quiet period starts at
+tick 170; Body 6's last speed failure is tick 169. Ticks 95/96, 102/103/104 and
+112 fail speed despite 96/96 cache matches, so a same-tick miss is not necessary
+for the remaining motion. Read-only predicate/constraint traces will distinguish
+contact-induced excitation from an ordinary decay transient before choosing
+the third and final candidate. The full 216-body run remains **not run**.

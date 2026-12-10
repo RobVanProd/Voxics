@@ -1,0 +1,3 @@
+cycle4_solver single_corner_surface_motion_m=0.0049999999999999923 rotation_rad=0.035230565584064712 physical_velocity_zero=true exact_replay=true
+cycle4_solver floor_intrusion_m=0.0015000000000000568 no_mid_solver_geometry=true exact_replay=60/60
+PASS cycle4_solver: correction caps, common inertia scaling, fixed anchors, millimeter slop, finite rotation, exact reset/replay
