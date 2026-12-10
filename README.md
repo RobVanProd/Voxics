@@ -208,3 +208,24 @@ static parents with one retained anchor island; dynamic parents, absent or
 split anchors, and pending events on the parent fail closed. It does not add
 stress-driven fracture or change the normal cut or solver. Gate 1 acceptance
 criteria and status are unchanged. No renderer or gameplay is implemented here.
+
+### Staged live wall lab
+
+`make staged-wall-check` applies three individual voxel edits to a single
+live 488-cell wall: a side edit releases nothing, then two later edits
+separately free 64-cell pieces. The retained wall keeps its original ID,
+anchor cells, and grid pose; the first piece is already asleep when the
+second is released. The test checks every surviving packed cell and world
+position at each handoff, per-edit mass conservation, free-fall at the
+first six ticks of each release, landing/sleep, and exact rollback across
+all three edits. The 290 live ticks and three edit-boundary hashes also
+match between one and four workers.
+
+Optional measured trajectory and grid-space/world-space voxel snapshots:
+
+```sh
+./build/test_staged_wall wall-trace.csv wall-geometry.csv
+```
+
+These are synthetic controls for the isolated static-body split transaction.
+They do not implement stress fracture, production edits, or a playable level.

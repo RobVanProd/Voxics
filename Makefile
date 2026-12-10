@@ -78,3 +78,9 @@ build/test_live_split: tests/test_live_split.cpp src/lab/live_split.cpp src/lab/
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 live-split-check: build/test_live_split
 	./build/test_live_split
+
+.PHONY: staged-wall-check
+build/test_staged_wall: tests/test_staged_wall.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+staged-wall-check: build/test_staged_wall
+	./build/test_staged_wall
