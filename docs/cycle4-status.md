@@ -4,7 +4,8 @@
 stopped.** The redirected architecture is implemented, the 216-body fixture
 completes all 360 ticks, and reset/replay passes. Overlap, five-second sleeping
 and the 4.5 ms physics budget still fail. Gates 2 and 3 remain blocked. Work
-stays local/private; nothing from this cycle was pushed to GitHub.
+is authorized for publication with its measured failure record. The earlier
+local/private restriction was lifted after the user reviewed this result.
 
 Final measured engine: `b7853470860729a88fc20f7ca617a00122eb5614`, branch
 `research/gate1-baseline`. Later commits preserve evidence and documentation
@@ -342,11 +343,12 @@ immutable measurements and failure cases. Supplied specifications and research
 remain in `docs/`.
 
 The user's three-attempt bound requires the stop. No fourth physical repair,
-threshold change, Gate2/3 work or GitHub push follows this result. A proposed
+threshold change or Gate2/3 work follows this result. The user subsequently
+authorized publishing this completed checkpoint and evidence. A proposed
 next bounded scope is contact coherence: preserve an actual small warm support
 island; determine which penetrating normals are physically admissible without
 losing edge/edge coverage; and give drifting optimized witnesses safe persistent
 identities. Verify those changes against independent geometry before another
 full pile. The current one-discovery cap, infinite floor, correction bounds,
-failure diagnostics and private branch should remain. Further implementation
+failure diagnostics and research branch should remain. Further implementation
 requires the user's direction.

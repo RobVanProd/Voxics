@@ -2,7 +2,7 @@
 
 **Gate 1 FAILED Cycle 4. All three authorized candidates are exhausted.**
 Engine changes are stopped pending direction. Gates 2 and 3 remain blocked.
-The branch remains local/private; no code or reports from this cycle were pushed.
+The user has authorized publishing the completed checkpoint and its evidence.
 
 Final measured engine: `b7853470860729a88fc20f7ca617a00122eb5614`, branch
 `research/gate1-baseline`. All **18 component executables pass**.
@@ -39,4 +39,5 @@ Read the [complete Cycle 4 report](cycle4-status.md),
 
 Historical reports remain in [Cycle 3](cycle3-status.md),
 [Cycle 2](cycle2-status.md) and [Cycle 1](status-cycle1.md). Only frozen failure
-reproduction, documentation and private delivery are authorized after this stop.
+reproduction, documentation and checkpoint publication are authorized after this
+stop; publication does not authorize another physics cycle.

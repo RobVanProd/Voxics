@@ -101,7 +101,17 @@ independent SAT overlap, 14.447890 mm floor intrusion, 4/216 sleeping at 5 s, an
 360 runtime replay comparisons match. Read `docs/cycle4-status.md` and the ledger.
 
 The one-discovery-per-substep rule and zero mid-solver geometry/candidate refresh
-rule hold. No fourth physical revision, changed threshold, Gate 2/3 implementation
-or GitHub push is authorized. Only read-only reproduction of the frozen failure,
-documentation and private checkpoint delivery continue. Further engine work
+rule hold. No fourth physical revision, changed threshold or Gate 2/3 implementation
+is authorized. Read-only reproduction of the frozen failure, documentation and
+checkpoint publication may continue. Further engine work
 requires the user's direction under the bounded debugging mandate.
+
+## Publication authorization (current)
+
+After receiving the Cycle 4 result, the user explicitly authorized publishing
+this project to `RobVanProd/Voxics`: "Yes you can publish it. That's why I created
+the repo for you." This supersedes the earlier local/private and no-push
+restrictions. Publish the completed checkpoint, code, tests, research and failure
+evidence with ordinary non-force Git updates. Preserve the Gate 1 failure status
+and measured engine provenance. This publication authorization does not start
+Cycle 5 or lift the three-attempt stop on further physics development.

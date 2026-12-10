@@ -13,7 +13,8 @@ remain blocked; there is no playable demo yet.
 
 Implementation branch: `research/gate1-baseline`. Final measured engine:
 `b7853470860729a88fc20f7ca617a00122eb5614`. Later commits preserve evidence and
-documentation. Work remains **local/private**; this cycle was not pushed.
+documentation. This repository contains the research baseline and its complete
+measured failure record.
 
 Read the [complete Cycle 4 result](docs/cycle4-status.md),
 [raw gate result](reports/cycle4-attempt3-gate1.json),
