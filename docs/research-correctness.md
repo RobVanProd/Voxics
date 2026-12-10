@@ -7,8 +7,9 @@ bash scripts/run_research_correctness.sh
 ```
 
 It configures a separate Release build at `build/research-correctness`,
-explicitly opts into authored replay and both toy Gate 2 labs, and checks
-that CTest registered those checks and the ordinary regressions. It then
+explicitly opts into authored replay and the toy Gate 2 labs, and checks
+that CTest registered those checks, the combined toy support replay CLI,
+and the ordinary regressions. It then
 runs the full registered suite and the Python Cycle 6 assessment-contract
 tests. It refuses an inventory that contains the rejected settled-pile
 diagnostic. There is no wall-clock physics-performance threshold in this
@@ -27,7 +28,7 @@ visible, and a correctness pass is not a timing-gate qualification.
 This documentation and workflow do not modify simulation code,
 default options, acceptance limits, or the rejected pile diagnostic.
 
-## Local receipt
+## Original local receipt
 
 The exact runner above completed a fresh Release cloud build:
 **35/35 CTest cases and 10/10 Python assessment-contract tests passed**.

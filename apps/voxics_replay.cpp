@@ -1,6 +1,10 @@
-// Opt-in, fixed-tick replay of edit data for one gameplay lab prefab. No scripting runtime.
+// Opt-in, fixed-tick replay of edit data for bounded lab prefabs. No scripting runtime.
 #include "voxics/lab/live_split.hpp"
 #include "voxics/lab/staged_wall_fixture.hpp"
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+#include "voxics_support_replay.hpp"
+#include <optional>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -24,7 +28,13 @@ constexpr unsigned max_tick=600, max_cuts=64, max_threads=8;
 constexpr std::size_t max_input=32768;
 class InputError : public std::runtime_error { using runtime_error::runtime_error; };
 struct Cut { unsigned tick; IVec3 cell; unsigned line; };
-struct Program { unsigned until{}; std::vector<Cut> cuts; };
+struct Program {
+    unsigned until{};
+    std::vector<Cut> cuts;
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    std::optional<SupportReplayProgram> support;
+#endif
+};
 
 [[noreturn]] void invalid(unsigned line, const char* why) {
     throw InputError("line "+std::to_string(line)+": "+why);
@@ -74,11 +84,35 @@ Program parse(std::string input) {
         if(headers==0) {
             if(tokens!=std::vector<std::string>{"voxics-replay","1"})invalid(line,"expected voxics-replay 1");
         } else if(headers==1) {
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+            if(tokens==std::vector<std::string>{"scene","toy-support-v1"})out.support.emplace();
+            else
+#endif
             if(tokens!=std::vector<std::string>{"scene","staged-wall-v1"})invalid(line,"expected scene staged-wall-v1");
         } else if(headers==2) {
             if(tokens.size()!=2||tokens[0]!="until")invalid(line,"expected until <tick>");
             out.until=integer<unsigned>(tokens[1],line);
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+            if(out.support){
+                out.support->until=out.until;
+                if(out.until==0||out.until>max_tick)invalid(line,"toy support end tick must be 1..600");
+            } else
+#endif
             if(out.until<=staged_wall_warm_ticks||out.until>max_tick)invalid(line,"end tick must be 41..600");
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+        } else if(out.support) {
+            auto& scene=*out.support;
+            if(!scene.capacity_b){
+                if(tokens.size()!=2||tokens[0]!="capacity-b")invalid(line,"expected capacity-b <8..24>");
+                scene.capacity_b=integer<unsigned>(tokens[1],line);
+                if(scene.capacity_b<8||scene.capacity_b>24)invalid(line,"capacity-b must be 8..24");
+            } else {
+                if(tokens.size()!=2||tokens[0]!="cut-a"||scene.cut_a_tick)
+                    invalid(line,"only one optional cut-a <tick> is allowed");
+                scene.cut_a_tick=integer<unsigned>(tokens[1],line);
+                if(*scene.cut_a_tick>=scene.until)invalid(line,"cut-a must be before the end tick");
+            }
+#endif
         } else {
             if(tokens.size()!=5||tokens[0]!="cut")invalid(line,"expected cut <tick> <x> <y> <z>");
             if(out.cuts.size()==max_cuts)invalid(line,"at most 64 cuts per replay");
@@ -91,6 +125,9 @@ Program parse(std::string input) {
         if(headers<3)++headers;
     }
     if(headers!=3)invalid(line+1,"missing required version, scene or end tick");
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    if(out.support&&!out.support->capacity_b)invalid(line+1,"missing required capacity-b");
+#endif
     return out;
 }
 
@@ -143,6 +180,12 @@ bool apply(std::ostream& out,World& w,BodyId wall,const Cut& cmd) {
 }
 
 bool execute(const Program& p,unsigned threads,std::ostream& out) {
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    if(p.support){
+        executeSupportReplay(*p.support,threads,out);
+        return false;
+    }
+#endif
     WorldConfig config;
     config.narrowphase_threads=threads;
     World w(config);

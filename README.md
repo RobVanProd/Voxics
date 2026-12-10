@@ -13,18 +13,19 @@ not a playable build or a production release.
 | **Opt-in authored replay** | The fixed-tick runner accepts edit data and reproduces the native staged wall; rejected/no-op commands are visible. [Replay format and checks](docs/replay-lab.md) |
 | **Opt-in Gate 2 gravity rule** | A 37-unit downstream load opens a capacity-36 toy link. The stronger, equal-capacity and zero-gravity controls hold. [Gravity proof](docs/gate2-gravity-toy-result.md) |
 | **Opt-in Gate 2 bending rule** | Both arms weigh 21 and have capacity 74; the shorter arm's moment magnitude is 66 and holds, while the longer arm's 81 opens and the piece settles. [Bending proof](docs/gate2-bending-toy-result.md) |
+| **Runnable toy support presets** | Run weak, strong and no-edit scenes from short text files. Native authored cuts, automatic failures, loads, masks and poses are visible as JSONL receipts. [Run the sample scenes](docs/support-replay.md) |
 | **Opt-in alternate support paths** | The same toy cargo shifts from path loads 4 + 8 to 12 after a single native edit. A weak survivor opens and a stronger survivor holds. [Redistribution proof](docs/gate2-support-graph-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The
 [late-impact pile test](docs/settled-pile-rejected.md) woke debris but
 didn't meet its rearrangement threshold; it remains a rejected opt-in
-diagnostic, not a passing regression. Replay and both toy load rules
+diagnostic, not a passing regression. Replay and the toy load rules
 remain off in the default build.
 
 **Two separate checks.** [Research correctness](docs/research-correctness.md)
-runs ordinary regression tests plus the opted-in replay, gravity and bending
-labs, without enforcing a timing budget. The
+runs ordinary regression tests plus the opted-in replay, gravity, bending and
+support-graph labs, without enforcing a timing budget. The
 [historical Gate 1 workflow](.github/workflows/gate1.yml) still runs the
 216-body checks with the original strict performance requirement.
 A green correctness check cannot turn the historical gate green.

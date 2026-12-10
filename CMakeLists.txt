@@ -113,4 +113,13 @@ if(VOXICS_LAB_GATE2_TOY)
     add_executable(test_gate2_support_graph tests/test_gate2_support_graph.cpp)
     target_link_libraries(test_gate2_support_graph PRIVATE voxics_lab_support_graph)
     add_test(NAME gate2_support_graph COMMAND test_gate2_support_graph)
+    if(VOXICS_LAB_REPLAY)
+        target_sources(voxics_replay PRIVATE apps/voxics_support_replay.cpp)
+        target_compile_definitions(voxics_replay PRIVATE VOXICS_REPLAY_SUPPORT_TOY)
+        target_link_libraries(voxics_replay PRIVATE voxics_lab_support_graph)
+        add_test(NAME support_replay_cli COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_support_replay.py
+            "$<TARGET_FILE:voxics_replay>" "$<TARGET_FILE:test_gate2_support_graph>"
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+    endif()
 endif()

@@ -1,0 +1,5 @@
+# Abstract normalized support puzzle, not practical structural modeling.
+voxics-replay 1
+scene toy-support-v1
+until 220
+capacity-b 9

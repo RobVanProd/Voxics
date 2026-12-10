@@ -1,6 +1,6 @@
 // Frozen, abstract graph/load-sharing acceptance; ordinary physics is untouched.
 #include "voxics/lab/live_split.hpp"
-#include "voxics/lab/support_graph.hpp"
+#include "voxics/lab/toy_support_fixture.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,9 +18,9 @@ using namespace voxics;
 using namespace voxics::lab;
 
 namespace {
-constexpr double edge=.1;
-constexpr Transform authored{{0,.4,0},{}};
-constexpr IVec3 anchor{2,7,2},a{2,6,2},b{5,6,2};
+constexpr double edge=toy_support_edge;
+constexpr Transform authored=toy_support_pose;
+constexpr IVec3 anchor=toy_support_anchor,a=toy_support_a,b=toy_support_b;
 constexpr unsigned edit_tick=20,end_tick=220,tail=161;
 struct Case {const char* name;double cap_b;bool remove_a,open_b;};
 constexpr std::array cases{
@@ -34,12 +34,7 @@ bool near(double x,double y,double eps=1e-12){return std::abs(x-y)<eps;}
 Vec3 metres(IVec3 q){return {edge*q.x,edge*q.y,edge*q.z};}
 
 BrickMap fixture(bool bypass=false,bool branch=false){
-    BrickMap map({10,10,8},edge,{{0},{128}});
-    for(int x=2;x<=5;++x){
-        for(int z=2;z<=3;++z)map.setVoxel(x,7,z,0x401);
-        for(int z=2;z<=4;++z)map.setVoxel(x,5,z,0xc01);
-    }
-    map.setVoxel(a,0x801);map.setVoxel(b,0x801);
+    auto map=makeToySupportCells();
     if(bypass)map.setVoxel(3,6,3,1); // unmarked reroute; neither marked socket gains a side neighbor
     if(branch)map.setVoxel(3,6,2,1); // a marked socket has an extra face neighbor
     return map;
@@ -96,7 +91,7 @@ std::vector<Stamp> trial(Case c,unsigned workers,std::ostream* pose_csv,std::ost
     World w(cfg);w.addStaticPlane();
     const auto source=w.addBody(fixture(),authored,true);
     // Supply reversed author order; the graph's canonical assembly still sees A then B.
-    const ToySupportModel m{source,{anchor},{{b,2,c.cap_b},{a,1,5}}};
+    const auto m=toySupportModel(source,c.cap_b);
     w.captureBaseline();
     const auto baseline=w.stateHash(),initial_mask=w.body(source).map.stateHash();
     const auto mass=w.body(source).mass;
