@@ -28,7 +28,15 @@ std::vector<BodyId> StaticSplitExperiment::cut(World& world, BodyId source,
 }
 std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
         std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
-    auto cut=prepare(world,{source,voxel,anchors});
+    return cutTransaction(world,{source,voxel,anchors},field_build,false);
+}
+std::vector<BodyId> StaticSplitExperiment::cutWithoutRetainedFragmentMap(World& world,BodyId source,IVec3 voxel,
+        std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
+    return cutTransaction(world,{source,voxel,anchors},field_build,true);
+}
+std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const CutRequest& request,
+        CollisionFieldBuild field_build,bool omit_anchor_map) {
+    auto cut=prepare(world,request,omit_anchor_map);
     cut.retained_shape=std::make_shared<CollisionShape>(cut.retained,field_build);
 
     // Copy for failure atomicity, as in the original one-source path.
@@ -38,7 +46,8 @@ std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId
     world = std::move(staged);
     return children;
 }
-StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& world,const CutRequest& request) {
+StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& world,const CutRequest& request,
+                                                                  bool omit_anchor_map) {
     const auto& [source,voxel,anchors]=request;
     const auto& parent = world.body(source);
     if (parent.kind != BodyKind::Voxel || !parent.is_static)
@@ -57,11 +66,19 @@ StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& w
     const auto pose = parent.gridTransform();
     BrickMap retained = parent.map; // Preserve the parent's rollback journal and revision.
     retained.setVoxel(voxel, 0);
-    auto fragments = prepareFragments(retained, anchors, pose);
-    if (std::count_if(fragments.begin(), fragments.end(), [](const auto& f) {
-            return f.anchored_cells != 0;
-        }) != 1)
-        throw std::invalid_argument("split lab needs exactly one retained island");
+    std::vector<PreparedFragment> fragments;
+    std::size_t anchored_islands=0;
+    if(omit_anchor_map) {
+        auto plan=detail::prepareDetachedAndValidateRetained(retained,anchors,pose);
+        anchored_islands=plan.anchored_islands;
+        fragments=std::move(plan.fragments);
+    } else {
+        fragments=prepareFragments(retained,anchors,pose);
+        anchored_islands=static_cast<std::size_t>(std::ranges::count_if(fragments,[](const auto& f) {
+            return f.anchored_cells!=0;
+        }));
+    }
+    if(anchored_islands!=1)throw std::invalid_argument("split lab needs exactly one retained island");
     for (const auto& f : fragments) if (!f.anchored_cells)
         for (auto c : f.map.solidVoxels()) retained.setVoxel(c + f.source_grid_offset, 0);
 
@@ -84,7 +101,9 @@ std::vector<BodyId> StaticSplitExperiment::applyPrepared(World& staged,PreparedC
     b.inertia_local = mass.inertia;
 
     std::vector<BodyId> children;
-    children.reserve(fragments.size() - 1);
+    children.reserve(static_cast<std::size_t>(std::ranges::count_if(fragments,[](const auto& f) {
+        return f.anchored_cells==0;
+    })));
     for (std::size_t i=0;i<fragments.size();++i) {
         auto& f=fragments[i];
         if (f.anchored_cells)continue;

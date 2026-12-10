@@ -141,12 +141,7 @@ void BrickMap::updateSurfaceAt(IVec3 p) {
 }
 
 void BrickMap::updateMoments(IVec3 p, double signed_mass) {
-    const Vec3 center{(static_cast<double>(p.x) + 0.5) * h_,
-                      (static_cast<double>(p.y) + 0.5) * h_,
-                      (static_cast<double>(p.z) + 0.5) * h_};
-    moments_.mass += signed_mass;
-    moments_.first += center * signed_mass;
-    moments_.second += outer(center, center) * signed_mass;
+    addRawMoment(moments_,p,signed_mass,h_);
     ++diagnostics_.moment_updates;
 }
 
@@ -188,15 +183,18 @@ bool BrickMap::setVoxel(int x, int y, int z, std::uint16_t packed_value) {
 }
 
 MassProperties BrickMap::massProperties() const {
+    return deriveMassProperties(moments_,h_);
+}
+MassProperties BrickMap::deriveMassProperties(const RawMoments& moments,double h) {
     MassProperties result;
-    if (moments_.voxel_count == 0) return result;
-    if (!(moments_.mass > 0.0) || !std::isfinite(moments_.mass))
+    if (moments.voxel_count == 0) return result;
+    if (!(moments.mass > 0.0) || !std::isfinite(moments.mass))
         throw std::domain_error("nonpositive/nonfinite mass on occupied brickmap");
-    result.mass = moments_.mass;
+    result.mass = moments.mass;
     result.inverse_mass = 1.0 / result.mass;
-    result.center = moments_.first / result.mass;
-    const Mat3 shifted = moments_.second - outer(result.center, result.center) * result.mass;
-    result.inertia = Mat3::identity() * (trace(shifted) + result.mass * h_ * h_ / 6.0) - shifted;
+    result.center = moments.first / result.mass;
+    const Mat3 shifted = moments.second - outer(result.center, result.center) * result.mass;
+    result.inertia = Mat3::identity() * (trace(shifted) + result.mass * h * h / 6.0) - shifted;
     // A solid cube has positive inertia in all axes; a bad determinant is a real error.
     if (!(determinant(result.inertia) > 0.0) || !finite(result.inertia))
         throw std::domain_error("mass moments produced nonpositive/nonfinite inertia");

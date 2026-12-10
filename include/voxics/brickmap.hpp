@@ -9,6 +9,7 @@
 #include <vector>
 
 namespace voxics {
+namespace lab {struct RetainedFragmentGuard;}
 
 struct Material {
     double density{2400.0}; // kg/m^3; slot zero is air and must have zero density.
@@ -89,6 +90,19 @@ public:
     std::uint64_t stateHash() const;
 
 private:
+    friend struct lab::RetainedFragmentGuard;
+    // Shared exact accumulation kernel for the native map and lab's cropped
+    // validation. Keeping the same arithmetic/order is part of replay.
+    static void addRawMoment(RawMoments& moments,IVec3 p,double signed_mass,double h) {
+        const Vec3 center{(static_cast<double>(p.x) + 0.5) * h,
+                          (static_cast<double>(p.y) + 0.5) * h,
+                          (static_cast<double>(p.z) + 0.5) * h};
+        moments.mass += signed_mass;
+        moments.first += center * signed_mass;
+        moments.second += outer(center, center) * signed_mass;
+    }
+    static MassProperties deriveMassProperties(const RawMoments&,double h);
+
     struct alignas(64) Occupancy {
         std::array<std::uint64_t, 8> words{};
     };

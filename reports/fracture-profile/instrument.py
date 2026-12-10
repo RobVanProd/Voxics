@@ -23,10 +23,10 @@ modify("src/lab/support_graph.cpp",[
     ("    world=std::move(staged);\n    return report;", "    probe::Timer publication(probe::commit);\n    world=std::move(staged);\n    return report;"),
 ])
 modify("src/lab/live_split.cpp",[
-    ("""std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
-        std::span<const IVec3> anchors,CollisionFieldBuild field_build) {""",
-     """std::vector<BodyId> StaticSplitExperiment::cutWithFieldBuild(World& world,BodyId source,IVec3 voxel,
-        std::span<const IVec3> anchors,CollisionFieldBuild field_build) {
+    ("""std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const CutRequest& request,
+        CollisionFieldBuild field_build,bool omit_anchor_map) {""",
+     """std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const CutRequest& request,
+        CollisionFieldBuild field_build,bool omit_anchor_map) {
     probe::Timer split(probe::split);"""),
     ("    const auto& [source,voxel,anchors]=request;",
      "    probe::Timer checks(probe::checks);\n    const auto& [source,voxel,anchors]=request;"),

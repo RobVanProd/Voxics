@@ -22,4 +22,14 @@ struct PreparedFragment {
 // splicing, retained-contact policy, or sleeping-state handling is implied.
 std::vector<PreparedFragment> prepareFragments(const BrickMap& edited_source,
     std::span<const IVec3> anchors, Transform grid_to_world, RigidMotion motion = {});
+
+namespace detail {
+struct DetachedFragmentPlan {
+    std::size_t anchored_islands{};
+    std::vector<PreparedFragment> fragments;
+};
+// Only for a static split retaining its existing rollback-owned source map.
+// Validate all canonical island crops, but only the published loose ones need maps.
+DetachedFragmentPlan prepareDetachedAndValidateRetained(const BrickMap&,std::span<const IVec3>,Transform);
+}
 } // namespace voxics::lab

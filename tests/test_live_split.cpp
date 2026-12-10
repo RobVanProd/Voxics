@@ -4,16 +4,23 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 
 using namespace voxics;
 using voxics::lab::StaticSplitExperiment;
 namespace {
 void check(bool ok,const char* message) { if (!ok) throw std::runtime_error(message); }
 
-void rejected(World& world, BodyId id, IVec3 cut, std::span<const IVec3> anchors) {
+std::vector<BodyId> edit(World& world,BodyId id,IVec3 cell,std::span<const IVec3> anchors,bool omit_map) {
+    if(omit_map)return StaticSplitExperiment::cutWithoutRetainedFragmentMap(world,id,cell,anchors,
+                                                                          CollisionFieldBuild::Reference);
+    return StaticSplitExperiment::cut(world,id,cell,anchors);
+}
+
+void rejected(World& world, BodyId id, IVec3 cut, std::span<const IVec3> anchors,bool omit_map) {
     const auto pre = world.stateHash();
     bool threw = false;
-    try { (void)StaticSplitExperiment::cut(world, id, cut, anchors); }
+    try { (void)edit(world,id,cut,anchors,omit_map); }
     catch (const std::invalid_argument&) { threw = true; }
     check(threw && world.stateHash() == pre, "unsupported edit was not atomic");
 }
@@ -42,7 +49,7 @@ void wakesPreviouslySupportedBody() {
     world.resetBaseline();
     check(world.stateHash()==pre && world.body(bid).sleeping, "warm support rollback diverged");
 }
-std::vector<std::uint64_t> run(unsigned threads, bool release) {
+std::vector<std::uint64_t> run(unsigned threads,bool release,bool omit_map=false) {
     WorldConfig cfg; cfg.narrowphase_threads = threads;
     World world(cfg);
     const auto floor = world.addStaticPlane();
@@ -60,15 +67,16 @@ std::vector<std::uint64_t> run(unsigned threads, bool release) {
     check(world.body(other).sleeping, "witness did not settle before edit");
 
     const std::array anchors{IVec3{1,2,2}};
-    rejected(world, floor, {1,2,2}, anchors);
-    rejected(world, other, {0,0,0}, anchors);
-    rejected(world, parent, anchors[0], anchors);
-    rejected(world, parent, {0,0,0}, anchors);
-    rejected(world, parent, {8,2,2}, std::array{IVec3{1,2,2},IVec3{9,2,2}});
+    rejected(world, floor, {1,2,2}, anchors,omit_map);
+    rejected(world, other, {0,0,0}, anchors,omit_map);
+    rejected(world, parent, anchors[0], anchors,omit_map);
+    rejected(world, parent, {0,0,0}, anchors,omit_map);
+    rejected(world, parent, {8,2,2}, std::array{IVec3{1,2,2},IVec3{9,2,2}},omit_map);
+    rejected(world, parent, {8,2,2}, {},omit_map);
     {
         World queued = world;
         queued.scheduleCut(queued.tick()+10, parent, {1,1,1});
-        rejected(queued, parent, {8,2,2}, anchors);
+        rejected(queued, parent, {8,2,2}, anchors,omit_map);
     }
 
     world.captureBaseline();
@@ -83,8 +91,7 @@ std::vector<std::uint64_t> run(unsigned threads, bool release) {
                   world.bodies().size()==3 && world.body(parent).map.solidVoxelCount()==162,
                   "reset did not restore pre-edit world");
         }
-        const auto children = StaticSplitExperiment::cut(world, parent,
-                                      release?IVec3{8,2,2}:IVec3{1,1,1}, anchors);
+        const auto children=edit(world,parent,release?IVec3{8,2,2}:IVec3{1,1,1},anchors,omit_map);
         check(world.tick()==40, "split consumed simulation time");
         check(children.size()==(release?1u:0u), "split result count");
         const auto& fixed=world.body(parent);
@@ -121,11 +128,40 @@ std::vector<std::uint64_t> run(unsigned threads, bool release) {
     }
     return trace;
 }
+
+void rejectionWithExtremelyLightRetainedCrop() {
+    World world;
+    BrickMap toy({5,2,2},.125,{{0},{1e-120},{128.0}});
+    for(int z=0;z<2;++z)for(int y=0;y<2;++y) {
+        toy.setVoxel(0,y,z,2);
+        toy.setVoxel(2,y,z,1);
+        toy.setVoxel(3,y,z,1);
+    }
+    toy.setVoxel(1,0,0,2);
+    const auto source=world.addBody(std::move(toy),{{0,3,0},{}},true);
+    world.captureBaseline();
+    const auto pre=world.stateHash();
+    const auto shape=world.body(source).shape;
+    for(bool omit_map:{false,true}){
+        bool expected=false;
+        try{(void)edit(world,source,{1,0,0},std::array{IVec3{2,0,0}},omit_map);}
+        catch(const std::domain_error& e){expected=std::string_view(e.what())=="mass moments produced nonpositive/nonfinite inertia";}
+        check(expected&&world.stateHash()==pre&&world.tick()==0&&world.body(source).shape==shape,
+              "exact zero-underflow cropped determinant was not rejected transactionally");
+        world.resetBaseline();
+        check(world.stateHash()==pre&&world.body(source).shape==shape,"failed retained validation damaged rollback");
+    }
+}
 }
 int main() {
     wakesPreviouslySupportedBody();
-    for(bool release:{false,true})
-        check(run(1,release)==run(4,release), "one- and four-thread live traces differ");
+    rejectionWithExtremelyLightRetainedCrop();
+    for(bool release:{false,true}){
+        const auto prior=run(1,release);
+        check(prior==run(4,release),"one- and four-thread live traces differ");
+        for(unsigned threads:{1u,4u})
+            check(prior==run(threads,release,true),"omitting the retained crop changed the native cut/replay tape");
+    }
     std::cout<<"PASS live edit after 40 ticks: side control holds; bridge releases 64 cells; "
                 "pre-edit rollback and 180-tick replay exact at 1/4 threads.\n";
 }
