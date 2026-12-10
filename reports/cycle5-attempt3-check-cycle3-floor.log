@@ -1,0 +1,1 @@
+PASS cycle3_floor initial_intrusion_m=0.037147117143759401 tick1_intrusion_m=0.0080024822067535917 maximum_after_tick1_m=0.0080024822067535917 tick60_intrusion_m=0.0014999999999999458 analytic_queries=36960 analytic_refresh_queries=0 sdf_queries=0 exact_reset=true replay_hashes=60/60 edit_reset=true

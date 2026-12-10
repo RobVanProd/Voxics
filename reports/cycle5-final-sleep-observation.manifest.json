@@ -1,0 +1,82 @@
+{
+  "engine_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "observer_only": true,
+  "compile_command": [
+    "g++",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/include",
+    "-I/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/tests",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/apps/gate1_bench.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/src/world.cpp",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/brickmap.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/collision.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/manifold.o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/plane.o",
+    "-o",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/sleep_observer"
+  ],
+  "run_command": [
+    "/workspace/scratch/27aa96b1b2b2/Voxics/build/cycle5-final-sleep-observer/sleep_observer",
+    "--output",
+    "/workspace/scratch/27aa96b1b2b2/Voxics/reports/cycle5-final-sleep-observation",
+    "--count",
+    "216",
+    "--frames",
+    "360",
+    "--seed",
+    "1448040521",
+    "--fixture",
+    "infinite-plane-v2"
+  ],
+  "exit_code": 1,
+  "observed_wall_s_not_performance": 53.64015316199948,
+  "frozen_export_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "46346e849ad1fa403bbed431299a1d0759b0a56250434cf32e7f5c1742eeb042",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "1e59890ee6ebf6f1876e8ef3dba0085ee0a79fcc2481079511833436e570958d",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b",
+    "apps/gate1_bench.cpp": "fc8fb28f4a38563afb4f6249d680dafa45aa0f742a3133d446fd3d4c4591f128",
+    "src/world.cpp": "75fdf1a84f24707c980cd9169c0e13d861dc5d511ed2c6911c79a9180df31b50"
+  },
+  "instrumented_world_sha256": "8abd93585af01797f51c20412530be8b2df6720b395e8a4de4bb21e4fdd8fb60",
+  "instrumented_benchmark_sha256": "9d8f683f11b75b9641b69034694e921f0e675356c09c1cc249598c361c64b9dc",
+  "binary_sha256": "43d21924b29b93ecade9ab3236e2d516724b2a26c6e1fd86a5756143dc207561",
+  "verified_object_provenance": "reports/cycle5-attempt3-column.manifest.json",
+  "engine_source_unchanged": true,
+  "observed_ticks": 360,
+  "matching_official_hashes": 360,
+  "non_timing_csv_identical": true,
+  "excluded_timing_columns": [
+    "broadphase_ms",
+    "narrowphase_ms",
+    "oracle_ms",
+    "physics_ms",
+    "solver_ms"
+  ],
+  "replay_bit_identical": true,
+  "replay_compared_ticks": 360,
+  "trace_replay_byte_identical": true,
+  "trace_lines_including_replay": 20904,
+  "trace_window_inclusive": [
+    240,
+    360
+  ],
+  "trace_raw_sha256": "2b8475ee7a05523763fc92757d2153ebf1332cc59336301fe048beb6fcf5e957",
+  "trace_raw_location": "build/cycle5-final-sleep-observer/sleep-trace.jsonl",
+  "differences": [],
+  "output_sha256": {
+    "reports/cycle5-final-sleep-trace.jsonl.gz": "567830b736f7572f59a291227c4508c07745753b17f26b17c31308430f207ada",
+    "reports/cycle5-final-sleep-world.cpp": "8abd93585af01797f51c20412530be8b2df6720b395e8a4de4bb21e4fdd8fb60",
+    "reports/cycle5-final-sleep-bench.cpp": "9d8f683f11b75b9641b69034694e921f0e675356c09c1cc249598c361c64b9dc",
+    "reports/cycle5-final-sleep-observation.csv": "8953ac33d161219818d87f07169b0c72bede7935ea76a7ca97f0c988e1872387",
+    "reports/cycle5-final-sleep-observation.json": "a456a46c409bf4b2df549e05230d614adc3d2f19a5c3bc712abcedcd793580af",
+    "reports/cycle5-final-sleep-observation-awake-pose.json": "6aa52aa91e8711db2db0ac5861a6c081a4ebe33ac143f89e1fc59aa904b3d675"
+  }
+}

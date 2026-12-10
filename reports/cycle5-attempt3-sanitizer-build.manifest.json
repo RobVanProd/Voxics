@@ -1,0 +1,30 @@
+{
+  "source_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "purpose": "Resolve observed GCC14 fixed-array std::sort bounds warnings without changing frozen source",
+  "compile_command": [
+    "g++",
+    "-Iinclude",
+    "-Itests",
+    "-O1",
+    "-g",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "tests/test_cycle5_persistence.cpp",
+    "src/manifold.cpp",
+    "-o",
+    "build/cycle5_attempt3_persistence_asan"
+  ],
+  "exit_code": 0,
+  "wall_s": 9.837070702997153,
+  "source_sha256": {
+    "tests/test_cycle5_persistence.cpp": "917bc6f6fd754cb578b8e9db4c395cbb53d87687d9550b771e11188ff76e7391",
+    "src/manifold.cpp": "0139f5ab92baf7a75e4ec85e800e82267a4b9c73b7ea7ae09d98a64101f0ea2e"
+  },
+  "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "binary_sha256": "6f81ccdd9d4bf7f1696fba4f4572cf51d3b656c759578fce8de0b9587b24e159"
+}

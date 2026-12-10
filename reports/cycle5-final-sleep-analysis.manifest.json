@@ -1,0 +1,14 @@
+{
+  "engine_commit": "2b21edcf97fcdddf23c7404e686efdb93a9fd7fd",
+  "observer_manifest": "reports/cycle5-final-sleep-observation.manifest.json",
+  "all_archived_observer_hashes_verified": true,
+  "compressed_and_raw_trace_hashes_verified": true,
+  "analysis_exit_code": 0,
+  "simulation_advanced_by_analysis": false,
+  "files_sha256": {
+    "reports/cycle5-final-sleep-analyze.py": "4e96c9202798e60dcdf4c427c8ee7a5adc6fd51cc029e91cd0dabbf6757edd99",
+    "reports/cycle5-final-sleep-summary.json": "cf86b1334b7c017e996eeae5de494823acde7de49f829de5672959b6359d2932",
+    "reports/cycle5-final-sleep-island.csv": "6c9205bb635828e7e9b91f3aef9ad1e050ca0cc59f3618535f1d8b1cf3e216ff",
+    "docs/research/cycle5-final-sleep-audit.md": "b826cd7b3d17c2937ad1df9abdea17fc2b884eae7901bdc029d26b2599b699e2"
+  }
+}

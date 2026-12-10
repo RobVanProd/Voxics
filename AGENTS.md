@@ -142,3 +142,21 @@ evidence and the reason for any obsolete policy-test assertion replacement;
 do not loosen independent geometry or acceptance checks. After a third failed
 candidate stop, archive the exact failure and ask for direction. The user's
 publication permission persists for completed work and its evidence.
+
+## Cycle 5 stop (current)
+
+All THREE physical candidates are exhausted. Final measured engine
+`2b21edcf97fcdddf23c7404e686efdb93a9fd7fd` passes 22 components and the unchanged
+six-cube prerequisite: 7.340305 mm SAT, 91.7354% actual warm matches, persistent
+6/6 sleep at 1.866667 s and 360/360 exact replay hashes.
+
+The full 216-body gate still FAILS: 360 ticks complete; maximum SAT 26.870541 mm;
+floor 6.022347 mm; 210/216 sleeping at 5 s and 6 s; 92.3665% warm matches;
+physics median/P99/maximum 41.033283/180.709089/198.809268 ms. Reset is exact in
+0.042514 ms and 360 replay hashes match. Read `docs/cycle5-status.md` and the audits.
+
+No engine edits, changed limits, extra discovery passes, Cycle 6 or Gate 2/3 work
+are authorized. Frozen read-only diagnosis, docs and publication remain allowed.
+The user already authorized publishing to RobVanProd/Voxics; do not ask again.
+Use ordinary non-force updates, preserve measured commit ancestry and report
+the failed gate honestly. Further physical work requires the user's direction.

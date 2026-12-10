@@ -964,3 +964,48 @@ benchmark fixture or acceptance limit is authorized. Compile and run all 22
 component executables, then the same column. Only if both pass run the unchanged
 216-body gate. If this third candidate fails, stop physical revisions, archive
 the exact result, publish the checkpoint and ask for direction.
+
+#### Attempt 3 measured outcome — prerequisite PASS; full gate FAIL
+
+Frozen engine `2b21edcf97fcdddf23c7404e686efdb93a9fd7fd` builds and passes 22/22
+component executables, including all original 18. The unchanged column passes:
+360/360 ticks, 7.340305 mm independent SAT, 4.421018 mm floor intrusion,
+persistent 6/6 sleep from tick 112 (1.866667 s), 7,337/7,998 actual warm matches
+(91.7354%), exact reset and 360/360 replay hashes. Overall median/P99 is
+0.014822/4.786353 ms; 93 contact-active ticks measure 4.096922/6.648452 ms.
+Do not present the sleeping-tick median as a narrowphase speedup.
+
+Only after these passes, the unchanged 216-body infinite-plane-v2 gate runs
+all 360 ticks. It FAILS: SAT 26.870541 mm at tick 34, bodies 137/173, exceeds
+25 mm; 210/216 sleep at both 5 s and 6 s. Floor intrusion is 6.022347 mm at
+35/Body 26. Warm matching is 435,155/471,118 rows (92.3665%). Physics
+median/P99/maximum is 41.033283/180.709089/198.809268 ms, versus the unchanged
+maximum-step budget <4.5 ms. Narrowphase is 96.757236%. Reset is exact in
+0.042514 ms; 360/360 replay hashes match. Peak contacts: 875; engine peak:
+57,851,494 bytes; process RSS: 60,387,328 bytes.
+
+Architecture/caps pass: four discoveries/tick and zero candidate, position-SDF
+or final-SDF refreshes. State is finite; no tunneling occurs under the declared
+floor test. Maximum actual motion is 0.363891 voxels/substep. The separate
+sufficient discovery envelope records 791 exceedances; preserve that limitation.
+
+GCC's 12 bounds warnings remain in the log and receive a reachable-index audit.
+Focused persistence ASan/UBSan passes on the same source. Default LeakSanitizer
+fails under ptrace; its failure is preserved. The successful retry disables
+leak checks only, with no full-engine sanitizer or memory-leak pass claimed.
+
+Frozen read-only observers reproduce the SAT peak exactly, with 23.735771 mm
+fresh SDF depth and six contacts. Independent floor depth equals the analytical
+plane result. The final awake island is 25/61/97/133/169/205. At tick 360 all
+instantaneous predicates pass, but Body 205 has 0.366667 s quiet time after a
+tick-338 speed failure, below 0.4 s. At tick 300 its speed is 0.0931460 m/s.
+The sleep observer matches all 360 official hashes and non-timing CSV fields.
+No exported static pose is claimed to restore causal cache/impulse history.
+
+**STOP: all three Cycle 5 candidates are exhausted.** Overlap, complete timely
+sleep and physics time still fail. No fourth repair, changed threshold, extra
+discovery sweep, Cycle 6 or Gate 2/3 work is authorized. Publish completed code
+and evidence as already authorized, then request the next bounded direction.
+See `docs/cycle5-status.md`, the attempt3 column/gate JSON/CSV/manifests and the
+final overlap, sleep and independent result audits. Evidence commits preserve
+the identity of the original measured engine.
