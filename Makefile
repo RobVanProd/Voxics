@@ -84,3 +84,9 @@ build/test_staged_wall: tests/test_staged_wall.cpp src/lab/live_split.cpp src/la
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 staged-wall-check: build/test_staged_wall
 	./build/test_staged_wall
+
+.PHONY: rubble-contact-check
+build/test_rubble_contact: tests/test_rubble_contact.cpp tests/overlap_oracle.hpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+rubble-contact-check: build/test_rubble_contact
+	./build/test_rubble_contact

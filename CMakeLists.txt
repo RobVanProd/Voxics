@@ -67,3 +67,7 @@ add_test(NAME live_split COMMAND test_live_split)
 add_executable(test_staged_wall tests/test_staged_wall.cpp)
 target_link_libraries(test_staged_wall PRIVATE voxics_lab_live_split)
 add_test(NAME staged_wall COMMAND test_staged_wall)
+
+add_executable(test_rubble_contact tests/test_rubble_contact.cpp)
+target_link_libraries(test_rubble_contact PRIVATE voxics_lab_live_split)
+add_test(NAME rubble_contact COMMAND test_rubble_contact)

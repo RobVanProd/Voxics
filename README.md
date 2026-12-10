@@ -229,3 +229,17 @@ Optional measured trajectory and grid-space/world-space voxel snapshots:
 
 These are synthetic controls for the isolated static-body split transaction.
 They do not implement stress fracture, production edits, or a playable level.
+
+### Dynamic rubble-contact lab
+
+`make rubble-contact-check` cuts the same 64-cell piece loose in two otherwise
+matched live worlds. The aligned case lands on an already sleeping dynamic
+108-cell piece and wakes it through real contacts; the offset control misses
+it and goes directly to the floor. The test requires a native positive
+normal-impulse pair in one case and none in the other. Measured snapshots,
+independent voxel overlap, material preservation, final rest, exact rollback
+and one/four-worker traces are documented in
+[the dynamic rubble receipt](docs/rubble-contact-status.md).
+
+`./build/test_rubble_contact rubble-trajectory.csv` emits per-tick body
+transforms, contact/impulse counts, settling flags and state hashes.
