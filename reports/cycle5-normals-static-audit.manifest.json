@@ -1,0 +1,35 @@
+{
+  "purpose": "Read-only static candidate-pool audit; no engine modifications or World::step calls",
+  "frozen_engine": "b7853470860729a88fc20f7ca617a00122eb5614",
+  "source_matches_frozen_engine": true,
+  "source_sha256": {
+    "include/voxics/brickmap.hpp": "f1723f24fa302a2cc5f4e3f266d3c1c8e6956e19fbeadf3e7e9f36321ecb7bdd",
+    "include/voxics/collision.hpp": "3661f69371fd23c51970a9b1c53da669495bc2c37928b40e61b427dec1417071",
+    "include/voxics/math.hpp": "5946da16d96f5dd74c405e0951eadfc9f139e2b340b5db28209b710ffdb5dcd6",
+    "include/voxics/world.hpp": "bb6029a8c4cb24f3327f1926afd5c4e57aee8b75927a271fd996bcac114c11f7",
+    "src/brickmap.cpp": "9f05f06390f72f527706362e644c992f1bd6861a0294498a247c3a9a48637a3a",
+    "src/collision.cpp": "22f410d436a282e64c3bd4ae33bd07c25f5428818ddcf2d7ab5d328204dcbbac",
+    "src/manifold.cpp": "a430f756405c74e97d478b467a8dcd907a57fe0eeb97de2139460d04f2fd78be",
+    "src/plane.cpp": "ffb244f9ffdf899761f3bf110c8b6746c8b0b8e05f9c1b29d863698962564dd6",
+    "src/world.cpp": "d25588216794d5f6f370d74403cc2a9fd26aadccda2c995bfe29c4161482b14d"
+  },
+  "object_sha256": {
+    "build/brickmap.o": "c3c3d4de62e9159f0e8640002c905c15c427b5d631e612c2161194bb4b858d5b",
+    "build/collision.o": "5fb948745d3e88f62c85c765da411260303456fa8db31ab941fa2f0dc289ca18",
+    "build/manifold.o": "b913b71504485a69ff4174c9ac9d71450e5665104b7cd431a98751bd1557e2b2",
+    "build/plane.o": "bde303635827b09e96d3110f959e72ccf041043626b868d55ffcf86bbb34fb0b",
+    "build/world.o": "8caded862436dee5e5643e87192e47177d41a741ce73dea8742615d8269fd93a"
+  },
+  "files_sha256": {
+    "reports/cycle5-normals-static-audit.cpp": "30ae94f5a1e82a8305d357d158c959c8cb93318d3af50d1b10526ccfb8c14627",
+    "reports/cycle5-normals-static-audit.jsonl": "b663ac9d0434a688d521877a8db3097f21aa699fcfc6c5cf4a1306fa74934b64",
+    "build/cycle5_normals_static_audit": "bfc75d5399443f82bc9b4153dcf3b1777a1d4f107d5f470e7e1a2220e4a928a1",
+    "reports/cycle3-final-failure-fixture.hpp": "dfc3620c5ec32247621d008266a8ce1602fd03e2dcf978fa200067d685338725",
+    "tests/fixtures/cycle2_pair.hpp": "5fe44bc334d1fc6524c2abe9ff084d5038eb17a596a4b14b209b38b278ee92a1",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "compile": "g++ -Iinclude -Itests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off reports/cycle5-normals-static-audit.cpp build/brickmap.o build/collision.o build/manifold.o build/plane.o build/world.o -o build/cycle5_normals_static_audit",
+  "execute": "./build/cycle5_normals_static_audit > reports/cycle5-normals-static-audit.jsonl",
+  "physical_steps": 0,
+  "hypothetical_rule": "Keep nearest-certified exit if its opposing normal fits the source cone; otherwise use the original FIELD gradient only if compatible and traceFirstExit verifies its first genuine outward exit; discard remaining incompatibles for static analysis only."
+}

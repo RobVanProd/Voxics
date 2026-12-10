@@ -1,0 +1,8 @@
+{
+  "comparison": "all 2160 body rows and all fields match frozen final Cycle4 six-cube trace numerically",
+  "body_rows": 2160,
+  "mismatched_fields": 0,
+  "byte_identical_body_csv": true,
+  "source_sha256": "26d88002e4276b1ecc069b180b4af102791619445182d1faadccfc9c34f408bb",
+  "new_sha256": "26d88002e4276b1ecc069b180b4af102791619445182d1faadccfc9c34f408bb"
+}

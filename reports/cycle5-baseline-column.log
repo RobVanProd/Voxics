@@ -1,0 +1,7 @@
+column tick=60 sleep=0 sat_m=0.00994381 floor_m=0.00659603 warm=104/176
+column tick=120 sleep=0 sat_m=0.0036444 floor_m=0.002811 warm=126/176
+column tick=180 sleep=0 sat_m=0.0176008 floor_m=0.00744878 warm=83/176
+column tick=240 sleep=0 sat_m=0.0382863 floor_m=0.0108044 warm=93/176
+column tick=300 sleep=0 sat_m=0 floor_m=0.00149904 warm=64/94
+column tick=360 sleep=6 sat_m=0 floor_m=0.0015 warm=0/0
+column completed=360/360 max_sat_m=0.041471531690254818 max_floor_m=0.014762954434126951 persistent_sleep_tick=351 warm_hits=30341 warm_rows=50655 warm_rate=0.59897344783338269 physics_median_ms=4.5544845 physics_p99_ms=6.0775240000000004 replay=360/360 pass=false fault=

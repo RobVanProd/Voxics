@@ -91,7 +91,7 @@ test-contract updates must not hide physical changes. After the third failed
 candidate, stop, preserve evidence/reproduction and ask for direction. Gate 2/3
 remain blocked. The user's LOCAL/PRIVATE instruction persists: do not push.
 
-## Cycle 4 stop (current)
+## Cycle 4 stop (historical)
 
 All three authorized candidates are exhausted. The final measured engine is
 `b7853470860729a88fc20f7ca617a00122eb5614`. All 18 component executables pass, but
@@ -115,3 +115,30 @@ restrictions. Publish the completed checkpoint, code, tests, research and failur
 evidence with ordinary non-force Git updates. Preserve the Gate 1 failure status
 and measured engine provenance. This publication authorization does not start
 Cycle 5 or lift the three-attempt stop on further physics development.
+
+## Current authorization: Cycle 5 contact coherence
+
+The user has now authorized Cycle 5, with at most THREE physical fix attempts.
+This supersedes the Cycle 4 engineering stop for that bounded scope. Read
+`docs/cycle5-plan.md` and the Cycle 5 research before changing physics.
+
+Keep the infinite-plane-v2 fixture, four substeps, one discovery per substep,
+zero mid-solver/final geometry refreshes and all current position-correction
+settings. No general narrowphase optimization, threading, substep reduction,
+Gate 2 or Gate 3 work belongs in this cycle.
+
+Fix contact normal admissibility and witness persistence. First qualify the
+unchanged six-cube falling column, preserve archived tick-329 and tick-131
+geometry coverage, and pass all 18 existing component executables. Only then
+run the unchanged 216-body/360-tick full gate. The small-column targets are
+independent SAT below 15 mm, all six sleeping before 2.5 s and persistent through
+6 s, actual internal warm matches / all generated solver rows above 90%, and
+exact reset/replay. Report new, zero-impulse and continuing support rows honestly;
+external optimized-witness ID reuse is not the whole solver cache hit rate.
+
+Freeze and commit each complete candidate before its first measured execution.
+Every subsequent physical revision consumes the next attempt. Preserve failed
+evidence and the reason for any obsolete policy-test assertion replacement;
+do not loosen independent geometry or acceptance checks. After a third failed
+candidate stop, archive the exact failure and ask for direction. The user's
+publication permission persists for completed work and its evidence.

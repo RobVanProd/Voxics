@@ -725,3 +725,56 @@ earlier physical failure remains. No irregular rerun, configuration variant or
 new engine change was made. Its diagnostic median/P99 are 4.441835/6.489580 ms,
 not a 216-body qualification result. Source, object, executable and input hashes
 are archived with both reproductions.
+
+## Cycle 5 — authorized contact coherence, three-candidate limit
+
+The user explicitly authorized a new bounded Cycle 5 and publication of completed
+work. This supersedes the historical Cycle 4 implementation/no-push stop for the
+specified scope. Keep four substeps, one discovery per substep and all correction,
+sleep, material and motion settings. No general speed work or threading.
+
+### Preflight — frozen baseline and negative geometry control
+
+The new observational six-cube prerequisite reproduces the final Cycle 4 engine
+exactly: 41.471531690254818 mm SAT at tick 245, 14.762954434126951 mm floor intrusion
+at tick 247, 0/6 sleeping at five seconds and persistent 6/6 sleep from tick 351
+(5.85 s), with all 360 reset/replay hashes matching. Actual internal warm matches
+are 30,341 / 50,655 rows (59.8973448%). The previously reported 0% optimized
+witness reuse was an external observer statistic, not the complete cache rate.
+See `cycle5-baseline-column.*` and its immutable observer/equivalence record.
+
+Read-only static analysis finds that blindly applying the source-cone filter to
+penetration removes ALL eight raw contacts in the tick-329 repro. Four of those
+witnesses instead have source-compatible raw SDF gradients, and the existing
+bounded first-exit trace succeeds for all four. Reduction yields three contacts
+with 40.740853 mm deepest ray separation for 38.723826 mm independent SAT. The
+captured flat stack retains four vertical supports; its five laterals have no
+compatible raw-gradient recovery. This is the reason for a qualified fallback,
+not a license to prune the archived edge contact.
+
+### Attempt 1 of 3 — compatible exits and guarded coherent cache
+
+Proposed complete candidate, to be frozen before its first measured execution:
+
+- Keep a nearest certified SDF exit only when its outward direction opposes the
+  source feature cone. Otherwise, a penetrating witness with a compatible raw
+  SDF gradient may use the existing bounded first genuine exit along that
+  gradient, with its zero-boundary certificate. Count rejected penetrating
+  rows, successful recoveries and failed recoveries separately. This recovered
+  constraint is a field-derived ray constraint, not an exact common-normal MTD.
+- Name optimized witnesses by their immutable local source patch. Retain the
+  query-direction bit and original lattice-sample identities. Match old/new rows
+  only within the same pair/revisions/kind, normal dot >0.98 and BOTH local
+  anchors within min(base margin, 0.25*minimum voxel size), here 5 mm. Deterministic
+  one-to-one matching prioritizes guarded exact features, then anchor proximity.
+- Keep only the immediately preceding active discovery cohort; clear absent or
+  empty active contacts, preserve unqueried sleeping caches with revision guards,
+  and store/hash both local anchors. Apply warm impulses once per substep, never
+  warm position corrections, and keep final solved impulses without rehydration.
+- Report exact/geometric matches, cold causes, dynamic/optimized rows and
+  positive cached impulses. The primary >90% criterion retains ALL generated
+  rows in its denominator. Add two focused component executables; retain the
+  original 18 and explain any replaced obsolete admission-policy assertion.
+
+No candidate result is claimed in this preflight entry. Small-column success and
+the component suite are prerequisites to any new 216-body run.
