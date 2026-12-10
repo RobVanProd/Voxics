@@ -600,7 +600,7 @@ std::size_t CollisionShape::memoryBytes() const {
 
 ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,
                         NarrowphaseStats& stats,double priority_margin,
-                        std::vector<Contact>* candidates_out) {
+                        std::vector<Contact>* candidates_out,const ManifoldHistory* history) {
     if(!a.shape||!b.shape) throw std::invalid_argument("null collision shape");
     if(!std::isfinite(margin)||margin<0) throw std::invalid_argument("invalid contact margin");
     if(std::isnan(priority_margin)||priority_margin<0) throw std::invalid_argument("invalid contact priority margin");
@@ -780,7 +780,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
     directional(b,a,true);
     stats.candidate_contacts+=candidates.size();
     if(candidates_out)*candidates_out=candidates;
-    return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
+    return reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin),history);
 }
 
 } // namespace voxics

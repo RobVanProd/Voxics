@@ -7,18 +7,22 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
 namespace voxics {
 namespace {
 
-int normalBucket(Vec3 n) {
+constexpr std::array<Vec3,14> bucketDirections() {
     constexpr double c=0.57735026918962576451;
-    constexpr std::array<Vec3,14> directions{{
+    return {{
         {1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1},
         {c,c,c},{c,c,-c},{c,-c,c},{c,-c,-c},
         {-c,c,c},{-c,c,-c},{-c,-c,c},{-c,-c,-c}}};
+}
+int normalBucket(Vec3 n) {
+    constexpr auto directions=bucketDirections();
     int best=0;
     double score=dot(n,directions[0]);
     for(int i=1;i<14;++i) {
@@ -91,12 +95,319 @@ std::uint64_t geometryHash(const Contact& contact) {
     return hash;
 }
 
+bool historyRowBefore(const Contact& a,const Contact& b) {
+    if(a.kind!=b.kind)return a.kind<b.kind;
+    return canonicalAliasBefore(a,b);
+}
+
+struct HistoryHullPoint {Point2 point{};std::size_t index{};};
+struct HistoryMatchEdge {
+    std::size_t current{},previous{};
+    bool different_feature{};
+    double distance_squared{},normal_error{};
+    std::uint64_t previous_feature{},current_feature{};
+};
+bool historyEdgeBefore(const HistoryMatchEdge& a,const HistoryMatchEdge& b) {
+    return std::tie(a.different_feature,a.distance_squared,a.normal_error,
+                    a.previous_feature,a.current_feature,a.previous,a.current)
+         < std::tie(b.different_feature,b.distance_squared,b.normal_error,
+                    b.previous_feature,b.current_feature,b.previous,b.current);
+}
+bool historyEdge(const Contact& current,const Contact& previous,double radius_squared,
+                 double base_margin,HistoryMatchEdge& edge) {
+    if(current.separation>base_margin || current.kind!=previous.kind)return false;
+    const double cosine=dot(current.normal,previous.normal);
+    if(cosine<=.98)return false;
+    const double da=lengthSquared(current.local_a-previous.local_a);
+    const double db=lengthSquared(current.local_b-previous.local_b);
+    if(da>radius_squared || db>radius_squared)return false;
+    edge.different_feature=current.feature_id!=previous.feature_id;
+    edge.distance_squared=da+db;edge.normal_error=1-cosine;
+    edge.previous_feature=previous.feature_id;edge.current_feature=current.feature_id;
+    return true;
+}
+struct HistoryPolygon {double area{},perimeter{};std::size_t vertices{};};
+struct HistoryGroup {
+    std::array<std::size_t,4> reference{},slots{};
+    std::array<unsigned,3> classes{};
+    std::size_t count{};
+    double rounding{},area{},budget{};
+    bool eligible{};
+};
+struct HistoryWorkspace {
+    std::vector<Point2> projected;
+    std::vector<std::uint8_t> hull_eligible,mapped_current;
+    std::vector<HistoryHullPoint> points,hull;
+    std::vector<HistoryMatchEdge> edges;
+    std::array<HistoryGroup,14> groups{};
+    std::array<std::size_t,8> mapped{};
+    std::size_t mapped_count{};
+    std::array<std::size_t,12> pool{};
+    std::array<std::size_t,4> selected{},best{};
+    std::array<Point2,4> polygon_points{};
+    std::array<Point2,8> polygon_hull{};
+    std::array<HistoryMatchEdge,64> score_edges{};
+    std::array<bool,8> used_current{},used_previous{};
+    std::size_t bytes() const {
+        return sizeof(*this)+projected.capacity()*sizeof(Point2)
+            +(hull_eligible.capacity()+mapped_current.capacity())*sizeof(std::uint8_t)
+            +(points.capacity()+hull.capacity())*sizeof(HistoryHullPoint)
+            +edges.capacity()*sizeof(HistoryMatchEdge);
+    }
+};
+
+HistoryPolygon historyPolygon(HistoryWorkspace& work,const std::array<std::size_t,4>& indices,
+                              std::size_t count,double rounding) {
+    for(std::size_t i=0;i<count;++i)work.polygon_points[i]=work.projected[indices[i]];
+    auto& points=work.polygon_points;auto& hull=work.polygon_hull;
+    std::sort(points.begin(),points.begin()+static_cast<std::ptrdiff_t>(count),[](Point2 a,Point2 b) {
+        return a.x!=b.x?a.x<b.x:a.y<b.y;
+    });
+    count=static_cast<std::size_t>(std::unique(points.begin(),points.begin()+static_cast<std::ptrdiff_t>(count),
+        [](Point2 a,Point2 b){return a.x==b.x&&a.y==b.y;})-points.begin());
+    if(count<2)return {0,0,count};
+    std::size_t size=0;
+    for(std::size_t i=0;i<count;++i) {
+        while(size>=2&&cross2(hull[size-2],hull[size-1],points[i])<=rounding)--size;
+        hull[size++]=points[i];
+    }
+    const auto lower=size+1;
+    for(std::size_t i=count-1;i-->0;) {
+        while(size>=lower&&cross2(hull[size-2],hull[size-1],points[i])<=rounding)--size;
+        hull[size++]=points[i];
+    }
+    --size;
+    double area=0,perimeter=0;
+    for(std::size_t i=0;i<size;++i) {
+        const Point2 a=hull[i],b=hull[(i+1)%size];
+        area+=a.x*b.y-a.y*b.x;perimeter+=std::hypot(b.x-a.x,b.y-a.y);
+    }
+    return {std::abs(area)*.5,perimeter,size};
+}
+
+void historyHull(HistoryWorkspace& work,const std::vector<Contact>& candidates,double rounding) {
+    auto& points=work.points;auto& hull=work.hull;
+    std::sort(points.begin(),points.end(),[&](const HistoryHullPoint& a,const HistoryHullPoint& b) {
+        if(a.point.x!=b.point.x)return a.point.x<b.point.x;
+        if(a.point.y!=b.point.y)return a.point.y<b.point.y;
+        return historyRowBefore(candidates[a.index],candidates[b.index]);
+    });
+    hull.clear();hull.reserve(2*points.size());
+    for(const auto& p:points) {
+        while(hull.size()>=2&&cross2(hull[hull.size()-2].point,hull.back().point,p.point)<=rounding)hull.pop_back();
+        hull.push_back(p);
+    }
+    const auto lower=hull.size()+1;
+    if(points.size()>1)for(std::size_t i=points.size()-1;i-->0;) {
+        const auto p=points[i];
+        while(hull.size()>=lower&&cross2(hull[hull.size()-2].point,hull.back().point,p.point)<=rounding)hull.pop_back();
+        hull.push_back(p);
+    }
+    if(hull.size()>1)hull.pop_back();
+    for(const auto& vertex:hull) {
+        // Distinct response rows can share exactly the same projected vertex.
+        // Search all such rows; do not discard an otherwise valid old witness
+        // merely because another identity owns the sorted coordinate alias.
+        const auto first=std::lower_bound(points.begin(),points.end(),vertex.point,
+            [](const HistoryHullPoint& a,Point2 b){return a.point.x!=b.x?a.point.x<b.x:a.point.y<b.y;});
+        for(auto it=first;it!=points.end()&&it->point.x==vertex.point.x&&it->point.y==vertex.point.y;++it)
+            work.hull_eligible[it->index]=1;
+    }
+}
+
+unsigned historyMatchCount(const ContactManifold& manifold,const ManifoldHistory& history,
+                           double base_margin,HistoryWorkspace& work) {
+    std::size_t size=0;const double radius2=history.match_distance_m*history.match_distance_m;
+    for(unsigned i=0;i<manifold.count;++i)for(unsigned j=0;j<history.previous.count;++j) {
+        HistoryMatchEdge edge;edge.current=i;edge.previous=j;
+        if(historyEdge(manifold.contacts[i],history.previous.contacts[j],radius2,base_margin,edge))
+            work.score_edges[size++]=edge;
+    }
+    std::sort(work.score_edges.begin(),work.score_edges.begin()+static_cast<std::ptrdiff_t>(size),historyEdgeBefore);
+    work.used_current.fill(false);work.used_previous.fill(false);unsigned count=0;
+    for(std::size_t i=0;i<size;++i) {
+        const auto& edge=work.score_edges[i];
+        if(work.used_current[edge.current]||work.used_previous[edge.previous])continue;
+        work.used_current[edge.current]=true;work.used_previous[edge.previous]=true;++count;
+    }
+    return count;
+}
+
+void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candidates,
+                          const Transform& ta,NarrowphaseStats& stats,double base_margin,
+                          const ManifoldHistory& history) {
+    for(const auto& c:candidates)
+        if(!finite(c.local_a)||!finite(c.local_b)||!finite(c.normal)||!std::isfinite(c.separation)
+            ||std::abs(lengthSquared(c.normal)-1)>1e-6)
+            throw std::runtime_error("MANIFOLD_HISTORY_INVALID_FRESH_GEOMETRY");
+    HistoryWorkspace work;
+    work.projected.resize(candidates.size());work.hull_eligible.resize(candidates.size());
+    work.mapped_current.resize(candidates.size());
+    constexpr auto directions=bucketDirections();
+    const auto canonical_index=[&](std::size_t a,std::size_t b){return historyRowBefore(candidates[a],candidates[b]);};
+    for(std::size_t slot=0;slot<out.count;++slot) {
+        const auto& contact=out.contacts[slot];auto& group=work.groups[static_cast<std::size_t>(normalBucket(contact.normal))];
+        if(group.count==4)throw std::runtime_error("MANIFOLD_HISTORY_CLUSTER_OVERFLOW");
+        const auto found=std::find_if(candidates.begin(),candidates.end(),[&](const Contact& c) {
+            return c.feature_id==contact.feature_id&&sameGeometry(c,contact);
+        });
+        if(found==candidates.end())throw std::runtime_error("MANIFOLD_HISTORY_REFERENCE_NOT_FRESH");
+        group.reference[group.count]=static_cast<std::size_t>(found-candidates.begin());
+        group.slots[group.count++]=slot;++group.classes[priorityClass(contact.separation,base_margin)];
+    }
+    for(std::size_t bucket=0;bucket<work.groups.size();++bucket) {
+        auto& group=work.groups[bucket];if(!group.count)continue;
+        ++stats.manifold_history_buckets;
+        // The original pair-wide cap can truncate a valid four-row group.
+        // Preserve every incomplete allocation, including genuine triangles,
+        // without inferring which earlier allocation rule produced its count.
+        if(group.count<4) {++stats.manifold_history_degenerate_fallbacks;continue;}
+        const Vec3 normal=directions[bucket],axis=std::abs(normal.x)<.7?Vec3{1,0,0}:Vec3{0,1,0};
+        const Vec3 u=normalized(cross(normal,axis)),v=cross(normal,u);
+        const Vec3 origin=candidates[group.reference[0]].local_a;
+        double scale=0;
+        for(std::size_t i=0;i<candidates.size();++i)if(normalBucket(candidates[i].normal)==static_cast<int>(bucket)) {
+            const Vec3 p=rotate(ta.rotation,candidates[i].local_a-origin);
+            const Point2 projected{dot(p,u),dot(p,v)};
+            if(!std::isfinite(projected.x)||!std::isfinite(projected.y))
+                throw std::runtime_error("MANIFOLD_HISTORY_NONFINITE_PROJECTION");
+            work.projected[i]=projected;
+            scale=std::max({scale,std::abs(projected.x),std::abs(projected.y)});
+        }
+        // Rotation/dot/cross roundoff allowance, scaled to the local geometry.
+        // It is not a distance, contact margin, or physical collinearity slop.
+        group.rounding=64*std::numeric_limits<double>::epsilon()*scale*scale;
+        if(!std::isfinite(group.rounding))throw std::runtime_error("MANIFOLD_HISTORY_NONFINITE_ROUNDOFF_BOUND");
+        const auto polygon=historyPolygon(work,group.reference,group.count,group.rounding);
+        group.area=polygon.area;
+        constexpr double pi=3.14159265358979323846;
+        const double rho=history.match_distance_m;
+        group.budget=polygon.perimeter*rho+pi*rho*rho;
+        if(!std::isfinite(polygon.area)||!std::isfinite(polygon.perimeter)||!std::isfinite(group.budget))
+            throw std::runtime_error("MANIFOLD_HISTORY_NONFINITE_AREA_BUDGET");
+        if(polygon.vertices<3||polygon.area<=group.rounding||group.budget>=polygon.area) {
+            ++stats.manifold_history_degenerate_fallbacks;continue;
+        }
+        group.eligible=true;
+        for(unsigned category=0;category<3;++category)if(group.classes[category]) {
+            work.points.clear();
+            for(std::size_t i=0;i<candidates.size();++i)
+                if(normalBucket(candidates[i].normal)==static_cast<int>(bucket)
+                    &&priorityClass(candidates[i].separation,base_margin)==category)
+                    work.points.push_back({work.projected[i],i});
+            historyHull(work,candidates,group.rounding);
+        }
+    }
+    const double radius2=history.match_distance_m*history.match_distance_m;
+    for(std::size_t i=0;i<candidates.size();++i)if(work.hull_eligible[i])
+        for(unsigned j=0;j<history.previous.count;++j) {
+            HistoryMatchEdge edge;edge.current=i;edge.previous=j;
+            if(historyEdge(candidates[i],history.previous.contacts[j],radius2,base_margin,edge))work.edges.push_back(edge);
+        }
+    std::sort(work.edges.begin(),work.edges.end(),[&](const HistoryMatchEdge& a,const HistoryMatchEdge& b) {
+        // The raw order is not a canonical tie-break. Replace that final field
+        // with the complete fresh row ordering before accepting hint mappings.
+        const auto ak=std::tie(a.different_feature,a.distance_squared,a.normal_error,a.previous_feature,a.current_feature,a.previous);
+        const auto bk=std::tie(b.different_feature,b.distance_squared,b.normal_error,b.previous_feature,b.current_feature,b.previous);
+        return ak!=bk?ak<bk:canonical_index(a.current,b.current);
+    });
+    work.used_previous.fill(false);
+    for(const auto& edge:work.edges) {
+        if(work.used_previous[edge.previous]||work.mapped_current[edge.current])continue;
+        work.used_previous[edge.previous]=true;work.mapped_current[edge.current]=1;
+        work.mapped[work.mapped_count++]=edge.current;
+    }
+    stats.manifold_history_matched_hints+=work.mapped_count;
+    for(std::size_t bucket=0;bucket<work.groups.size();++bucket) {
+        auto& group=work.groups[bucket];if(!group.eligible)continue;
+        std::size_t pool_count=group.count;
+        std::copy_n(group.reference.begin(),group.count,work.pool.begin());
+        for(std::size_t i=0;i<work.mapped_count;++i) {
+            const auto index=work.mapped[i];
+            if(normalBucket(candidates[index].normal)!=static_cast<int>(bucket))continue;
+            if(std::find(work.pool.begin(),work.pool.begin()+static_cast<std::ptrdiff_t>(pool_count),index)
+                    ==work.pool.begin()+static_cast<std::ptrdiff_t>(pool_count))work.pool[pool_count++]=index;
+        }
+        if(pool_count==group.count)continue;
+        std::sort(work.pool.begin(),work.pool.begin()+static_cast<std::ptrdiff_t>(pool_count),canonical_index);
+        work.best=group.reference;
+        std::sort(work.best.begin(),work.best.begin()+static_cast<std::ptrdiff_t>(group.count),canonical_index);
+        unsigned best_matches=historyMatchCount(out,history,base_margin,work);
+        double best_area=group.area;
+        const auto materialize=[&](const std::array<std::size_t,4>& indices) {
+            ContactManifold trial=out;
+            auto ordered=indices;
+            std::sort(ordered.begin(),ordered.begin()+static_cast<std::ptrdiff_t>(group.count),[&](std::size_t a,std::size_t b) {
+                if(a==group.reference[0]||b==group.reference[0])return a==group.reference[0]&&b!=group.reference[0];
+                const auto ca=priorityClass(candidates[a].separation,base_margin),cb=priorityClass(candidates[b].separation,base_margin);
+                return ca!=cb?ca<cb:canonical_index(a,b);
+            });
+            for(std::size_t i=0;i<group.count;++i)trial.contacts[group.slots[i]]=candidates[ordered[i]];
+            return trial;
+        };
+        const auto enumerate=[&](auto&& self,std::size_t begin,std::size_t count)->void {
+            if(count<group.count) {
+                for(std::size_t i=begin;i+(group.count-count)<=pool_count;++i) {
+                    work.selected[count]=work.pool[i];self(self,i+1,count+1);
+                }
+                return;
+            }
+            std::array<unsigned,3> classes{};bool mandatory=false;
+            for(std::size_t i=0;i<count;++i) {
+                mandatory|=work.selected[i]==group.reference[0];
+                ++classes[priorityClass(candidates[work.selected[i]].separation,base_margin)];
+            }
+            if(!mandatory||classes!=group.classes)return;
+            ++stats.manifold_history_subsets;
+            const auto polygon=historyPolygon(work,work.selected,count,group.rounding);
+            const double loss=std::max(0.,group.area-polygon.area);
+            if(polygon.vertices<3||polygon.area<=group.rounding||loss>group.budget) {
+                ++stats.manifold_history_area_rejections;return;
+            }
+            const auto trial=materialize(work.selected);
+            const unsigned matches=historyMatchCount(trial,history,base_margin,work);
+            const bool id_before=std::lexicographical_compare(work.selected.begin(),work.selected.begin()+static_cast<std::ptrdiff_t>(count),
+                work.best.begin(),work.best.begin()+static_cast<std::ptrdiff_t>(count),canonical_index);
+            if(matches>best_matches || (matches==best_matches&&(polygon.area>best_area
+                    ||(polygon.area==best_area&&id_before)))) {
+                best_matches=matches;best_area=polygon.area;work.best=work.selected;
+            }
+        };
+        enumerate(enumerate,0,0);
+        auto reference=group.reference;
+        std::sort(reference.begin(),reference.begin()+static_cast<std::ptrdiff_t>(group.count),canonical_index);
+        if(std::equal(reference.begin(),reference.begin()+static_cast<std::ptrdiff_t>(group.count),work.best.begin()))continue;
+        out=materialize(work.best);++stats.manifold_history_replacements;
+        const double loss=std::max(0.,group.area-best_area);
+        stats.max_manifold_history_area_loss_m2=std::max(stats.max_manifold_history_area_loss_m2,loss);
+        stats.max_manifold_history_area_budget_m2=std::max(stats.max_manifold_history_area_budget_m2,group.budget);
+        stats.max_manifold_history_area_loss_ratio=std::max(stats.max_manifold_history_area_loss_ratio,loss/group.budget);
+    }
+    stats.manifold_history_retained_rows+=historyMatchCount(out,history,base_margin,work);
+    stats.manifold_history_workspace_peak_bytes=std::max(stats.manifold_history_workspace_peak_bytes,work.bytes());
+}
+
 } // namespace
 
 ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const Transform& ta,
-                               NarrowphaseStats& stats,double priority_margin) {
+                               NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
     if(std::isnan(priority_margin)||priority_margin<0)
         throw std::invalid_argument("invalid contact priority margin");
+    if(history) {
+        if(history->previous.count>8)throw std::invalid_argument("invalid manifold history count");
+        if(history->previous.count) {
+            if(!(history->match_distance_m>0)||!std::isfinite(history->match_distance_m)
+                ||history->match_distance_m>priority_margin
+                ||!std::isfinite(history->match_distance_m*history->match_distance_m))
+                throw std::invalid_argument("invalid manifold history correspondence radius");
+            for(unsigned i=0;i<history->previous.count;++i) {
+                const Contact& old=history->previous.contacts[i];
+                if(!finite(old.local_a)||!finite(old.local_b)||!finite(old.normal)
+                    ||std::abs(lengthSquared(old.normal)-1)>1e-6)
+                    throw std::invalid_argument("invalid manifold history geometry");
+            }
+        }
+    }
     // A corner and several patch searches can return exactly the same row.
     // Count that geometry once, with the lowest feature ID as its stable alias.
     // Table iteration never determines output order; distinct inputs retain
@@ -228,6 +539,8 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
     for(const auto& group:groups)
         if(!represented[group.bucket]&&(!group.classes[0].empty()||!group.classes[1].empty()||!group.classes[2].empty()))
             ++stats.omitted_normal_groups;
+    if(history&&history->previous.count&&out.count)
+        applyManifoldHistory(out,candidates,ta,stats,priority_margin,*history);
     stats.reduced_contacts+=out.count;
     return out;
 }

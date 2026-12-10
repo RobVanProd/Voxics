@@ -23,6 +23,57 @@ using namespace voxics;
 using Clock=std::chrono::steady_clock;
 
 namespace {
+// Forward-run persistence telemetry only; never a source of response geometry.
+struct HistoryCounter { const char* name; std::uint64_t StepMetrics::*member; };
+constexpr std::array history_counters{
+    HistoryCounter{"manifold_history_buckets",&StepMetrics::manifold_history_buckets},
+    HistoryCounter{"manifold_history_matched_hints",&StepMetrics::manifold_history_matched_hints},
+    HistoryCounter{"manifold_history_subsets",&StepMetrics::manifold_history_subsets},
+    HistoryCounter{"manifold_history_replacements",&StepMetrics::manifold_history_replacements},
+    HistoryCounter{"manifold_history_retained_rows",&StepMetrics::manifold_history_retained_rows},
+    HistoryCounter{"manifold_history_area_rejections",&StepMetrics::manifold_history_area_rejections},
+    HistoryCounter{"manifold_history_degenerate_fallbacks",&StepMetrics::manifold_history_degenerate_fallbacks}
+};
+struct HistoryTelemetry {
+    StepMetrics totals{};
+    double loss{},budget{},ratio{};
+    std::size_t workspace{};
+    void add(const StepMetrics& m) {
+        for(const auto& field:history_counters)totals.*(field.member)+=m.*(field.member);
+        loss=std::max(loss,m.max_manifold_history_area_loss_m2);
+        budget=std::max(budget,m.max_manifold_history_area_budget_m2);
+        ratio=std::max(ratio,m.max_manifold_history_area_loss_ratio);
+        workspace=std::max(workspace,m.manifold_history_workspace_peak_bytes);
+    }
+};
+bool historyValid(const StepMetrics& m) {
+    return std::isfinite(m.max_manifold_history_area_loss_m2)&&m.max_manifold_history_area_loss_m2>=0
+        &&std::isfinite(m.max_manifold_history_area_budget_m2)&&m.max_manifold_history_area_budget_m2>=0
+        &&std::isfinite(m.max_manifold_history_area_loss_ratio)&&m.max_manifold_history_area_loss_ratio>=0
+        &&m.max_manifold_history_area_loss_ratio<=1+64*std::numeric_limits<double>::epsilon()
+        &&m.manifold_history_workspace_peak_bytes<=m.memory_bytes;
+}
+void historyCsvHeader(std::ostream& out) {
+    for(const auto& field:history_counters)out<<','<<field.name;
+    out<<",max_manifold_history_area_loss_m2,max_manifold_history_area_budget_m2,max_manifold_history_area_loss_ratio,manifold_history_workspace_peak_bytes";
+}
+void historyCsvRow(std::ostream& out,const StepMetrics& m) {
+    for(const auto& field:history_counters)out<<','<<(m.*(field.member));
+    out<<','<<m.max_manifold_history_area_loss_m2<<','<<m.max_manifold_history_area_budget_m2
+       <<','<<m.max_manifold_history_area_loss_ratio<<','<<m.manifold_history_workspace_peak_bytes;
+}
+void historyJson(std::ostream& out,const HistoryTelemetry& h) {
+    out<<"{\"scope\":\"completed forward-run ticks only; replay excluded\""
+       <<",\"model\":\"fresh hull-vertex hints under existing correspondence guards; mandatory deepest and class/cardinality caps unchanged; unchanged fresh reducer is the fallback\""
+       <<",\"quality_allowance\":\"reference perimeter * match distance + pi * match distance squared; declared area budget, not a same-hull proof\""
+       <<",\"solver_order\":\"canonical ContactKey after cache hydration; public manifold priority order retained\"";
+    for(const auto& field:history_counters)out<<",\""<<field.name<<"\":"<<(h.totals.*(field.member));
+    out<<",\"max_manifold_history_area_loss_m2\":"<<h.loss
+       <<",\"max_manifold_history_area_budget_m2\":"<<h.budget
+       <<",\"max_manifold_history_area_loss_ratio\":"<<h.ratio
+       <<",\"manifold_history_workspace_peak_bytes\":"<<h.workspace
+       <<",\"workspace_included_in_engine_memory\":true}";
+}
 struct CoherenceCounter { const char* name; std::uint64_t StepMetrics::*member; };
 constexpr std::array coherence_counters{
     CoherenceCounter{"warm_exact_hits",&StepMetrics::warm_exact_hits},
@@ -243,7 +294,7 @@ int main(int argc,char** argv) {
         std::ofstream csv(opt.output+".csv");
         csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes";
         for(const auto& field:coherence_counters)csv<<','<<field.name;
-        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes\n";
+        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(csv);csv<<'\n';
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -323,7 +374,7 @@ int main(int argc,char** argv) {
         std::uint64_t total_position_body_updates=0,total_position_island_scale_events=0;
         double min_position_island_scale=1,max_position_virtual_linear_rate=0,max_position_virtual_angular_rate=0;
         double max_position_virtual_surface_motion=0;
-        std::size_t peak_position_workspace_bytes=0;
+        std::size_t peak_position_workspace_bytes=0;HistoryTelemetry history;
         std::uint64_t total_contact_wake_events=0,total_discarded_sleeping_rows=0;
         std::size_t peak_staged_manifold_bytes=0;
         double max_position_correction=0,max_position_surface_motion=0,max_position_rotation=0;
@@ -373,7 +424,7 @@ int main(int argc,char** argv) {
                     && metrics.peak_candidate_witnesses==0 && metrics.candidate_pool_peak_bytes==0
                     && metrics.position_sdf_queries==0 && metrics.final_sdf_queries==0
                     && metrics.analytic_refresh_queries==0;
-                architecture_pass=architecture_pass&&geometry_budget_ok;
+                architecture_pass=architecture_pass&&geometry_budget_ok&&historyValid(metrics);
                 const double cap_rounding=1+64*std::numeric_limits<double>::epsilon();
                 const bool correction_caps_ok=std::isfinite(metrics.max_position_correction_m)
                     &&metrics.max_position_correction_m>=0
@@ -391,6 +442,7 @@ int main(int argc,char** argv) {
                     &&metrics.position_body_updates<=std::uint64_t(opt.count)*config.substeps*config.position_iterations
                     &&metrics.position_workspace_peak_bytes<=metrics.memory_bytes;
                 position_caps_pass=position_caps_pass&&correction_caps_ok;
+                history.add(metrics);
                 total_position_anchor_updates+=metrics.position_anchor_updates;
                 total_final_anchor_updates+=metrics.final_anchor_updates;
                 total_position_corrections+=metrics.position_correction_count;
@@ -482,7 +534,8 @@ int main(int argc,char** argv) {
                     <<metrics.position_body_updates<<','<<metrics.position_island_scale_events<<','
                     <<metrics.min_position_island_scale<<','<<metrics.max_position_virtual_linear_rate<<','
                     <<metrics.max_position_virtual_angular_rate<<','<<metrics.max_position_virtual_surface_motion_m<<','
-                    <<metrics.position_workspace_peak_bytes<<'\n';
+                    <<metrics.position_workspace_peak_bytes;
+                historyCsvRow(csv,metrics);csv<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -578,7 +631,7 @@ int main(int argc,char** argv) {
             <<",\n  \"total_contact_wake_events\": "<<total_contact_wake_events
             <<",\n  \"total_discarded_sleeping_contact_rows\": "<<total_discarded_sleeping_rows
             <<",\n  \"peak_staged_manifold_bytes\": "<<peak_staged_manifold_bytes
-            <<",\n  \"engine_memory_scope\": \"persistent engine allocations plus named peak staged-manifold and position-workspace capacities, already included in step memory_bytes; process RSS also includes other temporaries and allocator overhead\""
+            <<",\n  \"engine_memory_scope\": \"persistent engine allocations plus named peak staged-manifold, position-workspace and manifold-history capacities, already included in step memory_bytes; process RSS also includes other temporaries and allocator overhead\""
             <<",\n  \"position_correction_caps_pass\": "<<position_caps_pass
             <<",\n  \"position_correction_model\": \"frozen-Jacobian virtual Gauss-Seidel; common constraint-island scale; one applied transform per body per sweep; approximate linearized solve, not an exact LCP\""
             <<",\n  \"actual_position_path_contract\": \"sum of actual body-transform increment lengths over the fixed tick divided by fixed_dt; retained for sleep eligibility\""
@@ -639,6 +692,7 @@ int main(int argc,char** argv) {
             <<",\n  \"reset_exact\": "<<reset_exact<<",\n  \"replay_bit_identical\": "<<replay_identical
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
+        json<<",\n  \"manifold_persistence\": ";historyJson(json,history);
         json<<",\n  \"contact_coherence\": {\n    \"denominator\": \"all generated solver rows across all completed ticks/substeps, including new, cold, far-speculative and zero-impulse rows\""
             <<",\n    \"warm_hits\": "<<total_warm_hits<<",\n    \"solver_rows\": "<<total_contact_rows
             <<",\n    \"warm_hit_rate\": ";

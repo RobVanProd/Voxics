@@ -4,6 +4,7 @@
 #include "overlap_oracle.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -17,6 +18,57 @@
 
 using namespace voxics;
 namespace {
+// Forward-run persistence telemetry only; never a source of response geometry.
+struct HistoryCounter { const char* name; std::uint64_t StepMetrics::*member; };
+constexpr std::array history_counters{
+    HistoryCounter{"manifold_history_buckets",&StepMetrics::manifold_history_buckets},
+    HistoryCounter{"manifold_history_matched_hints",&StepMetrics::manifold_history_matched_hints},
+    HistoryCounter{"manifold_history_subsets",&StepMetrics::manifold_history_subsets},
+    HistoryCounter{"manifold_history_replacements",&StepMetrics::manifold_history_replacements},
+    HistoryCounter{"manifold_history_retained_rows",&StepMetrics::manifold_history_retained_rows},
+    HistoryCounter{"manifold_history_area_rejections",&StepMetrics::manifold_history_area_rejections},
+    HistoryCounter{"manifold_history_degenerate_fallbacks",&StepMetrics::manifold_history_degenerate_fallbacks}
+};
+struct HistoryTelemetry {
+    StepMetrics totals{};
+    double loss{},budget{},ratio{};
+    std::size_t workspace{};
+    void add(const StepMetrics& m) {
+        for(const auto& field:history_counters)totals.*(field.member)+=m.*(field.member);
+        loss=std::max(loss,m.max_manifold_history_area_loss_m2);
+        budget=std::max(budget,m.max_manifold_history_area_budget_m2);
+        ratio=std::max(ratio,m.max_manifold_history_area_loss_ratio);
+        workspace=std::max(workspace,m.manifold_history_workspace_peak_bytes);
+    }
+};
+bool historyValid(const StepMetrics& m) {
+    return std::isfinite(m.max_manifold_history_area_loss_m2)&&m.max_manifold_history_area_loss_m2>=0
+        &&std::isfinite(m.max_manifold_history_area_budget_m2)&&m.max_manifold_history_area_budget_m2>=0
+        &&std::isfinite(m.max_manifold_history_area_loss_ratio)&&m.max_manifold_history_area_loss_ratio>=0
+        &&m.max_manifold_history_area_loss_ratio<=1+64*std::numeric_limits<double>::epsilon()
+        &&m.manifold_history_workspace_peak_bytes<=m.memory_bytes;
+}
+void historyCsvHeader(std::ostream& out) {
+    for(const auto& field:history_counters)out<<','<<field.name;
+    out<<",max_manifold_history_area_loss_m2,max_manifold_history_area_budget_m2,max_manifold_history_area_loss_ratio,manifold_history_workspace_peak_bytes";
+}
+void historyCsvRow(std::ostream& out,const StepMetrics& m) {
+    for(const auto& field:history_counters)out<<','<<(m.*(field.member));
+    out<<','<<m.max_manifold_history_area_loss_m2<<','<<m.max_manifold_history_area_budget_m2
+       <<','<<m.max_manifold_history_area_loss_ratio<<','<<m.manifold_history_workspace_peak_bytes;
+}
+void historyJson(std::ostream& out,const HistoryTelemetry& h) {
+    out<<"{\"scope\":\"completed forward-run ticks only; replay excluded\""
+       <<",\"model\":\"fresh hull-vertex hints under existing correspondence guards; mandatory deepest and class/cardinality caps unchanged; unchanged fresh reducer is the fallback\""
+       <<",\"quality_allowance\":\"reference perimeter * match distance + pi * match distance squared; declared area budget, not a same-hull proof\""
+       <<",\"solver_order\":\"canonical ContactKey after cache hydration; public manifold priority order retained\"";
+    for(const auto& field:history_counters)out<<",\""<<field.name<<"\":"<<(h.totals.*(field.member));
+    out<<",\"max_manifold_history_area_loss_m2\":"<<h.loss
+       <<",\"max_manifold_history_area_budget_m2\":"<<h.budget
+       <<",\"max_manifold_history_area_loss_ratio\":"<<h.ratio
+       <<",\"manifold_history_workspace_peak_bytes\":"<<h.workspace
+       <<",\"workspace_included_in_engine_memory\":true}";
+}
 constexpr unsigned required_ticks=360;
 constexpr unsigned required_bodies=6;
 constexpr double sat_limit=.015, floor_limit=.025, warm_limit=.90;
@@ -79,6 +131,7 @@ void architecture(const StepMetrics& m,const WorldConfig& c) {
     require(m.position_body_updates<=std::uint64_t(required_bodies)*c.substeps*c.position_iterations,
             "more than one applied body transform per position sweep");
     require(m.position_workspace_peak_bytes<=m.memory_bytes,"position workspace exceeds reported engine memory");
+    require(historyValid(m),"invalid manifold-persistence quality/workspace metrics");
     require(m.warm_hits<=m.total_contact_rows,"warm-hit numerator exceeds actual solver rows");
     require(m.warm_exact_hits+m.warm_geometric_hits==m.warm_hits,
             "warm-hit classifications do not sum to hits");
@@ -230,7 +283,7 @@ int main(int argc,char** argv) {
         std::ofstream ticks(prefix+"-ticks.csv"),body_log(prefix+"-bodies.csv");
         require(bool(ticks)&&bool(body_log),"could not open column evidence files");
         ticks<<std::setprecision(17);body_log<<std::setprecision(17);
-        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes\n";
+        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(ticks);ticks<<'\n';
         body_log<<"tick,id,x,y,z,qw,qx,qy,qz,vx,vy,vz,wx,wy,wz,mass,lowest_y,sleeping,sleep_timer\n";
         WorldConfig config;config.friction=.7;config.restitution=0;configContract(config);
         World world(config);world.addStaticPlane();
@@ -277,7 +330,8 @@ int main(int argc,char** argv) {
                      <<m.min_position_island_scale<<','<<m.position_anchor_updates<<','<<m.final_anchor_updates<<','
                      <<m.max_position_linear_rate<<','<<m.max_position_angular_rate<<','<<m.max_position_rotation_rad<<','
                      <<m.max_position_virtual_linear_rate<<','<<m.max_position_virtual_angular_rate<<','
-                     <<m.max_position_virtual_surface_motion_m<<','<<m.position_workspace_peak_bytes<<'\n';
+                     <<m.max_position_virtual_surface_motion_m<<','<<m.position_workspace_peak_bytes;
+                historyCsvRow(ticks,m);ticks<<'\n';
                 if(tick%60==0)std::cout<<"column tick="<<tick<<" sleep="<<m.sleeping_bodies
                     <<" sat_m="<<row.sat.max_overlap<<" floor_m="<<row.geometry.floor
                     <<" warm="<<m.warm_hits<<'/'<<m.total_contact_rows<<std::endl;
@@ -295,7 +349,7 @@ int main(int argc,char** argv) {
         }catch(const std::exception& e){replay_fault=e.what();}
 
         Warm all,beginning,middle,last100,wake,first_quiet_window;
-        PositionTelemetry position;
+        PositionTelemetry position;HistoryTelemetry history;
         unsigned first_contact=0,first_quiet=0,first_all_sleep=0,last_not_all_sleep=0,sleep300=0,sleep360=0;
         unsigned sat_tick=0,floor_tick=0;double max_sat=0,max_floor=0,total_ms=0,narrow_ms=0,max_anchor=0;
         BodyId sat_a=0,sat_b=0,floor_body=0;
@@ -303,7 +357,7 @@ int main(int argc,char** argv) {
         std::size_t memory=0;
         std::vector<double> times,active_times,awake_times;
         for(const auto& row:rows) {
-            position.add(row.m);
+            position.add(row.m);history.add(row.m);
             all.add(row);if(row.tick<=60)beginning.add(row);
             if(row.tick>60&&row.tick<=120)middle.add(row);
             if(row.tick>260)last100.add(row);
@@ -362,6 +416,7 @@ int main(int argc,char** argv) {
             <<",\"compatible_exit_recoveries\":"<<compatible_recoveries<<",\"compatible_exit_failures\":"<<compatible_failures<<"},\n"
             <<"  \"position_correction\":";
         positionJson(summary,position);
+        summary<<",\n  \"manifold_persistence\":";historyJson(summary,history);
         summary<<",\n"
             <<"  \"physics_ms\":{\"ticks\":"<<times.size()<<",\"median\":"<<median(times)<<",\"p99\":"<<percentile(times,.99)<<",\"max\":"<<(times.empty()?0:*std::max_element(times.begin(),times.end()))<<"},\n"
             <<"  \"contact_active_physics_ms\":{\"ticks\":"<<active_times.size()<<",\"median\":"<<median(active_times)<<",\"p99\":"<<percentile(active_times,.99)<<",\"max\":"<<(active_times.empty()?0:*std::max_element(active_times.begin(),active_times.end()))<<"},\n"
@@ -370,7 +425,7 @@ int main(int argc,char** argv) {
             <<"  \"timing_contract\":\"World::step only; independent SAT/floor/CSV/hash observations and replay excluded; median averages central samples, P99 nearest-rank\",\n"
             <<"  \"narrowphase_fraction\":"<<(total_ms?narrow_ms/total_ms:0)<<",\n  \"peak_contacts\":"<<peak_contacts
             <<",\n  \"peak_engine_bytes\":"<<memory<<",\n  \"discovery_envelope_exceedances\":"<<envelope_excesses
-            <<",\n  \"engine_memory_scope\":\"persistent engine allocations plus named peak staged-manifold and position-workspace capacities; workspace is already included, not added again by this observer\""
+            <<",\n  \"engine_memory_scope\":\"persistent engine allocations plus named peak staged-manifold, position-workspace and manifold-history capacities; workspace is already included, not added again by this observer\""
             <<",\n  \"initial_state_hash\":"<<initial_hash<<",\n  \"reset_exact\":"<<boolean(reset_exact)
             <<",\n  \"replay_hash_matches\":"<<replay_matches<<",\n  \"replay_fault\":";
         quoted(summary,replay_fault);

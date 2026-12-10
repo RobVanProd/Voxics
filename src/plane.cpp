@@ -70,7 +70,7 @@ void updatePlaneRow(Contact& contact,const CollisionBodyView& a,const CollisionB
 std::optional<ContactManifold> tryCollideAnalyticTop(
     const CollisionBodyView& a,const CollisionBodyView& b,double margin,
     double motion_bound_a,double motion_bound_b,NarrowphaseStats& stats,double priority_margin,
-    std::vector<Contact>* candidates_out) {
+    std::vector<Contact>* candidates_out,const ManifoldHistory* history) {
     validateView(a);validateView(b);
     if(!std::isfinite(margin)||margin<0 || std::isnan(priority_margin)||priority_margin<0
        || !std::isfinite(motion_bound_a)||motion_bound_a<0
@@ -112,7 +112,7 @@ std::optional<ContactManifold> tryCollideAnalyticTop(
     }
     stats.candidate_contacts+=candidates.size();
     if(candidates_out)*candidates_out=candidates;
-    auto manifold=reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin));
+    auto manifold=reduceContacts(candidates,a.transform,stats,std::min(priority_margin,margin),history);
     stats.analytic_contacts+=manifold.count;
     return manifold;
 }
@@ -134,7 +134,7 @@ void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
 
 ContactManifold collideInfinitePlane(
     const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
-    double margin,NarrowphaseStats& stats,double priority_margin) {
+    double margin,NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
     validateView(voxel);
     validateTransform(plane_pose);
     if(voxel.is_static)
@@ -171,7 +171,7 @@ ContactManifold collideInfinitePlane(
     }
     stats.candidate_contacts+=candidates.size();
     auto manifold=reduceContacts(candidates,plane_is_a?plane_pose:voxel.transform,
-                                 stats,std::min(priority_margin,margin));
+                                 stats,std::min(priority_margin,margin),history);
     stats.analytic_contacts+=manifold.count;
     return manifold;
 }

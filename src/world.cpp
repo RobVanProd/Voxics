@@ -460,6 +460,21 @@ StepMetrics World::step() {
         metrics.rejected_penetrating_normals+=stats.rejected_penetrating_normals;
         metrics.compatible_exit_recoveries+=stats.compatible_exit_recoveries;
         metrics.compatible_exit_failures+=stats.compatible_exit_failures;
+        metrics.manifold_history_buckets+=stats.manifold_history_buckets;
+        metrics.manifold_history_matched_hints+=stats.manifold_history_matched_hints;
+        metrics.manifold_history_subsets+=stats.manifold_history_subsets;
+        metrics.manifold_history_replacements+=stats.manifold_history_replacements;
+        metrics.manifold_history_retained_rows+=stats.manifold_history_retained_rows;
+        metrics.manifold_history_area_rejections+=stats.manifold_history_area_rejections;
+        metrics.manifold_history_degenerate_fallbacks+=stats.manifold_history_degenerate_fallbacks;
+        metrics.max_manifold_history_area_loss_m2=std::max(metrics.max_manifold_history_area_loss_m2,
+            stats.max_manifold_history_area_loss_m2);
+        metrics.max_manifold_history_area_budget_m2=std::max(metrics.max_manifold_history_area_budget_m2,
+            stats.max_manifold_history_area_budget_m2);
+        metrics.max_manifold_history_area_loss_ratio=std::max(metrics.max_manifold_history_area_loss_ratio,
+            stats.max_manifold_history_area_loss_ratio);
+        metrics.manifold_history_workspace_peak_bytes=std::max(metrics.manifold_history_workspace_peak_bytes,
+            stats.manifold_history_workspace_peak_bytes);
     };
     const auto discover=[&](unsigned substep) {
         queried_pairs.clear();
@@ -546,6 +561,22 @@ StepMetrics World::step() {
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
                 (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
             const double margin=config_.contact_margin_voxels*unit;
+            ManifoldHistory history;
+            history.match_distance_m=std::min(.25*unit,margin);
+            const ContactKey history_lower{a.id,b.id,0,0,0,ContactKind::QuantizedSdf};
+            for(auto old=solved_impulses.lower_bound(history_lower);old!=solved_impulses.end()
+                && old->first.a==a.id && old->first.b==b.id;++old) {
+                if(old->first.revision_a!=a.map.revision() || old->first.revision_b!=b.map.revision())continue;
+                if(history.previous.count>=8)throw std::runtime_error("MANIFOLD_HISTORY_COHORT_OVERFLOW");
+                auto& hint=history.previous.contacts[history.previous.count++];
+                hint.local_a=old->second.local_a;hint.local_b=old->second.local_b;
+                hint.normal=old->second.normal;hint.kind=old->first.kind;hint.feature_id=old->first.feature;
+                // The cache owns no current distance. Reduction ignores this
+                // field and maps hints to freshly queried, guarded raw rows;
+                // neither a cached point nor its depth becomes a response row.
+                hint.separation=0;
+            }
+            const ManifoldHistory* history_view=history.previous.count?&history:nullptr;
             NarrowphaseStats stats{};
             const CollisionBodyView view_a{a.shape.get(),a.gridTransform(),a.is_static};
             const CollisionBodyView view_b{b.shape.get(),b.gridTransform(),b.is_static};
@@ -555,13 +586,13 @@ StepMetrics World::step() {
                 if(a.kind==BodyKind::InfinitePlane || b.kind==BodyKind::InfinitePlane) {
                     const bool plane_a=a.kind==BodyKind::InfinitePlane;
                     manifold=collideInfinitePlane(plane_a?view_b:view_a,
-                        plane_a?a.gridTransform():b.gridTransform(),plane_a,discovery_margin,stats,margin);
+                        plane_a?a.gridTransform():b.gridTransform(),plane_a,discovery_margin,stats,margin,history_view);
                 } else {
                     // Finite certified voxel floors retain their original domain.
                     const auto plane=tryCollideAnalyticTop(view_a,view_b,discovery_margin,
                         a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
-                        b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),stats,margin);
-                    manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin);
+                        b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),stats,margin,nullptr,history_view);
+                    manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,nullptr,history_view);
                 }
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
@@ -689,6 +720,16 @@ StepMetrics World::step() {
                 result.push_back(row);
             }
         }
+        // The public manifold remains deepest-first for its geometry contract.
+        // Solve hydrated rows in stable physical-feature order so a tiny depth
+        // crossover cannot reorder otherwise identical warm constraints. Move
+        // each complete row, including its associated normal/tangent impulse.
+        std::sort(result.begin(),result.end(),[](const Constraint& a,const Constraint& b) {
+            return a.key<b.key;
+        });
+        for(std::size_t i=1;i<result.size();++i)
+            if(result[i-1].key==result[i].key)
+                throw std::runtime_error("DUPLICATE_CONTACT_CACHE_FEATURE");
         metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
         metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
         metrics.total_contact_rows+=result.size();
@@ -975,7 +1016,8 @@ StepMetrics World::step() {
         throw std::runtime_error("CONTACT_CACHE_ACCOUNTING_MISMATCH");
     // Report this named transient allocation as well as persistent engine data.
     // Other general allocator overhead remains observable through process RSS.
-    metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes;
+    metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes
+        +metrics.manifold_history_workspace_peak_bytes;
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
 }

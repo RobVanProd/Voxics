@@ -907,3 +907,60 @@ tick 170; Body 6's last speed failure is tick 169. Ticks 95/96, 102/103/104 and
 for the remaining motion. Read-only predicate/constraint traces will distinguish
 contact-induced excitation from an ordinary decay transient before choosing
 the third and final candidate. The full 216-body run remains **not run**.
+
+### Attempt 3 of 3 — persistent fresh support and stable solver-row order
+
+This is the FINAL authorized physical candidate; freeze before its first test.
+The exact Attempt 2 predicate replay shows no correction-motion, overlap,
+support or discovery-envelope failure during ticks 60–194. Real upper-body
+motion causes every interruption. A separate exact velocity trace shows later
+neighbor pairs reopening previously solved floor constraints, including fully
+warm intervals. These observations reject another sleep/correction adjustment
+and do not justify a local normal-block solve as the final repair.
+
+The independent saved-pose manifold audit finds 78/555 deepest-feature changes.
+They account for 134/178 newly selected rows lacking a nearby old row, despite
+a median winning-depth advantage of only 0.001383 mm. Of 2,220 previous support
+rows, 2,195 still have valid nearby fresh raw geometry; reduction nevertheless
+loses 153. Matching directly against current raw hull vertices preserves 145
+of those 153 cases under the existing correspondence guards. These are static
+outer-tick observations, not replacement measurements of the internal cache.
+
+The proposed bounded persistence policy leaves the fresh raw discovery and
+current geometric reducer available as its reference and fallback. It receives
+only pair/revision-valid hints from the immediately preceding solver cohort.
+Every selected response row must still be a fresh admitted SDF/plane candidate:
+history never supplies geometry or another projection. Reuse requires the same
+kind, normal dot >0.98, fresh separation <= the base margin and BOTH local
+anchors within the unchanged min(base margin, 0.25*voxel size), here 5 mm.
+Matching is deterministic and one-to-one. Nonmandatory hint rows must be current
+projected-hull vertices; the exact mandatory deepest row may be interior.
+
+For each eligible two-dimensional normal bucket, enumerate the bounded union
+of its fresh reference rows and guarded fresh matches. Preserve the reference's
+cardinality, per-priority-class counts and mandatory deepest point. Keep at
+most FOUR rows per normal cluster and EIGHT per pair, as Doc 02 requires. Choose
+the candidate with the most guarded previous-row matches, then largest area,
+then canonical identities, only within the explicit area-quality allowance
+
+    A_reference - A_candidate <= P_reference*rho + pi*rho*rho,
+
+where rho is the existing correspondence distance. This is a declared bounded
+quality allowance, not proof that the old and new hulls are identical. Leave
+the current fresh result unchanged for point/line supports, deficient rank,
+ineligible/truncated buckets, or a budget at least as large as the reference
+area. Record matching, tested subsets, replacements, area rejections, fallback
+counts, actual accepted area loss/budget ratios and extra workspace explicitly.
+
+After ordinary cache hydration, sort the World solver constraints by their
+existing canonical ContactKey. This stops a deepest-rank change from reordering
+unchanged rows in the four-iteration solver. Public manifold priority ordering
+and admission invariants remain intact. The two changes address support
+membership and solver order, respectively; neither changes a normal, distance,
+cache radius, impulse equation, iteration count, sleep criterion or gate.
+
+No new persistent state, geometry pass, damping, force, physical parameter,
+benchmark fixture or acceptance limit is authorized. Compile and run all 22
+component executables, then the same column. Only if both pass run the unchanged
+216-body gate. If this third candidate fails, stop physical revisions, archive
+the exact result, publish the checkpoint and ask for direction.

@@ -129,6 +129,19 @@ struct StepMetrics {
     std::uint64_t rejected_penetrating_normals{};
     std::uint64_t compatible_exit_recoveries{};
     std::uint64_t compatible_exit_failures{};
+    // Reduction may use guarded history only to select freshly queried rows.
+    // These counters are not velocity-cache hits and never enter warm_hits.
+    std::uint64_t manifold_history_buckets{};
+    std::uint64_t manifold_history_matched_hints{};
+    std::uint64_t manifold_history_subsets{};
+    std::uint64_t manifold_history_replacements{};
+    std::uint64_t manifold_history_retained_rows{};
+    std::uint64_t manifold_history_area_rejections{};
+    std::uint64_t manifold_history_degenerate_fallbacks{};
+    double max_manifold_history_area_loss_m2{};
+    double max_manifold_history_area_budget_m2{};
+    double max_manifold_history_area_loss_ratio{};
+    std::size_t manifold_history_workspace_peak_bytes{};
     // One-to-one matches to the immediately preceding discovered manifold.
     // Denominator is total_contact_rows, including initially cold/speculative rows.
     std::uint64_t warm_hits{};
