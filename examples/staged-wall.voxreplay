@@ -1,0 +1,7 @@
+# Staged wall laboratory: one decorative edit, then two supported pieces come loose.
+voxics-replay 1
+scene staged-wall-v1
+until 330
+cut 40   8 10 0
+cut 60   4  7 1
+cut 140 19  7 1

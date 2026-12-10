@@ -1,6 +1,7 @@
 // Closed synthetic game fixture for repeated edits to the same live lab body.
 // This is an acceptance test of existing topology/contact behavior, not a stress model.
 #include "voxics/lab/live_split.hpp"
+#include "voxics/lab/staged_wall_fixture.hpp"
 
 #include <algorithm>
 #include <array>
@@ -19,10 +20,9 @@ using namespace voxics;
 using voxics::lab::StaticSplitExperiment;
 
 namespace {
-constexpr double edge = .1;
+constexpr double edge = voxics::lab::staged_wall_edge;
 constexpr unsigned end_tick = 330, tail_tick = 250;
-constexpr IVec3 keep{8,0,0};
-constexpr std::array anchors{keep, IVec3{15,0,3}};
+constexpr auto anchors=voxics::lab::staged_wall_anchors;
 struct Edit { unsigned tick; IVec3 cell; int new_cells; const char* name; };
 constexpr std::array edits{
     Edit{40,{8,10,0},0,"side"},
@@ -44,20 +44,6 @@ bool near(Vec3 a,Vec3 b) { return length(a-b) < 2e-12; }
 bool near(double a,double b) { return std::abs(a-b) < 2e-11*std::max({1.,std::abs(a),std::abs(b)}); }
 Point key(IVec3 p) { return {p.x,p.y,p.z}; }
 Vec3 center(IVec3 p) { return {(p.x+.5)*edge,(p.y+.5)*edge,(p.z+.5)*edge}; }
-
-BrickMap fixture() {
-    BrickMap m({24,11,4},edge,{{0},{1000},{2100},{3400}});
-    for(int z=0;z<4;++z) {
-        for(int y=0;y<11;++y) for(int x=8;x<16;++x) m.setVoxel(x,y,z,0x401);
-        for(int y=7;y<11;++y) for(int x=0;x<4;++x) {
-            m.setVoxel(x,y,z,0x802);
-            m.setVoxel(x+20,y,z,0xc03);
-        }
-    }
-    for(int x=4;x<8;++x) m.setVoxel(x,7,1,1);
-    for(int x=16;x<20;++x) m.setVoxel(x,7,1,1);
-    return m;
-}
 
 Cells inGrid(const Body& b, Transform authored) {
     Cells out;
@@ -107,13 +93,10 @@ Result run(unsigned threads,std::ostream* csv,std::ostream* mesh) {
     WorldConfig cfg;
     cfg.narrowphase_threads=threads;
     World world(cfg);
-    const auto floor=world.addStaticPlane();
-    const Transform authored{{.15,0,-.25},{}};
-    const auto wall=world.addBody(fixture(),authored,true);
-    BrickMap unit({1,1,1},edge);
-    unit.setVoxel(0,0,0,1);
-    const auto witness=world.addBody(std::move(unit),{{3.5,0,0},{}});
-    for(unsigned t=0;t<edits.front().tick;++t)world.step();
+    const auto [floor,wall,witness]=voxics::lab::addStagedWallFixture(world);
+    constexpr auto authored=voxics::lab::staged_wall_pose;
+    static_assert(edits.front().tick==voxics::lab::staged_wall_warm_ticks);
+    for(unsigned t=0;t<voxics::lab::staged_wall_warm_ticks;++t)world.step();
     check(world.body(witness).sleeping,"isolated witness did not start asleep");
     const auto witness_p=world.body(witness).position;
     const auto witness_q=world.body(witness).orientation;

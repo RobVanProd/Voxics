@@ -90,3 +90,10 @@ build/test_rubble_contact: tests/test_rubble_contact.cpp tests/overlap_oracle.hp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 rubble-contact-check: build/test_rubble_contact
 	./build/test_rubble_contact
+
+# Optional command/replay entry point. The default build and test targets do not run it.
+.PHONY: replay-check
+build/voxics_replay: apps/voxics_replay.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+replay-check: build/voxics_replay build/test_staged_wall
+	python3 tests/test_voxics_replay.py ./build/voxics_replay ./build/test_staged_wall examples/staged-wall.voxreplay

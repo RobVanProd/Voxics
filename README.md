@@ -243,3 +243,17 @@ and one/four-worker traces are documented in
 
 `./build/test_rubble_contact rubble-trajectory.csv` emits per-tick body
 transforms, contact/impulse counts, settling flags and state hashes.
+
+### Optional authored replay driver
+
+Play through the synthetic staged wall from a small data file, without editing
+or recompiling a C++ scene:
+
+```sh
+make build/voxics_replay
+./build/voxics_replay examples/staged-wall.voxreplay --threads 4 > wall.jsonl
+make replay-check
+```
+
+The default build does not build or run this executable.
+[Replay format and exit codes](docs/replay-lab.md).

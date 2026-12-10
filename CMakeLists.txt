@@ -71,3 +71,13 @@ add_test(NAME staged_wall COMMAND test_staged_wall)
 add_executable(test_rubble_contact tests/test_rubble_contact.cpp)
 target_link_libraries(test_rubble_contact PRIVATE voxics_lab_live_split)
 add_test(NAME rubble_contact COMMAND test_rubble_contact)
+
+option(VOXICS_LAB_REPLAY "Build the optional authored voxel replay lab" OFF)
+if(VOXICS_LAB_REPLAY)
+    add_executable(voxics_replay apps/voxics_replay.cpp)
+    target_link_libraries(voxics_replay PRIVATE voxics_lab_live_split)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME replay_cli COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_voxics_replay.py "$<TARGET_FILE:voxics_replay>"
+        "$<TARGET_FILE:test_staged_wall>" ${CMAKE_CURRENT_SOURCE_DIR}/examples/staged-wall.voxreplay)
+endif()
