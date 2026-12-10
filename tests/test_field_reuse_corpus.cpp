@@ -203,12 +203,14 @@ struct Queries {
     std::uint64_t hash{14695981039346656037ULL},count{},inside{},near{},negative{},negative_valid{},outside{};
     std::array<unsigned,GroupCount> groups{};
 };
-Queries checkQueries(const BrickMap& map,const CollisionShape& reference,const CollisionShape& reuse){
+Queries checkQueries(const BrickMap& map,const CollisionShape& reference,const CollisionShape& reuse,
+                     const CollisionShape& bounds){
     Queries result;
     for(const auto& p:probes(map)){
         const auto a=reference.querySdf(p.at),b=reuse.querySdf(p.at);
         const auto keyed=fingerprint(a);
-        check(keyed==fingerprint(b),"public SDF query changed bits/normal/status/certifier work");
+        check(keyed==fingerprint(b)&&keyed==fingerprint(bounds.querySdf(p.at)),
+              "public SDF query changed bits/normal/status/certifier work");
         for(auto v:keyed)Access::hash(result.hash,v);
         ++result.count;++result.groups[p.group];
         if(a.status==SdfStatus::OutsideBand)++result.outside;
@@ -241,14 +243,16 @@ void correctness(std::ostream* output){
     for(unsigned i=0;i<ShapeCount;++i){
         const auto map=fixture(static_cast<Shape>(i));
         const CollisionShape old(map),opt(map,CollisionFieldBuild::ReuseCompletedHalos);
-        check(Access::exact(old,opt),std::string(names[i])+": native SDF field or projection/surface certificate differs");
+        const CollisionShape bounds(map,CollisionFieldBuild::ReuseHalosAndTreeBounds);
+        check(Access::exact(old,opt)&&Access::exact(old,bounds),
+              std::string(names[i])+": native SDF field or projection/surface certificate differs");
         const auto a=Access::observe(old),b=Access::observe(opt);
-        check(a==b&&a.nodes==a.bricks*1728&&a.bricks<=1000&&a.owned_bytes<=32ULL*1024*1024,
+        check(a==b&&a==Access::observe(bounds)&&a.nodes==a.bricks*1728&&a.bricks<=1000&&a.owned_bytes<=32ULL*1024*1024,
               "storage or exact-work envelope failed");
         if(i==Empty)check(a.nodes==0&&a.copied==0&&a.regions==0,"empty path allocated field work");
         else check(a.nodes>0&&a.copied>0&&a.copied<a.nodes&&a.certificate_bytes>0,"nonempty work envelope invalid");
         if(i==Separated)check(a.regions>=3,"the separated fixture did not form multiple disjoint padded regions");
-        const auto q=checkQueries(map,old,opt);
+        const auto q=checkQueries(map,old,opt,bounds);
         if(i!=Empty)check(q.groups[Face]&&q.groups[Edge]&&q.groups[Corner]&&q.groups[SignedNegative],
                           "surface or signed-seam query generation is incomplete");
         near+=q.near;inside+=q.inside;negative_valid+=q.negative_valid;outside+=q.outside;
@@ -258,13 +262,14 @@ void correctness(std::ostream* output){
     }
     check(near>0&&inside>0&&negative_valid>0&&outside>0,"corpus did not cover near/interior/valid negative/outside queries");
 }
-void profile(std::ostream& out,unsigned rounds){
+void profile(std::ostream& out,unsigned rounds,bool compare_bounds){
     check(rounds>=12,"at least 12 paired rounds required");
     std::vector<BrickMap> maps;
     std::vector<CollisionShape> refs;
     for(unsigned i=0;i<ShapeCount;++i){
         maps.push_back(fixture(static_cast<Shape>(i)));refs.emplace_back(maps.back());
-        const CollisionShape warm(maps.back(),CollisionFieldBuild::ReuseCompletedHalos);
+        const CollisionShape warm(maps.back(),compare_bounds?CollisionFieldBuild::ReuseHalosAndTreeBounds:
+                                                               CollisionFieldBuild::ReuseCompletedHalos);
         check(Access::exact(refs.back(),warm),"warmup profile policies differ");
     }
     out<<"round,sequence,shape,policy,elapsed_ns,owned_bytes,field_bricks\n";
@@ -272,7 +277,9 @@ void profile(std::ostream& out,unsigned rounds){
         const auto shape=(r+i)%ShapeCount;
         for(unsigned j=0;j<2;++j){
             const auto policy=(r+shape+j)%2;
-            const auto kind=policy?CollisionFieldBuild::ReuseCompletedHalos:CollisionFieldBuild::Reference;
+            const auto kind=compare_bounds?
+                (policy?CollisionFieldBuild::ReuseHalosAndTreeBounds:CollisionFieldBuild::ReuseCompletedHalos):
+                (policy?CollisionFieldBuild::ReuseCompletedHalos:CollisionFieldBuild::Reference);
             const auto start=Clock::now();
             const CollisionShape s(maps[shape],kind);
             const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start).count();
@@ -289,10 +296,13 @@ int main(int argc,char** argv){
         else if(argc==2){
             std::ofstream out(argv[1]);check(bool(out),"cannot create field corpus receipts");
             correctness(&out);out.close();check(bool(out),"cannot save exact corpus receipts");
-        }else if((argc==3||argc==4)&&std::string_view(argv[1])=="--profile"){
+        }else if((argc==3||argc==4)&&(std::string_view(argv[1])=="--profile"||
+                                     std::string_view(argv[1])=="--profile-bounds")){
             std::ofstream out(argv[2]);check(bool(out),"cannot create paired corpus timings");
-            profile(out,argc==4?std::stoul(argv[3]):12);out.close();check(bool(out),"cannot save paired timings");
-        }else throw std::invalid_argument("usage: test_field_reuse_corpus [corpus.csv | --profile timings.csv [rounds]]");
+            profile(out,argc==4?std::stoul(argv[3]):12,std::string_view(argv[1])=="--profile-bounds");
+            out.close();check(bool(out),"cannot save paired timings");
+        }else throw std::invalid_argument("usage: test_field_reuse_corpus [corpus.csv | --profile or --profile-bounds timings.csv [rounds]]");
         std::cout<<"PASS: independent field corpus preserves all stored bytes, projection certificates and sampled query bits.\n";
+        return 0;
     }catch(const std::exception& e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}
 }

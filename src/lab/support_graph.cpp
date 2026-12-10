@@ -192,7 +192,8 @@ ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportM
 }
 ToySupportBatchStep stepToySupportBatch(World& world,std::span<const ToySupportModel> models,
                                       CollisionFieldBuild field_build) {
-    if(field_build!=CollisionFieldBuild::Reference&&field_build!=CollisionFieldBuild::ReuseCompletedHalos)
+    if(field_build!=CollisionFieldBuild::Reference&&field_build!=CollisionFieldBuild::ReuseCompletedHalos&&
+       field_build!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("unsupported collision field build mode");
     if(models.empty()||models.size()>max_toy_support_batch_sources)
         throw std::invalid_argument("toy support batch needs 1..8 source requests");

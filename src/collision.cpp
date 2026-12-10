@@ -48,6 +48,13 @@ public:
         return std::sqrt(best);
     }
 
+    double distanceWithReusedBounds(Vec3 p,double clamp_distance) const {
+        double best=clamp_distance*clamp_distance;
+        if(!nodes_.empty()&&!(boundsDistanceSquared(nodes_.front().bounds,p)>=best))
+            nearestAfterBound(0,p,best);
+        return std::sqrt(best);
+    }
+
 private:
     int build(std::size_t begin, std::size_t count) {
         const int id = static_cast<int>(nodes_.size());
@@ -80,18 +87,36 @@ private:
         return id;
     }
 
+    void leafNearest(const DistanceNode& node,Vec3 p,double& best) const {
+        for (std::size_t i=node.begin; i<node.begin+node.count; ++i)
+            best = std::min(best,boundsDistanceSquared(faces_[i].bounds,p));
+    }
+
     void nearest(int node_id, Vec3 p, double& best) const {
         const DistanceNode& node = nodes_[static_cast<std::size_t>(node_id)];
         if (boundsDistanceSquared(node.bounds,p) >= best) return;
-        if (node.left < 0) {
-            for (std::size_t i=node.begin; i<node.begin+node.count; ++i)
-                best = std::min(best,boundsDistanceSquared(faces_[i].bounds,p));
-            return;
-        }
+        if (node.left < 0){leafNearest(node,p,best);return;}
         const double dl = boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.left)].bounds,p);
         const double dr = boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.right)].bounds,p);
         if (dl<=dr) { nearest(node.left,p,best); nearest(node.right,p,best); }
         else { nearest(node.right,p,best); nearest(node.left,p,best); }
+    }
+
+    // Same near-first order, tie winner and prune predicate as nearest.
+    // A child's squared box bound is independent of 'best'; evaluate the
+    // far child's rejection only after the near child may improve 'best'.
+    void nearestAfterBound(int node_id,Vec3 p,double& best) const {
+        const auto& node=nodes_[static_cast<std::size_t>(node_id)];
+        if(node.left<0){leafNearest(node,p,best);return;}
+        const double left_bound=boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.left)].bounds,p);
+        const double right_bound=boundsDistanceSquared(nodes_[static_cast<std::size_t>(node.right)].bounds,p);
+        if(left_bound<=right_bound){
+            if(!(left_bound>=best))nearestAfterBound(node.left,p,best);
+            if(!(right_bound>=best))nearestAfterBound(node.right,p,best);
+        }else{
+            if(!(right_bound>=best))nearestAfterBound(node.right,p,best);
+            if(!(left_bound>=best))nearestAfterBound(node.left,p,best);
+        }
     }
 
     std::vector<BoundaryFace> faces_;
@@ -129,7 +154,8 @@ void CollisionShape::rebuild(const BrickMap& map) {
     rebuild(map,CollisionFieldBuild::Reference);
 }
 void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
-    if(mode!=CollisionFieldBuild::Reference&&mode!=CollisionFieldBuild::ReuseCompletedHalos)
+    if(mode!=CollisionFieldBuild::Reference&&mode!=CollisionFieldBuild::ReuseCompletedHalos&&
+       mode!=CollisionFieldBuild::ReuseHalosAndTreeBounds)
         throw std::invalid_argument("unsupported collision field build mode");
     h_=map.voxelSize();
     field_spacing_=0.5*h_;
@@ -267,7 +293,7 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
     BoundaryDistanceTree tree(std::move(faces));
     const std::size_t allocated=static_cast<std::size_t>(std::count(sdf_table_.begin(),sdf_table_.end(),-2));
     sdf_bricks_.reserve(allocated);
-    const auto fill=[&]<bool reuse>() {
+    const auto fill=[&]<bool reuse,bool reuse_bounds=false>() {
         for(int z=0;z<table_dimensions_.z;++z)for(int y=0;y<table_dimensions_.y;++y)for(int x=0;x<table_dimensions_.x;++x) {
             const IVec3 b{x,y,z};
             auto& id=sdf_table_[index3(b,table_dimensions_)];
@@ -297,14 +323,17 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode) {
                 }
                 const IVec3 cell{(x-2)*8+i-2,(y-2)*8+j-2,(z-2)*8+k-2};
                 const Vec3 point{cell.x*field_spacing_,cell.y*field_spacing_,cell.z*field_spacing_};
-                double distance=tree.distance(point,16*h_);
+                double distance;
+                if constexpr(reuse_bounds)distance=tree.distanceWithReusedBounds(point,16*h_);
+                else distance=tree.distance(point,16*h_);
                 if(occupied({floorDiv2(cell.x),floorDiv2(cell.y),floorDiv2(cell.z)})) distance=-distance;
                 const int quantized=std::clamp(static_cast<int>(std::round(distance/(0.25*h_))),-64,64);
                 values[node]=static_cast<std::int8_t>(quantized);
             }
         }
     };
-    if(mode==CollisionFieldBuild::ReuseCompletedHalos)fill.template operator()<true>();
+    if(mode==CollisionFieldBuild::ReuseHalosAndTreeBounds)fill.template operator()<true,true>();
+    else if(mode==CollisionFieldBuild::ReuseCompletedHalos)fill.template operator()<true>();
     else fill.template operator()<false>();
     rebuildProjectionCache();
 }

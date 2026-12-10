@@ -22,6 +22,7 @@ not a playable build or a production release.
 | **Opt-in same-boundary support batch** | Two independent toy sources release in one native physics step. Reversing input order preserves child IDs and invalid/conflicting batches leave the caller world unchanged. [Batch contract and measured proof](docs/support-batch-result.md) |
 | **Opt-in exact collision-field reuse** | Native same-tick releases no longer recompute many duplicated halo nodes when explicitly enabled. The paired toy profile measured about half the release time, with identical field bytes and native replay. [Work counts, scope, and reproduction](docs/fracture-field-reuse-result.md) |
 | **Independent field-reuse corpus** | Six masks, including disconnected padded islands, jagged and holed volumes, preserve all signed bytes and 9,062 exact query receipts. [Work and storage coverage](docs/field-corpus-result.md) |
+| **Opt-in exact distance-tree bound reuse** | Keep already computed child bounds in the native field builder. The dense and holed toy masks improved about 28% against halo reuse alone, with exact field/query and native replay parity. [Measured result](docs/field-bound-reuse-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The

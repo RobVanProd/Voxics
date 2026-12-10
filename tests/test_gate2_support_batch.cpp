@@ -183,7 +183,8 @@ std::vector<Stamp> run(unsigned workers,std::ostream* trace,std::ostream* poses,
         }
         check(first_sleep[0]&&first_sleep[1],"both stock bodies failed to settle");
         if(!pass&&workers==1)
-            std::cout<<(mode==CollisionFieldBuild::Reference?"reference ":"reuse ")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
+            std::cout<<(mode==CollisionFieldBuild::Reference?"reference ":
+                         mode==CollisionFieldBuild::ReuseCompletedHalos?"reuse ":"reuse+bounds ")<<"same boundary=20 native_tick=21 sorted_sources=1,2,3 released_ids=4,5 both_B=12 healthy_B=12 "
                      <<"sleep_ticks="<<first_sleep[0]<<','<<first_sleep[1]<<" final_hash="<<a.w.stateHash()<<'\n';
     }
     return tape;
@@ -301,13 +302,15 @@ int main(int argc,char** argv){
         }
         const auto one=run(1,argc==4?&steps:nullptr,argc==4?&poses:nullptr);
         check(one==run(4,nullptr,nullptr),"native batch diverged across 1 versus 4 total workers");
-        for(unsigned workers:{1u,4u})
-            check(one==run(workers,nullptr,nullptr,CollisionFieldBuild::ReuseCompletedHalos),
-                  "opt-in halo reuse changed the native batch tape");
+        for(auto mode:{CollisionFieldBuild::ReuseCompletedHalos,CollisionFieldBuild::ReuseHalosAndTreeBounds})
+            for(unsigned workers:{1u,4u})
+                check(one==run(workers,nullptr,nullptr,mode),"opt-in field builder changed the native batch tape");
         negative(1,argc==4?&errors:nullptr,CollisionFieldBuild::Reference);
         negative(4,nullptr,CollisionFieldBuild::Reference);
         negative(1,nullptr,CollisionFieldBuild::ReuseCompletedHalos);
         negative(4,nullptr,CollisionFieldBuild::ReuseCompletedHalos);
+        negative(1,nullptr,CollisionFieldBuild::ReuseHalosAndTreeBounds);
+        negative(4,nullptr,CollisionFieldBuild::ReuseHalosAndTreeBounds);
         sparseFieldEquivalence();
         if(argc==4){
             steps.close();poses.close();errors.close();

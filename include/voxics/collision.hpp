@@ -83,7 +83,7 @@ struct ContactManifold;
 struct NarrowphaseStats;
 struct ManifoldHistory;
 
-enum class CollisionFieldBuild : std::uint8_t { Reference, ReuseCompletedHalos };
+enum class CollisionFieldBuild : std::uint8_t { Reference, ReuseCompletedHalos, ReuseHalosAndTreeBounds };
 
 // An immutable collision representation between voxel edits. SDF samples are
 // signed int8 at h/4 increments, clamped to [-16h,+16h]. Field nodes have spacing
