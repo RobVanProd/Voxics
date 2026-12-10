@@ -13,6 +13,7 @@ not a playable build or a production release.
 | **Opt-in authored replay** | The fixed-tick runner accepts edit data and reproduces the native staged wall; rejected/no-op commands are visible. [Replay format and checks](docs/replay-lab.md) |
 | **Opt-in Gate 2 gravity rule** | A 37-unit downstream load opens a capacity-36 toy link. The stronger, equal-capacity and zero-gravity controls hold. [Gravity proof](docs/gate2-gravity-toy-result.md) |
 | **Opt-in Gate 2 bending rule** | Both arms weigh 21 and have capacity 74; the shorter arm's moment magnitude is 66 and holds, while the longer arm's 81 opens and the piece settles. [Bending proof](docs/gate2-bending-toy-result.md) |
+| **Opt-in alternate support paths** | The same toy cargo shifts from path loads 4 + 8 to 12 after a single native edit. A weak survivor opens and a stronger survivor holds. [Redistribution proof](docs/gate2-support-graph-result.md) |
 
 **Still unqualified:** full structural mechanics, a playable game or
 production renderer, and the strict Gate 1 timing ceiling. The
@@ -310,3 +311,11 @@ vertical gravity-link weight threshold. Both matched shapes carry the same
 total weight and have the same link capacity; a mass shift farther along the
 same voxel arm changes the moment and opens only the long effective arm.
 [Protocol](docs/gate2-bending-toy-protocol.md) · [Measured results](docs/gate2-bending-toy-result.md)
+
+### Opt-in synthetic support redistribution
+
+`make gate2-support-graph-check` verifies an actual change in load when a
+native edit removes one of two routes to an anchor. The same 12-unit cargo
+starts with loads 4 and 8. After one authored edit the surviving route
+carries 12 and opens only if its own capacity is lower.
+[Protocol](docs/gate2-support-graph-protocol.md) · [Measured result](docs/gate2-support-graph-result.md)

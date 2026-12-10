@@ -127,3 +127,10 @@ build/test_gate2_bending_toy: tests/test_gate2_bending_toy.cpp src/lab/bending_l
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/bending_links.cpp src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 gate2-bending-check: build/test_gate2_bending_toy
 	./build/test_gate2_bending_toy
+
+# Opt-in toy support-sharing graph. The stock all/test path does not use it.
+.PHONY: gate2-support-graph-check
+build/test_gate2_support_graph: tests/test_gate2_support_graph.cpp src/lab/support_graph.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/support_graph.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+gate2-support-graph-check: build/test_gate2_support_graph
+	./build/test_gate2_support_graph
