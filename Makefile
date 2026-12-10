@@ -113,3 +113,10 @@ rubble-spread-check: build/test_rubble_spread
 # Rejected research fixture: opt-in evidence only, intentionally not in all/test/CTest.
 build/settled_pile_diagnostic: reports/settled-pile-rejected.cpp tests/overlap_oracle.hpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+
+# First toy Gate 2 experiment; opt in explicitly, never part of all/test.
+.PHONY: gate2-gravity-check
+build/test_gate2_gravity_toy: tests/test_gate2_gravity_toy.cpp src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+gate2-gravity-check: build/test_gate2_gravity_toy
+	./build/test_gate2_gravity_toy

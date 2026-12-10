@@ -274,3 +274,12 @@ stages. In the contact case, native collisions against fixed deflectors send
 pieces left, right, and away in depth; in the offset case they fall to the floor
 with only small lateral motion after landing. Neither case adds angular or
 linear launch impulses. [Measured receipt and trace instructions](docs/rubble-spread-status.md).
+
+### Opt-in synthetic gravity links
+
+`make gate2-gravity-check` runs the first **bounded** Gate 2 proof. An optional
+controller reads a toy link's total downstream weight and automatically calls
+the existing native split only when that weight strictly exceeds the link's
+authored capacity. The same geometry holds with a stronger matched setting
+and at zero gravity. This is neither bending nor full Gate 2.
+[Protocol](docs/gate2-gravity-toy-protocol.md) · [Measured results](docs/gate2-gravity-toy-result.md)
