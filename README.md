@@ -161,3 +161,33 @@ The fixtures include a formerly connected shape whose side edit stays
 anchored while a bridge cut disconnects ten cells. This is a full topology
 rebuild and returns cell lists, not incremental fracture or capacity/stress
 simulation. It does not spawn rigid bodies, change World, or pass a gate.
+
+### Isolated island-to-body handoff
+
+`make fragment-check` starts with one 162-cell anchored shape. After removing
+one side cell or one bridge cell, the lab crops the surviving islands out of the
+edited `BrickMap` and initializes a **new** physics world with the returned
+geometry and poses. The side edit emits one fixed island. The bridge edit emits
+an anchored island and a free 4³ voxel body: actual engine gravity and contacts,
+not animation, determine its motion. Run
+`./build/test_fragment_handoff fragments.csv` for both 180-tick traces.
+
+The adapter preserves packed materials (including flag bits), voxel size,
+world-space cell locations, and the parent's instantaneous rigid velocity
+field. A rotated, mixed-material test independently sums individual cube mass,
+linear/angular momentum and kinetic energy and compares them to native child
+bodies. Optional anchors only classify islands: no force, capacity, strength
+calibration, sleeping transfer, or ongoing World mutation is introduced here.
+The next integration question is how to replace a live body at a fixed tick
+without retaining stale contacts and while preserving snapshot/reset semantics.
+
+Optional visual receipt (Python/Pillow only for the contact sheet):
+
+```sh
+./build/test_fragment_handoff fragments.csv geometry.csv
+python3 scripts/fragment_contact_sheet.py geometry.csv fragments.csv handoff.png
+```
+
+The sheet plots measured body cell centers and orientations at ticks 0, 12 and
+180. Teal/amber are diagnostic anchor states rather than material colors. The
+engine and all native tests build without Python or image dependencies.

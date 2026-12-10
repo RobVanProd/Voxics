@@ -66,3 +66,9 @@ build/test_connectivity_lab: tests/test_connectivity_lab.cpp src/lab/connectivit
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< src/lab/connectivity.cpp build/brickmap.o $(LDFLAGS) -o $@
 connectivity-check: build/test_connectivity_lab
 	./build/test_connectivity_lab
+
+.PHONY: fragment-check
+build/test_fragment_handoff: tests/test_fragment_handoff.cpp src/lab/fragments.cpp src/lab/connectivity.cpp include/voxics/lab/fragments.hpp include/voxics/lab/connectivity.hpp $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+fragment-check: build/test_fragment_handoff
+	./build/test_fragment_handoff
