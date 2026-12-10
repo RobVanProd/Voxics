@@ -1,0 +1,8 @@
+{
+"scope":"forward 360 ticks; setup/reset/replay excluded",
+"sampling":"ITIMER_PROF requested 1000 us; raw delivered samples, no extrapolated phase milliseconds",
+"forward_wall_ms":25516.108327000002,
+"forward_process_cpu_ms":25506.955000000002,
+"inclusive_coarse_timers":[{"name":"world_step","calls":360,"ns":24146542577},{"name":"narrowphase","calls":1440,"ns":23317755264},{"name":"sdf_pair","calls":108202,"ns":22700208315},{"name":"surface_walk","calls":213484,"ns":7369708081},{"name":"patch_walk","calls":213484,"ns":11774484050},{"name":"manifold_reduce","calls":128520,"ns":3655991576},{"name":"infinite_plane","calls":21778,"ns":300685574},{"name":"geometry_dispatch","calls":129980,"ns":23021449003},{"name":"cache_hydration","calls":1440,"ns":134479489},{"name":"finite_plane_try","calls":108202,"ns":3889760}],
+"samples_by_nested_scope_mask":[{"mask":0,"samples":343},{"mask":1,"samples":189},{"mask":3,"samples":75},{"mask":7,"samples":44},{"mask":15,"samples":256},{"mask":23,"samples":390},{"mask":39,"samples":851},{"mask":79,"samples":243},{"mask":87,"samples":1484},{"mask":143,"samples":651},{"mask":151,"samples":455},{"mask":207,"samples":118},{"mask":215,"samples":99},{"mask":399,"samples":126},{"mask":407,"samples":127},{"mask":463,"samples":444},{"mask":471,"samples":378},{"mask":519,"samples":12},{"mask":551,"samples":71}]
+}

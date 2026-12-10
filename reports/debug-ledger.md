@@ -1009,3 +1009,13 @@ and evidence as already authorized, then request the next bounded direction.
 See `docs/cycle5-status.md`, the attempt3 column/gate JSON/CSV/manifests and the
 final overlap, sleep and independent result audits. Evidence commits preserve
 the identity of the original measured engine.
+
+## Cycle 6 — user-authorized performance redirect
+
+The user authorizes three new performance candidates, provisionally accepting
+Cycle5 correctness under SAT<=27mm, sleeping>=97% at5s, exact reset and360/360
+replay. The historical strict gate remains unchanged as evidence. Profile the
+frozen baseline first, then single-thread query/culling savings, deterministic
+parallel pair discovery, and a separately counted two-substep evaluation.
+No correctness micro-tuning or extra discovery sweeps is authorized. See
+`docs/cycle6-plan.md`. Research/profile work begins before engine edits.

@@ -1,0 +1,12 @@
+{
+  "scope": "derived read-only cost attribution; no additional physics run",
+  "sha256": {
+    "reports/cycle6-profile-analyze.py": "b2cde0278f47ead0c32a80485819d5e26bc1231f6bd4a228add2cbf23da21d90",
+    "reports/cycle6-profile-summary.json": "91b80e91855e25489936bc87b0b7428370ef8e532bb2fcd91763c9ae7cc85f9a",
+    "docs/research/cycle6-profile.md": "09457561e5c13bc544e69de6ae2df1f28546d70cf5646699453baec1050f0a1f",
+    "reports/cycle6-profile-manifest.json": "aebdc8785d5ea067f35fbfb836dc1cf50f3eee911fb25dd3845ec10ec8ceb4b6",
+    "reports/cycle6-profile-instrumented-profile.json": "eeb97f86308cff455b81db5e55818a87e1a5167cadcbd0054655f3e4e9b840e9",
+    "reports/cycle6-profile-baseline.json": "ca60c34c9f9a9be50cb5cdd939553921354b53d07ec24565f102432cb2e39314",
+    "reports/cycle6-profile-instrumented.json": "23538ab0f8f4c51fb255d88729d2abde58defc4ed47b57fd473892ca06adbc0f"
+  }
+}

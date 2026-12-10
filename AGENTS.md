@@ -160,3 +160,27 @@ are authorized. Frozen read-only diagnosis, docs and publication remain allowed.
 The user already authorized publishing to RobVanProd/Voxics; do not ask again.
 Use ordinary non-force updates, preserve measured commit ancestry and report
 the failed gate honestly. Further physical work requires the user's direction.
+
+## Current authorization: redirected Cycle 6 performance
+
+The user explicitly authorizes a NEW maximum of THREE candidates for narrowphase
+performance and deterministic parallelism. This supersedes the Cycle 5 stop for
+that scope. Read `docs/cycle6-plan.md` and the new research before implementation.
+
+Treat Cycle 5 correctness as provisionally accepted for this performance cycle.
+The explicit regression floor is SAT <=27 mm, >=97% sleeping at five seconds
+(at least 210/216), exact reset and 360/360 bit-identical replay. Keep independent
+observers, finite-state/motion guards, the original floor/tunneling checks and
+all contact/solver limits. Preserve the historical strict gate results; do not
+rewrite them as passes. Report floor intrusion and warm reuse against baseline.
+
+Profile the frozen engine before coding. Prioritize conservative single-thread
+algorithmic savings, then independent pair discovery with deterministic merge,
+then evaluate two substeps as a separately counted candidate. Worker counts
+must produce identical hashes for each fixed physical configuration. A different
+substep count is a different physical trajectory and must independently meet
+the regression floor. No new correctness micro-tuning or extra geometry sweeps.
+
+Freeze each complete candidate before measured execution. After three candidates,
+stop engine changes and publish results, including any rejected two-substep mode.
+Publication permission persists. Gate 2/3 work remains outside this cycle.
