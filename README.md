@@ -283,3 +283,11 @@ the existing native split only when that weight strictly exceeds the link's
 authored capacity. The same geometry holds with a stronger matched setting
 and at zero gravity. This is neither bending nor full Gate 2.
 [Protocol](docs/gate2-gravity-toy-protocol.md) · [Measured results](docs/gate2-gravity-toy-result.md)
+
+### Opt-in synthetic bending links
+
+`make gate2-bending-check` tests a planar bending moment rather than the
+vertical gravity-link weight threshold. Both matched shapes carry the same
+total weight and have the same link capacity; a mass shift farther along the
+same voxel arm changes the moment and opens only the long effective arm.
+[Protocol](docs/gate2-bending-toy-protocol.md) · [Measured results](docs/gate2-bending-toy-result.md)

@@ -120,3 +120,10 @@ build/test_gate2_gravity_toy: tests/test_gate2_gravity_toy.cpp src/lab/gravity_l
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 gate2-gravity-check: build/test_gate2_gravity_toy
 	./build/test_gate2_gravity_toy
+
+# Opt-in planar moment proof; leaves the previously accepted weight fixture unchanged.
+.PHONY: gate2-bending-check
+build/test_gate2_bending_toy: tests/test_gate2_bending_toy.cpp src/lab/bending_links.cpp src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/bending_links.cpp src/lab/gravity_links.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+gate2-bending-check: build/test_gate2_bending_toy
+	./build/test_gate2_bending_toy
