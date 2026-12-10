@@ -1,29 +1,48 @@
 # Voxics
 
-Voxics is a voxel-native physics engine for **precision demolition and weaponized
-gravity**. The current deliverable is a deterministic, headless C++20 baseline
-with reproducible tests and measured results.
+Voxics is a headless C++20 voxel physics engine in development for a
+fictional game. This research branch records narrowly verified behavior,
+not a playable build or a production release.
 
-**Cycle 6: the four-substep correctness regression floor passes; the performance
-gate still fails.** The retained engine improves narrowphase throughput **7.55×**
-against a fresh frozen Cycle 5 run. At eight total threads, physics measures
-**8.196 / 32.693 / 44.227 ms** median/P99/maximum, against a maximum-step target
-of **<4.5 ms**. All **24 C++ components** and **10 assessment tests** pass.
+## Current acceptance on the research branch
 
-All three authorized candidates are complete. The two-substep experiment is
-rejected. Four substeps remain the default, with worker count explicitly
-selectable. Further engine changes await a new bounded direction. Gates 2 and 3
-remain blocked; there is no playable demo or structural-stress solver yet.
+| Verified | Scope |
+|---|---|
+| **Gate 1 correctness floor** | The frozen four-substep fixture replays exactly for 360/360 ticks. The strict historical geometry/sleep and timing gate did **not** pass. [Baseline results](docs/cycle6-status.md) |
+| **Live voxel edits and rubble** | An anchored part stays put as detached pieces fall and persist. Separate fixtures verify [staged release](docs/staged-wall-status.md), [a three-piece contact chain](docs/rubble-chain-status.md), and [lateral spread versus an offset control](docs/rubble-spread-status.md). |
+| **Opt-in authored replay** | The fixed-tick runner accepts edit data and reproduces the native staged wall; rejected/no-op commands are visible. [Replay format and checks](docs/replay-lab.md) |
+| **Opt-in Gate 2 gravity rule** | A 37-unit downstream load opens a capacity-36 toy link. The stronger, equal-capacity and zero-gravity controls hold. [Gravity proof](docs/gate2-gravity-toy-result.md) |
+| **Opt-in Gate 2 bending rule** | Both arms weigh 21 and have capacity 74; the shorter arm's moment magnitude is 66 and holds, while the longer arm's 81 opens and the piece settles. [Bending proof](docs/gate2-bending-toy-result.md) |
 
-Implementation branch: `research/gate1-baseline`. Retained measured engine:
-`7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`. Later commits archive results,
-documentation and CI. Read the [complete Cycle 6 report](docs/cycle6-status.md),
+**Still unqualified:** full structural mechanics, a playable game or
+production renderer, and the strict Gate 1 timing ceiling. The
+[late-impact pile test](docs/settled-pile-rejected.md) woke debris but
+didn't meet its rearrangement threshold; it remains a rejected opt-in
+diagnostic, not a passing regression. Replay and both toy load rules
+remain off in the default build.
+
+**Two separate checks.** [Research correctness](docs/research-correctness.md)
+runs ordinary regression tests plus the opted-in replay, gravity and bending
+labs, without enforcing a timing budget. The
+[historical Gate 1 workflow](.github/workflows/gate1.yml) still runs the
+216-body checks with the original strict performance requirement.
+A green correctness check cannot turn the historical gate green.
+
+## Historical Gate 1 result: Cycle 6
+
+The retained engine improved narrowphase throughput **7.55×** over the
+frozen Cycle 5 run. At eight total threads, the recorded physics timing was
+**8.196 / 32.693 / 44.227 ms** median/P99/maximum against the unchanged
+maximum target of **<4.5 ms**. All three Cycle 6 candidates are complete.
+The two-substep experiment is rejected; four substeps remain the default.
+
+Archived baseline branch: `research/gate1-baseline`. Retained measured
+engine: `7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`. See the
+[Cycle 6 report](docs/cycle6-status.md),
 [machine-readable summary](reports/cycle6-summary.json),
 [thread matrix](reports/cycle6-attempt2-results.json),
 [independent audit](reports/cycle6-attempt2-audit.json), and
 [debugging ledger](reports/debug-ledger.md).
-
-## Current result
 
 | Check | Four substeps, tested at 1/2/4/8 threads |
 |---|---:|

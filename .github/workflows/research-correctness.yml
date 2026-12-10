@@ -1,0 +1,21 @@
+name: Voxics research correctness
+
+"on":
+  push:
+    branches:
+      - research/sandbox-engine-bringup
+
+permissions:
+  contents: read
+
+jobs:
+  research-correctness:
+    name: Headless correctness and opt-in proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run ordinary regressions, replay, gravity and bending
+        run: bash scripts/run_research_correctness.sh
