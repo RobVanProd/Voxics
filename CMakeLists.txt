@@ -81,3 +81,7 @@ if(VOXICS_LAB_REPLAY)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_voxics_replay.py "$<TARGET_FILE:voxics_replay>"
         "$<TARGET_FILE:test_staged_wall>" ${CMAKE_CURRENT_SOURCE_DIR}/examples/staged-wall.voxreplay)
 endif()
+
+add_executable(test_rubble_chain tests/test_rubble_chain.cpp)
+target_link_libraries(test_rubble_chain PRIVATE voxics_lab_live_split)
+add_test(NAME rubble_chain COMMAND test_rubble_chain)

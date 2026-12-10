@@ -97,3 +97,9 @@ build/voxics_replay: apps/voxics_replay.cpp src/lab/live_split.cpp src/lab/fragm
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 replay-check: build/voxics_replay build/test_staged_wall
 	python3 tests/test_voxics_replay.py ./build/voxics_replay ./build/test_staged_wall examples/staged-wall.voxreplay
+
+.PHONY: rubble-chain-check
+build/test_rubble_chain: tests/test_rubble_chain.cpp tests/overlap_oracle.hpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
+rubble-chain-check: build/test_rubble_chain
+	./build/test_rubble_chain

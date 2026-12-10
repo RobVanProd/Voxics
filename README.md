@@ -257,3 +257,12 @@ make replay-check
 
 The default build does not build or run this executable.
 [Replay format and exit codes](docs/replay-lab.md).
+
+### Three-piece staged rubble chain
+
+`make rubble-chain-check` exercises two live staged edits. The first makes a
+two-piece stack; the second either drops a third piece onto that stack or
+releases an identical offset piece. The hit wakes both sleepers, transmits
+positive contact impulses through both dynamic links, and settles into a
+persistent three-piece stack. The miss does not move the earlier stack.
+[Measured receipt and raw trace instructions](docs/rubble-chain-status.md).
