@@ -1136,3 +1136,21 @@ pair elapsed time averages 147.032299 us versus 125.230162 us at one thread.
 Scheduling/contention is included in those elapsed values; they are not CPU time.
 The maximum-step performance target still fails. See the complete raw matrix,
 assessments, manifests and `cycle6-attempt2-results.json`.
+
+
+### Cycle 6 candidate 3 of 3 — two-substep evaluation
+
+Freeze the explicit experiment in `reports/cycle6-attempt3-plan.json` before its
+first execution. Engine code and executable remain Candidate 2's tested source
+`7c0a60e4c18e8c38d25c75f6fac8beb8d9594dfd`; only the requested runtime substep
+count changes from four to two. Run the unchanged 216-body fixture for 360 ticks
+at one and eight total threads. Eight was the fastest measured Candidate 2
+configuration by median, P99 and maximum; one supplies the serial reference.
+
+All other physical settings, per-substep iteration counts and guards remain
+unchanged. Evaluate two-substep reset/replay and cross-thread equality within
+that configuration, not against the intentionally different four-substep hash.
+Do not retune slop, damping, margins, sleeping or contact geometry after observing
+its result. A regression-floor failure rejects two substeps and retains the
+qualified four-substep default. This is the final authorized candidate; after
+recording it, stop engine changes and publish evidence before requesting direction.
