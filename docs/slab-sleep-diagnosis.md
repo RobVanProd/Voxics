@@ -70,11 +70,10 @@ broad-footprint controls still sleep. That is a useful causal result
 about the ranking, **not** a settling fix, and was **not** shipped.
 The runtime and replay Status 3 remain untouched.
 
-A bounded next experiment could examine support coverage when all
-higher-priority penetrating points lie on one edge and a speculative
-opposite-edge point competes. The trace supports investigating that
-allocation transition; it does not yet prove a safe replacement. Do
-not fix this by turning off angular checks or increasing the timeout.
+The [opposite-edge follow-up](plane-support-coverage-result.md) confirmed
+that the existing base-margin point could be retained and made both
+large toys settle at tick 215. It made the independent 216-body sleep
+result worse, so this more promising rule was also rejected.
 
 ## Evidence and reproduce
 
