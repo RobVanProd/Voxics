@@ -9,7 +9,7 @@ bash scripts/run_research_correctness.sh
 It configures a separate Release build at `build/research-correctness`,
 explicitly opts into authored replay and the toy Gate 2 labs, and checks
 that CTest registered those checks, the combined toy support replay CLI,
-and the ordinary regressions. It then
+the [native shared-batch checkpoint](batch-checkpoint.md), and the ordinary regressions. It then
 runs the full registered suite and the Python Cycle 6 assessment-contract
 tests. It refuses an inventory that contains the rejected settled-pile
 diagnostic. There is no wall-clock physics-performance threshold in this

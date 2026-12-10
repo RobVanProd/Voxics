@@ -2,6 +2,7 @@
 #include "voxics/lab/live_split.hpp"
 #include "voxics/lab/staged_wall_fixture.hpp"
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
+#include "voxics_batch_checkpoint.hpp"
 #include "voxics_support_replay.hpp"
 #include <optional>
 #endif
@@ -217,6 +218,10 @@ bool execute(const Program& p,unsigned threads,bool support_cache,std::ostream& 
 } // namespace
 
 int main(int argc,char** argv) {
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    if(argc>=2&&std::string_view(argv[1])=="--batch-checkpoint")
+        return runBatchCheckpoint(argc-2,argv+2,std::cout,std::cerr);
+#endif
     if(argc==2&&std::string_view(argv[1])=="--help") {
         std::cout<<"usage: voxics_replay <input-file> [--threads 1..8]\n";
         return 0;

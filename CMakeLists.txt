@@ -129,12 +129,14 @@ if(VOXICS_LAB_GATE2_TOY)
     target_link_libraries(test_field_reuse_corpus PRIVATE voxics)
     add_test(NAME field_reuse_corpus COMMAND test_field_reuse_corpus)
     if(VOXICS_LAB_REPLAY)
-        target_sources(voxics_replay PRIVATE apps/voxics_support_replay.cpp)
+        target_sources(voxics_replay PRIVATE apps/voxics_support_replay.cpp apps/voxics_batch_checkpoint.cpp)
         target_compile_definitions(voxics_replay PRIVATE VOXICS_REPLAY_SUPPORT_TOY)
         target_link_libraries(voxics_replay PRIVATE voxics_lab_support_graph)
         add_test(NAME support_replay_cli COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_support_replay.py
             "$<TARGET_FILE:voxics_replay>" "$<TARGET_FILE:test_gate2_support_graph>"
             ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+        add_test(NAME batch_checkpoint_cli COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_batch_checkpoint.py "$<TARGET_FILE:voxics_replay>")
     endif()
 endif()

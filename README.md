@@ -4,6 +4,19 @@ Voxics is a headless C++20 voxel physics engine in development for a
 fictional game. This research branch records narrowly verified behavior,
 not a playable build or a production release.
 
+## Try a native checkpoint
+
+    cmake -S . -B build/checkpoint -DCMAKE_BUILD_TYPE=Release -DVOXICS_LAB_REPLAY=ON -DVOXICS_LAB_GATE2_TOY=ON
+    cmake --build build/checkpoint --target voxics_replay --parallel 2
+    build/checkpoint/voxics_replay --batch-checkpoint settled reuse --threads 4 > settled.jsonl
+
+The tape shows the authored edits, two same-boundary releases, actual
+plane contact rows, persistent sleep and exact rollback. Change **reuse**
+to **serial** to compare the old field build with the same executable.
+[Cases and exit statuses](docs/batch-checkpoint.md) include atomic
+rejection/retry and the larger cases that contact the floor but do **not**
+qualify settling by tick 600. The strict historical timing gate still fails.
+
 ## Current acceptance on the research branch
 
 | Verified | Scope |
@@ -20,6 +33,7 @@ not a playable build or a production release.
 | **Automatic break into native debris** | A toy support release wakes an already settled prop through a measured native impulse, then both sleep again. The matched offset misses, a stronger support holds, and an unrelated prop stays asleep. [Integrated proof](docs/structural-debris-result.md) |
 | **Four modules in one native world** | Staggered hit, miss and stronger-hold outcomes match isolated references bit for bit. Two independent dynamic impulse pairs coexist; that checkpoint exposed the same-boundary API limit. [Measured isolation and API limit](docs/multimodule-isolation-result.md) |
 | **Opt-in same-boundary support batch** | Two independent toy sources release in one native physics step. Reversing input order preserves child IDs and invalid/conflicting batches leave the caller world unchanged. [Batch contract and measured proof](docs/support-batch-result.md) |
+| **Runnable shared-batch checkpoint** | Native JSONL combines the existing fixture, serial/reuse selection, contacts, exact reverse/rollback and explicit accepted or limited outcomes. [Commands and limits](docs/batch-checkpoint.md) |
 | **Opt-in exact collision-field reuse** | Native same-tick releases no longer recompute many duplicated halo nodes when explicitly enabled. The paired toy profile measured about half the release time, with identical field bytes and native replay. [Work counts, scope, and reproduction](docs/fracture-field-reuse-result.md) |
 | **Independent field-reuse corpus** | Six masks, including disconnected padded islands, jagged and holed volumes, preserve all signed bytes and 9,062 exact query receipts. [Work and storage coverage](docs/field-corpus-result.md) |
 | **Opt-in exact distance-tree bound reuse** | Keep already computed child bounds in the native field builder. The dense and holed toy masks improved about 28% against halo reuse alone, with exact field/query and native replay parity. [Measured result](docs/field-bound-reuse-result.md) |
