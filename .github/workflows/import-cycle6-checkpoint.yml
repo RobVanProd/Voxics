@@ -1,0 +1,36 @@
+# One-time scaffold, adapted from the successful 31c392c import workflow.
+# Replace all four distinct placeholders before uploading this file:
+# publication/cycle6, af027992e9909716b3997c1caa8ca599f61b2b049771bd8b4a6f688086753772, a4827e71fbc6f171e860152606ff0beadc0874db, d35e828e626f2270fd2b27e695f39c81ed74996a.
+# Keep this scaffold out of the imported research commit/tree.
+name: Import verified Voxics Cycle 6 checkpoint
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'publication/cycle6/bundle.part*'
+      - '.github/workflows/import-cycle6-checkpoint.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'RobVanProd/Voxics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Verify and publish original Cycle 6 commit history
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle_path="$RUNNER_TEMP/voxics-cycle6-checkpoint.bundle"
+          chunk_directory='publication/cycle6'
+          cat "$chunk_directory"/bundle.part[0-9][0-9][0-9] > "$bundle_path"
+          printf '%s  %s\n' 'af027992e9909716b3997c1caa8ca599f61b2b049771bd8b4a6f688086753772' "$bundle_path" | sha256sum --check
+          git bundle verify "$bundle_path"
+          git fetch "$bundle_path" refs/heads/research/gate1-baseline:refs/heads/imported-cycle6-checkpoint
+          test "$(git rev-parse imported-cycle6-checkpoint)" = 'a4827e71fbc6f171e860152606ff0beadc0874db'
+          test "$(git rev-parse imported-cycle6-checkpoint^{tree})" = 'd35e828e626f2270fd2b27e695f39c81ed74996a'
+          git fsck --full
+          git push origin refs/heads/imported-cycle6-checkpoint:refs/heads/research/gate1-baseline
