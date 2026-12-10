@@ -48,7 +48,8 @@ struct SurfaceSample {
     Vec3 local_position{};
     std::uint64_t feature_id{};
     // Incident exposed voxel-face directions: +X,-X,+Y,-Y,+Z,-Z. This is
-    // used to validate a speculative source feature, never as its response normal.
+    // used to validate the source feature for both signs of separation, never
+    // as its response normal.
     std::uint8_t incident_normal_mask{};
     bool is_corner{}; // Integer lattice vertex, not a face-center or optimized witness.
 };
@@ -172,6 +173,9 @@ struct NarrowphaseStats {
     std::uint64_t outside_band_queries{};
     std::uint64_t omitted_normal_groups{};
     std::uint64_t rejected_speculative_normals{};
+    std::uint64_t rejected_penetrating_normals{};
+    std::uint64_t compatible_exit_recoveries{};
+    std::uint64_t compatible_exit_failures{};
     std::uint64_t optimized_patches{};
     std::uint64_t patch_search_limit_hits{};
     std::uint64_t boundary_normal_queries{};

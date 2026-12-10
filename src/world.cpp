@@ -76,6 +76,82 @@ Mat3 Body::worldInverseInertia() const {
     return r * inv_inertia_local * transpose(r);
 }
 
+World::CacheMatches World::matchContactCache(const ContactManifold& current,
+        const std::vector<CachedContact>& previous,const ContactKey& pair,
+        double match_distance,double base_margin) {
+    if(current.count>8 || previous.size()>8)
+        throw std::runtime_error("CONTACT_CACHE_MANIFOLD_OVERFLOW");
+    if(!(match_distance>0) || !std::isfinite(match_distance)
+        || !(base_margin>0) || !std::isfinite(base_margin) || match_distance>base_margin)
+        throw std::invalid_argument("invalid contact cache matching domain");
+    for(const auto& old:previous) {
+        const auto& v=old.impulse;
+        if(!finite(v.normal) || !finite(v.tangent) || !finite(v.local_a) || !finite(v.local_b)
+            || !std::isfinite(v.normal_impulse) || v.normal_impulse<0
+            || std::abs(lengthSquared(v.normal)-1)>1e-6)
+            throw std::runtime_error("INVALID_CACHED_IMPULSE");
+    }
+    struct Edge {
+        unsigned current{}, previous{};
+        bool different_feature{};
+        double distance_squared{}, normal_error{}, anchor_distance{};
+        std::uint64_t previous_feature{}, current_feature{};
+    };
+    std::vector<Edge> edges;
+    edges.reserve(static_cast<std::size_t>(current.count)*previous.size());
+    CacheMatches matches;
+    const double distance_squared=match_distance*match_distance;
+    for(unsigned i=0;i<current.count;++i) {
+        const Contact& c=current.contacts[i];
+        if(!finite(c.normal) || !finite(c.local_a) || !finite(c.local_b)
+            || !std::isfinite(c.separation) || std::abs(lengthSquared(c.normal)-1)>1e-6)
+            throw std::runtime_error("INVALID_CONTACT_CACHE_GEOMETRY");
+        // A matching projected location on a far-separated parallel face is
+        // not a persistent support. Expanded speculative rows remain cold.
+        if(c.separation>base_margin) {matches.miss[i]=CacheMiss::Separated;continue;}
+        bool same_pair=false,same_revision=false,same_kind=false,same_normal=false,near_anchor=false;
+        for(unsigned j=0;j<previous.size();++j) {
+            const auto& old=previous[j];
+            if(old.key.a!=pair.a || old.key.b!=pair.b)continue;
+            same_pair=true;
+            if(old.key.revision_a!=pair.revision_a || old.key.revision_b!=pair.revision_b)continue;
+            same_revision=true;
+            if(old.key.kind!=c.kind)continue;
+            same_kind=true;
+            const double cosine=dot(old.impulse.normal,c.normal);
+            if(cosine<=.98)continue;
+            same_normal=true;
+            const double da=lengthSquared(old.impulse.local_a-c.local_a);
+            const double db=lengthSquared(old.impulse.local_b-c.local_b);
+            if(da>distance_squared || db>distance_squared)continue;
+            near_anchor=true;
+            edges.push_back({i,j,old.key.feature!=c.feature_id,da+db,1-cosine,
+                std::sqrt(std::max(da,db)),old.key.feature,c.feature_id});
+        }
+        matches.miss[i]=!same_pair?CacheMiss::NoPair:!same_revision?CacheMiss::Revision:
+            !same_kind?CacheMiss::Kind:!same_normal?CacheMiss::Normal:
+            !near_anchor?CacheMiss::Anchor:CacheMiss::Conflict;
+    }
+    // The same prior impulse cannot seed two newly selected rows. Exact source
+    // identities have priority, but even those must pass both anchor guards.
+    // No table iteration or candidate-search order decides a geometric tie.
+    std::sort(edges.begin(),edges.end(),[](const Edge& a,const Edge& b) {
+        return std::tie(a.different_feature,a.distance_squared,a.normal_error,
+                        a.previous_feature,a.current_feature,a.previous,a.current)
+             < std::tie(b.different_feature,b.distance_squared,b.normal_error,
+                        b.previous_feature,b.current_feature,b.previous,b.current);
+    });
+    std::array<bool,8> used_previous{};
+    for(const auto& edge:edges) {
+        if(matches.previous[edge.current]>=0 || used_previous[edge.previous])continue;
+        matches.previous[edge.current]=static_cast<int>(edge.previous);
+        matches.miss[edge.current]=CacheMiss::None;
+        matches.anchor_distance[edge.current]=edge.anchor_distance;
+        used_previous[edge.previous]=true;
+    }
+    return matches;
+}
+
 World::World(WorldConfig config) : config_(config) {
     const bool finite_settings=std::isfinite(config_.friction) && std::isfinite(config_.restitution)
         && std::isfinite(config_.max_motion_voxels_per_substep)
@@ -269,24 +345,12 @@ StepMetrics World::step() {
         double margin{};
         double separation_offset{};
     };
-    // This stores only impulses from actual velocity solves. Geometry discovery
-    // and position correction never apply or manufacture a warm-start impulse.
+    // This contains only the immediately preceding discovery/velocity-solve
+    // cohort for active pairs, plus untouched sleeping contacts. An earlier
+    // substep's vanished row must not reappear with an old impulse later.
     auto solved_impulses=cache_;
+    std::set<Link> queried_pairs;
     std::set<std::pair<BodyId,BodyId>> dynamic_impulse_pairs;
-
-    const auto hydrateImpulse=[&](Constraint& row,bool count_warm_hit) {
-        row.normal_impulse=0;
-        row.tangent={};
-        const auto old=solved_impulses.find(row.key);
-        const Vec3 normal=row.contact.normal;
-        if(old==solved_impulses.end() || dot(old->second.normal,normal)<=.98)return;
-        row.normal_impulse=old->second.normal_impulse;
-        row.tangent=old->second.tangent-normal*dot(old->second.tangent,normal);
-        const double limit=config_.friction*row.normal_impulse;
-        const double magnitude=length(row.tangent);
-        if(magnitude>limit)row.tangent*=limit/magnitude;
-        if(count_warm_hit)++metrics.warm_hits;
-    };
 
     const auto recordMotion=[&](const Body& body,Vec3 translation,Vec3 rotation,
                                  unsigned substep,const char* stage) {
@@ -343,8 +407,12 @@ StepMetrics World::step() {
         metrics.outside_band_queries+=stats.outside_band_queries;
         metrics.omitted_normal_groups+=stats.omitted_normal_groups;
         metrics.rejected_speculative_normals+=stats.rejected_speculative_normals;
+        metrics.rejected_penetrating_normals+=stats.rejected_penetrating_normals;
+        metrics.compatible_exit_recoveries+=stats.compatible_exit_recoveries;
+        metrics.compatible_exit_failures+=stats.compatible_exit_failures;
     };
     const auto discover=[&](unsigned substep) {
+        queried_pairs.clear();
         ++metrics.geometry_refreshes;
         const auto broad_start=Clock::now();
         std::vector<double> travel(count,0);
@@ -423,6 +491,7 @@ StepMetrics World::step() {
         staged.reserve(pairs.size());
         UnionFind wake_uf(count);
         for(const Link& pair:pairs) {
+            queried_pairs.insert(pair);
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
                 (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
@@ -501,6 +570,17 @@ StepMetrics World::step() {
             const double unit=a.kind==BodyKind::InfinitePlane?b.map.voxelSize():
                 (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
             const double margin=config_.contact_margin_voxels*unit;
+            const ContactKey pair_key{a.id,b.id,a.map.revision(),b.map.revision(),0,ContactKind::QuantizedSdf};
+            std::vector<CachedContact> previous;
+            const ContactKey lower{a.id,b.id,0,0,0,ContactKind::QuantizedSdf};
+            for(auto old=solved_impulses.lower_bound(lower);old!=solved_impulses.end()
+                && old->first.a==a.id && old->first.b==b.id;++old)
+                previous.push_back({old->first,old->second});
+            // At most the existing 5 mm contact margin in the frozen fixture,
+            // with a quarter-voxel ceiling. This controls identity reuse only;
+            // it changes neither contact geometry nor penetration tolerance.
+            const double match_distance=std::min(.25*unit,margin);
+            const CacheMatches matches=matchContactCache(manifold,previous,pair_key,match_distance,margin);
             for(unsigned i=0;i<manifold.count;++i) {
                 const Contact& c=manifold.contacts[i];
                 Constraint row;
@@ -516,7 +596,39 @@ StepMetrics World::step() {
                 row.separation_offset=c.separation-dot(a.position-b.position+ra-rb,c.normal);
                 discovery_penetration[a.id]=std::max(discovery_penetration[a.id],-c.separation);
                 discovery_penetration[b.id]=std::max(discovery_penetration[b.id],-c.separation);
-                hydrateImpulse(row,true);
+                const bool dynamic=!a.is_static&&!b.is_static;
+                const bool optimized=c.kind==ContactKind::QuantizedSdf
+                    && (c.feature_id&(std::uint64_t{1}<<62))!=0;
+                metrics.dynamic_contact_rows+=dynamic;
+                metrics.optimized_contact_rows+=optimized;
+                if(matches.previous[i]>=0) {
+                    const auto& old=previous[static_cast<std::size_t>(matches.previous[i])];
+                    row.normal_impulse=old.impulse.normal_impulse;
+                    row.tangent=old.impulse.tangent-c.normal*dot(old.impulse.tangent,c.normal);
+                    const double limit=config_.friction*row.normal_impulse;
+                    const double magnitude=length(row.tangent);
+                    if(magnitude>limit)row.tangent*=limit/magnitude;
+                    ++metrics.warm_hits;
+                    if(old.key.feature==c.feature_id)++metrics.warm_exact_hits;
+                    else ++metrics.warm_geometric_hits;
+                    metrics.warm_dynamic_hits+=dynamic;
+                    metrics.warm_optimized_hits+=optimized;
+                    metrics.warm_positive_impulse_hits+=row.normal_impulse>0;
+                    metrics.warm_normal_impulse_sum+=row.normal_impulse;
+                    metrics.warm_max_anchor_displacement_m=std::max(metrics.warm_max_anchor_displacement_m,
+                        matches.anchor_distance[i]);
+                } else {
+                    switch(matches.miss[i]) {
+                    case CacheMiss::NoPair:++metrics.warm_cold_no_pair;break;
+                    case CacheMiss::Revision:++metrics.warm_cold_revision;break;
+                    case CacheMiss::Separated:++metrics.warm_cold_separated;break;
+                    case CacheMiss::Kind:++metrics.warm_cold_kind;break;
+                    case CacheMiss::Normal:++metrics.warm_cold_normal;break;
+                    case CacheMiss::Anchor:++metrics.warm_cold_anchor;break;
+                    case CacheMiss::Conflict:++metrics.warm_cold_conflict;break;
+                    case CacheMiss::None:throw std::runtime_error("INVALID_CONTACT_CACHE_MATCH");
+                    }
+                }
                 if(substep==0) {
                     const Vec3 ra=rotate(a.orientation,c.local_a-a.local_com);
                     const Vec3 rb=rotate(b.orientation,c.local_b-b.local_com);
@@ -605,11 +717,25 @@ StepMetrics World::step() {
                 c.tangent=candidate;
             }
         }
+        std::map<ContactKey,CachedImpulse> next_impulses;
+        for(const auto& [key,value]:solved_impulses) {
+            const Body& a=bodies_[key.a];const Body& b=bodies_[key.b];
+            if((a.is_static||a.sleeping) && (b.is_static||b.sleeping)
+                && !queried_pairs.contains({key.a,key.b})
+                && key.revision_a==a.map.revision() && key.revision_b==b.map.revision())
+                next_impulses.emplace(key,value);
+        }
         for(const auto& c:constraints) {
-            solved_impulses[c.key]={c.contact.normal,c.tangent,c.normal_impulse};
+            if(c.contact.separation<=c.margin) {
+                const CachedImpulse value{c.contact.normal,c.tangent,c.normal_impulse,
+                    c.contact.local_a,c.contact.local_b};
+                if(!next_impulses.emplace(c.key,value).second)
+                    throw std::runtime_error("DUPLICATE_CONTACT_CACHE_FEATURE");
+            }
             if(!bodies_[c.key.a].is_static && !bodies_[c.key.b].is_static && c.normal_impulse>0)
                 dynamic_impulse_pairs.emplace(c.key.a,c.key.b);
         }
+        solved_impulses=std::move(next_impulses);
         for(Body& b:bodies_)if(!b.is_static && !b.sleeping) {
             const Vec3 translation=b.linear_velocity*h;
             const Vec3 rotation=b.angular_velocity*h;
@@ -688,16 +814,16 @@ StepMetrics World::step() {
     for(const Link& l:links_)
         if((bodies_[l.a].is_static || bodies_[l.a].sleeping)
             && (bodies_[l.b].is_static || bodies_[l.b].sleeping))final_links.push_back(l);
-    for(auto it=cache_.begin();it!=cache_.end();) {
-        const auto& k=it->first;const Body& a=bodies_[k.a];const Body& b=bodies_[k.b];
+    cache_.clear();
+    for(const auto& [k,value]:solved_impulses) {
+        const Body& a=bodies_[k.a];const Body& b=bodies_[k.b];
         if((a.is_static || a.sleeping) && (b.is_static || b.sleeping)
-            && k.revision_a==a.map.revision() && k.revision_b==b.map.revision())++it;
-        else it=cache_.erase(it);
+            && k.revision_a==a.map.revision() && k.revision_b==b.map.revision())
+            cache_.emplace(k,value);
     }
     std::vector<double> body_penetration(count,0);
     for(auto& c:final_rows) {
         if(!updateAnchor(c,true))continue;
-        hydrateImpulse(c,false);
         ++metrics.final_retained_contacts;
         const double penetration=std::max(0.0,-c.contact.separation);
         metrics.max_penetration=std::max(metrics.max_penetration,penetration);
@@ -705,7 +831,9 @@ StepMetrics World::step() {
         body_penetration[c.key.b]=std::max(body_penetration[c.key.b],penetration);
         if(c.contact.separation<=c.margin) {
             final_links.push_back({c.key.a,c.key.b});
-            cache_[c.key]={c.contact.normal,c.tangent,c.normal_impulse};
+            // final_rows already own the last velocity solve's impulse. Do not
+            // match or warm-apply it again while retaining the final anchors.
+            cache_[c.key]={c.contact.normal,c.tangent,c.normal_impulse,c.contact.local_a,c.contact.local_b};
         }
     }
     std::sort(final_links.begin(),final_links.end());
@@ -750,6 +878,15 @@ StepMetrics World::step() {
     if(metrics.geometry_refreshes!=config_.substeps || metrics.candidate_refresh_passes
        || metrics.position_sdf_queries || metrics.final_sdf_queries || metrics.analytic_refresh_queries)
         throw std::runtime_error("SINGLE_DISCOVERY_ARCHITECTURE_VIOLATION");
+    const auto cold_rows=metrics.warm_cold_no_pair+metrics.warm_cold_revision
+        +metrics.warm_cold_separated+metrics.warm_cold_kind+metrics.warm_cold_normal
+        +metrics.warm_cold_anchor+metrics.warm_cold_conflict;
+    if(metrics.warm_hits+cold_rows!=metrics.total_contact_rows
+        || metrics.warm_exact_hits+metrics.warm_geometric_hits!=metrics.warm_hits
+        || metrics.warm_dynamic_hits>metrics.dynamic_contact_rows
+        || metrics.warm_optimized_hits>metrics.optimized_contact_rows
+        || metrics.warm_positive_impulse_hits>metrics.warm_hits)
+        throw std::runtime_error("CONTACT_CACHE_ACCOUNTING_MISMATCH");
     // Report this named transient allocation as well as persistent engine data.
     // Other general allocator overhead remains observable through process RSS.
     metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes;
@@ -821,6 +958,7 @@ std::uint64_t World::stateHash() const {
         hashWord(hash,k.a); hashWord(hash,k.b); hashWord(hash,k.revision_a); hashWord(hash,k.revision_b);
         hashWord(hash,k.feature); hashWord(hash,static_cast<std::uint64_t>(k.kind));
         hashVec(hash,v.normal); hashVec(hash,v.tangent); hashDouble(hash,v.normal_impulse);
+        hashVec(hash,v.local_a); hashVec(hash,v.local_b);
     }
     hashWord(hash,links_.size());
     for (const auto& l : links_) { hashWord(hash,l.a); hashWord(hash,l.b); }

@@ -2,6 +2,7 @@
 #include "overlap_oracle.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -22,6 +23,26 @@ using namespace voxics;
 using Clock=std::chrono::steady_clock;
 
 namespace {
+struct CoherenceCounter { const char* name; std::uint64_t StepMetrics::*member; };
+constexpr std::array coherence_counters{
+    CoherenceCounter{"warm_exact_hits",&StepMetrics::warm_exact_hits},
+    CoherenceCounter{"warm_geometric_hits",&StepMetrics::warm_geometric_hits},
+    CoherenceCounter{"warm_dynamic_hits",&StepMetrics::warm_dynamic_hits},
+    CoherenceCounter{"warm_optimized_hits",&StepMetrics::warm_optimized_hits},
+    CoherenceCounter{"warm_positive_impulse_hits",&StepMetrics::warm_positive_impulse_hits},
+    CoherenceCounter{"dynamic_contact_rows",&StepMetrics::dynamic_contact_rows},
+    CoherenceCounter{"optimized_contact_rows",&StepMetrics::optimized_contact_rows},
+    CoherenceCounter{"warm_cold_no_pair",&StepMetrics::warm_cold_no_pair},
+    CoherenceCounter{"warm_cold_revision",&StepMetrics::warm_cold_revision},
+    CoherenceCounter{"warm_cold_separated",&StepMetrics::warm_cold_separated},
+    CoherenceCounter{"warm_cold_kind",&StepMetrics::warm_cold_kind},
+    CoherenceCounter{"warm_cold_normal",&StepMetrics::warm_cold_normal},
+    CoherenceCounter{"warm_cold_anchor",&StepMetrics::warm_cold_anchor},
+    CoherenceCounter{"warm_cold_conflict",&StepMetrics::warm_cold_conflict},
+    CoherenceCounter{"rejected_penetrating_normals",&StepMetrics::rejected_penetrating_normals},
+    CoherenceCounter{"compatible_exit_recoveries",&StepMetrics::compatible_exit_recoveries},
+    CoherenceCounter{"compatible_exit_failures",&StepMetrics::compatible_exit_failures}
+};
 struct Rng {
     std::uint32_t state;
     std::uint32_t next() { state^=state<<13; state^=state>>17; state^=state<<5; return state; }
@@ -220,7 +241,9 @@ int main(int argc,char** argv) {
            ||std::filesystem::exists(opt.output+"-peak-sat.json")||std::filesystem::exists(opt.output+"-peak-floor.json"))
             throw std::runtime_error("output prefix already contains evidence; choose a new prefix");
         std::ofstream csv(opt.output+".csv");
-        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes\n";
+        csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes";
+        for(const auto& field:coherence_counters)csv<<','<<field.name;
+        csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum\n";
         csv<<std::setprecision(17);
         WorldConfig config;
         config.friction=0.7;
@@ -278,6 +301,9 @@ int main(int argc,char** argv) {
         std::uint64_t total_omitted_normal_groups=0,total_sdf_queries=0;
         std::uint64_t total_analytic_pairs=0,total_analytic_queries=0,total_analytic_refresh_queries=0,total_analytic_contacts=0;
         double total_tick_ms=0,total_narrowphase_ms=0;
+        StepMetrics coherence_totals;
+        std::uint64_t total_warm_hits=0;
+        double max_warm_anchor_displacement=0,total_warm_normal_impulse=0;
         std::uint64_t total_duplicate_contacts=0,total_projection_face_tests=0;
         std::uint64_t total_candidate_refresh_passes=0,total_candidate_refresh_evaluations=0;
         std::uint64_t total_candidate_refresh_admitted=0,total_candidate_refresh_contacts=0;
@@ -381,6 +407,10 @@ int main(int argc,char** argv) {
                 peak_candidate_witnesses=std::max(peak_candidate_witnesses,metrics.peak_candidate_witnesses);
                 candidate_pool_peak_bytes=std::max(candidate_pool_peak_bytes,metrics.candidate_pool_peak_bytes);
                 total_tick_ms+=metrics.tick_ms;total_narrowphase_ms+=metrics.narrowphase_ms;
+                for(const auto& field:coherence_counters)coherence_totals.*(field.member)+=metrics.*(field.member);
+                total_warm_hits+=metrics.warm_hits;
+                max_warm_anchor_displacement=std::max(max_warm_anchor_displacement,metrics.warm_max_anchor_displacement_m);
+                total_warm_normal_impulse+=metrics.warm_normal_impulse_sum;
                 total_rejected_speculative_normals+=metrics.rejected_speculative_normals;
                 max_geometry_refreshes=std::max(max_geometry_refreshes,metrics.geometry_refreshes);
                 total_contact_rows+=metrics.total_contact_rows;
@@ -422,7 +452,9 @@ int main(int argc,char** argv) {
                     <<metrics.max_position_surface_motion_m<<','<<metrics.max_position_rotation_rad<<','
                     <<metrics.max_position_linear_rate<<','<<metrics.max_position_angular_rate<<','
                     <<geometry_budget_ok<<','<<correction_caps_ok<<','<<metrics.contact_wake_events<<','
-                    <<metrics.discarded_sleeping_contact_rows<<','<<metrics.staged_manifold_peak_bytes<<'\n';
+                    <<metrics.discarded_sleeping_contact_rows<<','<<metrics.staged_manifold_peak_bytes;
+                for(const auto& field:coherence_counters)csv<<','<<(metrics.*(field.member));
+                csv<<','<<metrics.warm_max_anchor_displacement_m<<','<<metrics.warm_normal_impulse_sum<<'\n';
                 if((step+1)%60==0)std::cout<<"tick="<<(step+1)<<" sleeping="<<metrics.sleeping_bodies<<'/'<<opt.count
                     <<" physics_ms="<<metrics.tick_ms<<" contacts="<<metrics.contacts<<" penetration_m="<<metrics.max_penetration<<'\n'<<std::flush;
             } catch(const std::exception& e) { fault=e.what();break; }
@@ -538,7 +570,7 @@ int main(int argc,char** argv) {
             <<",\n  \"total_optimized_patches\": "<<total_optimized_patches
             <<",\n  \"total_patch_search_limit_hits\": "<<total_patch_search_limit_hits
             <<",\n  \"total_boundary_normal_queries\": "<<total_boundary_normal_queries
-            <<",\n  \"contact_distance_contract\": \"explicit infinite static plane or certified finite static top; otherwise interior closest certified SDF zero tile and exterior field linearization\""
+            <<",\n  \"contact_distance_contract\": \"explicit infinite static plane or certified finite static top; otherwise source-compatible certified SDF exit, with bounded compatible raw-field-gradient first-exit recovery; exterior field linearization\""
             <<",\n  \"contact_residual_scope\": \"stored discovery anchors and frozen normals updated algebraically; independent SAT/floor observer measures geometry\""
             <<",\n  \"counter_scope\": \"completed ticks only; fault describes any aborted tick\""
             <<",\n  \"projection_face_test_scope\": \"cached certificate candidates visited, including radius/depth rejections; not comparable to pre-cache dense tile count\""
@@ -568,7 +600,14 @@ int main(int argc,char** argv) {
             <<"},\n  \"timing_pass\": "<<timing_pass<<",\n  \"setup_ms\": "<<setup_ms<<",\n  \"reset_ms\": "<<reset_ms
             <<",\n  \"reset_exact\": "<<reset_exact<<",\n  \"replay_bit_identical\": "<<replay_identical
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
-            <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"\n}\n";
+            <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
+        json<<",\n  \"contact_coherence\": {\n    \"denominator\": \"all generated solver rows across all completed ticks/substeps, including new, cold, far-speculative and zero-impulse rows\""
+            <<",\n    \"warm_hits\": "<<total_warm_hits<<",\n    \"solver_rows\": "<<total_contact_rows
+            <<",\n    \"warm_hit_rate\": ";
+        if(total_contact_rows)json<<double(total_warm_hits)/double(total_contact_rows);else json<<"null";
+        for(const auto& field:coherence_counters)json<<",\n    \""<<field.name<<"\": "<<(coherence_totals.*(field.member));
+        json<<",\n    \"warm_max_anchor_displacement_m\": "<<max_warm_anchor_displacement
+            <<",\n    \"warm_normal_impulse_sum\": "<<total_warm_normal_impulse<<"\n  }\n}\n";
         std::cout<<(pass?"PASS":"FAIL")<<" Gate 1: completed="<<hashes.size()<<" all_sleep_tick="<<first_all_sleep_tick
             <<" p99_ms="<<percentile(times,.99)<<" max_ms="<<maximum<<" replay="<<replay_identical<<" fault="<<fault<<'\n';
         return pass?0:1;
