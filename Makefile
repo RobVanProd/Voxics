@@ -59,3 +59,10 @@ build/support_edit_check: apps/support_edit_check.cpp $(OBJ) $(wildcard include/
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 support-check: build/support_edit_check
 	./build/support_edit_check
+
+# Independent research-only connectivity analyzer; never linked into the Gate 1 world.
+.PHONY: connectivity-check
+build/test_connectivity_lab: tests/test_connectivity_lab.cpp src/lab/connectivity.cpp include/voxics/lab/connectivity.hpp build/brickmap.o | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< src/lab/connectivity.cpp build/brickmap.o $(LDFLAGS) -o $@
+connectivity-check: build/test_connectivity_lab
+	./build/test_connectivity_lab

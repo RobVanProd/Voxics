@@ -147,3 +147,17 @@ or a change in the Gate 1 qualification. The two cases must pass exact
 180-tick replay after a warm reset and match across one and four threads.
 To inspect both trajectories, run
 `./build/support_edit_check /tmp/voxics-support.csv`.
+
+### Read-only voxel connectivity lab
+
+`make connectivity-check` tests an optional research analyzer against a dense
+voxel oracle. It labels face-connected islands *within* each active 8³ brick,
+then joins only matching occupied faces across bricks. Provide any explicit
+anchor coordinates; an island is anchored exactly when it contains at least
+one of them. Edge/corner contact alone does not join islands. Component
+coordinates and cells are canonical, independent of insertion order.
+
+The fixtures include a formerly connected shape whose side edit stays
+anchored while a bridge cut disconnects ten cells. This is a full topology
+rebuild and returns cell lists, not incremental fracture or capacity/stress
+simulation. It does not spawn rigid bodies, change World, or pass a gate.

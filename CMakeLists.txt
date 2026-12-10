@@ -45,3 +45,9 @@ add_custom_target(gate1
 add_executable(support_edit_check apps/support_edit_check.cpp)
 target_link_libraries(support_edit_check PRIVATE voxics)
 add_test(NAME support_edit COMMAND support_edit_check)
+
+add_library(voxics_lab_connectivity STATIC src/lab/connectivity.cpp)
+target_link_libraries(voxics_lab_connectivity PUBLIC voxics)
+add_executable(test_connectivity_lab tests/test_connectivity_lab.cpp)
+target_link_libraries(test_connectivity_lab PRIVATE voxics_lab_connectivity)
+add_test(NAME connectivity_lab COMMAND test_connectivity_lab)
