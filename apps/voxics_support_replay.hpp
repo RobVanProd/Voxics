@@ -9,4 +9,4 @@ struct SupportReplayProgram {
     unsigned until{},capacity_b{};
     std::optional<unsigned> cut_a_tick;
 };
-void executeSupportReplay(const SupportReplayProgram&,unsigned threads,std::ostream&);
+void executeSupportReplay(const SupportReplayProgram&,unsigned threads,bool cache,std::ostream&);

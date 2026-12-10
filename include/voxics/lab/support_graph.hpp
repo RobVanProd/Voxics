@@ -2,6 +2,8 @@
 
 #include "voxics/world.hpp"
 
+#include <array>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -11,11 +13,13 @@ namespace voxics::lab {
 struct ToySupportSocket {
     IVec3 voxel;
     double stiffness{},capacity{};
+    bool operator==(const ToySupportSocket&) const=default;
 };
 struct ToySupportModel {
     BodyId source{};
     std::vector<IVec3> anchors;
     std::vector<ToySupportSocket> sockets;
+    bool operator==(const ToySupportModel&) const=default;
 };
 struct ToySupportNode {
     std::size_t cells{};
@@ -45,12 +49,36 @@ struct ToySupportStep {
 
 // Build graph islands by removing all active marked connectors on a read-only
 // copy of a small static source. A socket links precisely two non-socket
-// face neighbors, in distinct islands. Rebuild after a real edit; no cache
-// or model state must be restored outside native World snapshots.
+// face neighbors, in distinct islands. This reference always rebuilds.
 ToySupportGraph inspectToySupportGraph(const World&,const ToySupportModel&);
 
 // At most one strictly over-capacity marked connector opens per boundary,
 // with the stock atomic split. Then the normal native World step advances.
 // No implicit edit, material model, or behavior on ordinary World::step.
 ToySupportStep stepToySupportGraph(World&,const ToySupportModel&);
+
+// Optional one-entry analysis cache for consecutive steps in one World.
+// Not simulation state: callers need not restore it after a World rollback.
+class ToySupportAnalysisCache {
+public:
+    struct Work {
+        std::uint64_t rebuilds{},hits{}; // rebuilds count attempted inspections
+        bool operator==(const Work&) const=default;
+    };
+    Work work() const {return work_;}
+private:
+    friend ToySupportStep stepToySupportGraph(World&,const ToySupportModel&,ToySupportAnalysisCache&);
+    struct Entry {
+        const World* world{}; // identity only; never dereferenced
+        std::weak_ptr<const CollisionShape> shape;
+        std::uint64_t revision{},next_tick{};
+        std::array<std::uint64_t,7> frame_bits{};
+        int rounding{};
+        ToySupportModel model;
+        ToySupportGraph graph;
+    };
+    std::optional<Entry> entry_;
+    Work work_;
+};
+ToySupportStep stepToySupportGraph(World&,const ToySupportModel&,ToySupportAnalysisCache&);
 } // namespace voxics::lab

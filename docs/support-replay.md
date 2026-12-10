@@ -35,6 +35,10 @@ cut-a 20
 - Both build options are off by default. A replay-only build still accepts
   the existing [staged-wall profile](replay-lab.md) unchanged but does
   not recognize this one.
+- Add `--support-cache` after the optional worker argument to try the
+  [quiet-step cache](support-cache-result.md) on this profile. It is
+  off unless requested. The JSONL is deliberately unchanged; any
+  cached solve is physically identical to the direct path.
 
 Each JSONL event is one line, with no nondeterministic timing metadata.
 To print the edit area instead of opening the entire trace:

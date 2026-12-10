@@ -5,11 +5,14 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <map>
 #include <stdexcept>
 #include <tuple>
+#include <utility>
 
 namespace voxics::lab {
 namespace {
@@ -153,10 +156,11 @@ ToySupportGraph inspectToySupportGraph(const World& world,const ToySupportModel&
     return graph;
 }
 
-ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model) {
+namespace {
+ToySupportStep advance(World& world,const ToySupportModel& model,ToySupportGraph graph) {
     ToySupportStep s;
     s.source_tick=world.tick();
-    s.graph=inspectToySupportGraph(world,model);
+    s.graph=std::move(graph);
     const ToySupportReading* choice=nullptr;
     for(const auto& p:s.graph.links)
         if(std::abs(p.signed_load)>p.capacity&&
@@ -168,5 +172,50 @@ ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model) {
     }
     s.physics=world.step();
     return s;
+}
+
+std::array<std::uint64_t,7> frameBits(Quat q,Vec3 g) {
+    const auto as_bits=[](double x){return std::bit_cast<std::uint64_t>(x);};
+    return {as_bits(q.w),as_bits(q.x),as_bits(q.y),as_bits(q.z),as_bits(g.x),as_bits(g.y),as_bits(g.z)};
+}
+} // namespace
+
+ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model) {
+    return advance(world,model,inspectToySupportGraph(world,model));
+}
+
+ToySupportStep stepToySupportGraph(World& world,const ToySupportModel& model,ToySupportAnalysisCache& cache) {
+    try {
+        const auto& b=world.body(model.source);
+        const auto frame=frameBits(b.orientation,world.config().gravity);
+        const auto rounding=std::fegetround();
+        const auto revision=b.map.revision();
+        const bool cacheable=b.kind==BodyKind::Voxel&&b.is_static&&b.shape&&b.shape->revision()==revision&&rounding!=-1;
+        auto& entry=cache.entry_;
+        // World exposes the source read-only. Both native edit paths replace
+        // its immutable shape; reset restores the baseline shape and revision.
+        // Same-revision alternate edits have different owners, and owning
+        // identity cannot be recycled while an old weak reference survives.
+        const bool hit=cacheable&&entry&&entry->world==&world&&entry->next_tick==world.tick()&&
+            entry->revision==revision&&!entry->shape.owner_before(b.shape)&&!b.shape.owner_before(entry->shape)&&
+            entry->frame_bits==frame&&entry->rounding==rounding&&entry->model==model;
+        ToySupportGraph graph;
+        if(hit){
+            ++cache.work_.hits;
+            graph=entry->graph;
+        }else{
+            entry.reset();
+            ++cache.work_.rebuilds;
+            graph=inspectToySupportGraph(world,model);
+            if(cacheable)entry.emplace(ToySupportAnalysisCache::Entry{&world,b.shape,revision,world.tick(),frame,rounding,model,graph});
+        }
+        auto result=advance(world,model,std::move(graph));
+        if(result.opened)entry.reset(); // only the next native tick may rebuild after this change
+        else if(entry)entry->next_tick=world.tick(); // a queued native edit is detected by shape/version on the next probe
+        return result;
+    }catch(...){
+        cache.entry_.reset();
+        throw;
+    }
 }
 } // namespace voxics::lab

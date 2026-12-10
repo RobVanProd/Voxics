@@ -11,9 +11,11 @@ CLI, REFERENCE, EXAMPLES = map(Path, sys.argv[1:])
 A, B = [2, 6, 2], [5, 6, 2]
 
 
-def call(scene, workers=1):
-    return subprocess.run([CLI, scene, "--threads", str(workers)],
-                          check=False, capture_output=True)
+def call(scene, workers=1, cached=False):
+    args=[CLI, scene, "--threads", str(workers)]
+    if cached:
+        args.append("--support-cache")
+    return subprocess.run(args, check=False, capture_output=True)
 
 
 def decode(run):
@@ -133,6 +135,9 @@ with TemporaryDirectory(prefix="voxics-support-replay-") as scratch:
         new = decode(one)
         four = call(path, 4)
         assert four.returncode == 0 and not four.stderr and four.stdout == one.stdout
+        for workers in (1,4):
+            cached = call(path, workers, cached=True)
+            assert cached.returncode == 0 and not cached.stderr and cached.stdout == one.stdout
         assert new[0]["scene"] == "toy-support-v1" and new[0]["schema"] == 1
         geo = {}
         for mask in masks:
@@ -179,9 +184,11 @@ with TemporaryDirectory(prefix="voxics-support-replay-") as scratch:
     ]
     for invalid in bad:
         control.write_bytes(invalid.encode())
-        outcome = call(control)
-        assert (outcome.returncode, outcome.stdout) == (2, b""), invalid[:100]
-        assert outcome.stderr.startswith(b"input error: ")
+        for cache in (False,True):
+            outcome = call(control, cached=cache)
+            assert (outcome.returncode, outcome.stdout) == (2, b""), invalid[:100]
+            assert outcome.stderr.startswith(b"input error: ")
+    assert call(EXAMPLES / "staged-wall.voxreplay", cached=True).returncode == 2
 
 print("PASS: 660 prior native tuples with exact poses and hashes; in-process reset and 1/4 byte replay; "
       "authored/auto split receipts, capacity equality, moved boundary, and 24 malformed rejects.")

@@ -179,12 +179,15 @@ bool apply(std::ostream& out,World& w,BodyId wall,const Cut& cmd) {
     return status=="rejected";
 }
 
-bool execute(const Program& p,unsigned threads,std::ostream& out) {
+bool execute(const Program& p,unsigned threads,bool support_cache,std::ostream& out) {
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
     if(p.support){
-        executeSupportReplay(*p.support,threads,out);
+        executeSupportReplay(*p.support,threads,support_cache,out);
         return false;
     }
+    if(support_cache)throw InputError("--support-cache is only available for toy-support-v1");
+#else
+    (void)support_cache;
 #endif
     WorldConfig config;
     config.narrowphase_threads=threads;
@@ -218,6 +221,13 @@ int main(int argc,char** argv) {
         std::cout<<"usage: voxics_replay <input-file> [--threads 1..8]\n";
         return 0;
     }
+    bool support_cache=false;
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    if(argc>2&&std::string_view(argv[argc-1])=="--support-cache"){
+        support_cache=true;
+        --argc;
+    }
+#endif
     if(!(argc==2||(argc==4&&std::string_view(argv[2])=="--threads"))) {
         std::cerr<<"usage: voxics_replay <input-file> [--threads 1..8]\n"; return 2;
     }
@@ -230,7 +240,7 @@ int main(int argc,char** argv) {
         const auto program=parse(readBounded(argv[1])); // fully parse before stepping or writing stdout
         std::cout.imbue(std::locale::classic());
         std::cout<<std::setprecision(17);
-        const bool rejected=execute(program,threads,std::cout);
+        const bool rejected=execute(program,threads,support_cache,std::cout);
         std::cout.flush();
         if(!std::cout)throw std::runtime_error("replay output failed");
         return rejected?3:0;

@@ -83,7 +83,7 @@ void applyAuthoredCut(std::ostream& out,World& w,const ToySupportModel& m){
     ids(out,released);
     out<<"}\n";
 }
-std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& p){
+std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& p,ToySupportAnalysisCache* cache){
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out<<std::setprecision(17);
@@ -100,7 +100,8 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
         const auto t=w.tick();
         if(p.cut_a_tick==t)applyAuthoredCut(out,w,m);
         const auto before=w.stateHash();
-        const auto s=stepToySupportGraph(w,m); // exactly one read/optional native split/stock step
+        // The optional cache changes only graph construction, never the native step.
+        const auto s=cache?stepToySupportGraph(w,m,*cache):stepToySupportGraph(w,m);
         if(s.source_tick!=t||w.tick()!=t+1||!std::isfinite(s.physics.max_penetration))
             throw std::logic_error("invalid native toy step");
         out<<R"({"event":"step","source_tick":)"<<s.source_tick<<R"(,"tick":)"<<w.tick()
@@ -125,7 +126,7 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
 }
 } // namespace
 
-void executeSupportReplay(const SupportReplayProgram& program,unsigned threads,std::ostream& out){
+void executeSupportReplay(const SupportReplayProgram& program,unsigned threads,bool enable_cache,std::ostream& out){
     WorldConfig cfg;
     cfg.gravity={0,-1,0};
     cfg.narrowphase_threads=threads;
@@ -135,9 +136,11 @@ void executeSupportReplay(const SupportReplayProgram& program,unsigned threads,s
     const auto model=toySupportModel(source,program.capacity_b);
     w.captureBaseline();
     const auto baseline=w.stateHash();
-    const auto first=trace(w,model,program);
+    ToySupportAnalysisCache storage;
+    auto* cache=enable_cache?&storage:nullptr;
+    const auto first=trace(w,model,program,cache);
     w.resetBaseline();
-    if(w.tick()!=0||w.stateHash()!=baseline||trace(w,model,program)!=first)
+    if(w.tick()!=0||w.stateHash()!=baseline||trace(w,model,program,cache)!=first)
         throw std::logic_error("toy support reset changed the receipt");
     out<<first<<R"({"event":"end","tick":)"<<w.tick()
        <<R"(,"state_hash":")"<<w.stateHash()<<R"(","reset_verified":true})"<<'\n';
