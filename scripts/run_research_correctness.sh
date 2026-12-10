@@ -23,7 +23,7 @@ required = {
     "math", "brickmap", "world", "cycle6_parallel",
     "live_split", "staged_wall", "rubble_contact", "rubble_chain", "rubble_spread",
     "replay_cli", "gate2_gravity_toy", "gate2_bending_toy",
-    "gate2_support_graph", "support_replay_cli", "gate2_support_cascade",
+    "gate2_support_graph", "support_replay_cli", "gate2_support_cascade", "structural_debris",
 }
 missing = required - names
 if missing:
