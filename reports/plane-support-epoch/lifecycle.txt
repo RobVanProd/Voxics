@@ -1,0 +1,2 @@
+4 workers: epoch entered at 154, rejected edit unchanged, real edit/impulse invalidate, all 240 active-baseline replay hashes match
+1 workers: epoch entered at 154, rejected edit unchanged, real edit/impulse invalidate, all 240 active-baseline replay hashes match
