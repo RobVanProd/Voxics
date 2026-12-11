@@ -3,7 +3,8 @@
 The experimental path is off by default. For a native caller, set
 `WorldConfig::research_floor_support=true` before constructing the World.
 The benchmark exposes the same option as `--research-floor-support`. It is
-not enabled for ordinary runs or the replay CLI. Voxel geometry and floor
+not enabled for ordinary runs. The batch replay also exposes the option
+explicitly; see [the batch checkpoint](batch-checkpoint.md). Voxel geometry and floor
 response outside this specific support transition use the established path.
 The strict historical Gate 1 result is unchanged; this is not full-game
 correctness or a performance promotion.
@@ -84,3 +85,7 @@ step; it does not imply that wider scenes pay that cost every step.
 [Verified Release results](../reports/floor-support-epoch-integration/README.md)
 include all four wide cases, isolated timing, 20 placements, and the
 dynamic re-entry receipt.
+
+A [native fracture-to-impact regression](native-debris-settling.md) also
+verifies epoch exit, physical impact, and re-entry in a single authored World
+without inserting a prop during the simulation.
