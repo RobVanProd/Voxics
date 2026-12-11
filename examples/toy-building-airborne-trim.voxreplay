@@ -1,0 +1,6 @@
+voxics-replay 1
+scene toy-building-v1
+until 540
+# Same timing; edit nearby trim instead of the lower A cell.
+cut 30 9 20 2
+cut 48 4 11 1

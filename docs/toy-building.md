@@ -92,3 +92,45 @@ feed back into the static load graph. No change to ordinary world physics,
 floor support, sleep or gate criteria is required. The separate 216-body
 stock rerun matches the archived Cycle 6 initial state and 360/360 hashes;
 **strict Gate 1 still fails** (26.871 mm SAT, 210/216 asleep, timing over budget).
+
+## Edit again during free fall
+
+Use the **same** executable, frame, graph and solver. Only the two input
+records change. The first removes upper A at boundary 30. At boundary 48,
+while the upper deck descends at 2.943 m/s, remove either lower A or a
+neighboring trim cell. The first 48 frames are identical.
+
+```sh
+build/checkpoint/voxics_replay examples/toy-building-airborne.voxreplay --threads 4 > airborne.jsonl
+build/checkpoint/voxics_replay examples/toy-building-airborne-trim.voxreplay > airborne-trim.jsonl
+ctest --test-dir build/checkpoint -R '^toy_building_airborne$' --output-on-failure
+```
+
+- **Lower A:** the edit releases nothing directly. Lower B goes from
+  11,772 to 17,658 and opens. Tick 49 has two falling decks and 704
+  retained cells. At tick 55 the native solver first reports a dynamic
+  contact, but no positive impulse yet. Both decks are still in free fall
+  (4.0875 and 1.1445 m/s downward).
+- **Tick 56:** the first positive impulse arrives while even the lowest
+  corner is 0.880 m above the plane. Both decks still descend but now
+  move sideways at +0.297 and −0.297 m/s. Subtracting the ordinary gravity
+  increment gives equal and opposite velocity changes for the two equal
+  masses. The pair records positive impulses on 33 ticks; both pieces
+  sleep unchanged from tick 101 through 540.
+- **Nearby trim:** both lower paths hold. The upper deck encounters the
+  still-attached deck, not a second loose body. No dynamic pair is reported.
+  801 cells remain attached; the upper deck sleeps from tick 109. Its final
+  center differs from the two-release case by 0.280 m.
+
+A separate Python check reconstructs the packed cube positions from each
+receipt and applies a 15-axis SAT to candidate pairs, including the retained
+frame. Peak sampled overlaps (mm) stay below the same 25 mm limit:
+
+| Input | Between decks as dynamic bodies | Moving vs retained | Floor | Solver residual |
+|---|---:|---:|---:|---:|
+| Lower A | 1.740 | 0.019 | 2.513 | 2.513 |
+| Nearby trim | No pair | 0.841 | 17.620 | 2.460 |
+
+Both 540-step receipts match byte-for-byte at 1 and 4 workers and after
+reset. The contact check distinguishes a predicted contact from an actual
+positive impulse; it does not use a wake flag as a proxy for either.

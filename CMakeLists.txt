@@ -139,6 +139,9 @@ if(VOXICS_LAB_GATE2_TOY)
         add_test(NAME toy_building_replay_cli COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toy_building_replay.py
             "$<TARGET_FILE:voxics_replay>" ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+        add_test(NAME toy_building_airborne COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toy_building_airborne.py
+            "$<TARGET_FILE:voxics_replay>" ${CMAKE_CURRENT_SOURCE_DIR}/examples)
         add_test(NAME batch_checkpoint_cli COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_batch_checkpoint.py "$<TARGET_FILE:voxics_replay>")
     endif()

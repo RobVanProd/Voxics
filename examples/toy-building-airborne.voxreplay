@@ -1,0 +1,6 @@
+voxics-replay 1
+scene toy-building-v1
+until 540
+# Release the lower A cell while the upper deck is still falling.
+cut 30 9 20 2
+cut 48 4 10 2
