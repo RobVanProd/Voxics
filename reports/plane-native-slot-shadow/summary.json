@@ -1,0 +1,153 @@
+{
+  "pre_projection": {
+    "both": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 12,
+      "alternative_solves": 101,
+      "maximum_improvement_mm": 0.28684036119042133
+    },
+    "mixed": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 12,
+      "alternative_solves": 101,
+      "maximum_improvement_mm": 0.28684036119042133
+    },
+    "compact": {
+      "distinct_eligible_violations": 8,
+      "strictly_improved": 6,
+      "alternative_solves": 144,
+      "maximum_improvement_mm": 0.06861812579059962
+    },
+    "origin": {
+      "distinct_eligible_violations": 6,
+      "strictly_improved": 5,
+      "alternative_solves": 37,
+      "maximum_improvement_mm": 0.28684036119042133,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.34434096681734694,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "offset": {
+      "distinct_eligible_violations": 13,
+      "strictly_improved": 7,
+      "alternative_solves": 64,
+      "maximum_improvement_mm": 0.03126418216262139,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.088764787789547,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "shifted": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 7,
+      "alternative_solves": 99,
+      "maximum_improvement_mm": 0.03126418216262139,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.088764787789547,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "flat": {
+      "distinct_eligible_violations": 8,
+      "strictly_improved": 7,
+      "alternative_solves": 145,
+      "maximum_improvement_mm": 0.20311548855553307
+    },
+    "wide_1": {
+      "distinct_eligible_violations": 45,
+      "strictly_improved": 38,
+      "alternative_solves": 665,
+      "maximum_improvement_mm": 2.0201747663873837,
+      "exact_stock_ticks": 360,
+      "sleeping_5s": 210,
+      "sleeping_6s": 210,
+      "floor_intrusion_mm": 6.02234743093,
+      "sat_mm": 26.8705410084
+    },
+    "wide_4": {
+      "distinct_eligible_violations": 45,
+      "strictly_improved": 38,
+      "alternative_solves": 665,
+      "maximum_improvement_mm": 2.0201747663873837,
+      "exact_stock_ticks": 360,
+      "sleeping_5s": 210,
+      "sleeping_6s": 210,
+      "floor_intrusion_mm": 6.02234743093,
+      "sat_mm": 26.8705410084
+    }
+  },
+  "post_projection": {
+    "both": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 12,
+      "alternative_solves": 101,
+      "maximum_improvement_mm": 0.28684036119042133
+    },
+    "mixed": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 12,
+      "alternative_solves": 101,
+      "maximum_improvement_mm": 0.28684036119042133
+    },
+    "compact": {
+      "distinct_eligible_violations": 8,
+      "strictly_improved": 6,
+      "alternative_solves": 144,
+      "maximum_improvement_mm": 0.06861812579059962
+    },
+    "origin": {
+      "distinct_eligible_violations": 6,
+      "strictly_improved": 5,
+      "alternative_solves": 37,
+      "maximum_improvement_mm": 0.28684036119042133,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.34434096681734694,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "offset": {
+      "distinct_eligible_violations": 13,
+      "strictly_improved": 7,
+      "alternative_solves": 64,
+      "maximum_improvement_mm": 0.03126418216262139,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.088764787789547,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "shifted": {
+      "distinct_eligible_violations": 19,
+      "strictly_improved": 7,
+      "alternative_solves": 99,
+      "maximum_improvement_mm": 0.03126418216262139,
+      "frozen_pivot": {
+        "stock_gap_mm": -0.088764787789547,
+        "best_gap_mm": -0.057500605626925605,
+        "best_feature": 54
+      }
+    },
+    "flat": {
+      "distinct_eligible_violations": 8,
+      "strictly_improved": 7,
+      "alternative_solves": 145,
+      "maximum_improvement_mm": 0.20311548855553307
+    },
+    "wide_4": {
+      "distinct_eligible_violations": 45,
+      "strictly_improved": 38,
+      "alternative_solves": 665,
+      "maximum_improvement_mm": 2.0201747663873837,
+      "exact_stock_ticks": 360,
+      "sleeping_5s": 210,
+      "sleeping_6s": 210,
+      "floor_intrusion_mm": 6.02234743093,
+      "sat_mm": 26.8705410084
+    }
+  }
+}
