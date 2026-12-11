@@ -17,12 +17,16 @@ EXTENDED = {
 }
 
 
-def inputs(directory, name):
+def captures(directory, name):
     raw = (directory / f'{name}-1.frozen').read_bytes()
     for threads in (1, 4):
         trace = (directory / f'{name}-{threads}.trace').read_bytes()
         require(hashlib.sha256(trace).hexdigest() == fs.NATIVE[name], name+' native world trace')
     require(raw == (directory / f'{name}-4.frozen').read_bytes(), name+' worker trace')
+    return raw
+
+
+def through_135(raw, name):
     require(hashlib.sha256(raw).hexdigest() == EXTENDED[name], name+' extended row digest')
     lines = raw.splitlines(keepends=True)
     half = len(lines)//2
@@ -32,13 +36,22 @@ def inputs(directory, name):
     return old | fs.samples_from_rows(extra, 135, 135)
 
 
-def response(bodies, rows, mu):
-    # A maps normal increments to normal speeds; B maps changes along
-    # the retained tangent directions, scaled by mu. Use full world tensors.
+def inputs(directory, name):
+    return through_135(captures(directory, name), name)
+
+
+def inverse_mass(bodies):
     p = np.zeros((6*len(bodies), 6*len(bodies)))
     for j, b in enumerate(bodies):
         p[6*j:6*j+3, 6*j:6*j+3] = np.eye(3)*b.im
         p[6*j+3:6*j+6, 6*j+3:6*j+6] = np.reshape(b.inverse, (3, 3))
+    return p
+
+
+def response(bodies, rows, mu):
+    # A maps normal increments to normal speeds; B maps changes along
+    # the retained tangent directions, scaled by mu. Use full world tensors.
+    p = inverse_mass(bodies)
     normal = np.zeros((len(rows), len(p)))
     tangent = np.zeros_like(normal)
     cap = np.array([fs.norm(r.t)/mu for r in rows])

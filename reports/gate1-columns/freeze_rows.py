@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--through", type=int, choices=(134, 135), default=134)
+parser.add_argument("--through", type=int, choices=(134, 135, 136), default=134)
 args = parser.parse_args()
 source = subprocess.check_output([sys.executable, Path(__file__).with_name("work_trace.py")], text=True)
 window = "tick_+1>=116 && tick_+1<=133"
