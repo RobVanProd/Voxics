@@ -1,0 +1,56 @@
+{
+  "0": {
+    "origin": {
+      "peak_floor_m": 6.226594867841939e-05,
+      "sleep_tick": 229
+    },
+    "offset": {
+      "peak_floor_m": 6.226594867841939e-05,
+      "sleep_tick": 229,
+      "max_translated_residual": 5.80785419757035e-15,
+      "first_divergent_frame": null
+    },
+    "shifted": {
+      "peak_floor_m": 6.226594867841939e-05,
+      "sleep_tick": 229,
+      "max_translated_residual": 5.80785419757035e-15,
+      "first_divergent_frame": null
+    }
+  },
+  "54": {
+    "origin": {
+      "peak_floor_m": 0.00010570080580087863,
+      "sleep_tick": 351
+    },
+    "offset": {
+      "peak_floor_m": 0.00010570080580087863,
+      "sleep_tick": 351,
+      "max_translated_residual": 5.689893001203927e-15,
+      "first_divergent_frame": null
+    },
+    "shifted": {
+      "peak_floor_m": 0.00010570080580087863,
+      "sleep_tick": 351,
+      "max_translated_residual": 5.689893001203927e-15,
+      "first_divergent_frame": null
+    }
+  },
+  "162": {
+    "origin": {
+      "peak_floor_m": 0.00027871058839706864,
+      "sleep_tick": 195
+    },
+    "offset": {
+      "peak_floor_m": 0.00027871058839706864,
+      "sleep_tick": 195,
+      "max_translated_residual": 3.157196726277789e-15,
+      "first_divergent_frame": null
+    },
+    "shifted": {
+      "peak_floor_m": 0.00027871058839706864,
+      "sleep_tick": 195,
+      "max_translated_residual": 3.157196726277789e-15,
+      "first_divergent_frame": null
+    }
+  }
+}
