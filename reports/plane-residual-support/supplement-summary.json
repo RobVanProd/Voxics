@@ -1,0 +1,33 @@
+{
+  "both": {
+    "4": 215,
+    "5": null,
+    "calls": 6
+  },
+  "mixed": {
+    "4": 215,
+    "5": null,
+    "calls": 6
+  },
+  "compact": {
+    "4": 134,
+    "5": 134,
+    "calls": 0
+  },
+  "origin": {
+    "1": 195,
+    "calls": 0
+  },
+  "offset": {
+    "1": null,
+    "calls": 6
+  },
+  "shifted": {
+    "1": null,
+    "calls": 2
+  },
+  "flat": {
+    "1": 192,
+    "calls": 0
+  }
+}

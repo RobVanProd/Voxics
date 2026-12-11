@@ -1,0 +1,70 @@
+{
+  "origin": {
+    "162": {
+      "slot": 3,
+      "separation_m": 0.00010708136787725597,
+      "normal_velocity_m_s": -0.008073911196375946,
+      "target_m_s": -0.025699528290541434,
+      "normal_slack_m_s": 0.017625617094165488,
+      "predicted_separation_m": 7.344007122568953e-05
+    },
+    "56": {
+      "slot": 1,
+      "separation_m": -7.640332584318214e-06,
+      "normal_velocity_m_s": -0.05540151263018831,
+      "target_m_s": 0,
+      "normal_slack_m_s": -0.05540151263018831,
+      "predicted_separation_m": -0.00023847996854343617
+    },
+    "110": {
+      "slot": 2,
+      "separation_m": -3.49531406313688e-05,
+      "normal_velocity_m_s": -0.023396113960794836,
+      "target_m_s": 0,
+      "normal_slack_m_s": -0.023396113960794836,
+      "predicted_separation_m": -0.00013243694880134727
+    },
+    "164": {
+      "slot": 0,
+      "separation_m": -6.226594867841939e-05,
+      "normal_velocity_m_s": 0.008609284708598626,
+      "target_m_s": 0,
+      "normal_slack_m_s": 0.008609284708598626,
+      "predicted_separation_m": -2.639392905925845e-05
+    }
+  },
+  "offset": {
+    "162": {
+      "slot": -1,
+      "separation_m": 0.00010708136787725597,
+      "normal_velocity_m_s": -0.036425498703944716,
+      "target_m_s": -0.025699528290541434,
+      "normal_slack_m_s": -0.010725970413403282,
+      "predicted_separation_m": -4.469154338918033e-05
+    },
+    "56": {
+      "slot": 1,
+      "separation_m": -7.640332584318214e-06,
+      "normal_velocity_m_s": -0.011928233612041272,
+      "target_m_s": 0,
+      "normal_slack_m_s": -0.011928233612041272,
+      "predicted_separation_m": -5.734130596782351e-05
+    },
+    "110": {
+      "slot": -1,
+      "separation_m": -3.49531406313688e-05,
+      "normal_velocity_m_s": -0.001824125459679235,
+      "target_m_s": 0,
+      "normal_slack_m_s": -0.001824125459679235,
+      "predicted_separation_m": -4.255366338003228e-05
+    },
+    "164": {
+      "slot": 0,
+      "separation_m": -6.226594867841939e-05,
+      "normal_velocity_m_s": 0.008279982692682802,
+      "target_m_s": 0,
+      "normal_slack_m_s": 0.008279982692682802,
+      "predicted_separation_m": -2.776602079224105e-05
+    }
+  }
+}

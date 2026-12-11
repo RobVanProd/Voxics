@@ -1,0 +1,26 @@
+{
+  "exact_reference_ticks": 360,
+  "omitted_geometric_witnesses": 151,
+  "violating_prediction": 1,
+  "violating_without_dynamic_rows": 0,
+  "violating_bodies": 1,
+  "isolated_bodies": 0,
+  "max_violation_m": 0.0002004984109612191,
+  "at_tick21_controls": [],
+  "first_five_violations": [
+    {
+      "kind": "CENSUS",
+      "tick": "34",
+      "sub": "3",
+      "body": "5",
+      "feature": "8",
+      "stock_rows": "4",
+      "dynamic_rows": "4",
+      "loaded_dynamic_rows": "4",
+      "separation": "0.0031055898599913921",
+      "speed": "-0.79346118502862673",
+      "slack": "-0.048119618630692584",
+      "predicted_separation": "-0.00020049841096121909"
+    }
+  ]
+}
