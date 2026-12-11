@@ -109,7 +109,7 @@ def discovery_input(blocks, pair, s):
     return ' '.join(map(str, fields))
 
 
-def discovery_output(lines, data, pair):
+def read_discovery(lines, data, pair):
     header, *content = lines.splitlines()
     margin, *counts = header.split()
     count, dup, proposed, replacements, reject_pen, reject_spec = map(int, counts)
@@ -128,15 +128,22 @@ def discovery_output(lines, data, pair):
     require(sum(map(len, sources)) == proposed and len({r[0] for r in raw}) == len(raw) == count
             and len({r[2:12] for r in raw}) == count-dup and not replacements, 'reduction accounting')
     expected = sorted((f[2], j[2], *a[3:], *f[3:6], j[19]) for f, j, a in native(data, pair))
-    # The top pair is last. Its post-pair velocities are the terminal ones.
-    require(data['J'][-1][:2] == pair and expected == sorted((r[0], *r[2:13]) for r in raw if r[1]),
+    # Its post-pair velocities are terminal when no later pair touches either body.
+    require(all(j[:2] <= pair or not set(pair).intersection(j[:2]) for j in data['J'])
+            and expected == sorted((r[0], *r[2:13]) for r in raw if r[1]),
             'native selection / post velocity')
     checks = [u for u in data['U'] if u[1:3] == pair]
-    require(len(checks) == 2*len(expected) and not any(u[-1] for u in checks), 'direct correction')
+    require(len(checks) == 2*len(expected), 'correction count')
     require(sorted((u[0], u[3], u[4]) for u in checks) ==
             sorted((i, r[0], -r[13+i]) for r in raw if r[1] for i in (0, 1)), 'I/P anchor transport')
     return dict(raw=raw, sources=sources, margin=float(margin), duplicates=dup,
-                rejected_normals=[reject_pen, reject_spec], direct_checks=len(checks))
+                rejected_normals=[reject_pen, reject_spec], direct_checks=len(checks)), checks
+
+
+def discovery_output(lines, data, pair):
+    snap, checks = read_discovery(lines, data, pair)
+    require(data['J'][-1][:2] == pair and not any(u[-1] for u in checks), 'direct correction')
+    return snap
 
 
 def rotation(state):

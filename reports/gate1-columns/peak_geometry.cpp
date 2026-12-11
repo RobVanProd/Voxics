@@ -2,6 +2,7 @@
 #define main gate1_benchmark_original_main
 #include "../../apps/gate1_bench.cpp"
 #undef main
+#include <string_view>
 
 namespace voxics {
 extern std::vector<std::pair<bool,Vec3>> proposals; // witness_copy.py --sources
@@ -27,7 +28,9 @@ struct Pose {
 };
 }
 
-int main() try {
+int main(int argc,char** argv) try {
+    const bool neighbor=argc==2 && std::string_view(argv[1])=="--neighbor";
+    require(argc==1 || neighbor,"usage: peak_geometry [--neighbor]");
     std::cin.exceptions(std::ios::badbit|std::ios::failbit);
     std::cout<<std::setprecision(17);
     Rng rng{0x564f5849U};
@@ -38,9 +41,16 @@ int main() try {
         std::size_t count=0;
         BrickMap map=chunk(i,rng,count);
         for(int k=0;k<3;++k)(void)rng.signedUnit();
-        if(i==136 || i==172)fixture.addBody(std::move(map),{});
+        const int first=neighbor?130:136;
+        if(i==first || i==first+36)fixture.addBody(std::move(map),{});
     }
     Body a=fixture.body(0),b=fixture.body(1);
+    if(neighbor) {
+        // Only the primary pair's voxel maps were archived. Export the
+        // neighboring shapes before loading any external recorded poses.
+        std::cout<<"[";snapshotBody(std::cout,a);
+        std::cout<<",";snapshotBody(std::cout,b);std::cout<<"]\n";
+    }
     const double base=cfg.contact_margin_voxels*a.map.voxelSize();
     const double h=cfg.fixed_dt/cfg.substeps;
     const std::array<Body*,2> members{&a,&b};
