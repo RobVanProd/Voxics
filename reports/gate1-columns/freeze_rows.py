@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Extend the hash-pinned work observer; emit a build-only C++ copy on stdout."""
+import argparse
 from pathlib import Path
 import subprocess
 import sys
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--through", type=int, choices=(134, 135), default=134)
+args = parser.parse_args()
 source = subprocess.check_output([sys.executable, Path(__file__).with_name("work_trace.py")], text=True)
 window = "tick_+1>=116 && tick_+1<=133"
 marker = "        solveVelocities(constraints,"
 if source.count(window) != 1 or source.count(marker) != 1:
     raise SystemExit("re-audit the observation sites")
-source = source.replace(window, "tick_+1>=116 && tick_+1<=134")
+source = source.replace(window, f"tick_+1>=116 && tick_+1<={args.through}")
 # J already logs both arms, but Jn is zero for unloaded rows. Retain all
 # directions and the original warm start for exact independent reconstruction.
 extra = r'''

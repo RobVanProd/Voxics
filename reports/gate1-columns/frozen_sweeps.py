@@ -136,7 +136,7 @@ def measure(bodies, rows, mu):
                 loaded=sum(r.lam > 0 for r in rows))
 
 
-def compare(data):
+def replay_stock(data):
     # A new object graph for every recorded substep. No feedback, integration,
     # contact discovery, support edits, new warm start or position projection.
     require(data['K'] == [(H, .7, 4.)] and len(data['F']) == len(data['J']), "frozen settings")
@@ -146,18 +146,23 @@ def compare(data):
     rows = [Row(f, j, bodies) for f, j in zip(data['F'], data['J'])]
     for r in rows:
         r.push(add(mul(r.n, r.lam), r.t))
-    result = {}
-    for sweep in range(1, 13):
+    for _ in range(4):
         for r in rows:
             r.update(mu)
-        if sweep == 4:
-            require(all(bits(b.v+b.w) == bits(b.native) for b in bodies[1:]), "stock velocity replay")
-            require(all(bits(r.t+(r.lam,)) == bits(r.native) for r in rows), "stock impulse replay")
-        if sweep in (4, 12):
-            result[sweep] = measure(bodies, rows, mu)
-    require(abs(result[4]['N']-data['W'][-1][1]) < 1e-9 and
-            abs(result[4]['T']-data['W'][-1][2]) < 1e-9, "native work replay")
-    return result
+    require(all(bits(b.v+b.w) == bits(b.native) for b in bodies[1:]), "stock velocity replay")
+    require(all(bits(r.t+(r.lam,)) == bits(r.native) for r in rows), "stock impulse replay")
+    stock = measure(bodies, rows, mu)
+    require(abs(stock['N']-data['W'][-1][1]) < 1e-9 and
+            abs(stock['T']-data['W'][-1][2]) < 1e-9, "native work replay")
+    return bodies, rows, mu, stock
+
+
+def compare(data):
+    bodies, rows, mu, stock = replay_stock(data)
+    for _ in range(8):
+        for r in rows:
+            r.update(mu)
+    return {4: stock, 12: measure(bodies, rows, mu)}
 
 
 def recordings(raw, name):
@@ -167,15 +172,19 @@ def recordings(raw, name):
     require(lines[:half] == lines[half:], name+" row reset")
     old = b''.join(r for r in lines if r[:1] not in (b'M', b'K', b'F') and r.split(b',', 2)[1] != b'134')
     require(hashlib.sha256(old).hexdigest() == LEDGER[name], name+" published ledger")
+    return samples_from_rows(lines[:half], 116, 134)
+
+
+def samples_from_rows(lines, first, last):
     samples = defaultdict(lambda: defaultdict(list))
-    for tag, t, s, *values in csv.reader(r.decode('ascii') for r in lines[:half]):
+    for tag, t, s, *values in csv.reader(r.decode('ascii') for r in lines):
         if tag in ('M', 'K', 'F', 'B', 'G', 'V', 'J', 'W'):
             # Keep the 64-bit feature IDs exact. They are used to certify
             # ordering, not as artificial persistence hints.
             row = (tuple(map(int, values[:3])) + tuple(map(float, values[3:]))
                    if tag == 'F' else tuple(map(float, values)))
             samples[int(t), int(s)][tag].append(row)
-    require(list(samples) == [(t, s) for t in range(116, 135) for s in range(4)], "substep coverage")
+    require(list(samples) == [(t, s) for t in range(first, last+1) for s in range(4)], "substep coverage")
     return samples
 
 
