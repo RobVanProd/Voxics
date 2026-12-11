@@ -108,11 +108,46 @@ class BatchCheckpoint(unittest.TestCase):
                     self.assertEqual((result.returncode, result.stdout, result.stderr),
                                      (original.returncode, original.stdout, original.stderr))
 
+    def test_opt_in_settles_large_slabs_and_preserves_compact_control(self):
+        flag = "--research-floor-support"
+        for case in ("both", "mixed"):
+            with self.subTest(case=case):
+                stock = run("--batch-checkpoint", case, "serial")
+                self.verify_rows(case, stock)
+                self.assertEqual(stock.returncode, 3)
+                self.assertNotIn("floor_support_admission", stock.stdout)
+                opt_in = run("--batch-checkpoint", case, "serial", flag)
+                self.verify_rows(case, opt_in)
+                self.assertEqual(opt_in.returncode, 0)
+                rows = [json.loads(line) for line in opt_in.stdout.splitlines()]
+                self.assertEqual(sum(row["count"] for row in rows
+                                     if row["event"] == "floor_support_admission"), 2)
+                self.assertEqual([row for row in rows if row["event"] == "settled"],
+                                 [{"event": "settled", "tick": 400, "sleep_start": 371, "ids": [4, 5]}])
+                frames = [row["moving"] for row in rows
+                          if row["event"] == "frame" and row["tick"] >= 371]
+                self.assertEqual(len(frames), 230)
+                self.assertTrue(all(body["sleeping"] for body in frames[0]))
+                self.assertTrue(all(frame == frames[0] for frame in frames))
+                for policy, workers in (("serial", "4"), ("reuse", "1"), ("reuse", "4")):
+                    replay = run("--batch-checkpoint", case, policy, flag, "--threads", workers)
+                    self.assertEqual((replay.returncode, replay.stdout, replay.stderr),
+                                     (opt_in.returncode, opt_in.stdout, opt_in.stderr))
+        for case in ("settled", "late-reject"):
+            stock = run("--batch-checkpoint", case, "reuse", "--threads", "4")
+            opt_in = run("--batch-checkpoint", case, "reuse", "--threads", "4", flag)
+            self.assertEqual((opt_in.returncode, opt_in.stdout, opt_in.stderr),
+                             (stock.returncode, stock.stdout, stock.stderr))
+
     def test_invalid_flags_are_not_replay_inputs_or_partial_transcripts(self):
         self.assertEqual(run("--help").stdout, "usage: voxics_replay <input-file> [--threads 1..8]\n")
         self.assertEqual(run("--batch-checkpoint", "--help").returncode, 0)
         for args in ((), ("unknown", "reuse"), ("settled", "other"),
-                     ("settled", "reuse", "--threads", "8"), ("settled", "reuse", "--support-cache")):
+                     ("settled", "reuse", "--threads", "8"), ("settled", "reuse", "--support-cache"),
+                     ("both", "serial", "--research-floor-support", "--research-floor-support"),
+                     ("both", "serial", "--threads", "1", "--threads", "4"),
+                     ("both", "serial", "--research-floor-support", "--threads"),
+                     ("both", "serial", "--research-floor-support", "true")):
             p = run("--batch-checkpoint", *args)
             self.assertEqual(p.returncode, 2)
             self.assertEqual(p.stdout, "")

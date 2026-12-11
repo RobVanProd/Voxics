@@ -24,7 +24,7 @@ omits policy, worker count, timings and addresses so it compares directly.
 The program also restores the native boundary and compares a second run
 with reversed source order before emitting the transcript.
 
-| Case | Sandbox outcome | What to look for |
+| Case | Stock outcome | What to look for |
 | --- | --- | --- |
 | **settled** | Exit 0 | Two compact sources release IDs 4 and 5 on the one shared advancement from tick 20 to 21; source 3 holds. Plane discovery reports contact at tick 101. Both bodies sleep starting at 134 and remain at the same poses through 260. |
 | **both** | Exit 3 with a complete tape | Larger compatible fields exercise actual reuse; same IDs, contacts, and exact replays. The slabs record 428 collision ticks but did not both reach persistent sleep by 600. |
@@ -37,6 +37,21 @@ when the engine has not qualified settling:
     build/checkpoint/voxics_replay --batch-checkpoint both serial --threads 1 > large-serial.jsonl
     build/checkpoint/voxics_replay --batch-checkpoint both reuse --threads 4 > large-reuse.jsonl
     cmp large-serial.jsonl large-reuse.jsonl
+
+To run the same large fixtures with the opt-in settling fix:
+
+    build/checkpoint/voxics_replay --batch-checkpoint both reuse --threads 4 --research-floor-support > large-settling.jsonl
+    build/checkpoint/voxics_replay --batch-checkpoint mixed reuse --threads 4 --research-floor-support > mixed-settling.jsonl
+
+Both opt-in cases exit 0, record two floor-support admissions at tick 174, and hold
+both slabs asleep at unchanged poses from tick 371 through 600. The
+30-frame confirmation appears at tick 400. For an exact replay comparison,
+keep the case and floor-support selection the same; serial/reuse, one/four
+workers and reversed source order must not change the tape. Keep the flag
+off for the original exit-3 baseline. The compact controls remain exact
+with or without the flag. All 48 research tests passed in the Release
+build. All four stock tapes and exit codes also matched the previous
+binary byte for byte with the same options.
 
 Exit 3 means **contact replay verified, persistent sleep not observed**,
 not a successful settle and not a rollback error. Do not ignore it in
@@ -55,6 +70,8 @@ is encoded in the successful **late-reject** transcript.
 - **collision**: actual stock narrowphase/manifold row counts, including
   analytical-plane rows. These may include speculative contact rows and
   are not fabricated impact timestamps, per-contact IDs or impulse magnitudes.
+- **floor_support_admission**: emitted only on ticks with an actual
+  admission; the stock JSONL is unchanged.
 - **frame**, **settled**, **end**: native body poses, voxel hashes and
   sleeping state. The settled record requires 30 consecutive sleeping
   fixed frames at the same resting poses; it provides the first sleep tick.
@@ -68,7 +85,8 @@ the larger fixtures made floor contact, but did not reach joint sleep by
 tick 260, 360 or 600 on the sandbox. The compact settles with the same stock
 physics. The [native sleep diagnosis](slab-sleep-diagnosis.md) reproduced the
 offset toy's real angular motion on one plane and rejected a ranking-only
-candidate. No large-fixture settlement claim or runtime change was made.
+candidate. That diagnosis made no runtime change. The later [opt-in settling
+integration](plane-support-epoch-integration.md) is what the new flag exposes.
 
 Legacy **voxics_replay** file inputs, help and cached/single-source modes
 are unchanged. The checkpoint is only built with both research options.

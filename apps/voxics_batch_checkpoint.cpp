@@ -17,7 +17,7 @@ using namespace voxics::lab;
 using namespace voxics::lab::batch_checkpoint;
 constexpr unsigned compact_end=260,slab_end=600;
 constexpr std::string_view usage=
-    "usage: voxics_replay --batch-checkpoint <settled|both|mixed|late-reject> <serial|reuse> [--threads 1|4]\n";
+    "usage: voxics_replay --batch-checkpoint <settled|both|mixed|late-reject> <serial|reuse> [--threads 1|4] [--research-floor-support]\n";
 using detail::require;
 
 void vec(std::ostream& out,Vec3 value){out<<'['<<value.x<<','<<value.y<<','<<value.z<<']';}
@@ -95,6 +95,9 @@ Tape tape(Fixture& fixture,ToySupportFieldSchedule schedule,unsigned end_tick,bo
     bool plane=false;
     std::array<std::pair<Vec3,Quat>,2> resting;
     for(;;){
+        if(metrics.floor_support_admissions)
+            out<<R"({"event":"floor_support_admission","tick":)"<<w.tick()
+               <<R"(,"count":)"<<metrics.floor_support_admissions<<"}\n";
         if(metrics.contacts||metrics.analytic_contacts||metrics.dynamic_contact_pairs){
             ++contact_ticks;
             plane|=metrics.analytic_contacts!=0;
@@ -136,24 +139,30 @@ int runBatchCheckpoint(int argc,char** argv,std::ostream& out,std::ostream& err)
         return 0;
     }
     const auto invalid=[&]{err<<usage;return 2;};
-    if(argc!=2&&argc!=4)return invalid();
+    if(argc<2)return invalid();
     const std::string_view scenario=argv[0],policy=argv[1];
     if((scenario!="settled"&&scenario!="both"&&scenario!="mixed"&&scenario!="late-reject")||
        (policy!="serial"&&policy!="reuse"))
         return invalid();
     unsigned workers=1;
-    if(argc==4) {
-        if(std::string_view(argv[2])!="--threads")return invalid();
-        const std::string_view count=argv[3];
-        if(count=="4")workers=4;
-        else if(count!="1")return invalid();
+    bool threads_seen=false,research_floor_support=false;
+    for(int i=2;i<argc;++i) {
+        const std::string_view option=argv[i];
+        if(option=="--threads"&&!threads_seen&&i+1<argc) {
+            threads_seen=true;
+            const std::string_view count=argv[++i];
+            if(count=="4")workers=4;
+            else if(count!="1")return invalid();
+        }else if(option=="--research-floor-support"&&!research_floor_support) {
+            research_floor_support=true;
+        }else return invalid();
     }
     try{
         const auto schedule=policy=="reuse"?ToySupportFieldSchedule::ParallelFieldsWithRetainedReuse:
                                              ToySupportFieldSchedule::Serial;
         const bool compact=scenario=="settled"||scenario=="late-reject";
         const unsigned end_tick=compact?compact_end:slab_end;
-        Fixture fixture(workers,scenario=="mixed",compact?Layout::Compact:Layout::Slabs);
+        Fixture fixture(workers,scenario=="mixed",compact?Layout::Compact:Layout::Slabs,research_floor_support);
         std::ostringstream log;
         log.imbue(std::locale::classic());
         log<<std::setprecision(17)
