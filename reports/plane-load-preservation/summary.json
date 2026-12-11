@@ -1,0 +1,424 @@
+{
+  "fixtures": {
+    "both": {
+      "stock": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          },
+          "5": {
+            "first_sleep_tick": null,
+            "max_floor_intrusion": 0.00013313949927828972,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          }
+        },
+        "joint_stable_frames_at_end": 0
+      },
+      "on": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          },
+          "5": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      }
+    },
+    "mixed": {
+      "stock": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          },
+          "5": {
+            "first_sleep_tick": null,
+            "max_floor_intrusion": 0.00013313949927828972,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          }
+        },
+        "joint_stable_frames_at_end": 0
+      },
+      "on": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          },
+          "5": {
+            "first_sleep_tick": 215,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 0.125,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 600
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      }
+    },
+    "compact": {
+      "stock": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 134,
+            "max_floor_intrusion": 0.0002480689798148236,
+            "min_other_body_aabb_gap": 0.10017361111111112,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 260
+          },
+          "5": {
+            "first_sleep_tick": 134,
+            "max_floor_intrusion": 0.0002480689798148236,
+            "min_other_body_aabb_gap": 0.10017361111111112,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 260
+          }
+        },
+        "joint_stable_frames_at_end": 127
+      },
+      "on": {
+        "bodies": {
+          "4": {
+            "first_sleep_tick": 134,
+            "max_floor_intrusion": 0.00014828091147941203,
+            "min_other_body_aabb_gap": 0.10017361111111112,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 260
+          },
+          "5": {
+            "first_sleep_tick": 134,
+            "max_floor_intrusion": 0.00014828091147941203,
+            "min_other_body_aabb_gap": 0.10017361111111112,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 260
+          }
+        },
+        "joint_stable_frames_at_end": 127
+      }
+    },
+    "origin": {
+      "stock": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 195,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      },
+      "on": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 195,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      }
+    },
+    "offset": {
+      "stock": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": null,
+            "max_floor_intrusion": 0.00013313949927828972,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 0
+      },
+      "on": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 195,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      }
+    },
+    "shifted": {
+      "stock": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": null,
+            "max_floor_intrusion": 0.00013313949927828972,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 0
+      },
+      "on": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 195,
+            "max_floor_intrusion": 0.00027871058839706864,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 386
+      }
+    },
+    "flat": {
+      "stock": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 192,
+            "max_floor_intrusion": 0.000136481939162857,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 389
+      },
+      "on": {
+        "bodies": {
+          "1": {
+            "first_sleep_tick": 192,
+            "max_floor_intrusion": 0.00013680481996664572,
+            "min_other_body_aabb_gap": 1000000000.0,
+            "max_late_tick_energy_increase": 0.0,
+            "end": 580
+          }
+        },
+        "joint_stable_frames_at_end": 389
+      }
+    }
+  },
+  "translated": {
+    "offset": {
+      "x": 5.287437154777308e-15,
+      "y": 0.0,
+      "z": 0.0,
+      "qw": 0.0,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "vx": 0.0,
+      "vy": 0.0,
+      "vz": 0.0,
+      "wx": 0.0,
+      "wy": 0.0,
+      "wz": 0.0
+    },
+    "shifted": {
+      "x": 5.287437154777308e-15,
+      "y": 0.0,
+      "z": 0.0,
+      "qw": 0.0,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "vx": 0.0,
+      "vy": 0.0,
+      "vz": 0.0,
+      "wx": 0.0,
+      "wy": 0.0,
+      "wz": 0.0
+    }
+  },
+  "gate": {
+    "stock-t4": {
+      "provisional_correctness_pass": true,
+      "timing_max_lt_4_5_ms": false,
+      "historical_strict_gate_pass": false,
+      "checks": {
+        "unchanged_fixture": true,
+        "complete_360_rows": true,
+        "fixed_timestep_and_observation_times": true,
+        "finite_state": true,
+        "sat_le_27mm": true,
+        "sleeping_ge_97pct_at_5s": true,
+        "existing_floor_25mm_limit": true,
+        "existing_anchor_25mm_limit": true,
+        "no_complete_floor_crossing": true,
+        "exact_reset": true,
+        "replay_360": true,
+        "one_discovery_per_substep": true,
+        "correction_caps": true
+      },
+      "completed_ticks": 360,
+      "max_sat_m_full_precision": 0.026870541008420568,
+      "max_floor_m_full_precision": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "reference_comparison": null
+    },
+    "off-t4": {
+      "provisional_correctness_pass": true,
+      "timing_max_lt_4_5_ms": false,
+      "historical_strict_gate_pass": false,
+      "checks": {
+        "unchanged_fixture": true,
+        "complete_360_rows": true,
+        "fixed_timestep_and_observation_times": true,
+        "finite_state": true,
+        "sat_le_27mm": true,
+        "sleeping_ge_97pct_at_5s": true,
+        "existing_floor_25mm_limit": true,
+        "existing_anchor_25mm_limit": true,
+        "no_complete_floor_crossing": true,
+        "exact_reset": true,
+        "replay_360": true,
+        "one_discovery_per_substep": true,
+        "correction_caps": true,
+        "reference_physical_configuration": true,
+        "reference_initial_state_hash": true,
+        "reference_360_hashes": true
+      },
+      "completed_ticks": 360,
+      "max_sat_m_full_precision": 0.026870541008420568,
+      "max_floor_m_full_precision": 0.006022347430933501,
+      "sleeping_at_5s": 210,
+      "sleeping_at_6s": 210,
+      "reference_comparison": {
+        "compared_ticks": 360,
+        "matching_hashes": 360,
+        "initial_state_hash_equal": true,
+        "physical_configuration_equal": true,
+        "pass": true,
+        "first_mismatch_tick": null
+      }
+    },
+    "on-t4": {
+      "provisional_correctness_pass": false,
+      "timing_max_lt_4_5_ms": false,
+      "historical_strict_gate_pass": false,
+      "checks": {
+        "unchanged_fixture": true,
+        "complete_360_rows": true,
+        "fixed_timestep_and_observation_times": true,
+        "finite_state": true,
+        "sat_le_27mm": true,
+        "sleeping_ge_97pct_at_5s": false,
+        "existing_floor_25mm_limit": true,
+        "existing_anchor_25mm_limit": true,
+        "no_complete_floor_crossing": true,
+        "exact_reset": true,
+        "replay_360": true,
+        "one_discovery_per_substep": true,
+        "correction_caps": true,
+        "reference_physical_configuration": true,
+        "reference_initial_state_hash": true,
+        "reference_360_hashes": true
+      },
+      "completed_ticks": 360,
+      "max_sat_m_full_precision": 0.026870541008420568,
+      "max_floor_m_full_precision": 0.006022347430933501,
+      "sleeping_at_5s": 174,
+      "sleeping_at_6s": 162,
+      "reference_comparison": {
+        "compared_ticks": 360,
+        "matching_hashes": 360,
+        "initial_state_hash_equal": true,
+        "physical_configuration_equal": true,
+        "pass": true,
+        "first_mismatch_tick": null
+      }
+    },
+    "on-t1": {
+      "provisional_correctness_pass": false,
+      "timing_max_lt_4_5_ms": false,
+      "historical_strict_gate_pass": false,
+      "checks": {
+        "unchanged_fixture": true,
+        "complete_360_rows": true,
+        "fixed_timestep_and_observation_times": true,
+        "finite_state": true,
+        "sat_le_27mm": true,
+        "sleeping_ge_97pct_at_5s": false,
+        "existing_floor_25mm_limit": true,
+        "existing_anchor_25mm_limit": true,
+        "no_complete_floor_crossing": true,
+        "exact_reset": true,
+        "replay_360": true,
+        "one_discovery_per_substep": true,
+        "correction_caps": true
+      },
+      "completed_ticks": 360,
+      "max_sat_m_full_precision": 0.026870541008420568,
+      "max_floor_m_full_precision": 0.006022347430933501,
+      "sleeping_at_5s": 174,
+      "sleeping_at_6s": 162,
+      "reference_comparison": null
+    }
+  },
+  "first_discovery_focus": {
+    "origin": {
+      "stock": [
+        56,
+        110,
+        162,
+        164
+      ],
+      "on": [
+        56,
+        110,
+        162,
+        164
+      ]
+    },
+    "offset": {
+      "stock": [
+        56,
+        164
+      ],
+      "on": [
+        56,
+        110,
+        162,
+        164
+      ]
+    }
+  },
+  "criteria": {
+    "original_toy_deadlines_and_joint_sleep": true,
+    "same_sleep_tick_in_translated_controls": true,
+    "translated_pose_and_velocity_within_bound": true,
+    "toy_overlap_clearance_and_late_energy": false,
+    "exact_toy_tapes_and_disabled_parity": true,
+    "exact_benchmark_worker_and_disabled_parity": true,
+    "full_216_body_correctness_and_peak_nonregression": false
+  },
+  "accepted": false
+}
