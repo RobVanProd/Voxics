@@ -1,0 +1,5 @@
+threads,enabled,samples,step_median_us,step_p95_us,narrow_median_us,trials_each,admissions_each
+1,0,180,26.389,27.069,13.471,0,0
+1,1,180,36.504,52.268,23.734,5,1
+4,0,180,26.82,28.112,13.849,0,0
+4,1,180,37.125,45.477,24.266,5,1

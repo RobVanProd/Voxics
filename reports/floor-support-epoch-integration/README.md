@@ -28,3 +28,11 @@ The wide timings in the JSON are representative single measurements per
 configuration, subject to shared-host interference. They must not be treated
 as a speedup or proof of an overhead ceiling. Candidate review should compare
 multiple clean passes on the intended hardware before promoting the option.
+
+The [alternating repeat](alternating-repeat-summary.json) adds a second run
+per worker/option combination, all physically exact. One-worker median was
+35.12/37.54 ms off and 36.58/38.77 ms on; four-worker median was 11.97/12.29 ms
+off and 12.01/13.49 ms on. Four-worker p99 moved in both directions across
+the repeat, so these data are not a tight overhead bound. The selected
+isolated step [repeat](isolated-event-cost-repeat.csv) reproduces the roughly
+10 µs median increase with the same five trials and one admission.
