@@ -117,3 +117,14 @@ readiness. No performance claim from the shared sandbox.
 
 [Final gate checks](../reports/plane-support-epoch/final-summary.json) and
 [active-baseline check](../reports/plane-support-epoch/lifecycle.txt).
+
+A follow-on dynamic test starts from an actual active settling epoch and adds
+a second moving voxel prop. The hit case exits the epoch at tick 174, before
+the first positive dynamic contact impulse at tick 175. The offset control
+retains the epoch for the 120-tick observation and generates no dynamic
+impulse. Both hit and miss have exact 120-tick reset/replay and cross-worker
+parity at one and four workers. This covers epoch exit on a competing prop,
+not later re-entry, concurrent edit races, or an entire rubble cascade.
+[Dynamic test trace](../reports/plane-support-epoch/dynamic-exit.csv);
+columns: workers, miss flag, first exit, first impulse, exact replay ticks,
+with 0 indicating no event.

@@ -36,7 +36,7 @@ flags=(-O3 -std=c++20 -DNDEBUG -ffp-contract=off "-I$src/include" "-I$src/src" "
 "${CMAKE:-cmake}" -S "$src" -B "$lib" -DCMAKE_BUILD_TYPE=Release -DVOXICS_LAB_GATE2_TOY=ON -DVOXICS_LAB_REPLAY=ON
 "${CMAKE:-cmake}" --build "$lib" -j3
 "${CTEST:-ctest}" --test-dir "$lib" --output-on-failure -j2
-for test in epoch-lifecycle translation-matrix translation-matrix-expanded; do
+for test in epoch-lifecycle translation-matrix translation-matrix-expanded dynamic-exit; do
     "$cxx" "${flags[@]}" "$here/$test.cpp" "$lib/libvoxics.a" -o "$out/$test"
     VOXICS_SUPPORT_EPOCH_TRACE=1 "$out/$test" > "$out/$test.out" 2> "$out/$test.log"
 done
