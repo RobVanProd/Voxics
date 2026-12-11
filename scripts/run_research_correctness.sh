@@ -25,6 +25,7 @@ required = {
     "replay_cli", "gate2_gravity_toy", "gate2_bending_toy",
     "gate2_support_graph", "support_replay_cli", "gate2_support_cascade", "structural_debris",
     "multimodule_isolation", "gate2_support_batch", "field_reuse_corpus", "batch_checkpoint_cli",
+    "toy_building", "toy_building_replay_cli",
 }
 missing = required - names
 if missing:

@@ -1,0 +1,6 @@
+voxics-replay 1
+scene toy-building-v1
+until 540
+# Two nearby cells on the frame instead. Same scene, timing and graph.
+cut 30 4 11 1
+cut 210 9 21 1

@@ -2,6 +2,7 @@
 #include "voxics/lab/live_split.hpp"
 #include "voxics/lab/staged_wall_fixture.hpp"
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
+#include "voxics/lab/toy_building_fixture.hpp"
 #include "voxics_batch_checkpoint.hpp"
 #include "voxics_support_replay.hpp"
 #include <optional>
@@ -71,6 +72,9 @@ Program parse(std::string input) {
     std::string record;
     unsigned line=0,headers=0,last=staged_wall_warm_ticks;
     Program out;
+#ifdef VOXICS_REPLAY_SUPPORT_TOY
+    std::array<bool,toy_building_levels.size()> edited{};
+#endif
     while(std::getline(stream,record)){
         ++line;
         if(auto hash=record.find('#');hash!=std::string::npos)record.resize(hash);
@@ -87,9 +91,11 @@ Program parse(std::string input) {
         } else if(headers==1) {
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
             if(tokens==std::vector<std::string>{"scene","toy-support-v1"})out.support.emplace();
-            else
-#endif
+            else if(tokens==std::vector<std::string>{"scene","toy-building-v1"})out.support.emplace().building=true;
+            else if(tokens!=std::vector<std::string>{"scene","staged-wall-v1"})invalid(line,"unknown replay scene");
+#else
             if(tokens!=std::vector<std::string>{"scene","staged-wall-v1"})invalid(line,"expected scene staged-wall-v1");
+#endif
         } else if(headers==2) {
             if(tokens.size()!=2||tokens[0]!="until")invalid(line,"expected until <tick>");
             out.until=integer<unsigned>(tokens[1],line);
@@ -103,7 +109,19 @@ Program parse(std::string input) {
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
         } else if(out.support) {
             auto& scene=*out.support;
-            if(!scene.capacity_b){
+            if(scene.building){
+                if(tokens.size()!=5||tokens[0]!="cut")invalid(line,"expected cut <tick> <x> <y> <z>");
+                const auto tick=integer<unsigned>(tokens[1],line);
+                if(tick>=scene.until||(!scene.edits.empty()&&tick<=scene.edits.back().tick))
+                    invalid(line,"building edits must increase and precede the end tick");
+                const IVec3 cell{integer<int>(tokens[2],line),integer<int>(tokens[3],line),integer<int>(tokens[4],line)};
+                const auto level=std::ranges::find_if(toy_building_levels,[&](const auto& l){return cell==l.a||cell==l.trim;});
+                if(level==toy_building_levels.end())invalid(line,"only A or trim cells are editable");
+                const auto index=level-toy_building_levels.begin();
+                if(edited[index])invalid(line,"at most one edit per level");
+                edited[index]=true;
+                scene.edits.push_back({tick,cell});
+            } else if(!scene.capacity_b){
                 if(tokens.size()!=2||tokens[0]!="capacity-b")invalid(line,"expected capacity-b <8..24>");
                 scene.capacity_b=integer<unsigned>(tokens[1],line);
                 if(scene.capacity_b<8||scene.capacity_b>24)invalid(line,"capacity-b must be 8..24");
@@ -127,7 +145,7 @@ Program parse(std::string input) {
     }
     if(headers!=3)invalid(line+1,"missing required version, scene or end tick");
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
-    if(out.support&&!out.support->capacity_b)invalid(line+1,"missing required capacity-b");
+    if(out.support&&!out.support->building&&!out.support->capacity_b)invalid(line+1,"missing required capacity-b");
 #endif
     return out;
 }
@@ -186,7 +204,7 @@ bool execute(const Program& p,unsigned threads,bool support_cache,std::ostream& 
         executeSupportReplay(*p.support,threads,support_cache,out);
         return false;
     }
-    if(support_cache)throw InputError("--support-cache is only available for toy-support-v1");
+    if(support_cache)throw InputError("--support-cache needs a toy support scene");
 #else
     (void)support_cache;
 #endif

@@ -1,0 +1,6 @@
+voxics-replay 1
+scene toy-building-v1
+until 540
+# Only the input cells are removed here. The graph decides what else breaks.
+cut 30 4 10 2
+cut 210 9 20 2

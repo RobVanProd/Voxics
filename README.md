@@ -17,6 +17,12 @@ to **serial** to compare the old field build with the same executable.
 rejection/retry and the larger cases that contact the floor but do **not**
 qualify settling by tick 600. The strict historical timing gate still fails.
 
+To see [two decks fall separately from one connected frame](docs/toy-building.md),
+use the same build. Change the second edit to the nearby trim cell to keep
+the upper deck attached and the first piece asleep.
+
+    build/checkpoint/voxics_replay examples/toy-building.voxreplay --threads 4 > building.jsonl
+
 ## Current acceptance on the research branch
 
 | Verified | Scope |

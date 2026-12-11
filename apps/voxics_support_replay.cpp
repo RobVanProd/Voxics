@@ -2,6 +2,7 @@
 
 #include "voxics/lab/live_split.hpp"
 #include "voxics/lab/toy_support_fixture.hpp"
+#include "voxics/lab/toy_building_fixture.hpp"
 
 #include <cmath>
 #include <iomanip>
@@ -69,14 +70,16 @@ void graph(std::ostream& out,const ToySupportGraph& g){
     }
     out<<"]}";
 }
-void applyAuthoredCut(std::ostream& out,World& w,const ToySupportModel& m){
+void applyAuthoredCut(std::ostream& out,World& w,const ToySupportModel& m,IVec3 cell){
     const auto tick=w.tick(),before=w.stateHash();
-    if(!w.body(m.source).map.occupied(toy_support_a))throw std::logic_error("authored path is no longer present");
+    if(!w.body(m.source).map.occupied(cell))throw std::logic_error("authored path is no longer present");
     const auto source_cells=w.body(m.source).map.solidVoxelCount();
-    const auto released=StaticSplitExperiment::cut(w,m.source,toy_support_a,m.anchors);
-    if(w.tick()!=tick||w.stateHash()==before)throw std::logic_error("authored cut violated the fixed boundary");
+    const auto released=StaticSplitExperiment::cut(w,m.source,cell,m.anchors);
+    if(w.tick()!=tick||w.stateHash()==before||!released.empty()||
+       w.body(m.source).map.solidVoxelCount()+1!=source_cells)
+        throw std::logic_error("authored cut did not remove exactly one cell without releasing a body");
     out<<R"({"event":"cut","kind":"authored","source_tick":)"<<tick<<R"(,"cell":)";
-    voxel(out,toy_support_a);
+    voxel(out,cell);
     out<<R"(,"before_hash":")"<<before<<R"(","after_hash":")"<<w.stateHash()
        <<R"(","before_source_cells":)"<<source_cells
        <<R"(,"after_source_cells":)"<<w.body(m.source).map.solidVoxelCount()<<R"(,"released":)";
@@ -87,10 +90,16 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out<<std::setprecision(17);
-    out<<R"({"event":"header","schema":1,"scene":"toy-support-v1","fixed_dt_s":)"
-       <<w.config().fixed_dt<<R"(,"start_tick":)"<<w.tick()<<R"(,"end_tick":)"<<p.until
-       <<R"(,"capacity_b":)"<<p.capacity_b<<R"(,"cut_a_tick":)";
-    if(p.cut_a_tick)out<<*p.cut_a_tick;else out<<"null";
+    if(p.building){
+        out<<R"({"event":"header","schema":1,"scene":"toy-building-v1","fixed_dt_s":)"
+           <<w.config().fixed_dt<<R"(,"start_tick":)"<<w.tick()<<R"(,"end_tick":)"<<p.until
+           <<R"(,"gravity":)";vec(out,w.config().gravity);
+    }else{
+        out<<R"({"event":"header","schema":1,"scene":"toy-support-v1","fixed_dt_s":)"
+           <<w.config().fixed_dt<<R"(,"start_tick":)"<<w.tick()<<R"(,"end_tick":)"<<p.until
+           <<R"(,"capacity_b":)"<<p.capacity_b<<R"(,"cut_a_tick":)";
+        if(p.cut_a_tick)out<<*p.cut_a_tick;else out<<"null";
+    }
     out<<"}\n";
     out<<R"({"event":"initial","tick":)"<<w.tick()<<R"(,"state_hash":")"<<w.stateHash()
        <<R"(","source":)";
@@ -98,7 +107,12 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
     out<<"}\n";
     while(w.tick()<p.until){
         const auto t=w.tick();
-        if(p.cut_a_tick==t)applyAuthoredCut(out,w,m);
+        if(p.cut_a_tick==t)applyAuthoredCut(out,w,m,toy_support_a);
+        bool building_edit=false;
+        for(const auto& edit:p.edits)if(edit.tick==t){
+            applyAuthoredCut(out,w,m,edit.cell);
+            building_edit=true;
+        }
         const auto before=w.stateHash();
         // The optional cache changes only graph construction, never the native step.
         const auto s=cache?stepToySupportGraph(w,m,*cache):stepToySupportGraph(w,m);
@@ -110,7 +124,13 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
         out<<R"(,"automatic_cut":)";
         if(s.opened)voxel(out,*s.opened);else out<<"null";
         out<<R"(,"released":)";ids(out,s.released);
-        out<<R"(,"source":)";body(out,w.body(m.source),s.opened.has_value());
+        if(p.building){
+            out<<R"(,"dynamic_contact_pairs":)"<<s.physics.dynamic_contact_pairs
+               <<R"(,"dynamic_impulse_pairs":)"<<s.physics.dynamic_impulse_pairs
+               <<R"(,"contact_wake_events":)"<<s.physics.contact_wake_events
+               <<R"(,"max_penetration":)"<<s.physics.max_penetration;
+        }
+        out<<R"(,"source":)";body(out,w.body(m.source),building_edit||s.opened.has_value());
         out<<R"(,"dynamic":[)";
         bool first=true;
         for(const auto& b:w.bodies())if(!b.is_static){
@@ -128,12 +148,13 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
 
 void executeSupportReplay(const SupportReplayProgram& program,unsigned threads,bool enable_cache,std::ostream& out){
     WorldConfig cfg;
-    cfg.gravity={0,-1,0};
+    if(!program.building)cfg.gravity={0,-1,0};
     cfg.narrowphase_threads=threads;
     World w(cfg);
     w.addStaticPlane();
-    const auto source=w.addBody(makeToySupportCells(),toy_support_pose,true);
-    const auto model=toySupportModel(source,program.capacity_b);
+    const auto source=program.building?w.addBody(makeToyBuildingCells(),{},true)
+                                      :w.addBody(makeToySupportCells(),toy_support_pose,true);
+    const auto model=program.building?toyBuildingModel(source):toySupportModel(source,program.capacity_b);
     w.captureBaseline();
     const auto baseline=w.stateHash();
     ToySupportAnalysisCache storage;

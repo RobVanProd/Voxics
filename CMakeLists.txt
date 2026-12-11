@@ -136,6 +136,9 @@ if(VOXICS_LAB_GATE2_TOY)
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_support_replay.py
             "$<TARGET_FILE:voxics_replay>" "$<TARGET_FILE:test_gate2_support_graph>"
             ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+        add_test(NAME toy_building_replay_cli COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toy_building_replay.py
+            "$<TARGET_FILE:voxics_replay>" ${CMAKE_CURRENT_SOURCE_DIR}/examples)
         add_test(NAME batch_checkpoint_cli COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_batch_checkpoint.py "$<TARGET_FILE:voxics_replay>")
     endif()
@@ -157,4 +160,7 @@ if(VOXICS_LAB_GATE2_TOY)
     add_executable(test_rubble_repeat tests/test_rubble_repeat.cpp)
     target_link_libraries(test_rubble_repeat PRIVATE voxics_lab_support_graph)
     add_test(NAME rubble_repeat COMMAND test_rubble_repeat)
+    add_executable(test_toy_building tests/test_toy_building.cpp)
+    target_link_libraries(test_toy_building PRIVATE voxics_lab_support_graph)
+    add_test(NAME toy_building COMMAND test_toy_building)
 endif()
