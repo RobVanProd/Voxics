@@ -1,3 +1,4 @@
+#include "floor_support_query.hpp"
 #include "voxics/collision.hpp"
 
 #include <algorithm>
@@ -132,9 +133,10 @@ void refreshAnalyticTopContact(Contact& contact,const CollisionBodyView& a,
     updatePlaneRow(contact,a,b);
 }
 
-ContactManifold collideInfinitePlane(
+ContactManifold detail::discoverInfinitePlane(
     const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
-    double margin,NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
+    double margin,NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history,
+    FloorSupportQuery* query) {
     validateView(voxel);
     validateTransform(plane_pose);
     if(voxel.is_static)
@@ -170,10 +172,69 @@ ContactManifold collideInfinitePlane(
         candidates.push_back(contact);
     }
     stats.candidate_contacts+=candidates.size();
-    auto manifold=reduceContacts(candidates,plane_is_a?plane_pose:voxel.transform,
-                                 stats,std::min(priority_margin,margin),history);
+    ContactManifold manifold;
+    if(query && query->canonical) {
+        const Transform scoring_pose{Vec3{},plane_pose.rotation};
+        auto centred=candidates;
+        for(auto& c:centred) {
+            if(!plane_is_a){
+                std::swap(c.local_a,c.local_b);
+                c.normal=-c.normal;
+            }
+            const Vec3 q=rotate(relative.rotation,c.local_b);
+            c.local_a={q.x,0,q.z};
+        }
+        ManifoldHistory adjusted_history;
+        const ManifoldHistory* scoring_history=history;
+        if(history){
+            adjusted_history=*history;
+            for(unsigned i=0;i<adjusted_history.previous.count;++i) {
+                auto& c=adjusted_history.previous.contacts[i];
+                if(!plane_is_a){
+                    std::swap(c.local_a,c.local_b);
+                    c.normal=-c.normal;
+                }
+                c.local_a.x-=relative.position.x;
+                c.local_a.z-=relative.position.z;
+            }
+            scoring_history=&adjusted_history;
+        }
+        manifold=reduceContacts(centred,scoring_pose,stats,std::min(priority_margin,margin),scoring_history);
+        for(unsigned i=0;i<manifold.count;++i){
+            const auto id=manifold.contacts[i].feature_id;
+            bool found=false;
+            for(const auto& c:candidates) if(c.feature_id==id){
+                manifold.contacts[i]=c;found=true;break;
+            }
+            if(!found)throw std::logic_error("CENTRED_CONTACT_FEATURE_LOST");
+        }
+    } else {
+        manifold=reduceContacts(candidates,plane_is_a?plane_pose:voxel.transform,
+                                     stats,std::min(priority_margin,margin),history);
+    }
+    if(query && query->collect) {
+        const auto negatives=std::count_if(candidates.begin(),candidates.end(),
+            [](const auto& contact){return contact.separation<0;});
+        if(negatives==3) {
+            const double base=std::min(margin,priority_margin);
+            for(const auto& contact:candidates)if(contact.separation<=base) {
+                if(query->count==FloorSupportQuery::capacity){
+                    query->overflow=true;
+                    query->count=0;
+                    break;
+                }
+                query->contacts[query->count++]=contact;
+            }
+        }
+    }
     stats.analytic_contacts+=manifold.count;
     return manifold;
+}
+
+ContactManifold collideInfinitePlane(
+    const CollisionBodyView& voxel,Transform plane_pose,bool plane_is_a,
+    double margin,NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
+    return detail::discoverInfinitePlane(voxel,plane_pose,plane_is_a,margin,stats,priority_margin,history,nullptr);
 }
 
 } // namespace voxics

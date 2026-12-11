@@ -105,6 +105,7 @@ std::vector<BodyId> StaticSplitExperiment::applyPrepared(World& staged,PreparedC
     staged.wakeIsland(source); // Wake old contact neighbors before dropping stale links.
     const auto touches = [source](const auto& key) { return key.a == source || key.b == source; };
     std::erase_if(staged.cache_, [&](const auto& row) { return touches(row.first); });
+    staged.floor_epochs_.erase(source);
     std::erase_if(staged.links_, touches);
     auto& b = staged.mutableBody(source);
     b.map = std::move(retained);

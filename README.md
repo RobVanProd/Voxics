@@ -349,3 +349,9 @@ native edit removes one of two routes to an anchor. The same 12-unit cargo
 starts with loads 4 and 8. After one authored edit the surviving route
 carries 12 and opens only if its own capacity is lower.
 [Protocol](docs/gate2-support-graph-protocol.md) · [Measured result](docs/gate2-support-graph-result.md)
+
+### Isolated floor support (research branch, opt-in)
+
+See the [integration and test record](docs/plane-support-epoch-integration.md).
+The benchmark option `--research-floor-support` is off unless requested; it
+does not mark the unchanged strict Gate 1 as passed.

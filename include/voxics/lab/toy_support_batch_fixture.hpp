@@ -37,8 +37,8 @@ inline BrickMap sample(unsigned variant){
     shape.setVoxel(opening,0x801);
     return shape;
 }
-inline WorldConfig config(unsigned workers){
-    WorldConfig c;c.gravity={0,-1,0};c.narrowphase_threads=workers;return c;
+inline WorldConfig config(unsigned workers,bool research_floor_support){
+    WorldConfig c;c.gravity={0,-1,0};c.narrowphase_threads=workers;c.research_floor_support=research_floor_support;return c;
 }
 } // namespace detail
 
@@ -54,8 +54,9 @@ struct Fixture {
     std::array<AuthoredCut,3> authored;
     std::uint64_t baseline{};
 
-    explicit Fixture(unsigned workers,bool forced_fallback,Layout selected=Layout::Slabs)
-        :w(detail::config(workers)),mixed(forced_fallback),layout(selected) {
+    explicit Fixture(unsigned workers,bool forced_fallback,Layout selected=Layout::Slabs,
+                     bool research_floor_support=false)
+        :w(detail::config(workers,research_floor_support)),mixed(forced_fallback),layout(selected) {
         using detail::require;
         require(w.addStaticPlane()==0,"wrong plane ID");
         for(unsigned i=0;i<2;++i){

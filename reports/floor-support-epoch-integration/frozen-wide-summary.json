@@ -1,0 +1,92 @@
+{
+  "before-4": {
+    "tested_threads": 4,
+    "wide_candidate_work": null,
+    "matches_stock_ticks": 360,
+    "reset_exact": true,
+    "reported_historical_strict_gate_pass": false,
+    "sat_m": 0.0268705410084,
+    "floor_intrusion_m": 0.00602234743093,
+    "sleeping_at_5s": 210,
+    "sleeping_at_6s": 210,
+    "timing_ms": {
+      "median": 11.9720735,
+      "p50": 11.892295,
+      "p95": 42.210499,
+      "p99": 48.777487,
+      "max": 96.497676
+    },
+    "warm_matches": 435155,
+    "solver_rows": 471118
+  },
+  "on-4": {
+    "tested_threads": 4,
+    "wide_candidate_work": {
+      "floor_support_trials": 0,
+      "floor_support_admissions": 0,
+      "floor_support_exits": 0,
+      "floor_support_overflow": 0
+    },
+    "matches_stock_ticks": 360,
+    "reset_exact": true,
+    "reported_historical_strict_gate_pass": false,
+    "sat_m": 0.0268705410084,
+    "floor_intrusion_m": 0.00602234743093,
+    "sleeping_at_5s": 210,
+    "sleeping_at_6s": 210,
+    "timing_ms": {
+      "median": 12.0061425,
+      "p50": 11.892125,
+      "p95": 39.486229,
+      "p99": 43.764567,
+      "max": 84.268278
+    },
+    "warm_matches": 435155,
+    "solver_rows": 471118
+  },
+  "on-1": {
+    "tested_threads": 1,
+    "wide_candidate_work": {
+      "floor_support_trials": 0,
+      "floor_support_admissions": 0,
+      "floor_support_exits": 0,
+      "floor_support_overflow": 0
+    },
+    "matches_stock_ticks": 360,
+    "reset_exact": true,
+    "reported_historical_strict_gate_pass": false,
+    "sat_m": 0.0268705410084,
+    "floor_intrusion_m": 0.00602234743093,
+    "sleeping_at_5s": 210,
+    "sleeping_at_6s": 210,
+    "timing_ms": {
+      "median": 36.583413,
+      "p50": 34.658784,
+      "p95": 127.095846,
+      "p99": 153.630603,
+      "max": 185.806699
+    },
+    "warm_matches": 435155,
+    "solver_rows": 471118
+  },
+  "before-1": {
+    "tested_threads": 1,
+    "wide_candidate_work": null,
+    "matches_stock_ticks": 360,
+    "reset_exact": true,
+    "reported_historical_strict_gate_pass": false,
+    "sat_m": 0.0268705410084,
+    "floor_intrusion_m": 0.00602234743093,
+    "sleeping_at_5s": 210,
+    "sleeping_at_6s": 210,
+    "timing_ms": {
+      "median": 35.121934,
+      "p50": 34.663087,
+      "p95": 125.437948,
+      "p99": 133.580132,
+      "max": 179.755239
+    },
+    "warm_matches": 435155,
+    "solver_rows": 471118
+  }
+}

@@ -46,6 +46,8 @@ struct WorldConfig {
     // A bounded speculative contact domain, NOT general continuous collision.
     // Exceeding it raises CCD_BUDGET_EXCEEDED; no velocity is silently clamped.
     double max_motion_voxels_per_substep{2.0};
+    // Experimental isolated infinite-plane support; inactive by default.
+    bool research_floor_support{false};
 };
 
 struct Body {
@@ -97,6 +99,10 @@ struct StepMetrics {
     std::uint64_t contact_wake_events{};
     std::uint64_t discarded_sleeping_contact_rows{};
     std::size_t staged_manifold_peak_bytes{};
+    std::uint64_t floor_support_trials{};
+    std::uint64_t floor_support_admissions{};
+    std::uint64_t floor_support_exits{};
+    std::uint64_t floor_support_overflow{};
     unsigned narrowphase_threads{1};
     std::size_t narrowphase_executor_bytes{}; // Already included in World::memoryBytes.
     std::size_t narrowphase_task_slot_peak_bytes{}; // Parallel-only indexed results.
@@ -289,7 +295,13 @@ private:
         std::shared_ptr<const CollisionShape> shape;
         BodyKind kind{BodyKind::Voxel};
     };
+    struct FloorEpoch {
+        BodyId plane;
+        std::uint64_t voxel_revision,plane_revision;
+    };
+    using FloorEpochs=std::map<BodyId,FloorEpoch>;
     struct Baseline {
+        FloorEpochs floor_epochs;
         bool valid{};
         WorldConfig config;
         std::uint64_t tick{}, next_sequence{};
@@ -316,6 +328,7 @@ private:
     std::map<ContactKey, CachedImpulse> cache_;
     std::vector<Link> links_;
     std::vector<Event> events_;
+    FloorEpochs floor_epochs_;
     Baseline baseline_;
 };
 
