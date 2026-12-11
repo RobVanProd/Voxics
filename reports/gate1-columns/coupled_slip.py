@@ -48,7 +48,6 @@ def problem(bodies, rows, data):
     response = jac @ cn.inverse_mass(bodies) @ jac.T
     offset = jac @ free
     offset[::3] -= [r.target for r in rows]
-    require(all(r.target == 0 for r in rows), 'nonzero target: re-audit energy test')
     require(np.max(abs(response-response.T)) < 1e-12, 'response symmetry')
     return response, offset, np.array(seed)
 
@@ -139,6 +138,7 @@ def observations(bodies, rows, mu, attempts=0, converged=True):
 def compare(data):
     bodies, stock, mu, _ = fs.replay_stock(data)
     result = {'stock': observations(bodies, stock, mu)}
+    require(all(r.target == 0 for r in stock), 'nonzero target: re-audit energy test')
     w, offset, seed = problem(bodies, stock, data)
     solution, attempts, converged = solve(w, offset, seed, mu)
     # Negative control: simultaneous normals with stock tangent directions,
