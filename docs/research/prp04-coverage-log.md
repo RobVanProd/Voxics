@@ -456,3 +456,108 @@ invoke the shell script from its root. The passive program recompiles a
 separate observer only, and checks every state including the initial
 hash against the official replay. It reports events after selection;
 neither the sampled body nor the time diagnostic affects the solver.
+
+## C01 · known layout replays and side-contact transfer
+
+2026-12-12 15:46 UTC. No engine or policy revision since the C01
+freeze. Two arms in the **same native executable**: A with
+`--research-linked-rubble`, C01 with `--research-collision-coverage`.
+Each process captured 360 ticks and repeated them after full reset.
+1, 2, 4, 8 workers all agreed **within** each configuration, on
+the complete state sequence and common physical observations; the
+checks compare lists, not just their digests. Worker counts include
+the caller. The original 17 four-worker C01 trials are a subset of
+this matrix, not additional replications.
+
+| Known group | A passes | C01 passes | Native processes (A+C01) | Independent peak checks |
+|---|---:|---:|---:|---:|
+| Mandatory + i0…i7 | [9/9](../../reports/prp04/coverage/c01/rub-nine.json) | [8/9](../../reports/prp04/coverage/c01/cov-nine.json) | 72 | 72 SAT + 72 floor |
+| h0…h7 | [4/8](../../reports/prp04/coverage/c01/rub-transfer.json) | [6/8](../../reports/prp04/coverage/c01/cov-transfer.json) | 64 | 64 SAT + 64 floor |
+
+**136 native processes; 48,960 forward ticks and 48,960 reset ticks.**
+These used 2,943.810 child CPU-seconds including replay and collection.
+The opt-out arm matches the published A history and physical traces in
+**all 17**. The candidate's hash includes one extra final tag. After
+accounting for it, 15/17 first differ on a reported request tick; i4
+and i7 never differ in state. No pre-intervention physical divergence.
+Known C01 remains 14/17, including the real i5 loss. Each complete
+run still misses the timing budget. Clocks here are unisolated and
+cannot establish comparative speed.
+
+### i5: delayed collision, not a missing contact at 58.2
+
+The 140/176 pressure front was one of five rolling requests at 34.2.
+Those bodies differed at 34.2; body 212 on the same original column
+first differed at 36.3. Body 213 on its neighbor first differed at
+58.2. This is a path for propagation, not proof of a unique cause.
+
+A second passive capture tested the pair directly. Reconstruct all
+occupied cells of 212 and 213 and use the 15 separating axes of each
+oriented cube pair at discovery; a positive minimum gap means every
+cell pair has a separating axis. It is **not** a Euclidean distance.
+The first different response on 213 coincides with genuinely different
+geometry. At 58.2 A already overlaps by **0.708 mm** and applies
+**26.634 N·s** normal impulse. C01 is still **6.427 mm clear** and
+emits no constraint then. Its first rows at 58.3 are unloaded, first
+positive normal impulse at **59.1**, three substeps after A. At 59.2
+its overlap peaks locally at **1.904 mm**, not a 25 mm failure. Across
+ticks 56–99, positive reactions span 21 versus 31 substeps and total
+64.078 versus 88.190 N·s. Total unsigned normal impulse is not energy
+or a quality score. We have not established which individual request
+caused 213's late motion. No sleep or clock change.
+
+### h6 and h7: the late movers are separate
+
+For the original six-body column containing each late tip (211 and
+216), collect kinetic and gravitational potential energy at every
+substep boundary, after gravity, velocity solution, pose integration,
+position correction and after each sleep decision, ticks 301–360.
+All **1,260 stage records per arm per layout** and the dynamic
+cross-boundary contact records match A exactly; neither column has
+a solver row to another dynamic column in that interval. Both can
+still exchange impulse with the floor.
+
+| Layout | Kinetic start → end, J | Potential change, J | Combined change, J |
+|---|---:|---:|---:|
+| h6 | 232.609 → 117.479 | −672.426 | −787.556 |
+| h7 | 280.107 → 13.060 | −400.493 | −667.540 |
+
+The measured interval is a continuing descent with net mechanical loss,
+not a quiescent column waiting on an expiry. The stage sum is a check
+for missing samples, **not** a conservation proof or an explanation
+of the earlier onset. Each observer reproduced its native history,
+including the initial state. No observer fed impulses back to the engine.
+
+### Perturbation and regression checks
+
+* After 360 native ticks, apply a center-of-mass impulse corresponding
+  to +0.2 m/s on x, not a pose or sleep override. Mandatory, i4 and
+  i5 woke six pieces each, i7 woke twelve. All 216 stayed settled
+  again from tick 386, 386, 387 and 392 respectively through 480.
+  Whole histories matched reset and workers, including the post-impulse
+  state. This does not backdate i5's first rest.
+* Separate opt-in constructor coverage for the legacy regression corpus:
+  **156,743** tracked steps over 38 test names. 57 CTest and ten
+  Python checks passed. The explicit contact-block and coverage-mode
+  tests kept their own opt-in/out assertions.
+* Six selected CTests passed under ASan, UBSan and libstdc++ assertions;
+  leak detection was disabled, so **no leak result**. The optimized
+  GCC 14.2 array-bound warning in the four-entry TrialRows sort remains
+  a limitation, not ruled out by this subset.
+
+[Intervention ledger](../../reports/prp04/coverage/c01/effect.json) ·
+[Body history](../../reports/prp04/coverage/c01/origin.json) ·
+[Propagation and energy](../../reports/prp04/coverage/c01/link.json) ·
+[Neighbor SAT and impulses](../../reports/prp04/coverage/c01/neighbor.json) ·
+[Wake check](../../reports/prp04/coverage/c01/wakes.json) ·
+[Legacy corpus](../../reports/prp04/coverage/c01/corpus.json) ·
+[Sanitizer receipt](../../reports/prp04/coverage/c01/sanitizer.txt).
+
+Reproduction: copy the post-freeze `prp04_*` diagnostic additions from
+[the tools folder](../../reports/gate1-columns/) together outside the
+clean frozen C01 checkout. In that checkout run `prp04_initial.sh`,
+then [prp04_qualify.sh](../../reports/gate1-columns/prp04_qualify.sh)
+and [prp04_sanitize.sh](../../reports/gate1-columns/prp04_sanitize.sh).
+The local and remote commit names differ as noted above; verify the
+tree. This checkpoint is **not** a fresh-layout, no-sleep or clock
+verdict.

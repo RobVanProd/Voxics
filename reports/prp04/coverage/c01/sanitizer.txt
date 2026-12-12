@@ -1,0 +1,28 @@
+Sat Dec 12 15:42:15 UTC 2026
+fd7a4dd5bcb868ea61b8d104d6483a6998429b08
+cmake version 4.5.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+    Start 24: contact_blocks
+1/6 Test #24: contact_blocks ...................   Passed    8.82 sec
+    Start 25: linked_support
+2/6 Test #25: linked_support ...................   Passed    0.04 sec
+    Start 27: coverage
+3/6 Test #27: coverage .........................   Passed    0.22 sec
+    Start 38: floor_support_impact
+4/6 Test #38: floor_support_impact .............   Passed    5.08 sec
+    Start 39: floor_support_translations
+5/6 Test #39: floor_support_translations .......   Passed    7.69 sec
+    Start 40: floor_support_overflow
+6/6 Test #40: floor_support_overflow ...........   Passed    0.66 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  22.52 sec
+087a363debdd0c3ebde75b85258b52280c439e0c0b9630ae82ec2e30037f782f  build/sanitizer/test_contact_blocks
+1bad9bd2124138f35cabfbbd9edc29b63f652bce8bd8f1d167427316fddd7412  build/sanitizer/test_coverage
+fe4797cc6b9bb4a00619930197b6ba48550d218485013046ae9ba4087b2702f3  build/sanitizer/test_floor_support_impact
+aa4f99902ffdf9b8b1153191012e8be50b8fbef8a14f5954c3419c5e44c2c4b1  build/sanitizer/test_floor_support_overflow
+130edd24dc41267970a6432399b40631cc670930b7cd7c1c6c5ec1dddeff7cf7  build/sanitizer/test_floor_support_translations
+7a2393683e65e04eed808d55e7a43c8a5663890377624a148926659f362f6f05  build/sanitizer/test_linked_support
+Sat Dec 12 15:43:35 UTC 2026
