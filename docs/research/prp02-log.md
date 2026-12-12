@@ -1511,3 +1511,39 @@ Detached 07:41:14–07:42:39 UTC, 85.374 wall / 149.760 user s.
 ratios above one. Retain R5L. Root matched R5U. R5W serial
 timing started 07:42:46 UTC. No live change. Receipt
 f74b83d7df33aac3e6c7c1077e64c6bf326c355aa5a9c89c57dba0f692550dbe.
+
+**R5Y preregistration.** R4B eight-worker ticks 36–65:
+24.941 ms physics, 18.795 narrow phase and 5.520 solver on
+average; comparing clocks from independent runs understates
+rate uncertainty. The dispatch replay excludes pair-history
+setup, merge, waking, warm matching and the final global sort.
+The post tape starts after discovery. Is that gap meaningful?
+Replay discovery **without geometry**, injecting selected
+manifolds only in an isolated harness, never a World. R4B's
+independent CSV records zero dynamic contact wakes over all
+360 ticks, making post-discovery poses and sleep state usable
+as pre-discovery inputs here. Confirm measured pair sequence,
+transforms, margins, history and full ordered hydrated rows
+against both independent frozen tapes, including impulses,
+signs of zero and counters. Reject tampered words and compare
+all 1,440 substeps before timing. Do not extend the no-wake
+inference to other scenes. Compare exact sorted-cohort keys
+and cache storage, lower-allocation hydration and pair-local
+ordering, not new response. Budget minutes to hours. Continue
+after R5X whether or not a packet path succeeds.
+
+**R5W decision, 07:45 UTC.** [Ordinary samples](prp02-sample-quad.md).
+07:42:45–07:45:30 UTC (the earlier 07:42:46 entry rounded
+to the return of the launch call), 164.977 wall / 160.312 user s.
+Quad .97291 vs R5L, wins 4/4 but misses 3% floor. Gather .96471
+(3/4) and .95645 (4/4) vs witness; only that control qualifies.
+Root matched R5V. R5X preflight launched. Receipt
+4aa81598af5ebe557ffde6a1b6495bc50c5eb7b7b78d6756019a4654f3972953.
+
+**R5W2 preregistration.** Rerun the qualifying gather control
+alone and with the original compiler and witness (no intrinsics)
+against R5L at 1/2/4/8 threads, include any qualifying R5X arm.
+Require 3% median gain (5% for explicit ISA), 3/4 wins on both
+crowded and whole 8-worker replay windows, no semantic changes,
+no whole or crowded 1-worker median regression. Minutes, no live
+change, and revert to simplest path if timing cannot be repeated.
