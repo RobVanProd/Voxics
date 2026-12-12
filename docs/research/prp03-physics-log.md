@@ -263,3 +263,32 @@ cmp "$d/p2.json" reports/prp03/physics/p2.json
 test executable; no human interventions, no timing inference. Still
 **0/3** physical attempts. Freeze before any transmission to the live
 World.
+
+## Revision A closeout • first live freeze
+
+[Live result, evidence and reproduction](prp03-physics-A.md). The
+frozen opt-in closes i1, i4 and i7 on all four worker counts while
+retaining each known pass, including the adversarial i5. i5 still has
+only 0.011324 mm spare and settles later. No-sleep, explicit wake,
+repeat-hit/miss, floor, suite and initial + all-tick checks are separate
+from this score. Disabling A restores all nine P0 digest sequences.
+The new seeds were unsealed only after the freeze. The paired score is
+4/8 → 4/8. In the worst unseen case at least two penetrated substeps
+have many field queries but **no** candidate contacts on that pair.
+This is evidence against simply adding more solver iterations. Do
+not tune the frozen result to these failed tests. They are now known
+cases, not blind controls for future research. Timing still fails.
+One revision used, no timing or default qualification, no Gate 2.
+
+### Re-run from the matching source
+
+The passive generators intentionally pin the implementation they observe.
+Use the [P0 baseline](https://github.com/RobVanProd/Voxics/tree/f0851245aad9aabeeb8e17a293bc3df2de090b12),
+[P1 observer](https://github.com/RobVanProd/Voxics/tree/6ac6349d40be5314622bd19b8aa0a58dbdf781ad)
+or [P2 detached batch](https://github.com/RobVanProd/Voxics/tree/e5cc9151e2e7a6208bd70e967a036b7784a10350)
+for the corresponding sections above. For A use the current qualification
+scripts, which normalize saved JSON types and check full-run parity,
+with the [frozen candidate](https://github.com/RobVanProd/Voxics/tree/bc898f157f348d03839b2c28b773f728eae80540)
+engine. No engine, application, C++ test, Make/CMake or native runner
+change after the candidate freeze. A fresh qualification run requires
+NumPy and several GB of free space for passive binary traces.

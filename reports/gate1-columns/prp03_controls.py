@@ -137,7 +137,7 @@ def wakes(folder):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder",type=Path)
-    p.add_argument("phase",choices=("nine","awake","transfer","prior","disabled","wake"))
+    p.add_argument("phase",choices=("nine","awake","transfer","prior","prior-all","disabled","wake"))
     a=p.parse_args()
     folder=a.folder.resolve()
     if a.phase=="wake":
@@ -148,8 +148,8 @@ if __name__=="__main__":
         for k,run in output["cases"].items():
             require(run["states"]==baseline[k]["states"],"disabled trajectory changed "+k)
         output["all_trajectories_match_p0"]=True
-    elif a.phase=="prior":
-        output=matrix(folder,HOLDOUT,False,mode="ref",workers=(4,))
+    elif a.phase in ("prior","prior-all"):
+        output=matrix(folder,HOLDOUT,False,mode="ref",workers=(4,) if a.phase=="prior" else WORKERS)
     else:
         cases=HOLDOUT if a.phase=="transfer" else CASES9
         output=matrix(folder,cases,a.phase=="awake")

@@ -212,15 +212,118 @@ on tick 38. At ticks 301–360 h6 and h7 respectively reach 1.118
 and 1.187 m/s, 3.223 and 3.725 rad/s. The existing controls rule
 out calling the three original fixes a universal cure.
 
-**Complete:** original plus eight known cases, exact reset/replay and
-worker comparison, independent peak checks, native perturbations,
-repeat-hit and offset controls, default and adapted research suites.
-All nine [sleep-disabled controls at 4 workers](../../reports/prp03/physics/a-awake4.json)
-pass their original end-window speed, depth and guard checks; maxima
-are 0.007380 m/s and 0.011664 rad/s. These checks do not claim the
-asleep predicate passes with sleeping off.
+### Paired qualification and limits
 
-**Open:** qualify the remaining worker counts on fresh and no-sleep
-cases, check all opt-out trajectories against P0, and finish auxiliary
-sanitizer diagnostics. The ordinary 4.5 ms gate remains open outside
-the scope of this track. No new physical revision was made after A.
+[Recompute the closeout](../../reports/gate1-columns/prp03_closeout.py)
+against the archived, disjoint [receipts](../../reports/prp03/physics/a-closeout.json):
+`python3 reports/gate1-columns/prp03_closeout.py reports/prp03/physics --archive`.
+The earlier single-worker-count summaries above are **subsets**, not
+additional trials.
+
+| Native fixtures, same executable | Layouts | Workers | Native processes | Checks passed (layouts) |
+|---|---:|---:|---:|---:|
+| [A, original set](../../reports/prp03/physics/a-nine.json) | 9 | 1/2/4/8 | 36 | 9 |
+| [A, original without sleep](../../reports/prp03/physics/a-awake-all.json) | 9 | 1/2/4/8 | 36 | 9¹ |
+| [A, new](../../reports/prp03/physics/a-transfer.json) | 8 | 1/2/4/8 | 32 | 4 |
+| [Opt-out, new](../../reports/prp03/physics/a-prior-all.json) | 8 | 1/2/4/8 | 32 | 4 |
+| [Opt-out vs P0, original](../../reports/prp03/physics/a-disabled.json) | 9 | 4 | 9 | 6² |
+
+¹ All 216 stayed awake for all 360 ticks. Check the actual late linear and
+angular speeds against the original bounds, and the usual penetration and
+guard checks, **not** the sleep count. Worst speeds across all nine and all
+workers: 0.007380 m/s and 0.011664 rad/s.
+
+² Each opt-out run reproduces its P0 initial+360-state signature, including
+the original three failures. This uses the fixed-work R9 policy, with the
+new A opt-in switched off; it is not a claim about the ordinary stock policy.
+
+For each four-worker-count row the complete state histories, physical
+observables and acceptance checks agree across counts within each case.
+Every process includes its own reset comparison. The fresh table above
+applies at **all four** worker counts for both arms. Occupied-voxel peaks
+and their ticks match across arms on all eight fresh layouts; this does
+**not** imply unchanged solver peaks or trajectories. For instance, h5's
+solver peak increased from 12.332 to 13.311 mm, below the 25 mm limit.
+The new layout verdicts did not change.
+
+On the same frozen binary: **145 native trials, 52,200 forward ticks and
+52,200 bit-identical reset ticks**. The trials started between
+12:58:49 and 13:33:53 UTC, 12 Dec 2026. They used 4,632.1 child
+CPU-seconds total, including replay and host-side collection. This
+excludes builds, separate observers and ancillary tests. No human
+intervention or discarded native trials. All 145 strict CLI exits
+were 1; **zero** runs met the <4.5 ms worst-tick test. Shared
+correctness work was allowed to overlap. Do not infer a speedup
+from these times.
+
+### Why the new cases are useful
+
+[Passive traces](../../reports/prp03/physics/a-challenge.json) match the
+native command-line state history on each failed new case. These are
+**post hoc** observations, never inputs to A.
+
+* At tick 34, substep 3 (zero-based), the raw one-step overlap forecast
+  on h2 (112/148) is 24.737 mm, versus 1.096 mm on kept samples. On h3
+  (120/156) the values are 25.913 and 1.422 mm. Neither has a warm row
+  opening in that snapshot. These are not the same turnover as i1.
+* The h6 pair (157/193) initially has **no solver rows to seed**. A
+  [separate probe](../../reports/prp03/physics/a-coverage-read.json)
+  filters the independent occupied-cell validator to those two bodies,
+  at substep discovery, after integration and after position
+  correction. The discovery counters and all 48 depth observations
+  agree between A and the reference, with exact observer-vs-native
+  state history in each arm.
+
+| Tick.substep | Start mm | SDF queries | Rejected penetrating normals | Candidate / kept | End mm |
+|---|---:|---:|---:|---:|---:|
+| 36.3 | 0 | 894 | 0 | 0 / 0 | 26.754 |
+| 37.0 | 26.754 | 1,079 | 32 | 0 / 0 | 52.277 |
+| 37.1 | 52.277 | 2,063 | 82 | 0 / 0 | 79.755 |
+| 37.2 | 79.755 | 2,850 | 112 | 3 / 2 | 80.889 |
+| 37.3 | 80.889 | 2,911 | 125 | 6 / 4 | 76.423 |
+
+The intermediate 80.889 mm is not the tick-end metric. The critical
+miss precedes row reduction, not just friction or insufficient solver
+iterations. The rejection counters alone do **not** establish which
+normals would have been physically valid. Do not disable normal checks
+on this basis.
+
+On h6, body 211 reaches 1.118 m/s at tick 339 and ends 104.7 mm lower
+than at 300. On h7 the corresponding body is 216, reaching 1.187 m/s at
+304 and ending 69.0 mm lower. These bodies are moving, not merely shy of
+the quiet-time limit. The h6 early overlap does not by itself establish
+the cause of the later motion.
+
+### Instrumented controls
+
+[Five scoped tests](../../reports/prp03/physics/a-guard-read.json) cover
+contact blocks, linked support and floor impact, translations and overflow.
+With leak detection on, all five processes reported the LeakSanitizer
+ptrace fatal error in this sandbox. **No leak result.** Reusing those same
+executables with leak detection off, all five pass under ASan, UBSan
+and libstdc++ assertions. The optimized GCC 14.2 build still emits
+array-bound diagnostics including the existing four-entry `TrialRows`
+sort in `src/world.cpp`; neither this subset nor a clean replay proves
+that every warning is benign.
+
+```sh
+g=build/prp03-guard
+cmake -S . -B "$g" -DVOXICS_SANITIZERS=ON -DVOXICS_PRP02_FIXED_WORK=ON \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-no-pie \
+  '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -fno-pie -D_GLIBCXX_ASSERTIONS'
+cmake --build "$g" --parallel 1 --target test_contact_blocks test_linked_support \
+  test_floor_support_impact test_floor_support_translations test_floor_support_overflow
+# Set detect_leaks=1 for the first (blocked here) run.
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+  ctest --test-dir "$g" --no-tests=error --output-on-failure \
+  -R '^(contact_blocks|linked_support|floor_support_(impact|translations|overflow))$'
+```
+
+**Closed within scope:** three named failures; original reference and five
+previously good cases still pass their physical checks; guard, perturbation,
+repeat-hit/miss, no-sleep, suite, peak and determinism checks above.
+**Still open:** real-time budget, four independent transfer failures, and
+broader validation. No revision after the sealed challenge, no threshold
+change, no promotion and no Gate 2 work. A future investigation should
+separate missing candidate coverage from unsupported late motion and
+reserve new unseen layouts before touching either.

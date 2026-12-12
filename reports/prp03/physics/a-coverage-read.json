@@ -1,0 +1,702 @@
+{
+  "ref": {
+    "rows": {
+      "35.0": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.1": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.2": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.3": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.0": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.1": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.2": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 0,
+          "rejected_speculative_normals": 8,
+          "saturated_queries": 0,
+          "sdf_queries": 919
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.3": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.026753872417225377,
+          "overlapping_cells": 15
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 0,
+          "rejected_speculative_normals": 59,
+          "saturated_queries": 0,
+          "sdf_queries": 894
+        },
+        "integrated": {
+          "depth_m": 0.026742739296422707,
+          "overlapping_cells": 15
+        }
+      },
+      "37.0": {
+        "before": {
+          "depth_m": 0.026753872417225377,
+          "overlapping_cells": 15
+        },
+        "corrected": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 32,
+          "rejected_speculative_normals": 78,
+          "saturated_queries": 0,
+          "sdf_queries": 1079
+        },
+        "integrated": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        }
+      },
+      "37.1": {
+        "before": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        },
+        "corrected": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 82,
+          "rejected_speculative_normals": 59,
+          "saturated_queries": 0,
+          "sdf_queries": 2063
+        },
+        "integrated": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        }
+      },
+      "37.2": {
+        "before": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        },
+        "discovery": {
+          "candidate_contacts": 3,
+          "invalid_gradients": 0,
+          "kept": 2,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 2,
+          "rejected_penetrating_normals": 112,
+          "rejected_speculative_normals": 53,
+          "saturated_queries": 0,
+          "sdf_queries": 2850
+        },
+        "integrated": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        }
+      },
+      "37.3": {
+        "before": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        },
+        "corrected": {
+          "depth_m": 0.0764232094782841,
+          "overlapping_cells": 54
+        },
+        "discovery": {
+          "candidate_contacts": 6,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 125,
+          "rejected_speculative_normals": 72,
+          "saturated_queries": 0,
+          "sdf_queries": 2911
+        },
+        "integrated": {
+          "depth_m": 0.07649277152888284,
+          "overlapping_cells": 54
+        }
+      },
+      "38.0": {
+        "before": {
+          "depth_m": 0.0764232094782841,
+          "overlapping_cells": 54
+        },
+        "corrected": {
+          "depth_m": 0.07200183119738622,
+          "overlapping_cells": 73
+        },
+        "discovery": {
+          "candidate_contacts": 20,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 130,
+          "rejected_speculative_normals": 114,
+          "saturated_queries": 0,
+          "sdf_queries": 2935
+        },
+        "integrated": {
+          "depth_m": 0.07187312286282171,
+          "overlapping_cells": 65
+        }
+      },
+      "38.1": {
+        "before": {
+          "depth_m": 0.07200183119738622,
+          "overlapping_cells": 73
+        },
+        "corrected": {
+          "depth_m": 0.07412154016234505,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 79,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 101,
+          "rejected_speculative_normals": 100,
+          "saturated_queries": 0,
+          "sdf_queries": 2703
+        },
+        "integrated": {
+          "depth_m": 0.07395475179713426,
+          "overlapping_cells": 50
+        }
+      },
+      "38.2": {
+        "before": {
+          "depth_m": 0.07412154016234505,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.07039535685220139,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 83,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 88,
+          "rejected_speculative_normals": 68,
+          "saturated_queries": 0,
+          "sdf_queries": 2735
+        },
+        "integrated": {
+          "depth_m": 0.07350796214211783,
+          "overlapping_cells": 46
+        }
+      },
+      "38.3": {
+        "before": {
+          "depth_m": 0.07039535685220139,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.05696223116460844,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 60,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 77,
+          "rejected_speculative_normals": 34,
+          "saturated_queries": 0,
+          "sdf_queries": 2594
+        },
+        "integrated": {
+          "depth_m": 0.06788787484120314,
+          "overlapping_cells": 46
+        }
+      }
+    },
+    "states": "86476beb98feb7e6070fb95658864e84e01b812e31ec9224d4056f43af4d7688",
+    "trace": "919c50aa5238995c9e001c965eef115eda5b80132a609ed5577e374e66826eca"
+  },
+  "rub": {
+    "rows": {
+      "35.0": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.1": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.2": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "35.3": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.0": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.1": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.2": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 0,
+          "rejected_speculative_normals": 8,
+          "saturated_queries": 0,
+          "sdf_queries": 919
+        },
+        "integrated": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        }
+      },
+      "36.3": {
+        "before": {
+          "depth_m": 0.0,
+          "overlapping_cells": 0
+        },
+        "corrected": {
+          "depth_m": 0.026753872417225377,
+          "overlapping_cells": 15
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 0,
+          "rejected_speculative_normals": 59,
+          "saturated_queries": 0,
+          "sdf_queries": 894
+        },
+        "integrated": {
+          "depth_m": 0.026742739296422707,
+          "overlapping_cells": 15
+        }
+      },
+      "37.0": {
+        "before": {
+          "depth_m": 0.026753872417225377,
+          "overlapping_cells": 15
+        },
+        "corrected": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 32,
+          "rejected_speculative_normals": 78,
+          "saturated_queries": 0,
+          "sdf_queries": 1079
+        },
+        "integrated": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        }
+      },
+      "37.1": {
+        "before": {
+          "depth_m": 0.05227687102466286,
+          "overlapping_cells": 39
+        },
+        "corrected": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 0,
+          "invalid_gradients": 0,
+          "kept": 0,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 0,
+          "rejected_penetrating_normals": 82,
+          "rejected_speculative_normals": 59,
+          "saturated_queries": 0,
+          "sdf_queries": 2063
+        },
+        "integrated": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        }
+      },
+      "37.2": {
+        "before": {
+          "depth_m": 0.07975504873690975,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        },
+        "discovery": {
+          "candidate_contacts": 3,
+          "invalid_gradients": 0,
+          "kept": 2,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 2,
+          "rejected_penetrating_normals": 112,
+          "rejected_speculative_normals": 53,
+          "saturated_queries": 0,
+          "sdf_queries": 2850
+        },
+        "integrated": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        }
+      },
+      "37.3": {
+        "before": {
+          "depth_m": 0.0808885069777868,
+          "overlapping_cells": 52
+        },
+        "corrected": {
+          "depth_m": 0.0764232094782841,
+          "overlapping_cells": 54
+        },
+        "discovery": {
+          "candidate_contacts": 6,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 125,
+          "rejected_speculative_normals": 72,
+          "saturated_queries": 0,
+          "sdf_queries": 2911
+        },
+        "integrated": {
+          "depth_m": 0.07649277152888284,
+          "overlapping_cells": 54
+        }
+      },
+      "38.0": {
+        "before": {
+          "depth_m": 0.0764232094782841,
+          "overlapping_cells": 54
+        },
+        "corrected": {
+          "depth_m": 0.07200183119738622,
+          "overlapping_cells": 73
+        },
+        "discovery": {
+          "candidate_contacts": 20,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 130,
+          "rejected_speculative_normals": 114,
+          "saturated_queries": 0,
+          "sdf_queries": 2935
+        },
+        "integrated": {
+          "depth_m": 0.07187312286282171,
+          "overlapping_cells": 65
+        }
+      },
+      "38.1": {
+        "before": {
+          "depth_m": 0.07200183119738622,
+          "overlapping_cells": 73
+        },
+        "corrected": {
+          "depth_m": 0.07412154016234505,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 79,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 101,
+          "rejected_speculative_normals": 100,
+          "saturated_queries": 0,
+          "sdf_queries": 2703
+        },
+        "integrated": {
+          "depth_m": 0.07395475179713426,
+          "overlapping_cells": 50
+        }
+      },
+      "38.2": {
+        "before": {
+          "depth_m": 0.07412154016234505,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.07039535685220139,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 83,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 88,
+          "rejected_speculative_normals": 68,
+          "saturated_queries": 0,
+          "sdf_queries": 2735
+        },
+        "integrated": {
+          "depth_m": 0.07350796214211783,
+          "overlapping_cells": 46
+        }
+      },
+      "38.3": {
+        "before": {
+          "depth_m": 0.07039535685220139,
+          "overlapping_cells": 46
+        },
+        "corrected": {
+          "depth_m": 0.05696223116460844,
+          "overlapping_cells": 46
+        },
+        "discovery": {
+          "candidate_contacts": 60,
+          "invalid_gradients": 0,
+          "kept": 4,
+          "omitted_normal_groups": 0,
+          "outside_band_queries": 0,
+          "reduced_contacts": 4,
+          "rejected_penetrating_normals": 77,
+          "rejected_speculative_normals": 34,
+          "saturated_queries": 0,
+          "sdf_queries": 2594
+        },
+        "integrated": {
+          "depth_m": 0.06788787484120314,
+          "overlapping_cells": 46
+        }
+      }
+    },
+    "states": "fb63fb77c6ba329c52756a685956217cb4a747bc899cda6fa47b3d05d03fc988",
+    "trace": "0ea676a0fdba114f8a5b4c0483fe03371353c8c7c2ff10809fbac38424cf1f6c"
+  }
+}

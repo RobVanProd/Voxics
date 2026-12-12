@@ -1,0 +1,224 @@
+{
+  "binary": "d26f34565369b16e33148891a586719b717c2a6b6e3225fe7b7308b86b04672b",
+  "cpu_s": 4632.094568,
+  "first_start_utc": "2026-12-12T12:58:49Z",
+  "held_out": {
+    "h0": {
+      "failures_after": [],
+      "failures_before": [],
+      "first_all_asleep": [
+        185,
+        185
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.010848976009608234,
+        0.010848976009608234
+      ]
+    },
+    "h1": {
+      "failures_after": [],
+      "failures_before": [],
+      "first_all_asleep": [
+        213,
+        213
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.008746681210544092,
+        0.008746681210544092
+      ]
+    },
+    "h2": {
+      "failures_after": [
+        "sat"
+      ],
+      "failures_before": [
+        "sat"
+      ],
+      "first_all_asleep": [
+        207,
+        207
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.011417981811818127,
+        0.011417981811818127
+      ]
+    },
+    "h3": {
+      "failures_after": [
+        "sat"
+      ],
+      "failures_before": [
+        "sat"
+      ],
+      "first_all_asleep": [
+        181,
+        173
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.008290583161749345,
+        0.008290583161749345
+      ]
+    },
+    "h4": {
+      "failures_after": [],
+      "failures_before": [],
+      "first_all_asleep": [
+        183,
+        183
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.010778018901374045,
+        0.010778018901374045
+      ]
+    },
+    "h5": {
+      "failures_after": [],
+      "failures_before": [],
+      "first_all_asleep": [
+        201,
+        200
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.012331863548227615,
+        0.013311083932878989
+      ]
+    },
+    "h6": {
+      "failures_after": [
+        "anchor",
+        "sat",
+        "sleep"
+      ],
+      "failures_before": [
+        "anchor",
+        "sat",
+        "sleep"
+      ],
+      "first_all_asleep": [
+        -1,
+        -1
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.05620085328264393,
+        0.05620085328264393
+      ]
+    },
+    "h7": {
+      "failures_after": [
+        "sleep"
+      ],
+      "failures_before": [
+        "sleep"
+      ],
+      "first_all_asleep": [
+        -1,
+        -1
+      ],
+      "same_occupied_max_and_tick": true,
+      "solver_max_m": [
+        0.010079811281576118,
+        0.010079811281576118
+      ]
+    }
+  },
+  "last_start_utc": "2026-12-12T13:33:53Z",
+  "matrices": {
+    "awake": {
+      "cpu_s": 2189.536245,
+      "failed": {},
+      "layouts": 9,
+      "passed": 9,
+      "processes": 36,
+      "timing_passes": 0
+    },
+    "disabled": {
+      "cpu_s": 219.554343,
+      "failed": {
+        "i1": [
+          "sat"
+        ],
+        "i4": [
+          "sleep"
+        ],
+        "i7": [
+          "sleep"
+        ]
+      },
+      "layouts": 9,
+      "passed": 6,
+      "processes": 9,
+      "timing_passes": 0
+    },
+    "nine": {
+      "cpu_s": 770.924752,
+      "failed": {},
+      "layouts": 9,
+      "passed": 9,
+      "processes": 36,
+      "timing_passes": 0
+    },
+    "prior-all": {
+      "cpu_s": 714.159173,
+      "failed": {
+        "h2": [
+          "sat"
+        ],
+        "h3": [
+          "sat"
+        ],
+        "h6": [
+          "anchor",
+          "sat",
+          "sleep"
+        ],
+        "h7": [
+          "sleep"
+        ]
+      },
+      "layouts": 8,
+      "passed": 4,
+      "processes": 32,
+      "timing_passes": 0
+    },
+    "transfer": {
+      "cpu_s": 737.920055,
+      "failed": {
+        "h2": [
+          "sat"
+        ],
+        "h3": [
+          "sat"
+        ],
+        "h6": [
+          "anchor",
+          "sat",
+          "sleep"
+        ],
+        "h7": [
+          "sleep"
+        ]
+      },
+      "layouts": 8,
+      "passed": 4,
+      "processes": 32,
+      "timing_passes": 0
+    }
+  },
+  "no_sleep_tail": {
+    "max_angular_rad_s": 0.01166389052676865,
+    "max_linear_m_s": 0.007379512603941553
+  },
+  "nonzero_exits": 145,
+  "processes": 145,
+  "replay_ticks": 52200,
+  "same_h6_pair_diagnostics": true,
+  "timing_passes": 0,
+  "tree": "396ab7795797b3d837d5e1b5b069cb6e692dc8a6"
+}

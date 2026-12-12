@@ -42,16 +42,28 @@ python3 "$f/prp03_tape.py" "$d/post" compile i1 i5 i4 i7 i4-awake i7-awake --lin
 python3 "$f/prp03_dynamics.py" "$d/post" "$d" > "$d/post.json"
 python3 "$f/prp03_live.py" "$d" "${blind[@]}" --workers 8 1 2 4
 python3 "$f/prp03_live.py" "$d" "${blind[@]}" "${nine[@]}" --workers 4 --mode ref
+python3 "$f/prp03_live.py" "$d" "${blind[@]}" --workers 8 2 1 --mode ref
 python3 "$f/prp03_controls.py" "$d" transfer > "$d/transfer.json"
 python3 "$f/prp03_controls.py" "$d" prior > "$d/prior.json"
+python3 "$f/prp03_controls.py" "$d" prior-all > "$d/prior-all.json"
 python3 "$f/prp03_controls.py" "$d" disabled > "$d/disabled.json"
+# Post hoc sealed-case observations, never solver inputs.
+for key in h2 h3 h6 h7;do
+    python3 "$f/prp03_blind.py" "$d/post" "$d" --capture "$key"
+done
+python3 "$f/prp03_blind.py" "$d/post" "$d" > "$d/challenge.json"
+for a in compile ref rub;do
+    python3 "$f/prp03_coverage.py" "$d/coverage" "$d" "$a"
+done
+python3 "$f/prp03_coverage.py" "$d/coverage" "$d" read > "$d/coverage-read.json"
 test -z "$(git status --porcelain)"
+python3 "$f/prp03_closeout.py" "$d" > "$d/closeout.json"
 # Print the grades without recoding exploratory failures as accepted.
 python3 - "$d" <<'PY'
 import json, sys
 from pathlib import Path
 ok=True
-for name in ("nine","awake","transfer","prior"):
+for name in ("nine","awake","transfer","prior-all","disabled"):
     r=json.loads((Path(sys.argv[1])/(name+".json")).read_text())
     print(name, r["passed"], "/", r["total"], "timing passes:", r["timing_passes"])
     if name in ("nine","awake"):

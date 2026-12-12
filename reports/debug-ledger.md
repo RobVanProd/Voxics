@@ -1321,3 +1321,15 @@ out of scope.
   mandatory i1 i5 i4 i7 i0 i2 i3 i6 --workers 8`.
   Run paired no-sleep checks and challenge a qualifying full candidate
   on 1/2/4/8 and fresh held-outs. No criteria changed.
+
+### PRP-03 Physics A result • 12 Dec 2026
+
+[Full frozen receipts and limits](../docs/research/prp03-physics-A.md).
+Three named failures resolved with one live revision. Original and
+prior eight layouts all meet the original physical predicates with
+1/2/4/8 workers; exact native reset and worker parity, non-forced rest,
+perturbation wakes and repeat impacts checked separately. The sealed
+eight remain 4/8 in both arms. In h6 no solver row exists for the worst
+pair despite 26.75 and 52.28 mm of occupied-cell overlap at discovery.
+No post-challenge tuning. Physical qualification is scoped to the
+original set; timing fails. Research flag remains off. No promotion.

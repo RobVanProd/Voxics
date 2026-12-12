@@ -1,0 +1,75 @@
+{
+  "configuration": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_FLAGS_RELEASE": "-O1 -DNDEBUG -fno-pie -D_GLIBCXX_ASSERTIONS",
+    "CMAKE_EXE_LINKER_FLAGS": "-no-pie",
+    "VOXICS_PRP02_FIXED_WORK": "ON",
+    "VOXICS_SANITIZERS": "ON"
+  },
+  "cxx_flags": "-O1 -DNDEBUG -fno-pie -D_GLIBCXX_ASSERTIONS -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer",
+  "executables_sha256": {
+    "test_contact_blocks": "307afd93a17215eab8feb4e5eccf9414f476a5cf53afee712e47f76f8113058b",
+    "test_floor_support_impact": "91af4df4569e3ef0b30c215db32fffcd02a748f606bd03d0c53f81bcf4d1c747",
+    "test_floor_support_overflow": "eec096a937c524ac1506143e5e214b5635085c8c808b6885a6fcd0a0de54895e",
+    "test_floor_support_translations": "53e1f13ced450c9deccf97b03d9e8992fc1f04709312d71751a49dd9f2eedb2f",
+    "test_linked_support": "59eb200e2531d4338e19168ad7222c1a2f6fa8688125c9daf032d5d489a45c4e"
+  },
+  "runs": [
+    {
+      "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+      "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1",
+      "ptrace_lsan_fatal_errors": 5,
+      "tests": {
+        "contact_blocks": {
+          "elapsed_s": 9.49,
+          "status": "Failed"
+        },
+        "floor_support_impact": {
+          "elapsed_s": 5.38,
+          "status": "Failed"
+        },
+        "floor_support_overflow": {
+          "elapsed_s": 1.03,
+          "status": "Failed"
+        },
+        "floor_support_translations": {
+          "elapsed_s": 9.14,
+          "status": "Failed"
+        },
+        "linked_support": {
+          "elapsed_s": 0.03,
+          "status": "Failed"
+        }
+      },
+      "untrimmed_log_sha256": "bac04a8c8798a377abcd4d3d1bd13fedd70b0975142fee8926495783b0868c85"
+    },
+    {
+      "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+      "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1",
+      "ptrace_lsan_fatal_errors": 0,
+      "tests": {
+        "contact_blocks": {
+          "elapsed_s": 12.43,
+          "status": "Passed"
+        },
+        "floor_support_impact": {
+          "elapsed_s": 6.09,
+          "status": "Passed"
+        },
+        "floor_support_overflow": {
+          "elapsed_s": 1.02,
+          "status": "Passed"
+        },
+        "floor_support_translations": {
+          "elapsed_s": 10.58,
+          "status": "Passed"
+        },
+        "linked_support": {
+          "elapsed_s": 0.07,
+          "status": "Passed"
+        }
+      },
+      "untrimmed_log_sha256": "bb6e71396416dd03775b620bb3d7e3d9090c68b95b279430b2afb85fde529f8a"
+    }
+  ]
+}
