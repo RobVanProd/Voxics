@@ -2339,3 +2339,31 @@ timing 148.18/257.35. R7C reproduced/published by root at
 a6d1febd390e92319b67e054cb0126a5021ca5cb. No live revision or human
 intervention. Next verify general public query accounting, wide
 input controls and worker ownership outside the no-wake tape.
+
+## R7E: distinguish pair work from the public query contract
+
+The R5L early interior certificate can do zero projection probes.
+That is an honest count in collision work but can change the
+observable public SDF API, where existing tests explicitly check
+for nonzero work on selected points. Compare standalone R4B
+queries and R5L on new multi-brick and concave shapes; report
+bitwise geometry, accounting, all four standard query rounding
+modes, guard edges and independently perturbed comparisons. Check
+the existing collision, SDF boundary and Cycle 6 query components
+without advancing any World. If accounting differs, expose the
+certificate only on the internal collision path. Require public
+fields **and all counters** identical, and repeat full dynamic
+raw/semantic and held-out challenge checks on the retained path.
+No test weakening. Budget minutes for component checks.
+
+### R7E decision 09:44 UTC
+
+[Keep the pair-only guard](prp02-public-query.md). Unrestricted
+R5L passed all three tests and gave identical physical answers on
+393,216 calls but changed public work counters on 27,081. The
+private specialization restores every public word and retains
+R5L pair work. Initial components 6.01 wall/5.04 user s, first
+image comparison 6.68/5.86 s; recompile + all cases 67.20/62.22 s.
+R7D reproduced/published by root a498a85ee0c76367ae568fbbb87642856b319a5a.
+No live revision or human intervention. Check seed/solver worker
+ownership on mixed independent subgraphs next.
