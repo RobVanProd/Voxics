@@ -1750,3 +1750,27 @@ View = 18.885/9.726/9.068 ms. The detached speedup is repeatable;
 the maximum tick is not controlled. 70–75 discovery-only misses at
 8 workers, View. Proceed with the earlier R6A plan. Receipt
 f6523444e6b07f2931e0f28faf8cfca030088fb98489cf7835fb453295db44a5.
+
+**R6A first screen (08:17:34–08:17:49 UTC, 15.501 wall /14.292 user s).**
+Previous IDs lost 91 penetrating buckets and cut peak solver depth
+by up to 18.541 mm. Even a three-voxel radius lost a bucket. Reject
+as a safe selector. Unexpectedly, the noncausal current-ID control
+changed **18,574** ordered manifolds without changing selected
+geometries. Split the comparison into bit-exact permutations and
+other edits. Also test the relaxed *opportunity bound only* with
+omniscient fallback on any unordered difference; preserve the
+original ordered acceptance criterion. No change in any trial
+rule. First diagnostic digest:
+72b35a712e6b6816d20e0f3b26a88d77c30e02cd607d99330720458e3c83e91e.
+
+**R6A decision, 08:18 UTC.** [Support locality](prp02-support-hint.md).
+14.682 wall /13.898 user s. All 18,574 current-ID oracle differences
+were permutations, but previous IDs lost actual geometry on 11,188
+calls. Even ignoring permutations with perfect reversion the
+best causal mask retained 34.45% of crowded work by the proxy,
+more than the allowed 30%. Reject this class of shortcuts. Root
+matched and published R5Z at 5aa03f26. New receipt
+afc39669d990829cbf18b9e3577cdd7561ac877bfbf29df8bd74d45f7b0ffe95.
+Next: distinguish sparse active support from required search
+by comparing dynamic projection charts with an independent current
+geometry oracle; no new live revision.
