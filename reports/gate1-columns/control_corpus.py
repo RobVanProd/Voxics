@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise R4A on the unmodified research test corpus in an isolated build.
+"""Exercise R4A or R4B on the unmodified research test corpus in an isolated build.
 
 A test-only constructor adapter selects the opt-in on legacy World users.
 No in-tree source, input, oracle, test assertion or acceptance limit is changed.
@@ -115,6 +115,12 @@ def prepare(folder, horizon=False):
     (folder/"exit.txt").write_text(str(result.returncode))
 
 
+def ctest_pass(text):
+    # CTest 4.5.1 omits the comma clause for a completely green run.
+    return any(line.strip() in {"100% tests passed out of 54", "100% tests passed, 0 tests failed out of 54"}
+               for line in text.splitlines())
+
+
 def report(folder, horizon=False):
     records = {}
     for path in sorted((folder/"test/counts").glob("*.dat")):
@@ -131,7 +137,7 @@ def report(folder, horizon=False):
     print(json.dumps(dict(complete=int((folder/"exit.txt").read_text()) == 0,
                           world_sha256_before=HORIZON_PIN if horizon else PIN,
                           world_sha256_instrumented=sha256((folder/"copy/src/world.cpp").read_bytes()).hexdigest(),
-                          ctest54="100% tests passed, 0 tests failed out of 54" in text,
+                          ctest54=ctest_pass(text),
                           python10="Ran 10 tests" in text and text.rstrip().endswith("OK"),
                           failures=failures, completed_steps=records),
                      sort_keys=True, indent=2))

@@ -753,3 +753,20 @@ No R4B trial or benchmark before freeze. Observer adapters use
 `--horizon` with the same archival checks. The stock shadow in the
 rubble probe still records the discarded unrestricted proposal; direct
 stock never applies it.
+
+**R4B prerequisites, 05:36 UTC.** [Both suites, repeat hits, irregular
+and regular columns clear](prp02-horizon.md). First direct repeat
+comparison shows no pose change at all from stock. Checksum of combined
+prerequisite receipt
+`d5778fb1357161cf490ae7351604cf0617a701552829a298b5cbae47a368b06f`.
+Build and dispatch test 13.31 wall s; remaining Make build/test
+22.21+12.84 s. Concurrent ordinary and opt-in CTests plus build and
+assessment 143.33 and 143.45 wall s, 256.63 and 256.88 user s.
+Reduced observer compile+replays 15.68 wall s; direct/tapped rubble
+31.27 wall / 28.88 user s. Parser correction only: CTest 4.5.1 emits
+"100% tests passed out of 54" without the older comma clause. The
+original zero exits and transcripts were retained; accepting both
+exact success strings changes no experimental inputs or outcomes.
+No human intervention or live change. Next: serial freshly paired
+1/2/4/8 full matrix in reverse worker order, same acceptance,
+then no-sleep and sweep challenge if promising.

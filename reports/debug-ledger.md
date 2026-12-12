@@ -1241,3 +1241,8 @@ Test the dispatch cutoff on chain lengths 2–6 and an independent
 turnover before the ordinary and opt-in suites. Predict unchanged short
 rubble histories, sustained long-chain stabilization and retained
 impact benefit. [Plan and vetoes](../docs/research/prp02-log.md).
+
+R4B [prerequisites](../docs/research/prp02-horizon.md) clear:
+both 54-test suites plus their 10 assessment checks; repeat rubble
+matches the original dynamic response and the long load controls
+still stabilize. Full 216-body check not inferred from these results.
