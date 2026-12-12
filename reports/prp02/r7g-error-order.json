@@ -1,0 +1,53 @@
+{
+  "scope": "Detached solver; malformed effective masses only.",
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "malformed_plans": 1024,
+  "bad_after_first_row": 904,
+  "first_singular": 556,
+  "rows": 21042,
+  "executor_reuse_checks_per_worker_count": 34,
+  "mismatches": {
+    "stock": [
+      0,
+      261,
+      261,
+      261
+    ],
+    "guard": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "ownership": {
+    "plans": 512,
+    "rows": 62210,
+    "load": 1556,
+    "impact": 273,
+    "seeded": 28868,
+    "capacity": 68,
+    "mixed": 256,
+    "corruptions": 2048,
+    "guard_probes": 16
+  },
+  "sources": {
+    "fused_rows.hpp": "833efee9eaea3bda335a3529ea97336f74ef2e428ca943cb2b41e33bdc279e54",
+    "fusion.hpp": "91edf09d3e1fd43e7e902a02a37cdf6f11683ce269f02c455e1ca7f51de1e28f",
+    "serial.hpp": "c7e3cff43e46aefa345e7ddb25483f52f421dc5b4be4aec63b43ac34ac9373d2",
+    "velocity_work.hpp": "1ffe36537a987cef8bc4de31164c38242d1be8c1350fda16d68b1a5596950f98"
+  },
+  "binaries": {
+    "guards-checked": "dbc501b3804b9450eea27d90015b310af84e5c69044d6f878226c875f85e159f",
+    "guards-release": "99b33597e2e49349d949d123f0f4fdaeb2db8f13a4dc807578cb88c6bf2f3315",
+    "guards-threads": "e94e969c4267e1d6eb86b80f51c6c073ff70d1ebaedcee4168d278ba3b8bc02a",
+    "valid-checked": "b926510c56c2e3df838f0659757f91b7ed2df38adb7da293407756047cc18ae6",
+    "valid-release": "7a4196045ad52b401ea144234394ee62f2a846debb3868ca8bd9d68297d9043d",
+    "valid-threads": "910a300ce5c13e14c1dbdb02d9e9ffd7466d493120452f52a5e2d1828e631e78"
+  }
+}

@@ -2394,3 +2394,29 @@ diagnostics from ASan/UBSan or the extra TSan build. 20.39 wall /
 reproduced and published R7E 523eb8c69dd7849573bd1f93ab31b9899be1be87.
 No live revision or human intervention. Next challenge: deterministic
 failure selection when malformed contacts occur in separate jobs.
+
+## R7G: two bad rows in different components
+
+The parallel task order uses minimum dynamic body ID; serial order
+uses the whole sorted contact key, which may start with a static ID.
+Synthetic malformed effective masses can produce different guards.
+Predict a two-component failure reversal. Use interleaved jobs with
+several valid rows before each deliberate failure. Require the
+message associated with the earliest global bad row on every
+worker count, plus unchanged valid ownership checks. If an order
+difference is confirmed, carry the local ordinal only on the cold
+guard path and merge errors by global row before publishing staged
+velocities. No repeated geometry or velocity work. These malformed
+components are an error contract probe, not a discovered gate bug.
+
+**R7G result, 09:54 UTC.** [Counterexample and correction](prp02-error-order.md).
+The detached parallel solver disagreed with the serial guard on
+261/1,024 malformed inputs at 2/4/8 workers. Selecting the earliest
+global row at join eliminated the discrepancies. All 512 valid controls
+passed again, including ASan/UBSan (no leak checker) and TSan. Combined
+build/check stages 32.32+14.30 wall / 29.39+14.29 user s; TSan 15.43
+wall / 15.87 user s overlapped the first. Carry the ordered guard into
+the integration preflight. No live revision or human intervention.
+Parent reproduced R7F and published 6c78a27068e3a8854729f442b2bb491665635389.
+Next inspect the R7D handoff's actual phase headroom before choosing
+between more one-stage speedups and clean integration.
