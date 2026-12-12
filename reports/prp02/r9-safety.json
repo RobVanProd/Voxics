@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "anchor": true,
+    "floor": true,
+    "guard": true,
+    "interaction": true,
+    "sat": true,
+    "sleep": true
+  },
+  "end": "Sat Dec 12 10:46:59 UTC 2026",
+  "flags": {
+    "gate1_bench": [
+      "CXX_DEFINES = -DVOXICS_PRP02_FIXED_WORK=1",
+      "CXX_FLAGS = -O1 -DNDEBUG -g1 -D_GLIBCXX_ASSERTIONS -fno-sanitize-recover=all -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer"
+    ],
+    "voxics": [
+      "CXX_DEFINES = -DVOXICS_PRP02_FIXED_WORK=1",
+      "CXX_FLAGS = -O1 -DNDEBUG -g1 -D_GLIBCXX_ASSERTIONS -fno-sanitize-recover=all -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer"
+    ]
+  },
+  "inputs": {
+    "apps/gate1_bench.cpp": "0ef22e246938e4811b0412278c0ba578e0197dafc7959ae035f742c276b9e43f",
+    "apps/gate1_block_report.hpp": "61d7470764765832f259f7d18876e03ffb040d4ee8b11137504181d5df437f10",
+    "build/r9/san/gate1_bench": "d78329f87226903935646951e8ea6072e9988ac62f9ca742dab2fecb41697feb",
+    "build/r9/san/libvoxics.a": "57d688b580ffb5d428b1187c4003fdbe071b556870766a2eafc38585fb5fc56e",
+    "include/voxics/world.hpp": "447ad24514783ddd8b09c6e1183bbee7715da7515fb7d84113219f445841024b",
+    "src/brickmap.cpp": "97c635975be3518444ba3e51941c3fa81178ec8d02a6f5e0856237c3427c97a1",
+    "src/collision.cpp": "cfdcedfab4357eae9aef668dec7fbcab38100f54d0031b1d644c1e964f3ca317",
+    "src/manifold.cpp": "7ce7c724d367dff0ae31fcad32b42efbbce5c548e1f627d8fcf4ab03ea9d28cf",
+    "src/narrowphase_executor.cpp": "c2263951b5ab27db4d7b7491c817d8da72b4e7351e0d070139279a67e88539b8",
+    "src/plane.cpp": "50ee56eafc828d54fcc5f9853810782e82f76cfa09cbc15ca260ea2ff08b8b28",
+    "src/world.cpp": "1c835dc48d8cb4ec35faaac9653a168f7ee1e551a1c463a640e3753ef9ca2782",
+    "tests/overlap_oracle.hpp": "687b2413554731c5881210fc95336ddaabeef4b365ac151c90010b788560f64b"
+  },
+  "outputs": {
+    "checked.csv": "84659c3be49e7dad5093c23a758b7e583eed7132f3ce60d9e07e86a7a5d72d1e",
+    "checked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked.json": "382bd4b76ed2c18989212a6b9408621732cd1c0a29b0d1e4da247304c47ea09c",
+    "checked.log": "1c56c22914ad2a6f6105c64cece28dae16a68aa00e93afa41382a33059d1fb81"
+  },
+  "peaks": {
+    "floor": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+    "sat": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb"
+  },
+  "release": "prp02-r9-pair-h-4-0-f",
+  "release_binary": "23fa243d4a9696b82fa81a5e8477878eb462d5b36aa5f705b3ee000439a4c3c0",
+  "replay_ticks": 360,
+  "reset": true,
+  "scope": "Safety only, no timing inference; leak detection disabled.",
+  "source": [
+    "e97be5f6dae734c570d6fbfc922f334c619e554b",
+    "bc9623d1fd779fad9559bfc029319881dde3c17a"
+  ],
+  "start": "Sat Dec 12 10:44:34 UTC 2026",
+  "summary_sha256": "6c2c61916e0b1ba7dea9564a454897151e5db34243f9a30a7d8ec3a25bbc9a4b",
+  "ticks_sha256": "1b73413ecadc5ebb42e4123d6e4740a352fee3410318b99a7af0fad8eb3eec47"
+}

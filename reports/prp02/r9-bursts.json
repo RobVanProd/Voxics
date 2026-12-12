@@ -1,0 +1,284 @@
+{
+  "controls": [
+    "deadline equality",
+    "no advance credit",
+    "fractional schedule",
+    "all intervals"
+  ],
+  "input_sha256": "dca757906c21e8c94fdc06899f3f502ef8d4896886e93a8077c4018bee25260a",
+  "lower_series": {
+    "crowded_mean_ms": 12.0680878,
+    "physics_only": {
+      "at_or_above": 0,
+      "end_ms": 0.0,
+      "ends_with_debt": 0,
+      "first_clear_after_peak": 0,
+      "peak_ms": 0.0,
+      "peak_range": null
+    },
+    "scanned_windows": {
+      "1": {
+        "mean_ms": 14.008212,
+        "span": [
+          66,
+          66
+        ]
+      },
+      "30": {
+        "mean_ms": 12.1602845,
+        "span": [
+          38,
+          67
+        ]
+      },
+      "4": {
+        "mean_ms": 12.6538625,
+        "span": [
+          63,
+          66
+        ]
+      },
+      "8": {
+        "mean_ms": 12.5671256,
+        "span": [
+          60,
+          67
+        ]
+      }
+    },
+    "slice": {
+      "at_or_above": 86,
+      "end_ms": 0.0,
+      "ends_with_debt": 208,
+      "first_clear_after_peak": 236,
+      "peak_ms": 445.705186,
+      "peak_range": [
+        28,
+        113
+      ]
+    }
+  },
+  "per_pass": [
+    {
+      "crowded_mean_ms": 15.4396393,
+      "physics_only": {
+        "at_or_above": 6,
+        "end_ms": 0.0,
+        "ends_with_debt": 25,
+        "first_clear_after_peak": 44,
+        "peak_ms": 25.2225493,
+        "peak_range": [
+          36,
+          36
+        ]
+      },
+      "scanned_windows": {
+        "1": {
+          "mean_ms": 41.889216,
+          "span": [
+            36,
+            36
+          ]
+        },
+        "30": {
+          "mean_ms": 15.4396393,
+          "span": [
+            36,
+            65
+          ]
+        },
+        "4": {
+          "mean_ms": 21.8954468,
+          "span": [
+            62,
+            65
+          ]
+        },
+        "8": {
+          "mean_ms": 17.9568708,
+          "span": [
+            62,
+            69
+          ]
+        }
+      },
+      "slice": {
+        "at_or_above": 89,
+        "end_ms": 0.0,
+        "ends_with_debt": 265,
+        "first_clear_after_peak": 292,
+        "peak_ms": 653.498071,
+        "peak_range": [
+          28,
+          115
+        ]
+      }
+    },
+    {
+      "crowded_mean_ms": 15.464314,
+      "physics_only": {
+        "at_or_above": 11,
+        "end_ms": 0.0,
+        "ends_with_debt": 29,
+        "first_clear_after_peak": 73,
+        "peak_ms": 17.6256957,
+        "peak_range": [
+          61,
+          68
+        ]
+      },
+      "scanned_windows": {
+        "1": {
+          "mean_ms": 32.125616,
+          "span": [
+            43,
+            43
+          ]
+        },
+        "30": {
+          "mean_ms": 16.1622525,
+          "span": [
+            42,
+            71
+          ]
+        },
+        "4": {
+          "mean_ms": 19.4380532,
+          "span": [
+            60,
+            63
+          ]
+        },
+        "8": {
+          "mean_ms": 18.8698786,
+          "span": [
+            61,
+            68
+          ]
+        }
+      },
+      "slice": {
+        "at_or_above": 89,
+        "end_ms": 0.0,
+        "ends_with_debt": 263,
+        "first_clear_after_peak": 287,
+        "peak_ms": 618.063255,
+        "peak_range": [
+          24,
+          113
+        ]
+      }
+    },
+    {
+      "crowded_mean_ms": 13.2674701,
+      "physics_only": {
+        "at_or_above": 10,
+        "end_ms": 0.0,
+        "ends_with_debt": 22,
+        "first_clear_after_peak": 92,
+        "peak_ms": 66.9817287,
+        "peak_range": [
+          79,
+          80
+        ]
+      },
+      "scanned_windows": {
+        "1": {
+          "mean_ms": 77.680196,
+          "span": [
+            79,
+            79
+          ]
+        },
+        "30": {
+          "mean_ms": 16.1817283,
+          "span": [
+            57,
+            86
+          ]
+        },
+        "4": {
+          "mean_ms": 30.8481845,
+          "span": [
+            77,
+            80
+          ]
+        },
+        "8": {
+          "mean_ms": 22.1765521,
+          "span": [
+            79,
+            86
+          ]
+        }
+      },
+      "slice": {
+        "at_or_above": 97,
+        "end_ms": 0.0,
+        "ends_with_debt": 277,
+        "first_clear_after_peak": 302,
+        "peak_ms": 655.244166,
+        "peak_range": [
+          25,
+          117
+        ]
+      }
+    },
+    {
+      "crowded_mean_ms": 14.9904899,
+      "physics_only": {
+        "at_or_above": 2,
+        "end_ms": 0.0,
+        "ends_with_debt": 12,
+        "first_clear_after_peak": 66,
+        "peak_ms": 20.8416793,
+        "peak_range": [
+          54,
+          54
+        ]
+      },
+      "scanned_windows": {
+        "1": {
+          "mean_ms": 37.508346,
+          "span": [
+            54,
+            54
+          ]
+        },
+        "30": {
+          "mean_ms": 15.0519283,
+          "span": [
+            38,
+            67
+          ]
+        },
+        "4": {
+          "mean_ms": 20.2714573,
+          "span": [
+            52,
+            55
+          ]
+        },
+        "8": {
+          "mean_ms": 17.388431,
+          "span": [
+            52,
+            59
+          ]
+        }
+      },
+      "slice": {
+        "at_or_above": 88,
+        "end_ms": 0.0,
+        "ends_with_debt": 252,
+        "first_clear_after_peak": 279,
+        "peak_ms": 599.765799,
+        "peak_range": [
+          27,
+          114
+        ]
+      }
+    }
+  ],
+  "scope": "Post hoc arithmetic on fixed 8-worker R9 caller clocks. Slice = 4.5 ms work/tick. Physics_only = 1/60 s work/tick with all other costs zero. Debt is unfinished work in an ideal divisible service model, not displayed frame latency or a new pass criterion. Lower series chooses the fastest of four calls at each tick; not a runnable build."
+}

@@ -8,6 +8,7 @@ test -z "$(git -C "$old" status --porcelain)"
 test -z "$(git status --porcelain)"
 make -C "$old" -j2 build/cycle5_column_check build/gate1_bench
 d=build/r9
+mkdir -p build
 mkdir "$d"
 date -u >"$d"/start
 git rev-parse HEAD HEAD^{tree} > "$d"/source.ids

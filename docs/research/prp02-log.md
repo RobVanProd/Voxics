@@ -2681,3 +2681,40 @@ directly with independent corner interval projections on all occupied
 cells, not a new engine call. Negative controls: separated translation
 and lifted floor; include known containment and threshold tests.
 Check at 5e-12 m against the archive. No engine changes or intervention.
+
+### R9 controls and stop review, 10:53 UTC
+
+Primary release tree verified as published 9583b8a5782f840c268e9e9a5de7cdc5e3cc53e3.
+The [full O/F state captures, no-sleep trials and 36 transfers](prp02-r9-controls.md)
+match the R4B controls, including failed SAT i=1, late movement i=4/7.
+Only 5/8 secondary layouts pass both physical checks, stock 0/8.
+Saved primary and sixteen secondary peak pairs plus stock original pass
+the independent corner analysis, including reversal and separated/lifted
+controls. Six static captures available in-tree for independent review.
+The initial static C++ *text* equality hypothesis failed: the single
+SAT probe count is expected to change. Compare that separately and
+preserve all other printed fields exactly. Failure and near-pass
+verified without a World advance. No change to a physical comparison.
+Controls SHA-256 120dd9164f2e419c660a572b7c80480517a7bf8bd2bf2ac1ae9c6b555bd9594e;
+C++/corner receipt 105b3c9a4ccc6fca6aaa0f05e803c4560675f5503d3e87cefb218794316f66df.
+
+Transfer queue 605.968 wall / 1382.587 user / 15.250 system seconds,
+no-sleep 95.683 / 260.151 / 2.281, separate full observers 11.453
+and 10.121 wall. Full 216-body ASan/UBSan run 145.108 / 189.567 /
+3.758, no diagnostic, SHA-256 576f33e5b8d78cf1e495bc593ab3e74447268c9b9f72c4ee2ed82723e7653211.
+First probe failed before stepping (LeakSanitizer unavailable); run
+without leak analysis. [Clean rebuild](prp02-fixed-prereq.md#clean-checkout-replay)
+600.996 / 1318.647 / 72.199 incl. repeats. Same three Make gate
+binaries. Tasks overlapped deliberately, not timing evidence. No human
+intervention, solver edits, acceptance changes or new live candidate.
+
+[Post-hoc burst analysis](prp02-bursts.md): can isolated outliers
+explain the misses? Even taking the fastest call **per tick** across
+the four primary R9 F runs leaves 86 missed ticks, 12.068 ms crowded
+mean, and 445.71 ms peak unfinished work with 4.5 ms per tick. This
+mix cannot be executed and is not actual display latency. Integer
+interval enumeration confirmed the recurrence. SHA-256
+72cd6cae91a3d2746d1a6e18fc32e2d0be21af5f90def42ff6ddd668d265b8ff.
+All planned live controls done. Stop engine work per the original
+three-attempt rule; finish handoff, remote verification and next
+bounded options. No later gates.

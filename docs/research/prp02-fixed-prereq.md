@@ -71,11 +71,67 @@ bash reports/gate1-columns/fixed_prereq.sh ../voxics-pre8
 python3 reports/gate1-columns/fixed_prereq.py report build/r9
 ~~~
 
-The driver is the consolidated replay of commands used separately;
-the verification command was rerun on the saved artifacts. Log,
+The original driver commands ran separately. The fresh-build
+verification is below. Log,
 time, source-commit and binary checksums describe this cloud build,
 not expected bit-identical wall clocks in another build. Local source
 IDs in the observer manifests can differ from the equivalent published
 commit because the publisher verifies the identical tree. Tested
 World and header SHA-256 are in the receipt. No full 216-body
 performance or qualification inference from these controls.
+
+## Clean-checkout replay
+
+A second local clone at published tree
+`bc9623d1fd779fad9559bfc029319881dde3c17a`, plus a fresh worktree
+of the pre-native reference, ran the consolidated prerequisite driver
+on this same machine. This tests source reproducibility, not hardware or
+compiler portability. It is a rebuild, not just another pass over the
+same logs. The replay initially needed an empty `build/` parent made by
+hand. The driver now creates that parent and still refuses a stale
+`build/r9`. No engine or test criterion changed.
+
+* Same three sets of 55 CTests plus ten assessments, including the
+  forced-policy challenge. CTest wall 84.44, 83.32 and 80.07 s. Same
+  twelve sanitized controls in 79.35 s. The three ASan/UBSan and TSan
+  observations each again matched the corresponding Release bytes.
+* Both column trajectories and their direct body CSV digests, the
+  rubble observations, reduced controls and measured policy activation
+  totals all match. All three Make gate executables match the original
+  binary SHA-256s. Second prerequisite receipt
+  `e81fd9ff5759e8f9524db36b13739f815a503aa5ebb7e0b034e60e468842e125`.
+  A different compiler, source root or build may not reproduce binary
+  hashes. The full timing matrix was **not** repeated on this clone.
+
+To compare another same-toolchain rebuild to the original performance
+inputs, start from the repository root after the consolidated driver
+has succeeded. Supply the two tested checkouts as arguments:
+
+~~~sh
+python3 - . ../voxics-pre8 <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+base=Path(sys.argv[1])
+old=Path(sys.argv[2])
+inputs=Path("reports/prp02")
+def read(p):return json.loads(p.read_text())
+def digest(p):return sha256(p.read_bytes()).hexdigest()
+def deterministic(r):
+    r["suites"].pop("digests")  # logs contain times
+    for group in r["columns"].values():
+        for name,data in group.items():
+            data.pop("tick_csv_sha256")  # times
+            if name!="old":data.pop("source")  # documentation commits
+    return r
+if deterministic(read(base/"build/r9/proof.json"))!=deterministic(read(inputs/"r9-prereq.json")):
+    raise SystemExit("control mismatch")
+binaries=dict(B=digest(old/"build/gate1_bench"),O=digest(base/"build/gate1_bench"),
+              F=digest(base/"build/fixed-work/gate1_bench"))
+if binaries!=read(inputs/"r9-matrix.json")["definition"]["binaries"]:
+    raise SystemExit("different Make binaries")
+print("controls and all three binaries match")
+PY
+~~~

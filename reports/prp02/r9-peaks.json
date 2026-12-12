@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "i1": {
+      "axes": 15,
+      "cpp": {
+        "fixed": {
+          "sdf_queries": 1645,
+          "sha256": "a89d88d20f38412383ed20a36833f558b25fe248b4a4aeff6fd169260847c9d8"
+        },
+        "normalized_sha256": "d3e171701efc23a2d0584647818653dfd3da878078d76eb01b2f83cb13ef5607",
+        "ordinary": {
+          "sdf_queries": 1988,
+          "sha256": "911008d3497105cc95b22fc63412f40fb962492e936dc3c62b201a05a93fda50"
+        }
+      },
+      "cube_pairs": 11663,
+      "depth_m": 0.02521791354921,
+      "floor_body": 14,
+      "floor_m": 0.00511360514141,
+      "floor_tick": 37,
+      "mutations_rejected": 2,
+      "sat_pair": [
+        113,
+        149
+      ],
+      "sat_tick": 34
+    },
+    "i5": {
+      "axes": 15,
+      "cpp": {
+        "fixed": {
+          "sdf_queries": 1624,
+          "sha256": "ff067da0b542099e7f00229f9df1335fb90f42e46e2388ec4c1013ed52e7e3b5"
+        },
+        "normalized_sha256": "444ddd11617a20daad1e221218f6614865bbdabc224ee45c4b605381f919682b",
+        "ordinary": {
+          "sdf_queries": 2008,
+          "sha256": "827d5fb215aefe77a1f4d34f8527e511c33cfe183174b74c4a6e5f5558a228d6"
+        }
+      },
+      "cube_pairs": 12432,
+      "depth_m": 0.02498867552831,
+      "floor_body": 7,
+      "floor_m": 0.00559048365996,
+      "floor_tick": 37,
+      "mutations_rejected": 2,
+      "sat_pair": [
+        137,
+        173
+      ],
+      "sat_tick": 34
+    },
+    "original": {
+      "axes": 15,
+      "cpp": {
+        "fixed": {
+          "sdf_queries": 1567,
+          "sha256": "baaecf200501cd89ba05b43812deb5b17f45a6d80f447c3004f649dd2dad4c32"
+        },
+        "normalized_sha256": "ef4ea987c236fee023ac785c51c9e9eaa8bcb1039c6f3875d8133cdcd4b747c9",
+        "ordinary": {
+          "sdf_queries": 1903,
+          "sha256": "c89a2cf48b1b7100ab80613197725a4e1cae0282e0adea34abf2cb89b998c2d9"
+        }
+      },
+      "cube_pairs": 11330,
+      "depth_m": 0.02251004628271,
+      "floor_body": 26,
+      "floor_m": 0.00602234743093,
+      "floor_tick": 35,
+      "mutations_rejected": 2,
+      "sat_pair": [
+        120,
+        156
+      ],
+      "sat_tick": 34
+    }
+  },
+  "controls": [
+    "coincident",
+    "touch_limit",
+    "over_limit",
+    "clear",
+    "contained"
+  ],
+  "scope": "Saved static peaks only. No claim about other bodies, intervening times or historical discovery."
+}

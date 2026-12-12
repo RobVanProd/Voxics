@@ -1277,3 +1277,11 @@ overall and on ticks 36–65. **No strict timing pass.** 120/120 crowded
 F observations miss, and even the solver at tick 34 alone exceeds the
 budget four times. Stop fixes at 3/3. Finish the planned falsification
 controls and document options, no next-gate work.
+
+R9 [transfer and independent controls](../docs/research/prp02-r9-controls.md)
+reproduce all the previous additional-seed outcomes (R4B 5/8,
+stock 0/8 physical passes). Original mandatory physics passes with
+R4B; timing fails even after the fixed-work speedup. A [burst
+check](../docs/research/prp02-bursts.md) rejects single-spike-only
+explanations on these four passes. Fresh rebuild and full checked
+replay agree. No fourth candidate or promotion.
