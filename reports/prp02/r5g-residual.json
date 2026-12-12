@@ -1,0 +1,77 @@
+{
+  "census": {
+    "axis": 3335209,
+    "first_and_axis": 3335029,
+    "first_only": 3335029,
+    "half_unique": 3101703,
+    "one_tile": 0,
+    "projected": 3335287,
+    "same_normal": 999839,
+    "seed_2": 3335029,
+    "verified": 3335287,
+    "verifier_2": 3335287
+  },
+  "phases": {
+    "all": {
+      "samples": [
+        {
+          "plane_ns": 109343625,
+          "sdf_ns": 5377127617
+        },
+        {
+          "plane_ns": 102299288,
+          "sdf_ns": 5217516376
+        }
+      ],
+      "sha256": "4df36f0fd1131fcd9dea0933cdc93486e95381bf344dcdfb402c3de916c9f259"
+    },
+    "inside": {
+      "samples": [
+        {
+          "inside_calls": 3335287,
+          "inside_ns": 1486516255,
+          "patch_ns": 2393171170,
+          "plane_ns": 100089261,
+          "reduce_ns": 983697143,
+          "sample_ns": 1896864180,
+          "sdf_ns": 5305948355
+        },
+        {
+          "inside_calls": 3335287,
+          "inside_ns": 1513344845,
+          "patch_ns": 2432638252,
+          "plane_ns": 107919108,
+          "reduce_ns": 990760541,
+          "sample_ns": 1937097957,
+          "sdf_ns": 5392436747
+        }
+      ],
+      "sha256": "b815a2b64b6d6641eba26a33e3085cccf85075d8974391bace3dc749047ff5bc"
+    },
+    "sections": {
+      "samples": [
+        {
+          "inside_calls": 0,
+          "inside_ns": 0,
+          "patch_ns": 2353956271,
+          "plane_ns": 108045357,
+          "reduce_ns": 967721055,
+          "sample_ns": 1782520576,
+          "sdf_ns": 5136892154
+        },
+        {
+          "inside_calls": 0,
+          "inside_ns": 0,
+          "patch_ns": 2350780005,
+          "plane_ns": 99757922,
+          "reduce_ns": 979047087,
+          "sample_ns": 1774863265,
+          "sdf_ns": 5137747899
+        }
+      ],
+      "sha256": "861f2a270fa0247d646e15f4af753bac4fff680113d8ff26ec4f42b2d6d97265"
+    }
+  },
+  "scope": "Fixed work on R5C generic combined, 1 worker, nested projection clock",
+  "source_sha256": "6e70992161326cfdbe6005cf1a48fb41d9c106541c81b281b3bc4abe2324500e"
+}

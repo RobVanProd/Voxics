@@ -930,3 +930,25 @@ or witness checks. An alternative is faster bounded patch arithmetic
 or reducer work, selected by measured residuals. Require identical
 physical outputs and counters, repeat reversed order, weigh timestamp
 overhead against uninstrumented controls. No World feedback. Minutes.
+
+**R5G, 06:27 UTC.** [Residual phases](prp02-residual.md): measured
+28% inside projection (nested in samples and patches); 3.10M/3.34M
+negative projection balls met just one half-grid plane. Only ~30%
+had exactly the initial normal. One diagnostic name collision in the
+added census fixed before execution. Build 32.24 wall / 29.34 user s
+plus 8.96 / 8.42 correcting the census; parallel raw checks 14.87 /
+56.17, independent serial timing 06:25:22–06:26:41 79.24 / 77.43.
+Receipt b0e821f7ce30f15c9e75683dacf98387efe853cb8e78df3b5c69ef0b2245c096.
+Root reproduced R5F hybrid receipt; no human intervention.
+
+**R5H preregistration.** Compare exact isolated projection changes on
+R5C: a unique-plane certificate with the original tile checks, an
+axis-only simplification of the verification ray, a compact scalar
+path, and their combination. No near-axis assumption, new radius,
+occupancy normal or omitted verification. Preserve uncertain cases
+and ordered failures. Require raw and final witness equality in the
+entire held corpus plus randomized and boundary controls. Reject an
+individual approach that does not reduce detached SDF cost by at least
+3% in both directions, or any combination that does not beat its
+simpler tested alternatives on new comparisons. No new live attempt.
+Minutes. Next fallback if these fail: patch and reducer costs remain.
