@@ -149,3 +149,27 @@ the .2 endpoint's unimpulsed one-step forecast, warm-support retention
 and patch width before trying any implementation. Do not use future
 geometry, stock loads, row IDs or case labels in a candidate. Matrix only,
 no live selection rule or engine revision. Minutes of CPU forecast.
+
+### R2B outcome, ~04:03 UTC
+
+[Early patch](prp02-early-patch.md): 398/455 in ten including 18/36
+single-point replacements; 364/364 in five. Unimpulsed prediction is
+not an adequate selector. Exploratory 34.1 adds 3/10 and 165/165. Full
+final receipts cost 7.78 + 3.00 wall s (7.70 + 2.95 user CPU s) excluding
+build and exploratory passes. R2 published as ec8b85618e4d7988075adf3a63f6092c05be9fa5;
+parent independently reproduced the matrix from frozen executables/input.
+No physical candidate or human intervention.
+
+## R2C: causal footprint vs early load, 04:03 UTC
+
+The near patch has no reusable positive load; do **not** generalize to
+replacing penetrating points or moving persistent contacts. With no
+future input, compare (a) depth or time-first, (b) normal closing work
+using effective mass, (c) geometric coverage using both bodies rather
+than just one. Keep the nearest and all available reusable supports.
+Apply the ordinary −Y world-space projected footprint loss budget
+(perimeter × match distance + π × distance²); report the one-swap subset
+separately. Require the two known 25 mm checks; an unexplained or
+fragile winner is not enough to select a live revision. Examine whether
+time/order rather than impulse geometry explains the result and seek
+an unrelated held-out challenge first. Expected cost seconds to minutes.
