@@ -2039,3 +2039,34 @@ no longer eligible; genuine sliding/tipping; or a new collision
 interrupting quiet. Compare with stock and avoid inferring error
 solely from motion. Estimate 1–3 minutes CPU wall. Then return to
 the R6G .2 detached witness question, not a live widening.
+
+### R6H outcome, 08:55 UTC
+
+[Topological exclusion, not forced sleep](prp02-transfer-groups.md).
+Both misses at tick 300 are groups of 18. Lateral contacts join
+columns; many transmit real impulse. i=4 wakes a further six at
+343.0, first direct normal impulse at 348.0. i=7 reaches 0.797 m/s
+in the last second vs 0.141 stock despite the improved sleep count.
+This is a regression in that measured quantity, not yet evidence
+of nonphysical cause. Independent counter and quiet reconstruction,
+all 6 × 361 hashes checked; early attempt to read the last trace
+during capture correctly failed, reran after closure. ~100 wall s /
+169 user s capture, 4.2 wall s final check. R6G exact tree published
+cf7db7ac, parent reanalysis matched. No new live variation.
+
+## R6I pre-check, 08:56 UTC
+
+Before widening the R4B impact trigger: on unchanged isolated i=1
+and i=5, try the same coupled contact and disk response **offline**
+once at 34.2, once separately at 34.3, without dropping any loaded
+point or changing its friction. Compare stock reconstructions
+including rediscovery to native pose, feature, impulse and SAT
+observations. Include the original two-column event as a positive
+or archived independent check. A one-off changed reaction that
+only shrinks a velocity residual but still crosses 25 mm at tick
+end cannot explain away the miss. Report both reduced and
+exacerbated outcomes. This informs trigger vs coverage, not
+eligibility for full implementation by itself. Estimated a few
+CPU minutes, no modified response in a World. Separately test
+gravity balance in the new sideways contact groups before
+considering any new load calculation.
