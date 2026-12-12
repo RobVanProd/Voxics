@@ -1,4 +1,19 @@
-# Voxics current status — Cycle 6 complete
+# Voxics research status | PRP-02
+
+**Required pile physics passes with the research switches. Gate 1 still
+fails timing.** On `research/prp02-voxics-20261212`, the optional R4B
+response and R9 build preserve exact 1/2/4/8-worker replay, with
+216/216 asleep from tick 140 and 22.510 mm maximum tick-end SAT.
+All 120 crowded measurements exceeded 4.5 ms. Additional layout
+checks: 5/8 physical passes. All three candidates used, no fourth
+attempt, no promotion. [Results, limits and next decision](research/prp02-outcome.md)
+· [Full reproduction](research/prp02-r9.md#reproduce)
+· [Reopen saved failures](research/prp02-r9-controls.md)
+
+## Historical Cycle 6 status (different acceptance floor)
+
+This section records the older Cycle 6 scope and its default engine,
+not the PRP-02 opt-in result above.
 
 **Four-substep regression correctness passes. Gate 1 performance still fails.**
 All three authorized Cycle 6 candidates are complete, and engine changes are

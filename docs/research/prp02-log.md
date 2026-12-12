@@ -2718,3 +2718,23 @@ interval enumeration confirmed the recurrence. SHA-256
 All planned live controls done. Stop engine work per the original
 three-attempt rule; finish handoff, remote verification and next
 bounded options. No later gates.
+
+### Closeout, 2026-12-12 10:56 UTC
+
+[Case study, frozen revisions, limits and next options](prp02-outcome.md).
+Elapsed about 7 h 21 min of the 24-hour ceiling. Primary: 216/216
+physical success in opt-in mode. Secondary: 5/8. Gate 1 **failed**
+timing; stop reason is the bounded 3/3 attempts and completion of
+planned read-only checks, not elapsed budget or a request for routine
+approval. No further engine edits. No pending jobs. No user intervention
+since launch, exact total compute/credits unknown. No Gate 2/3 work.
+
+The publisher fetched the exact R9 controls tree at
+66897774ee68f4cf02fddd1000788cf8500948b7 and reproduced the four
+readers' digests on frozen data. Separate replay from a tracked-only
+archive also succeeded. Scope clarification: the 8,622 accepted
+no-sleep load trials are the **last second**, not the full trace;
+all three no-sleep CSVs show 43,591/43,612 over 360 ticks. No score
+changed. Next immediately executable audit: run fixed_snapshot.py and
+fixed_bursts.py from the README, then use the full reproduction if
+needed. A new attempt needs the PI's next bounded direction.

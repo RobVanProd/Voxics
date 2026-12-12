@@ -25,7 +25,8 @@ overlapped other correctness tasks.
   stay awake for all 360 steps as required. All recorded physical observations
   agree. Over ticks 301–360 the maxima are 4.970 mm/s, 0.011664 rad/s,
   1.960 mm occupied overlap and 1.521 mm floor intrusion. All 8,622 slow
-  trials accepted over this run. This is small residual motion, **not**
+  trials accepted **in that final second**. The whole run accepted
+  43,591 of 43,612. This is small residual motion, **not**
   exact rest or proof against long-term drift. Initial/reset, replay and
   peak evidence are checked too.
 * **Transfer.** Eight fixed seeds × two physical choices × O/F at eight

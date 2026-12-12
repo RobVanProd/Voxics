@@ -4,6 +4,21 @@ Voxics is a headless C++20 voxel physics engine in development for a
 fictional game. This research branch records narrowly verified behavior,
 not a playable build or a production release.
 
+## Current Gate 1 experiment
+
+With the research options, **216/216 pieces settle** on the required
+pile and peak overlap falls from 26.871 to 22.510 mm. **Timing still
+fails** and only five of eight additional layouts pass the physical
+checks. Stock behavior remains the default. [Result and limitations](docs/research/prp02-outcome.md)
+· [Reproduce both builds](docs/research/prp02-r9.md#reproduce)
+
+To recheck three saved collisions (including one failure) and inspect
+the recorded burst costs without running a simulation, use Python with
+NumPy from the repository root:
+
+    python3 reports/gate1-columns/fixed_snapshot.py
+    python3 reports/gate1-columns/fixed_bursts.py
+
 ## Try a native checkpoint
 
     cmake -S . -B build/checkpoint -DCMAKE_BUILD_TYPE=Release -DVOXICS_LAB_REPLAY=ON -DVOXICS_LAB_GATE2_TOY=ON
@@ -27,7 +42,7 @@ the upper deck attached and the first piece asleep.
 
 | Verified | Scope |
 |---|---|
-| **Gate 1 correctness floor** | The frozen four-substep fixture replays exactly for 360/360 ticks. The strict historical geometry/sleep and timing gate did **not** pass. [Baseline results](docs/cycle6-status.md) |
+| **Historical Gate 1 correctness floor** | The frozen four-substep fixture replays exactly for 360/360 ticks. The strict historical geometry/sleep and timing gate did **not** pass. [Baseline results](docs/cycle6-status.md) |
 | **Live voxel edits and rubble** | An anchored part stays put as detached pieces fall and persist. Separate fixtures verify [staged release](docs/staged-wall-status.md), [a three-piece contact chain](docs/rubble-chain-status.md), and [lateral spread versus an offset control](docs/rubble-spread-status.md). |
 | **Opt-in authored replay** | The fixed-tick runner accepts edit data and reproduces the native staged wall; rejected/no-op commands are visible. [Replay format and checks](docs/replay-lab.md) |
 | **Opt-in Gate 2 gravity rule** | A 37-unit downstream load opens a capacity-36 toy link. The stronger, equal-capacity and zero-gravity controls hold. [Gravity proof](docs/gate2-gravity-toy-result.md) |
