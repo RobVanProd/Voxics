@@ -2481,3 +2481,29 @@ selector is off by default. Concurrent compile and checks 53.71 /
 checkpoint, no changed World has been stepped. No intervention.
 Next implement the in-step history policy in a standalone header
 with a differential cache and stale-ownership challenge.
+
+## R8B: collision history prepared across multiple ownership changes
+
+R8A archived at 5332b87f52b79d1d1bfe8b952a1020ad3cef428e; parent
+reanalysis matched. Challenge the exact native tick-history header
+outside World. The old tests isolated advance or range construction.
+Here use the **same object** for successive rounds of query indexing,
+prior reads, moved query membership and survivor merging. Pre-register
+1,024 independent seeds × eight rounds of changing sleep/revisions and
+sparse old keys. Compare every row including signed-zero words, sorted
+membership and all lookup spans against a two-pass map/set oracle.
+Validate invalid-order and duplicate-row diagnostics without installing
+a partial history. Force stale/missing/empty and margin-equality cases.
+Check absence of extra workspace charges on the original path and
+logical capacity floors in the fixed path. Reject even one mismatch;
+ASan/UBSan separately, no altered engine stepping. Seconds to minutes.
+
+**R8B result, 10:05 UTC.** [Native history](prp02-preflight-history.md).
+Both policies matched 8,192 changing rounds including 223,548 lookups,
+65,419 carried rows and seven deliberate rejections. Release, ASan +
+UBSan and libstdc++ debug iterators agreed. Final builds after rejecting
+temporary query lists at compile time took 2.91 / 5.99 / 9.90 wall
+and 2.34 / 5.16 / 9.31 user s concurrently. No changed World or
+intervention. Next share partition, eligibility and acceptance accounting
+across native serial and fused response, checking both against archived
+R4B behavior and R7G's ordered failure controls.
