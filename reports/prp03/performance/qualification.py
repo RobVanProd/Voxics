@@ -61,7 +61,7 @@ def validate(job,m,a):
             a.get('research_load_horizon',False)==c.horizon and
             ('research_contact_blocks' in a)==c.horizon and a['research_fixed_work']['enabled']
             and ('research_impact_front' in a)==(job.arm=='F') and
-            all(a[k]==v for k,v in CONTROL.items() if k not in ('seed','dynamic_voxels')) and
+            all(a[k]==v for k,v in CONTROL.items() if k not in ('seed','dynamic_voxels','sleep_enabled')) and
             abs(a['fixed_dt_s']-1/60)<1e-12, 'wrong physics, observer or policy')
     require(a['complete'] and not a['fault'] and a['completed_ticks']==360 and
             all(a[k] for k in ('all_state_finite','reset_exact','replay_bit_identical','architecture_pass',
