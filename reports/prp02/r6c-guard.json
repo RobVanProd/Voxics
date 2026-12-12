@@ -1,0 +1,34 @@
+{
+  "tiles": {
+    "shapes": 72,
+    "cached": 60,
+    "capacity_max": 8000,
+    "handle": 24,
+    "guarded": 863790,
+    "forced_sparse": 864354,
+    "rejected": 120,
+    "build_count": 960,
+    "build_ns": 21306449
+  },
+  "kernels": {
+    "collision.cpp": "5e16f62a02196b2b5a11a2e89a59a7cc1b5317140cf2ec07d7a834e5ed5f8f27",
+    "manifold.cpp": "1a5ac1e6799faa1a1f1dd842fc5881017a9e369de321bc1717b01117542f237f"
+  },
+  "variants": {
+    "patch": {
+      "challenge": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "signature": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+      "source": "9465ef27a989362c713895ba5d8096a1fe7ba4d2bf4a412de8817b60e2e8ee9a"
+    },
+    "witness": {
+      "challenge": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "signature": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+      "source": "0b00bcf76a5d293a749d70e76b6e208f6c9b748c1588639408638e78e1ee5049"
+    },
+    "both": {
+      "challenge": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "signature": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+      "source": "ac2a352ca82bbd9e7dec3b850a7cbb735bcdfe92bb8e48c12dbe000d4fd5f5b7"
+    }
+  }
+}

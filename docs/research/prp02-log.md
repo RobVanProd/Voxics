@@ -1809,3 +1809,46 @@ window; scalar sparsity coverage 68.37%. Reject both shortcuts
 on coverage. R6C: test an immutable compact direct-index
 representation for *all* stencils, not a scalar substitution,
 in detached current-pose calls. No physical revision.
+
+## R6C: remove pointer chasing, not individual probes, 08:27 UTC
+
+Prior packets incurred packing costs and the current chart census
+rejects omitting most probes. Test a different representation:
+for fragments fitting one occupancy brick and with all 27
+neighboring field owners, copy a clipped central 20³ int8 stencil
+table, verify the halo overlaps on construction and read directly
+at current poses. No snapping, quantization, coefficient or
+arithmetic order change. Missing owners, inconsistent overlap,
+large shapes and distant points must fall back. Charge construction
+and capacity separately, maximum new direct storage ≤16 KiB per
+eligible shape plus fixed vector handle; full replay count unchanged.
+Test the patch path alone, complete field witnesses alone and both.
+Challenge signed and seam coordinates, failed and stale overlays,
+unchanged shape replacement and sparse out-of-domain queries.
+Require exactly the same raw and reduced outputs as R5L plus
+per-tick workload and the prior held-out query stream.
+Advance to 1/8-worker checks only if the total serial SDF ratio
+is ≤.95 in **both** forward and reverse orders or another ≥10%
+mechanism is directly observed and can be isolated. Keep 8-worker
+changes only at ≥5% paired gain over both windows (36–65 and
+all), ≥3/4 wins each, no slower median serial means. Report
+tails, outliers and prepaid setup independently; no live engine.
+Budget ~10 minutes; R6B verified remotely by parent at 3a8963d2.
+
+R6C [conditional success](prp02-tile.md) 08:33 UTC. One correction
+to a test assumption about capacity across copied vectors; no
+measured kernel changed. 1,728,144 full field comparisons, 120
+stale-view rejections, 6,157,251 raw witnesses and per-tick counts
+pass. 24 B handle + 8,000 B tile, 22.2 µs warm reconstruction.
+Serial ratios .947/.917 for combination; single-path arms fail.
+Mixed dispatch 8w paired medians .924 crowded/.870 all 3/4 wins
+each, one-worker means favorable; largest 8w tick worsens, still
+8.107 ms mean in crowded window excluding response. 40 s checks,
+91 s serial, 91 s mixed wall; ~288 s user on three blocks excluding
+builds. Guard/serial/parallel SHA-256:
+`34e510ab1a462bf644ccb64e5e32603e65754889dad8c37167dc354420c680ae`,
+`9622fb12bd81d23028732d3f8e18e4f9337d0a8d921bb318f73bae0f719f39d7`,
+`08a38ddc7d7e11a7c878fdd1cb6ca14a6187f221bb3625d2f1f43961bbc0c2ba`.
+Retain conditionally; challenge the new layout and fallback
+before integration. Assess complete phase budget first. No
+physical revisions, user interventions or approval loops.
