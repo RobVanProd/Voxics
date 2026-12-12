@@ -2011,3 +2011,31 @@ a new failure after an earlier accepted block. Earliest
 discriminating signal must use only current or historical inputs.
 At most a few CPU minutes. Read-only observer, no live revision.
 Then separate i=4,7 sleep causes, including late wake at 343.
+
+### R6G outcome, 08:51 UTC
+
+[Observed trigger failure, not a failed numerical solve](prp02-transfer-coverage.md).
+i=1 and i=5 are both isolated-column reproductions. At 34.2 on i=1,
+one loaded reaction remained and three witnesses did not meet the
+closing test. i=5 actually exceeds 25 mm at 34.3 integration, but
+passes at tick end. Six full hashes x 35 + six reduced resets; all
+matched. The exploratory checker assumed *every* observed pair would
+still touch at the end; false for the successfully corrected original
+pair. Replaced that assumption by signed SAT, retained all actual
+checks. ~62 wall + 61 user s capture, 1.4 s analysis. No new live
+revision or intervention. R6F published b810048a4, same primary
+receipt independently recomputed.
+
+## R6H, 08:51 UTC • explain the sleep misses before broadening response
+
+Run passive observers only on both additional sleep misses, i=4 and
+i=7, plus i=1 (full rest despite peak excess). Cross-check all 360
+hashes, SAT and solver counts per configuration. Record direct
+per-body quiet-condition failures, connected load topology and exact
+solver outcomes over the tail, not merely a group's awake count.
+Check which contacts wake the six at 343. Competing explanations:
+hard kinetic or contact failure under an accepted solve; topology
+no longer eligible; genuine sliding/tipping; or a new collision
+interrupting quiet. Compare with stock and avoid inferring error
+solely from motion. Estimate 1–3 minutes CPU wall. Then return to
+the R6G .2 detached witness question, not a live widening.
