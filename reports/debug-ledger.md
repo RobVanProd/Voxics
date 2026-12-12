@@ -1209,3 +1209,8 @@ The question is whether those improvements survive feedback on the
 original physical trajectory. A failed component falls back atomically
 to the complete original warm data. No row, threshold, timing target or
 speed limit has been removed. No gate result is claimed at freeze.
+
+R4A prerequisite update: [live results](../docs/research/prp02-live.md).
+All 54 research correctness tests plus 10 assessment tests pass. The
+regular six-cube prerequisite and the two original reduced reproductions
+now meet the small-case thresholds. Full-pile checks pending.

@@ -24,6 +24,7 @@ def git(*args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--label', required=True)
+    parser.add_argument('--research-contact-blocks', action='store_true')
     args = parser.parse_args()
     if not re.fullmatch('[a-z0-9_-]+', args.label):
         parser.error('use a lowercase evidence label without path separators')
@@ -42,6 +43,8 @@ def main():
     engine = {k: v for k, v in source.items() if k.startswith(('include/', 'src/'))}
     object_paths = sorted((ROOT / 'build').glob('*.o'))
     command = [str(binary), str(prefix)]
+    if args.research_contact_blocks:
+        command.append('--research-contact-blocks')
     manifest = dict(
         label=args.label, source_commit=git('rev-parse', 'HEAD'),
         branch=git('branch', '--show-current'), worktree_status_before=git('status', '--porcelain'),

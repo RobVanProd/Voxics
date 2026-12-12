@@ -597,3 +597,23 @@ First action: run build/test_contact_blocks and both column configurations;
 follow with component, trajectory, negative and independent checks if
 they pass. Full gate runs must follow the unchanged prerequisites.
 No routine human approval or new agent.
+
+**R4A prerequisites (05:07 UTC).** [Reduced results](prp02-live.md).
+Freeze published ecc3c7a3f654c5daff97e857784f107aa95d7e6c by parent
+with exact tree. Live problem six settle at 112, peer at 90, lower five
+at 148 (7 ticks worse); paired peak 26.871 → 21.613 mm. Regular cubes
+7.340 mm SAT, 90.98% warm, persistent 98. No new guard failure.
+Make build/test 18.47/12.20 wall seconds respectively. CMake correctness
+54/54 in 74.17 s plus 10 assessment tests; whole script 140.96 wall /
+253.10 user s, SHA256 a2bab09b4dd844c3b6a2f8e9874270ef53b75c1d608b789dd05a2c0568d16f26.
+These include the stock slab, connected-building and rubble tests; a
+separate opt-in application of those controls remains appropriate.
+
+Next: `python3 reports/gate1-columns/live_matrix.py prp02-r4a` with
+no competing experiments. Run the same Release binary fresh at 8,4,2,1
+workers, alternating which mode goes first. Archive raw per-tick
+evidence under build/prp02-r4a, compare stock against frozen reference,
+same-configuration candidate hashes and start/finish markers, full
+independent SAT, motion and sleep record, percentiles and remaining
+failures. Gate exit 1 is expected if 4.5 ms fails, not a reason to drop
+a sample. No extra physical edits since freeze. Estimate minutes.
