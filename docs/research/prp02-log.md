@@ -2229,3 +2229,39 @@ wall / user seconds for initial and padded sensors. Root reproduced
 and published R6L aeda03c1dd80d5e70c85a14bfc95e120b18ffbe2. No human
 action or new live attempt. Next: separate branch/instruction-layout
 effects from explicit new arithmetic on the *contributing* workload.
+
+## R7B: train layout on other calls, 09:20 UTC
+
+Do compiler decisions hide opportunities that individual vector
+helpers missed? Change no arithmetic or source under test. Use a
+separate detached training program: different occupancy seed,
+perturbed contacts, mixed axes, short histories; do not train on
+the timed R4B tape. Pair portable GCC release and host Zen 4 ISA,
+each untrained and profile-guided. Require exact training digest,
+every raw witness, reduced result, work counter, sparse and malformed
+tests (with and without raw), no fast math, no contraction.
+No altered World. Serial AB...BA screen: require >=5% improvement
+on both matched full passes and no crowded-window regression vs
+generic R5L. Only promote to parallel testing on that basis.
+For a separate ISA or training dependency, require >=8% reduction
+in both crowded and whole eight-worker windows with >=3/4 wins,
+no median whole 1-worker regression. If several qualify prefer
+portable unless host ISA has >=5% independent incremental benefit.
+Use as an explicitly separate build only; host ISA is not required
+on generic systems. Include training/build overhead. Minutes,
+single shared EPYC allocation, no new hardware or purchases.
+
+### R7B outcome, 09:25 UTC
+
+[Compiler experiment](prp02-training.md). Portable profile regressed
+in one direction, host profile won by 4.35% and 10.90% and host flag
+alone by 5.98% and 3.00%. None met the paired 5% floor in both arms;
+do not require training or a host ISA. All challenge and digest
+checks matched. Initial 31.4 s preflight failed a directory check
+for nested profile outputs before scoring; fixed by recursively
+checking the two generated files and rebuilding. 126.70 wall /
+119.38 user s new build and validation, 82.66 / 80.86 s serial
+matrix. Root reproduced and published R7A
+8875fb866b886174ed6a33afd8a6715cda3840aa. No live revision,
+threshold change or user intervention. Next: remove repeated
+cell-address work without changing the scalar or its gradient.
