@@ -351,3 +351,79 @@ mechanical energy and any control regression. These are filters for the
 next diagnostic, not new physical acceptance thresholds. Minutes of CPU
 expected. If none passes, use the work decomposition to choose a distinct
 reduced response rather than tuning a threshold. No engine edits.
+
+### R3C outcome, ~04:38 UTC
+
+[Coarse comparisons](../../reports/prp02/coarse.json) all fail.
+Reversal does not remove energy gain. A translation-only patch seed
+removes the six's positive D but misses the normal-work requirement:
+2.237 vs target 2.158 J in 132–133, 1.318 vs 0.991 J on 134.
+It introduces new tip-speed breaches at 126.3 on the six and 117.0
+on the five. Matrix 6.27 wall / 5.80 user s. Parent reproduced R3B,
+published 71fb3d73f725af94bc9507f39aa4b46cfd76fc8a. No World revision.
+
+## R3D: can a finite spatial response near the old loads do better?
+
+R3C changed patch resultants without giving each patch a free moment
+response. The 24-row dense exact Coulomb root in R3A was too expensive
+and sometimes unresolved. New premise: use only a **fixed small number
+of coupled linearizations as a warm seed**. Test an equality-only
+truncated force+moment response with local projection against a
+linearization of the actual unilateral and slip projection. Use a
+dimensionless proximal anchor inverse-square in the number of dynamic
+layers (slow mode of a chain); compare one vs four linearizations of
+the same shifted problem. Include the first unshifted equations as
+residuals, not claims of convergence. Do not add compliance to physical
+contacts; the subsequent four ordinary sweeps remain unregularized.
+Same R3C thresholds and all 252 independent pose checks. If promising,
+challenge on contacts outside the fitting window and report cost,
+including any extra algebra. Seconds to minutes CPU; no World edits.
+
+### R3D outcome and new premise, ~04:40 UTC
+
+[Moment matrix](../../reports/prp02/moment.json): the four-linearization
+case reduces full-window A 25.24 → 16.75 J with no new tip breach but
+leaves +0.708 J D on 132–133, and barely changes 134. Reject this
+regularizer. 4.84 wall / 4.34 user s; restored R3C reference repeated in
+6.02 / 5.77 s. Post-hoc spectral audit at 133.0 found the two lowest
+positive normalized contact modes near 0.00057 and 0.00084, far smaller
+than 1/36. The velocity residual on 134.2 projected strongly onto one.
+This suggests bending rather than a translation chain (fourth-order
+rather than second-order softness). No engine edits or human intervention.
+
+## R3E: predict and resolve the weak bending modes
+
+Compute an *a priori* two-vector trial space: tilt each layer relative
+to its parent about each horizontal axis in turn, matching point speed
+at the interface centroid. Incremental tilt follows the squared number
+of layers above the support (cantilever under distributed load). Compare
+the trace Rayleigh quotient to the measured smallest positive normalized
+eigenvalues of each closed tree. A useful discriminator is whether the
+two-vector space accounts for >75% of post-R3D kinetic energy on the
+six in the problem window, and predicts the low scale within 3×. Test
+an adaptive proximal anchor using this Rayleigh scale vs inverse fourth
+power, no velocity clamping, four linearizations and four ordinary sweeps,
+the same residual/control checks as R3C. Include an active-set continuation
+from the coarser shift to the predicted soft scale if full stiffness
+diverges. Failure is not a reason to tune by tick. Seconds to minutes
+CPU, frozen diagnostics only.
+
+### R3E outcome, ~04:42 UTC
+
+[Bending audit and earlier matrices](prp02-bending.md). 252/252
+spectral estimates within 3×, 97.84% of R3D residual kinetic energy
+in the two trial directions over 132–133. But four unrestricted
+linearizations can make +0.155 J become +10.225 J. No variant clears
+all controls. 5.94 wall / 5.44 user s. No physical revision.
+
+## R3F: bound the search, not the bodies
+
+Use a residual-decreasing line search on the same shifted equations
+as R3E, checking the full shifted norm after every update (maximum
+16 linearizations, 12 backtracks per update). Require the shifted
+problem to converge within 1e−9 N·s; otherwise revert to the unmodified
+warm seed. Record failure counts, unshifted velocities, D, A, exposure,
+timing implications and all previous R3C filters. Compare 1/n⁴, the
+bending scale and a second solve anchored to the first result. Do not
+change physical constraints. Challenge successful responses with new
+windows outside 116–136. Seconds to minutes CPU, no live revision.
