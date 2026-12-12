@@ -1218,3 +1218,19 @@ field-probe dispatch as a timer win. Require ≥3% paired improvement
 and 5/6 wins or reject. If this is not material, pivot to vectorized
 whole batches or the cost outside discovery rather than more small
 changes. No World feedback.
+
+**R5N prerequisites, 07:07 UTC.** Existing and no-raw challenges
+matched with all four variants. Negative microtests caught direction,
+zero, mask, validation order and canonical identifier risks. Detached
+single-worker materialization counter: 4,254,221 stored vs 6,157,251
+logical candidates, 1,903,030 avoided across 49,995 calls, up to 54
+per pair. Compile + corpus 58.99 wall / 97.93 user seconds. Timing
+started 07:07:38 UTC, output build/r5n. Separately, root matched R5M
+on rebuilt tester and R5L summaries before timings.
+
+**R5N decision, 07:14 UTC.** [Alias experiment](prp02-alias.md)
+finished 07:12:14 UTC after 275.257 wall / 269.062 user seconds.
+Reserve (.9913, 4/6), suppress (.9922, 3/6) and both (1.0399,
+2/6) all fail the predeclared timing test. Keep lookup intact.
+Receipt 7f017aedced9024a92cadbd19adaa611a39cfde4e96be53763b8863f0fc4d7b9.
+R5O build started 07:14:07 UTC versus unmodified lookup.
