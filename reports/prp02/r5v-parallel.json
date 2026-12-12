@@ -1,0 +1,612 @@
+{
+  "scope": "Detached timed batches including vector initialization and dispatch only. ms, nearest-rank tails.",
+  "calls_sha256": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+  "sequence": [
+    1,
+    8,
+    4,
+    2,
+    2,
+    4,
+    8,
+    1
+  ],
+  "order_then_reversed": [
+    "base",
+    "witness"
+  ],
+  "variants": {
+    "base": {
+      "objects": {
+        "collision.o": "8b682ffcd0b898b3d5f89cd04aaea55eec9f94deccb338ffa4a979b2e6c7c522",
+        "manifold.o": "d9ca6fd5e1fa2216a2d5deeb38035780f6ec871e8af1e6a438b5484ae4bcc683"
+      },
+      "binary": "116f4da9f922dcb7329588672c145730553d59d1cc1999564ee2e88661e41edb",
+      "output_sha256": [
+        "9248615b9c0e8a6a973a17290268eb6dfb56374a7e54898cc09d8bbe598ce4ed",
+        "6c5c02db0aeaf4b76a2b1be708dd9a680401f3925df91a955105ea80afcd4737"
+      ],
+      "work": {
+        "field": 56030176,
+        "tiles": 4015567,
+        "projection": 2807996,
+        "groups": 485,
+        "peak_slots": 251544
+      },
+      "crowded_speedup": 7.25671,
+      "crowded_serial_div_8_ms": 6.91644,
+      "profiles": {
+        "1": {
+          "all": {
+            "medians": {
+              "mean": 10.821572,
+              "median": 0.0,
+              "p95": 54.946494,
+              "p99": 61.775793,
+              "maximum": 72.386875,
+              "misses": 97.5,
+              "mean_busy_cores": 0.9996,
+              "mean_pair_lanes": 0.99805
+            },
+            "observed_mean": [
+              10.786965,
+              10.781523,
+              10.879248,
+              10.856178
+            ],
+            "largest": 139.625388,
+            "most_misses": 105,
+            "worst_tick": 76
+          },
+          "active_window": {
+            "medians": {
+              "mean": 27.826898,
+              "median": 26.108929,
+              "p95": 58.8434,
+              "p99": 67.981295,
+              "maximum": 72.386875,
+              "misses": 97.5,
+              "mean_busy_cores": 0.9996,
+              "mean_pair_lanes": 0.99805
+            },
+            "observed_mean": [
+              27.737909,
+              27.723915,
+              27.975208,
+              27.915886
+            ],
+            "largest": 139.625388,
+            "most_misses": 105,
+            "worst_tick": 76
+          },
+          "crowded": {
+            "medians": {
+              "mean": 55.331519,
+              "median": 54.244959,
+              "p95": 64.145184,
+              "p99": 69.648334,
+              "maximum": 69.648334,
+              "misses": 30.0,
+              "mean_busy_cores": 1.0001,
+              "mean_pair_lanes": 0.9981
+            },
+            "observed_mean": [
+              53.096348,
+              54.567565,
+              56.095472,
+              57.062054
+            ],
+            "largest": 77.419287,
+            "most_misses": 30,
+            "worst_tick": 48
+          }
+        },
+        "2": {
+          "all": {
+            "medians": {
+              "mean": 5.271515,
+              "median": 0.0,
+              "p95": 26.803534,
+              "p99": 28.947649,
+              "maximum": 36.253307,
+              "misses": 91.0,
+              "mean_busy_cores": 1.98205,
+              "mean_pair_lanes": 1.97265
+            },
+            "observed_mean": [
+              5.109183,
+              5.302147,
+              5.630024,
+              5.240882
+            ],
+            "largest": 37.561424,
+            "most_misses": 92,
+            "worst_tick": 63
+          },
+          "active_window": {
+            "medians": {
+              "mean": 13.555322,
+              "median": 11.918452,
+              "p95": 28.163265,
+              "p99": 31.732422,
+              "maximum": 36.253307,
+              "misses": 91.0,
+              "mean_busy_cores": 1.98205,
+              "mean_pair_lanes": 1.97265
+            },
+            "observed_mean": [
+              13.137898,
+              13.634091,
+              14.477205,
+              13.476554
+            ],
+            "largest": 37.561424,
+            "most_misses": 92,
+            "worst_tick": 63
+          },
+          "crowded": {
+            "medians": {
+              "mean": 27.053013,
+              "median": 26.792743,
+              "p95": 31.732422,
+              "p99": 36.253307,
+              "maximum": 36.253307,
+              "misses": 30.0,
+              "mean_busy_cores": 1.9878,
+              "mean_pair_lanes": 1.9775
+            },
+            "observed_mean": [
+              25.944773,
+              27.719751,
+              29.025179,
+              26.386276
+            ],
+            "largest": 37.561424,
+            "most_misses": 30,
+            "worst_tick": 63
+          }
+        },
+        "4": {
+          "all": {
+            "medians": {
+              "mean": 2.841533,
+              "median": 0.0,
+              "p95": 14.22941,
+              "p99": 16.028081,
+              "maximum": 19.611272,
+              "misses": 85.5,
+              "mean_busy_cores": 3.81815,
+              "mean_pair_lanes": 3.7895
+            },
+            "observed_mean": [
+              2.726582,
+              3.16954,
+              2.741005,
+              2.942062
+            ],
+            "largest": 58.492256,
+            "most_misses": 86,
+            "worst_tick": 81
+          },
+          "active_window": {
+            "medians": {
+              "mean": 7.3068,
+              "median": 6.650828,
+              "p95": 15.505,
+              "p99": 18.810705,
+              "maximum": 19.611272,
+              "misses": 85.5,
+              "mean_busy_cores": 3.81815,
+              "mean_pair_lanes": 3.7895
+            },
+            "observed_mean": [
+              7.011211,
+              8.150246,
+              7.048298,
+              7.565301
+            ],
+            "largest": 58.492256,
+            "most_misses": 86,
+            "worst_tick": 81
+          },
+          "crowded": {
+            "medians": {
+              "mean": 14.434085,
+              "median": 14.144893,
+              "p95": 18.810705,
+              "p99": 19.611272,
+              "maximum": 19.611272,
+              "misses": 30.0,
+              "mean_busy_cores": 3.88715,
+              "mean_pair_lanes": 3.85565
+            },
+            "observed_mean": [
+              13.560664,
+              17.238154,
+              13.531908,
+              15.307507
+            ],
+            "largest": 43.820821,
+            "most_misses": 30,
+            "worst_tick": 55
+          }
+        },
+        "8": {
+          "all": {
+            "medians": {
+              "mean": 1.603614,
+              "median": 0.0,
+              "p95": 7.869761,
+              "p99": 9.710224,
+              "maximum": 15.954532,
+              "misses": 61.5,
+              "mean_busy_cores": 7.1189,
+              "mean_pair_lanes": 7.03375
+            },
+            "observed_mean": [
+              1.809664,
+              1.527524,
+              1.509066,
+              1.679703
+            ],
+            "largest": 20.057027,
+            "most_misses": 67,
+            "worst_tick": 54
+          },
+          "active_window": {
+            "medians": {
+              "mean": 4.123578,
+              "median": 3.953476,
+              "p95": 8.248135,
+              "p99": 12.1592,
+              "maximum": 15.954532,
+              "misses": 61.5,
+              "mean_busy_cores": 7.1189,
+              "mean_pair_lanes": 7.03375
+            },
+            "observed_mean": [
+              4.653422,
+              3.927919,
+              3.880455,
+              4.319237
+            ],
+            "largest": 20.057027,
+            "most_misses": 67,
+            "worst_tick": 54
+          },
+          "crowded": {
+            "medians": {
+              "mean": 7.624872,
+              "median": 7.50193,
+              "p95": 8.632306,
+              "p99": 10.617634,
+              "maximum": 10.617634,
+              "misses": 30.0,
+              "mean_busy_cores": 7.51835,
+              "mean_pair_lanes": 7.44125
+            },
+            "observed_mean": [
+              9.445589,
+              7.493555,
+              7.33046,
+              7.756189
+            ],
+            "largest": 20.057027,
+            "most_misses": 30,
+            "worst_tick": 54
+          }
+        }
+      },
+      "paired_median_8w_mean_ratios_vs_first": {
+        "all": {
+          "median": 1.0,
+          "wins": 0
+        },
+        "active_window": {
+          "median": 1.0,
+          "wins": 0
+        },
+        "crowded": {
+          "median": 1.0,
+          "wins": 0
+        }
+      }
+    },
+    "witness": {
+      "objects": {
+        "collision.o": "146439a1b7411b8b91b885a7b1268e070a64156f7f58b82a57b2d4b49aad0bf7",
+        "manifold.o": "d9ca6fd5e1fa2216a2d5deeb38035780f6ec871e8af1e6a438b5484ae4bcc683"
+      },
+      "binary": "bb5ea379aac0a4aaafc8aa19f8275b0695e50e6e6e8d7cef07d2add33147eba0",
+      "output_sha256": [
+        "7237446630a167368d0c13431f26469810c7a17d3abb2c05f1e87804268c66ab",
+        "2b7337b437b32f6edaa0efee491e1aee78068c55cc00633da4c3f9b5cca66d4e"
+      ],
+      "work": {
+        "field": 56030176,
+        "tiles": 4015567,
+        "projection": 2807996,
+        "groups": 485,
+        "peak_slots": 251544
+      },
+      "crowded_speedup": 6.53206,
+      "crowded_serial_div_8_ms": 6.547456,
+      "profiles": {
+        "1": {
+          "all": {
+            "medians": {
+              "mean": 10.292169,
+              "median": 0.0,
+              "p95": 52.914835,
+              "p99": 57.504666,
+              "maximum": 63.281053,
+              "misses": 98.0,
+              "mean_busy_cores": 0.9987,
+              "mean_pair_lanes": 0.998
+            },
+            "observed_mean": [
+              9.970061,
+              10.436437,
+              10.277806,
+              10.306533
+            ],
+            "largest": 64.020113,
+            "most_misses": 100,
+            "worst_tick": 39
+          },
+          "active_window": {
+            "medians": {
+              "mean": 26.465578,
+              "median": 23.682233,
+              "p95": 54.818266,
+              "p99": 60.312428,
+              "maximum": 63.281053,
+              "misses": 98.0,
+              "mean_busy_cores": 0.9987,
+              "mean_pair_lanes": 0.998
+            },
+            "observed_mean": [
+              25.637301,
+              26.836552,
+              26.428643,
+              26.502514
+            ],
+            "largest": 64.020113,
+            "most_misses": 100,
+            "worst_tick": 39
+          },
+          "crowded": {
+            "medians": {
+              "mean": 52.379645,
+              "median": 52.245703,
+              "p95": 59.147196,
+              "p99": 63.281053,
+              "maximum": 63.281053,
+              "misses": 30.0,
+              "mean_busy_cores": 0.99865,
+              "mean_pair_lanes": 0.99805
+            },
+            "observed_mean": [
+              50.3784,
+              54.534676,
+              51.479471,
+              53.27982
+            ],
+            "largest": 64.020113,
+            "most_misses": 30,
+            "worst_tick": 39
+          }
+        },
+        "2": {
+          "all": {
+            "medians": {
+              "mean": 4.960446,
+              "median": 0.0,
+              "p95": 25.463751,
+              "p99": 28.148421,
+              "maximum": 32.081595,
+              "misses": 91.0,
+              "mean_busy_cores": 1.9825,
+              "mean_pair_lanes": 1.9752
+            },
+            "observed_mean": [
+              5.116527,
+              4.950214,
+              4.966817,
+              4.954074
+            ],
+            "largest": 39.438449,
+            "most_misses": 91,
+            "worst_tick": 49
+          },
+          "active_window": {
+            "medians": {
+              "mean": 12.75543,
+              "median": 11.658704,
+              "p95": 26.937611,
+              "p99": 29.501346,
+              "maximum": 32.081595,
+              "misses": 91.0,
+              "mean_busy_cores": 1.9825,
+              "mean_pair_lanes": 1.9752
+            },
+            "observed_mean": [
+              13.156783,
+              12.729123,
+              12.771814,
+              12.739046
+            ],
+            "largest": 39.438449,
+            "most_misses": 91,
+            "worst_tick": 49
+          },
+          "crowded": {
+            "medians": {
+              "mean": 25.451843,
+              "median": 25.315075,
+              "p95": 27.928531,
+              "p99": 29.61287,
+              "maximum": 29.61287,
+              "misses": 30.0,
+              "mean_busy_cores": 1.98955,
+              "mean_pair_lanes": 1.98275
+            },
+            "observed_mean": [
+              26.492683,
+              25.04348,
+              25.443405,
+              25.460281
+            ],
+            "largest": 39.438449,
+            "most_misses": 30,
+            "worst_tick": 49
+          }
+        },
+        "4": {
+          "all": {
+            "medians": {
+              "mean": 2.660089,
+              "median": 0.0,
+              "p95": 13.215882,
+              "p99": 15.205364,
+              "maximum": 19.138663,
+              "misses": 85.0,
+              "mean_busy_cores": 3.8542,
+              "mean_pair_lanes": 3.83155
+            },
+            "observed_mean": [
+              2.598469,
+              2.666853,
+              2.741753,
+              2.653325
+            ],
+            "largest": 62.895126,
+            "most_misses": 86,
+            "worst_tick": 84
+          },
+          "active_window": {
+            "medians": {
+              "mean": 6.84023,
+              "median": 6.333689,
+              "p95": 14.154919,
+              "p99": 15.77944,
+              "maximum": 19.138663,
+              "misses": 85.0,
+              "mean_busy_cores": 3.8542,
+              "mean_pair_lanes": 3.83155
+            },
+            "observed_mean": [
+              6.681778,
+              6.857623,
+              7.050221,
+              6.822837
+            ],
+            "largest": 62.895126,
+            "most_misses": 86,
+            "worst_tick": 84
+          },
+          "crowded": {
+            "medians": {
+              "mean": 13.290928,
+              "median": 13.054679,
+              "p95": 15.547883,
+              "p99": 16.189921,
+              "maximum": 16.189921,
+              "misses": 30.0,
+              "mean_busy_cores": 3.8989,
+              "mean_pair_lanes": 3.88315
+            },
+            "observed_mean": [
+              13.146777,
+              13.43508,
+              14.017648,
+              12.762213
+            ],
+            "largest": 21.500017,
+            "most_misses": 30,
+            "worst_tick": 37
+          }
+        },
+        "8": {
+          "all": {
+            "medians": {
+              "mean": 1.634949,
+              "median": 0.0,
+              "p95": 8.053067,
+              "p99": 8.907063,
+              "maximum": 9.693132,
+              "misses": 65.5,
+              "mean_busy_cores": 7.2817,
+              "mean_pair_lanes": 7.19935
+            },
+            "observed_mean": [
+              1.567049,
+              1.603716,
+              1.666183,
+              1.736967
+            ],
+            "largest": 18.889313,
+            "most_misses": 68,
+            "worst_tick": 74
+          },
+          "active_window": {
+            "medians": {
+              "mean": 4.204156,
+              "median": 4.00294,
+              "p95": 8.35626,
+              "p99": 9.210614,
+              "maximum": 9.693132,
+              "misses": 65.5,
+              "mean_busy_cores": 7.2817,
+              "mean_pair_lanes": 7.19935
+            },
+            "observed_mean": [
+              4.029555,
+              4.123841,
+              4.284472,
+              4.466486
+            ],
+            "largest": 18.889313,
+            "most_misses": 68,
+            "worst_tick": 74
+          },
+          "crowded": {
+            "medians": {
+              "mean": 8.01885,
+              "median": 7.992756,
+              "p95": 8.884916,
+              "p99": 9.693132,
+              "maximum": 9.693132,
+              "misses": 30.0,
+              "mean_busy_cores": 7.5769,
+              "mean_pair_lanes": 7.51725
+            },
+            "observed_mean": [
+              8.062084,
+              7.81895,
+              8.353378,
+              7.975617
+            ],
+            "largest": 10.422391,
+            "most_misses": 30,
+            "worst_tick": 64
+          }
+        }
+      },
+      "paired_median_8w_mean_ratios_vs_first": {
+        "all": {
+          "median": 1.041986,
+          "wins": 1
+        },
+        "active_window": {
+          "median": 1.041985,
+          "wins": 1
+        },
+        "crowded": {
+          "median": 1.035857,
+          "wins": 1
+        }
+      }
+    }
+  }
+}

@@ -1482,3 +1482,32 @@ win failed to repeat; perform the prespecified parallel check
 before deciding. Receipt
 18eccefa063ccd81b13e8320cd753953b555c23f2a0dabac613a7d8d3a66ed91.
 Building R5V and R5W isolated controls. No human intervention.
+
+**R5W preflight, 07:41 UTC.** Build, raw/sparse validation,
+direct differential 33.236 wall / 49.460 user s. All probe
+and physical counts unchanged. Synthetic direct reference:
+1,048,576 points including 42,932 boundary normals, 87,687
+saturated interiors, 4,741 subnormal field values, plus
+262,144 missing-owner fallbacks. All bitwise words matched,
+every one-bit mutation rejected. R5V then R5W timing next.
+
+**R5X preregistration.** Challenge the other half of the wave
+model. Avoid lockstep across patches that never move: put
+only actual trial points into a fixed four-lane queue within
+a bounded direction block. Refill immediately on completion.
+Controls: same schedule with scalar fallbacks, vector trials,
+and original R5L. Correctness on every raw/reduced word,
+field probe accounting, search-limit outcomes and both sparse
+controls. Require ≥3% median improvement and three of four
+serial wins vs R5L before considering the more complicated
+schedule. Distinguish queue overhead from arithmetic. No new
+World response; minutes expected. If this fails, examine
+phase work outside the collision kernel, particularly history
+and hydration, before considering additional ISA changes.
+
+**R5V decision, 07:42 UTC.** [Witness dispatch](prp02-parallel.md).
+Detached 07:41:14–07:42:39 UTC, 85.374 wall / 149.760 user s.
+1/4 witness wins in each eight-worker window, both median
+ratios above one. Retain R5L. Root matched R5U. R5W serial
+timing started 07:42:46 UTC. No live change. Receipt
+f74b83d7df33aac3e6c7c1077e64c6bf326c355aa5a9c89c57dba0f692550dbe.
