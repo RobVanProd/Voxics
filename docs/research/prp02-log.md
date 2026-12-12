@@ -71,3 +71,57 @@ alone is inconclusive. Include known feasible and impossible controls and
 check how the effect differs between six and five; inspect whether energy
 injection can be avoided when support is feasible. Minutes of CPU expected.
 No new live physics, no forced rest, no change to sleep eligibility.
+
+### R1 preliminary, 03:49 UTC
+
+Constructive vertical loads balance all 84/84 recorded six-body configurations
+while the nominally easier five-body control has five infeasible top patches.
+A post-hoc one-step check that also includes momentum is much stricter:
+a top-only torque inequality rules out exact arrest on 59/84 six-body inputs.
+Gravity balance is a plausible starting *guess*, not permission to set speeds.
+R0 was published at 9c5e0febc1462844723b9cabd9fbb09a0d4ca07c; parent repeated
+the lead calculation byte-for-byte using the same probe, geometry and detail
+artifacts. No new engine branch or change in pass criteria.
+
+### R1B pre-check, 03:49 UTC
+
+Question: is a bad warm start necessary for the sustained velocity residual?
+Use the exact static-load certificate as an alternative warm *seed*, on
+frozen states only. Preserve all 4 sweeps, the normal/friction law and
+contact set. Keep stock on uncertified states. Do not apply the static seed
+and cached impulses together. Controls: zero initial momentum at the same
+poses should balance if fully supported; a cold zero-impulse seed and
+unaltered warm solver provide baselines. Report work, absolute loaded
+residual, velocity, cone, tip speed, and fallback frequencies.
+Discriminator for a live warm-start attempt: in the six, five and peer at
+132–133 and 116–136 require no increase in positive velocity work or summed
+absolute normal residual vs stock, at least 50% less residual on the six
+at 132–133, and no new terminal tip-speed failures. A detached comparison
+cannot quantify the later position correction or imply a trajectory.
+No measured physical revision. Expected cost seconds.
+
+### R1 and R1B outcome, ~03:52 UTC
+
+[Support, exclusions and warm-start falsification](prp02-static-support.md).
+The six has support but cannot be instantly stopped in many states. A
+certified equilibrium warm start alone fails the prespecified wider
+controls. Retain static wrench and impossible-overhang tests for any later
+joint solver. Work-ledger receipt `210918ed3628d2e2f0652053a615c35a8a913c66f2c0aa1270f908b522d6d4c8`,
+5.49 wall s. Prior slip, new support and seed comparisons took 8.12,
+1.38, 2.57 wall s (8.01, 1.18, 2.34 user CPU s). No engine attempt.
+
+## R2: can admissible four-point choices fix the occupied overlap? 03:52 UTC
+
+The prior upper bound tested velocity coverage of five omitted points,
+not the actual geometry objective. Change the question: in the *last*
+frozen substep alone, does **any** set of four penetrating geometries in
+the affected bucket, including its deepest, produce an acceptable occupied
+depth? Exhaust the detached algebra (expected <1000 choices) with the
+real prior cache matching, all other rows fixed, but other bodies free to
+respond. Include a separate tally retaining currently loaded stock points.
+Same five-body control, same strict 25 mm criterion, all four velocity and
+two position sweeps; reproduce the base poses/impulses before trusting any
+counterfactual. This generous set does not impose the full stock area policy.
+A pass would still need a causal selector and trajectory test. If none,
+reject final-substep subset choice alone and look *earlier* or at coupled
+response. No engine change. Cost forecast minutes.
