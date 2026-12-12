@@ -1038,3 +1038,32 @@ only differences in actual work explicitly counted. Initial bar:
 ≥3% total SDF reduction in both directions or, where inconclusive,
 win ≥5 of 6 new paired comparisons with ≥3% median. No live use
 yet. First isolate shared wins before combining.
+
+**R5J primitive control.** A new synthetic signed-zero case rejected
+a vector intermediate despite exact full tape and prior transfer outputs.
+The scalar integer floor uses +0 at -0. The SIMD floor initially
+returned -0 there. Match that conversion; on six spacing scales the
+corrected arithmetic matched 159,806 complete packets; the other 80,194
+fell back without partial counters. Reverified the corrected raw tape and
+transfer. Only this revision enters the detached timing screen. Root
+independently reproduced R5I's full-query receipt. No World changes.
+
+**R5J interaction screen planned.** The first detached pass suggests
+both inline scalar+slope and packed corners merit a stronger challenge.
+Recheck base, generic inline, generic hoist+inline, four-lane alone,
+four-lane+inline and four-lane+hoist+inline in fresh forward/reverse
+pairs. Require a lower median than generic control and the 5-of-6/3%
+test for any inconclusive variant. Prefer unmodified arithmetic when
+medians are within 2%. Requiring AVX2 in a separate research binary is
+only attractive if it beats the best generic option by at least 5%
+on median paired time and in five of six comparisons; never require
+that ISA for the normal engine.
+
+**R5J initial, 06:48 UTC.** [Patch and signed zero](prp02-patch.md)
+showed an interaction: scale hoisting alone **lost** 2.7–7.4%,
+hoisting and inlining won 5.6–7.5%; vector corners won 7.3–7.8%.
+Initial setup 33.86 wall / 158.57 user s; corrected primitive build
++ check, rebuild, raw and transfer 26.00 / 23.33. Timed
+06:44:18–06:47:23 185.09 / 181.13. Receipt
+7bedc58751c6572823d09ccdbb564b8d3f0274e01f584f30598a58def1d0e3de.
+No live change; interaction check next.
