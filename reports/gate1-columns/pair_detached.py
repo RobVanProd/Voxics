@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import pair_field
 from pair_capture import FLAGS, ROOT, HERE, replace, require
 
 PINS = {"src/collision.cpp": "12cff5188b8823f2af446adde9b7f6715ba9843c9015842acaefd52a0eeae28c",
@@ -95,15 +96,22 @@ def kernel(folder, modes):
         manifold = table(manifold)
     if "select" in modes:
         manifold = select(manifold)
+    if "address" in modes:
+        collision = pair_field.address(collision)
+    if "patch" in modes:
+        collision = pair_field.patch(collision)
+    if "central" in modes:
+        collision = pair_field.central(collision)
     kernel_objects = []
     for name, text in [("collision",collision), ("manifold",manifold)]:
         source = folder/(name+".cpp")
         source.write_text(text)
         obj = folder/(name+".o")
-        subprocess.run([*FLAGS, "-c", source, "-o", obj], cwd=ROOT, check=True)
+        isa = ["-mavx2"] if "avx2" in modes and name=="collision" else []
+        subprocess.run([*FLAGS, *isa, "-c", source, "-o", obj], cwd=ROOT, check=True)
         kernel_objects.append(obj)
     objects = ["build/"+k+".o" for k in ("brickmap", "plane", "world", "narrowphase_executor")]
-    alt = ["-DPRP_ALTERNATIVE_WORK"] if "alias" in modes else []
+    alt = ["-DPRP_ALTERNATIVE_WORK"] if set(modes).intersection({"alias","patch"}) else []
     subprocess.run([*FLAGS,*alt,HERE/"pair_replay.cpp",*kernel_objects,*objects,"-o",folder/"run"],
                    cwd=ROOT, check=True)
 
@@ -111,6 +119,6 @@ def kernel(folder, modes):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
-    p.add_argument("modes", nargs="*", choices=["alias","table","select"])
+    p.add_argument("modes", nargs="*", choices=["alias","table","select","address","central","avx2","patch"])
     args=p.parse_args()
     kernel(args.folder.resolve(), args.modes)

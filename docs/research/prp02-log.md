@@ -842,3 +842,20 @@ test bounded integer addressing, delayed central derivative work, shared
 accepted-step interpolation and packetized gradient calculations against
 the same raw and off-trajectory inputs. Hold exact identities, semantic
 counters and original tolerances. Same ≥3% screen for added complexity.
+
+**R5C, 06:08 UTC.** [Isolated field arithmetic](prp02-arithmetic.md)
+saved 18.6–20.3% over R5B on the unchanged full tape. AVX2 in
+combination missed, rejecting the assumption that the compiler flag
+automatically helps the chosen path. No different output drove
+a World. Serial order/reverse 06:04–06:07:25 204.78 wall / 200.80
+user s. Parallel preparation batches 32.46 / 102.89, 26.61 / 24.36,
+26.49 / 70.58, second held-out transfer 7.07 / 6.07. Receipt
+`6ae971c761611469d8054fbe34efec4d21c72cf54b9789960813413264795198`.
+Root independently repeated R5B reanalysis on held files. No human
+intervention. Next: capture R4B constraints at the pre-seed, post-seed
+and post-velocity boundaries; require exact reactions, actual linear
+and angular components, disk flags and all semantic seed counters.
+Estimate coupling from output-independent graph links. Test slower
+serial setup against amortized reuse and disjoint job ownership, then
+revisit the residual collision costs. No support, sleep or physical
+policy changes. Budget minutes to hours; one live slot.
