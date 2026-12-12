@@ -1307,3 +1307,38 @@ in the timed ownership transition. Require ≥5% paired median
 crowded improvement vs retained solve at 8 workers and no >5%
 single-worker median regression, or reject for the live slot.
 If equivalent within 2%, prefer the simpler map. No World feedback.
+
+**R5Q prerequisites, 07:22 UTC.** Original 1/2/4/8 R5P control
+reused; hinted and flat variants passed all boundary comparisons.
+The standalone reference checked 4,096 generated histories, 2,463
+duplicate errors and 2,101,698 range reads; reverse order was also
+rejected. Build+verify 17.512 wall/16.037 user s, challenge 2.494 /
+1.957 s. Measuring six pairs per worker count at build/r5q.
+Root matched R5P summary; no World changes.
+
+**R5R preregistration.** Test reusing the *same* two rotated
+anchor radii for both fixed-anchor separation and the position
+Jacobian in the same sweep. No row skips, transforms shared
+between sweeps, observer changes, thresholds or altered operation
+order. Control for inlining by building a second detached copy
+which still recomputes the two radii. Include nonzero local COM,
+rotating mixed mass, temporary separation crossing the slop
+threshold, active island cap and sign-reversed radii controls.
+Require ≥3% paired median *full detached response* improvement
+vs the selected R5Q result on 8 workers, ≥5/6 wins, ≤5% median
+one-worker regression; prefer simpler if within 2%. Stop pursuing
+serial post-response changes if these are not material. No live
+change or carry to the next frame.
+
+**R5Q decision, 07:23 UTC.** [Ordered history](prp02-history.md)
+changed the isolated 8-worker crowded cache phase .426→.141 ms;
+complete detached paired ratio .904 at 8w, .989 at 1w. Reject
+hinted map .975; keep flat provisionally. Timed 07:22:21–07:23:03
+UTC 42.003 wall / 46.215 user s. Receipt
+ef55a705c7c680a284cb90a0f06e08aa2c201a49e4d9ade2c6d253e8aabf6e19.
+The 8-worker 4/6 wins and .588–1.066 range are noisy. Include the
+previous control in the R5R comparison and require confirmation
+of the 5%/5% criterion over the combined 12 pairs along with
+≥8/12 wins. Compare R5R alternatives directly to flat only,
+irrespective of R5Q confirmation; do not carry an altered control
+into the live build without independent support.
