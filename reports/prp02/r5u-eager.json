@@ -1,0 +1,203 @@
+{
+  "order_then_reversed": [
+    "base",
+    "witness",
+    "discard",
+    "line",
+    "combined"
+  ],
+  "repeat": 4,
+  "results": {
+    "base": {
+      "actual_work": {
+        "boundary_normal_queries": 0,
+        "full_field_probes": 20071730,
+        "projection_face_tests": 4015567,
+        "projection_probes": 2807996,
+        "projection_pruned_planes": 1095278,
+        "projection_pruned_rows": 771366,
+        "scalar_field_probes": 35958446,
+        "sdf_queries": 56030176
+      },
+      "binary_sha256": "f290270ae971d53e014691c386d3382eb9b31f8afa0d3d011bf42e0f652f9bac",
+      "raw_output_sha256": "283262973838c5ccd8ca3ddcbfd41a5e254a940efc2d4301c30de3e51e4ea6e4",
+      "samples": [
+        {
+          "plane_ns": 80923253,
+          "sdf_ns": 3597586445
+        },
+        {
+          "plane_ns": 93019158,
+          "sdf_ns": 3876454691
+        },
+        {
+          "plane_ns": 95270334,
+          "sdf_ns": 3960628410
+        },
+        {
+          "plane_ns": 85752492,
+          "sdf_ns": 3674215288
+        }
+      ],
+      "sdf_fraction_vs_reference": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "combined": {
+      "actual_work": {
+        "boundary_normal_queries": 0,
+        "full_field_probes": 24049983,
+        "projection_face_tests": 4015567,
+        "projection_probes": 2807996,
+        "projection_pruned_planes": 1095278,
+        "projection_pruned_rows": 771366,
+        "scalar_field_probes": 21515186,
+        "sdf_queries": 45565169
+      },
+      "binary_sha256": "85cb5f3376136937018d44cdf7a0a8557e1ab73adf62b595499ab0ad2cd61df1",
+      "raw_output_sha256": "a0a3427b4c73d249218ef87bcda543be211e44805bb5b0677d4c27cdcf10d78c",
+      "samples": [
+        {
+          "plane_ns": 89208814,
+          "sdf_ns": 3717459790
+        },
+        {
+          "plane_ns": 84784700,
+          "sdf_ns": 3610831307
+        },
+        {
+          "plane_ns": 82002856,
+          "sdf_ns": 3569451471
+        },
+        {
+          "plane_ns": 86994990,
+          "sdf_ns": 3682436162
+        }
+      ],
+      "sdf_fraction_vs_reference": [
+        1.03332,
+        0.931478,
+        0.901234,
+        1.002237
+      ]
+    },
+    "discard": {
+      "actual_work": {
+        "boundary_normal_queries": 0,
+        "full_field_probes": 34514990,
+        "projection_face_tests": 4015567,
+        "projection_probes": 2807996,
+        "projection_pruned_planes": 1095278,
+        "projection_pruned_rows": 771366,
+        "scalar_field_probes": 21515186,
+        "sdf_queries": 56030176
+      },
+      "binary_sha256": "5928eb6c0d5c235b6de41b3d4fa68296f58df3ff788d9418f3a136ceb7624a76",
+      "raw_output_sha256": "99709cf117c5a7f226a3a5e84a9f4f3672387ea79cdc7b807bf7b4f639b90109",
+      "samples": [
+        {
+          "plane_ns": 91603613,
+          "sdf_ns": 3845160214
+        },
+        {
+          "plane_ns": 95517813,
+          "sdf_ns": 4217183809
+        },
+        {
+          "plane_ns": 93621205,
+          "sdf_ns": 3828673027
+        },
+        {
+          "plane_ns": 85704746,
+          "sdf_ns": 3586461422
+        }
+      ],
+      "sdf_fraction_vs_reference": [
+        1.068817,
+        1.087897,
+        0.966683,
+        0.976116
+      ]
+    },
+    "line": {
+      "actual_work": {
+        "boundary_normal_queries": 0,
+        "full_field_probes": 24049983,
+        "projection_face_tests": 4015567,
+        "projection_probes": 2807996,
+        "projection_pruned_planes": 1095278,
+        "projection_pruned_rows": 771366,
+        "scalar_field_probes": 21515186,
+        "sdf_queries": 45565169
+      },
+      "binary_sha256": "26dbbf438b1287344236be763b1dfe91c0ceffba8729818cda59a9aec84c58ba",
+      "raw_output_sha256": "e1819ce1625b0bb58436bf92762aac9cb205687992a301816ab804a3e71dbfd4",
+      "samples": [
+        {
+          "plane_ns": 101044469,
+          "sdf_ns": 3906380321
+        },
+        {
+          "plane_ns": 88039892,
+          "sdf_ns": 3877213355
+        },
+        {
+          "plane_ns": 86133049,
+          "sdf_ns": 3503272509
+        },
+        {
+          "plane_ns": 84551097,
+          "sdf_ns": 3500557618
+        }
+      ],
+      "sdf_fraction_vs_reference": [
+        1.085834,
+        1.000196,
+        0.884524,
+        0.952736
+      ]
+    },
+    "witness": {
+      "actual_work": {
+        "boundary_normal_queries": 0,
+        "full_field_probes": 20071730,
+        "projection_face_tests": 4015567,
+        "projection_probes": 2807996,
+        "projection_pruned_planes": 1095278,
+        "projection_pruned_rows": 771366,
+        "scalar_field_probes": 35958446,
+        "sdf_queries": 56030176
+      },
+      "binary_sha256": "262a4a40c30561849545a99de0103e34b612949459ae065cf8cec2d9441008dd",
+      "raw_output_sha256": "49f32895d9c6847f3f845bb224a361e9291b8a4158715aaa1e6b96d53da350d4",
+      "samples": [
+        {
+          "plane_ns": 84383211,
+          "sdf_ns": 3606151613
+        },
+        {
+          "plane_ns": 91857076,
+          "sdf_ns": 3828222456
+        },
+        {
+          "plane_ns": 93992462,
+          "sdf_ns": 3972637225
+        },
+        {
+          "plane_ns": 91391583,
+          "sdf_ns": 3774154281
+        }
+      ],
+      "sdf_fraction_vs_reference": [
+        1.002381,
+        0.987558,
+        1.003032,
+        1.0272
+      ]
+    }
+  },
+  "scope": "One-worker detached calls only. Counters reflect executed probes. Timers exclude tape and setup."
+}

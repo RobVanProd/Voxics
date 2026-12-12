@@ -1446,3 +1446,39 @@ comparison; no deployment yet. 07:31:41–07:33:22 UTC, 101.326
 wall / 98.821 user s. Receipt
 9e7360ea16a8fcfe2b3a753620003540cb516a29582320ebbc5949fe594aaeb0.
 Root matched R5S. R5U build started 07:33:48 UTC.
+
+**R5U preflight, 07:36 UTC.** All five builds matched the exact
+raw/reduced and sparse controls including no-raw. Fusing trial
+value and derivative removes 10,465,007 calls but adds 3,978,253
+full evaluations; discard keeps all calls and shifts 14,443,260
+from scalar to derivative. Build + raw validation 33.715 wall /
+70.422 user s, additional sparse tests ended 07:34:22 UTC.
+Root matched R5T. Launch 4 process pairs each at build/r5u.
+
+**R5V preregistration.** Compare generic R5L to the R5T witness
+and R5U eager qualifiers using the R5K order and repeated
+1/2/4/8-worker runs. Keep the ≥5% median gain, ≥3/4 wins
+requirement independently on 8-worker total and crowded
+discovery before choosing any explicit ISA. No timing
+qualification or live attempt; budget minutes.
+
+**R5W preregistration.** R5S has 96.5% useful width-four
+ordinary sample lanes in principle. Batch actual in-box
+positions in groups of four per direction. Compare a dispatch
+control with the same scalar R5T witnesses and a true AVX2
+multi-point kernel. Require exact field, signed-zero, raw,
+reducer and counter outcomes, then ≥3% median and at least
+3/4 serial wins vs R5L and R5T to pursue for ordinary samples.
+Independently evaluate applicability to patch descent, where
+the kernel may be amortized over many accepted moves. Include
+saturation, missing bricks and subnormal cases. Budget minutes
+for telemetry, no new World response.
+
+**R5U decision, 07:40 UTC.** [Trial derivatives](prp02-eager.md).
+Over 07:36:49–07:40:16 UTC, 206.894 wall / 201.370 user s,
+the large count reduction bought just 2/4 serial wins for
+both variants; do not use either. Earlier witness-only timing
+win failed to repeat; perform the prespecified parallel check
+before deciding. Receipt
+18eccefa063ccd81b13e8320cd753953b555c23f2a0dabac613a7d8d3a66ed91.
+Building R5V and R5W isolated controls. No human intervention.
