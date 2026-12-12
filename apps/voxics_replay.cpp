@@ -73,7 +73,7 @@ Program parse(std::string input) {
     unsigned line=0,headers=0,last=staged_wall_warm_ticks;
     Program out;
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
-    std::array<bool,toy_building_levels.size()> edited{};
+    std::array<bool,toy_three_story_levels.size()> edited{};
 #endif
     while(std::getline(stream,record)){
         ++line;
@@ -92,6 +92,10 @@ Program parse(std::string input) {
 #ifdef VOXICS_REPLAY_SUPPORT_TOY
             if(tokens==std::vector<std::string>{"scene","toy-support-v1"})out.support.emplace();
             else if(tokens==std::vector<std::string>{"scene","toy-building-v1"})out.support.emplace().building=true;
+            else if(tokens==std::vector<std::string>{"scene","toy-three-story-v1"}){
+                auto& scene=out.support.emplace();
+                scene.building=scene.three_story=true;
+            }
             else if(tokens!=std::vector<std::string>{"scene","staged-wall-v1"})invalid(line,"unknown replay scene");
 #else
             if(tokens!=std::vector<std::string>{"scene","staged-wall-v1"})invalid(line,"expected scene staged-wall-v1");
@@ -115,9 +119,10 @@ Program parse(std::string input) {
                 if(tick>=scene.until||(!scene.edits.empty()&&tick<=scene.edits.back().tick))
                     invalid(line,"building edits must increase and precede the end tick");
                 const IVec3 cell{integer<int>(tokens[2],line),integer<int>(tokens[3],line),integer<int>(tokens[4],line)};
-                const auto level=std::ranges::find_if(toy_building_levels,[&](const auto& l){return cell==l.a||cell==l.trim;});
-                if(level==toy_building_levels.end())invalid(line,"only A or trim cells are editable");
-                const auto index=level-toy_building_levels.begin();
+                const auto levels=toyBuildingLevels(scene.three_story);
+                const auto level=std::ranges::find_if(levels,[&](const auto& l){return cell==l.a||cell==l.trim;});
+                if(level==levels.end())invalid(line,"only A or trim cells are editable");
+                const auto index=level-levels.begin();
                 if(edited[index])invalid(line,"at most one edit per level");
                 edited[index]=true;
                 scene.edits.push_back({tick,cell});

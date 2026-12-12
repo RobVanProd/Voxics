@@ -91,7 +91,8 @@ std::string trace(World& w,const ToySupportModel& m,const SupportReplayProgram& 
     out.imbue(std::locale::classic());
     out<<std::setprecision(17);
     if(p.building){
-        out<<R"({"event":"header","schema":1,"scene":"toy-building-v1","fixed_dt_s":)"
+        out<<R"({"event":"header","schema":1,"scene":")"
+           <<(p.three_story?"toy-three-story-v1":"toy-building-v1")<<R"(","fixed_dt_s":)"
            <<w.config().fixed_dt<<R"(,"start_tick":)"<<w.tick()<<R"(,"end_tick":)"<<p.until
            <<R"(,"gravity":)";vec(out,w.config().gravity);
     }else{
@@ -152,9 +153,9 @@ void executeSupportReplay(const SupportReplayProgram& program,unsigned threads,b
     cfg.narrowphase_threads=threads;
     World w(cfg);
     w.addStaticPlane();
-    const auto source=program.building?w.addBody(makeToyBuildingCells(),{},true)
+    const auto source=program.building?w.addBody(makeToyBuildingCells(program.three_story),{},true)
                                       :w.addBody(makeToySupportCells(),toy_support_pose,true);
-    const auto model=program.building?toyBuildingModel(source):toySupportModel(source,program.capacity_b);
+    const auto model=program.building?toyBuildingModel(source,14000,program.three_story):toySupportModel(source,program.capacity_b);
     w.captureBaseline();
     const auto baseline=w.stateHash();
     ToySupportAnalysisCache storage;

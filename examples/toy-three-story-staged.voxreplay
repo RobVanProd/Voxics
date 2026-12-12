@@ -1,0 +1,6 @@
+voxics-replay 1
+scene toy-three-story-v1
+until 540
+cut 30 7 30 2
+cut 48 9 20 2
+cut 66 4 10 2

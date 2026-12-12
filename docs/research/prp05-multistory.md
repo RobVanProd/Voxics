@@ -6,3 +6,19 @@ Deliver a single reproducible, interactive, fictional Voxics game scene at whole
 Work from research/prp05-multistory-playable only. Begin with a runnable whole scene and baseline it even if it fails; instrument time by stage and use that scene to pick what to work on. Keep prior rubble/contact/overlap tests as guardrails and prior successful cases as controls, not finish lines. Preserve exact reset/replay and worker-count parity; independent geometry/finite-state checks and original physics pass limits; do not lower thresholds to pass. Qualify repeat-run frame times with whole frame, physics, p50/p95/p99/max, hardware, build, warmup, misses, and discarded world time; keep the existing 4.5 ms historical physics target visible. Report what was verified in headless/CPU software render versus native interactive. First deliver a one-command playable candidate and actual capture if the scene earns it; a replay by itself is not playable. Prior reference link: https://drive.google.com/file/d/1m8jHORQu3eNCgH9dlvNgmlm52XIgMDxq/view?usp=drivesdk. Don't block implementation on Drive access; do not claim reference parity without viewing it.
 
 Use only this Dot cloud checkout; never attach to Rob's computers. Keep working tree/build under the cloud workspace and comfortably below 20 GB. No production changes or force push. Commit and push coherent, checked milestones to research/prp05-multistory-playable only and fetch/read back the exact SHA; if publication access fails, preserve commits and precise blocker. Keep a durable docs/research/prp05-multistory.md ledger from the first runnable baseline. Work through reversible blockers yourself. Test through the entry point Rob will use, and say what you couldn't verify. Continue beyond the first scene until measurable acceptance or a real blocker/exhausted budget; checkpoints aren't stopping points.
+
+## First native baseline: three-story diagnostic
+
+This is a 1,230-voxel connected fictional prefab and a plane in the existing support-graph lab. It is **not** a playable or scale-qualified result. The three stories deliberately reuse independently supported decks to expose what the current graph can and cannot express. No simulation core or default changed.
+
+| Input | Automatic release ticks | First debris-to-debris impulse tick | Retained cells | Loose pieces settled permanently by tick |
+| --- | --- | --- | --- | --- |
+| One edit | 31 | None | 1,132 | 1 by 79 |
+| Matched trim | None | None | 1,229 | No pieces released |
+| Three separately entered edits | 31, 49, 67 | 56 | 936 | 3 by 117 |
+
+All 540 ticks replayed byte-for-byte at one and four workers; the replay executable independently reset and reproduced each full trace. The original airborne and trim traces were byte-identical before and after the fixture change. The staged arm's maximum *reported solver residual* was 6.133 mm; this is not an independent overlap measurement. No timing or whole-building qualification yet.
+
+Build with the existing replay and toy-gate flags from [the two-story example](../toy-building.md). Run `python3 tests/test_toy_three_story.py build/checkpoint/voxics_replay examples` or launch the replay with any of the three `examples/toy-three-story*.voxreplay` inputs. The test pins this negative result, not the final acceptance target.
+
+The key gap is visible at scene level: the first edit releases one piece, not a cascade. Three player inputs can demonstrate native falls and interacting debris, but do not satisfy the one-edit result. Next, hook player input and a view up to a live fixed-step world, and exercise a procedurally connected fictional structure whose remaining support state actually changes as each simulated release propagates. Compare a matched trim and stronger hold under the same camera/input harness before using the full scene to prioritize timing work.

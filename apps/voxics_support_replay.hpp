@@ -10,7 +10,7 @@
 // set of bounded presets, not an interface for arbitrary authored structural geometry.
 struct SupportReplayProgram {
     struct Edit {unsigned tick;voxics::IVec3 cell;};
-    bool building{};
+    bool building{},three_story{};
     std::vector<Edit> edits;
     unsigned until{},capacity_b{};
     std::optional<unsigned> cut_a_tick;
