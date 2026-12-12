@@ -1122,3 +1122,45 @@ and the packet winner; prefer generic if AVX2 does not improve the
 with ≥3/4 wins on both. Do not deploy unsupported instructions.
 R5L tests use the measured packet winner as a detached control.
 Neither experiment has fed back to a World.
+
+**R5M preregistration.** Test a conflicting premise: perhaps the
+extra exposed-patch minima are mostly aliases of samples and can be
+dropped entirely. Use the exact R4B witness tape, stored transforms,
+priority and history to run the original reducer without the patch
+class and separately without ordinary samples. Verify every baseline
+output first; count first change, exact selection delta, deepest
+penetration losses, lost penetrating buckets and priority changes.
+No runtime skip, threshold or geometry change. A single displaced
+deepest row or changed response suffices to reject the shortcut as
+exact. Quantify contribution by corner/edge/interior, time of impact
+and high-work regime before choosing sparse vs batched evaluation.
+If many aliases admit one-sided reuse, require exact original feature,
+history and ordering. If not, prioritize simultaneous work per packet
+or independently test the cost of stages outside discovery. Seconds
+to minutes, no trajectory feedback.
+
+**R5K/L prerequisites, 06:57 UTC.** R5K diagnostic compile
+5.13 wall / 4.53 user s, final build + untimed 8-worker stock smoke
+16.29 / 22.27 (all 485 batches). R5L concurrent build + comparison
+51.54 / 88.79. Both exit paths match all existing controls and
+1,235,884 additional outcomes, retaining 41,892 explicit nonvalid
+responses. Interpolated projection queries fell more than 60% in
+both modes without assuming the raw ray was exactly axial. Prefer
+the authoritative lookup if timing is close: the direct proof has
+an extra owner condition at brick seams. Root separately confirmed
+the R5J and R5J2 receipts. Only the R5K timing batch runs now.
+
+**R5L timing comparator updated before measuring.** R5K rejected
+the explicit AVX2 binary for the integration path: 4/4 crowded wins
+but 2/4 whole-trace wins over generic, whole-trace paired ratio
+.972. Retain R5L packet correctness checks above, rebuild both
+trials and all R5L controls against the generic hoist+inline R5J2
+winner, then run the preregistered timings only on the selected ISA.
+
+**R5K result, 07:02 UTC.** [Batch replay](prp02-dispatch.md):
+eight-worker crowded discovery 16.147 → 9.334 ms generic, 8.467 ms
+packet. Generic's one-worker crowded mean divided by eight would still
+be 7.17 ms; don't assume scheduling solves this. 06:57:48–07:01:23
+215.16 wall / 393.84 user s; receipt
+8a935bdb03c5c0ffa1f71376974879f8cd928690810afa6431677f0edd1290dc.
+Recorded dispatch only, not World. No live candidate consumed.
