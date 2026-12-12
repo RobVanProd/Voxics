@@ -241,3 +241,54 @@ not evidence about tick 37 or sleep at tick 300. No live attempts.
 
 [Projection receipts and ablations](../../reports/prp04/coverage/c3-projection.json) ·
 [Reproduce](../../reports/gate1-columns/prp04_c3.sh).
+
+## C4 · intervene while the patch is still rolling, not afterward
+
+2026-12-12, 15:16 UTC. Still Physics A only; **no live attempt**.
+A diagnostic used the failing pair's label to test *when* a component
+initialization could help. All numbers below are whole-scene worst
+independent dynamic voxel overlap, mm, end of tick 34. Only the start
+state was retained; no projected state was stepped a second time.
+
+| Developer case | A | Forced 34.0 | Forced 34.1 | Forced 34.2 |
+|---|---:|---:|---:|---:|
+| h2 | 25.681 | 17.327 | 25.088 | 17.327 |
+| h3 | 25.326 | 24.541 | 24.377 | 20.398 |
+| i1 | 24.330 | 9.686 | 9.686 | 21.966 |
+| i5 | 24.989 | 24.976 | 21.925 | **27.539** |
+
+So, even restricting attention to this small panel, indiscriminately
+shifting the alert one substep earlier is not safe. The alternative in
+C4b is label- and clock-free. Look for a rolling four-point patch:
+all represented gaps within margin, at least one still positive, some
+points opening and some closing, inward forecast depth and opening
+travel both within the slop. Its fastest qualifying omitted SDF point
+is moving more than a field quantum in a free substep, but is forecast
+to remain separated, inside the base margin. Request the existing
+component impulse seed on the **retained** constraints. No insertion,
+truncation, extra pass, oracle data or motion edits.
+
+The 17 full **passive** runs reproduced every A state. From 693 compact
+arrivals, 390 had both velocity signs. 44 retained a positive forecast
+gap and bounded opening (before the final inward-slop test). Projected
+all represented ticks plus every tick 34 and h6 tick 36. There were
+29 front requests in 20 of 30 disposable ticks, and one sharp fallback
+in a different tick. Every null mode reproduced the native poses and
+velocities; detections were cross-checked at onset. All complete tick
+energy balances stayed negative, including potential (least loss:
+20,981.93 J); this is not a per-contact work certificate.
+
+* **29/30** projected ends under 25 mm, with no new threshold failures.
+  h2 and h3 fell to 17.327 and 20.398 mm respectively. The mandatory
+  tick fell from 22.510 to 20.904. i5 kept its 24.988676 mm peak, but
+  **25 other bodies changed**. i0 tick 34 worsened 18.399 → 18.888.
+* The remaining failure was h6 **34**, not 36: a different pair,
+  **129/165**, 28.211 → 28.010. The sharp event two ticks later cannot
+  fix this. Isolate first arrival of that pair before the freeze.
+* Computed in the cloud, child CPU-seconds: 32.959 localized, 248.369
+  passive, 248.907 projections. Compilations separate. The held-back
+  c layouts remain unseen. This is **not** 29 full gate passes.
+
+[Forced offset receipts](../../reports/prp04/coverage/c4-lead.json) ·
+[Paired cases](../../reports/prp04/coverage/c4-panel.json) ·
+[Commands](../../reports/gate1-columns/prp04_c4.sh).
