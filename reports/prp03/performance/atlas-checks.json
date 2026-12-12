@@ -1,0 +1,215 @@
+{
+  "S": {
+    "build": {
+      "binary": "320dd1dc80e65090f596d2efe57204e70bbcc89766d124bdfc68bb32ceab245d",
+      "digest": "430d47a7c8b3ef239c02b4f0681c587d6a0107136c533f5b5149dc81bdae2da6",
+      "end": "2026-12-12T13:43:27Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-std=c++20",
+        "-O3",
+        "-DNDEBUG",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "fast/pairs.cpp": "ccea6603432172e686eab0c4dcaa935ae45ab6137320498b0175711d1bcb44e4",
+        "include/voxics/collision.hpp": "5c27ef09962e1279c02696fb0b43484b4a607965175a8fdadfff035e9142b61f",
+        "src/atlas.hpp": "6f372e41c02d8210555a2aa9ac4a45594df4e4e9ba22fe17ef50ff00ac652b39",
+        "src/atlas_samples.hpp": "75cf3dca804ced0fb4bac0281d29fba88455a64bf0a15ab7ceb0b914dcf174f8",
+        "src/collision.cpp": "a4466d95e84f50abb14b2df8175be8d42ce5655177bd0e5e04d373ac8aa95c11"
+      },
+      "mode": "fast",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "collision.o": "cb8d98fd494d60dc2005957bd3e4bf76add52024ecd08e20945f969dde44d8a0",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+      },
+      "probe": "",
+      "start": "2026-12-12T13:43:15Z",
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "counts": {
+      "crowded": {
+        "actual": 19569918,
+        "full": 10231578,
+        "original": 23979446,
+        "scalar": 9338340
+      },
+      "full": {
+        "actual": 45606916,
+        "full": 24037079,
+        "original": 56030176,
+        "scalar": 21569837
+      },
+      "tick34": {
+        "actual": 512431,
+        "full": 266806,
+        "original": 612764,
+        "scalar": 245625
+      }
+    },
+    "independent": {
+      "contacts": {
+        "binary": "49e8a8923196e3f8cd90943d4ace74f12882782930b76a849cf3b59fd7f6b416",
+        "reference": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+        "result": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+      },
+      "suppressed": {
+        "binary": "30ba6cd2a46c43ca5c57f493acbf06cd5889dcbd7208059dbfc95af31b9b9875",
+        "reference": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+        "result": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+      }
+    }
+  },
+  "W": {
+    "build": {
+      "binary": "6ebd4fc7b9d882c2665a783fed4e3080a68a23f16d9415e6692677069e908978",
+      "digest": "caf86d7c8a5221bdc07814df599ec58666a625260908b86c8a271f361f752cfd",
+      "end": "2026-12-12T13:42:17Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-std=c++20",
+        "-O3",
+        "-DNDEBUG",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "fast/pairs.cpp": "ccea6603432172e686eab0c4dcaa935ae45ab6137320498b0175711d1bcb44e4",
+        "include/voxics/collision.hpp": "5c27ef09962e1279c02696fb0b43484b4a607965175a8fdadfff035e9142b61f",
+        "src/atlas.hpp": "6f372e41c02d8210555a2aa9ac4a45594df4e4e9ba22fe17ef50ff00ac652b39",
+        "src/collision.cpp": "511287958079396abc83b724ea542cbdc14400377b0e8142192220f322ae5566"
+      },
+      "mode": "fast",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "collision.o": "422aac3195df69be07f798e454b42b2fd389eac8bc41c48474fa32419beb5483",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+      },
+      "probe": "",
+      "start": "2026-12-12T13:42:04Z",
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "counts": {
+      "crowded": {
+        "actual": 19569918,
+        "full": 10231578,
+        "original": 23979446,
+        "scalar": 9338340
+      },
+      "full": {
+        "actual": 45606916,
+        "full": 24037079,
+        "original": 56030176,
+        "scalar": 21569837
+      },
+      "tick34": {
+        "actual": 512431,
+        "full": 266806,
+        "original": 612764,
+        "scalar": 245625
+      }
+    },
+    "independent": {
+      "contacts": {
+        "binary": "119a9fa5868548e0d0ec876f3627582b900d59e4b0680ec9a45e164bc88df6d5",
+        "reference": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+        "result": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+      },
+      "suppressed": {
+        "binary": "17105445dc2b335f9baf27337f26483adbf4c9967a899c69f5fdf19bea235188",
+        "reference": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+        "result": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+      }
+    }
+  },
+  "coverage": {
+    "fallbacks": 11145,
+    "limits": 1366350,
+    "missing": 11145,
+    "movers": 1366370,
+    "packets": 212918,
+    "patches": 3741438,
+    "rounds": 3938379,
+    "started": 22413833,
+    "trials": 14420684,
+    "uncertain": 0
+  },
+  "end": "2026-12-12T13:43:42Z",
+  "passive": {
+    "binary": "cd14709bce935d799182f8ba2bcccb0a42f2361318f89d25f1e4f232da04be48",
+    "digest": "aa1ecd207a332b67fe2bfdee5e2d9c81dd2c14b59a423211f69e2b94118ec28e",
+    "end": "2026-12-12T13:42:04Z",
+    "flags": [
+      "-Iinclude",
+      "-Itests",
+      "-Isrc",
+      "-Ireports/gate1-columns",
+      "-DVOXICS_PRP02_FIXED_WORK=1",
+      "-DVOXICS_PRP03_IMPACT_FRONT=1",
+      "-std=c++20",
+      "-O3",
+      "-DNDEBUG",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-ffp-contract=off",
+      "-pthread",
+      "-DPRP_ALTERNATIVE_WORK",
+      "-DPRP_ATLAS_COUNT"
+    ],
+    "inputs": {
+      "counter/pairs.cpp": "2bff386238f32cef013f75b6ab7f434f717bfa6a639a1309b1a58ab6ada623eb",
+      "include/voxics/collision.hpp": "5c27ef09962e1279c02696fb0b43484b4a607965175a8fdadfff035e9142b61f",
+      "src/atlas.hpp": "6f372e41c02d8210555a2aa9ac4a45594df4e4e9ba22fe17ef50ff00ac652b39",
+      "src/collision.cpp": "511287958079396abc83b724ea542cbdc14400377b0e8142192220f322ae5566"
+    },
+    "mode": "counter",
+    "objects": {
+      "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+      "collision.o": "6c81bd9504db7dbbc79c8f87450607a4e4c57fbb42c99cdec1a56893df5d28e0",
+      "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+      "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+      "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+      "world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+    },
+    "probe": "atlas 3741438 1366370 22413833 14420684 11145 1366350 212918 3938379 0 11145",
+    "start": "2026-12-12T13:41:51Z",
+    "tapes": {
+      "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+      "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+    }
+  },
+  "start": "2026-12-12T13:43:32Z"
+}
