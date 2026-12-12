@@ -1,11 +1,14 @@
 #include "voxics/collision.hpp"
+#include "research/fixed/selection.hpp"
 
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
 #include <limits>
+#include <span>
 #include <sstream>
+#include <type_traits>
 #include <stdexcept>
 #include <tuple>
 #include <unordered_map>
@@ -235,7 +238,13 @@ unsigned historyMatchCount(const ContactManifold& manifold,const ManifoldHistory
 
 void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candidates,
                           const Transform& ta,NarrowphaseStats& stats,double base_margin,
-                          const ManifoldHistory& history) {
+                          const ManifoldHistory& history,const std::uint8_t* labels) {
+    const auto bucketOf=[&](std::size_t i) {
+        return labels ? int(labels[i]>>2) : normalBucket(candidates[i].normal);
+    };
+    const auto categoryOf=[&](std::size_t i) {
+        return labels ? unsigned(labels[i]&3) : priorityClass(candidates[i].separation,base_margin);
+    };
     for(const auto& c:candidates)
         if(!finite(c.local_a)||!finite(c.local_b)||!finite(c.normal)||!std::isfinite(c.separation)
             ||std::abs(lengthSquared(c.normal)-1)>1e-6)
@@ -266,7 +275,7 @@ void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candi
         const Vec3 u=normalized(cross(normal,axis)),v=cross(normal,u);
         const Vec3 origin=candidates[group.reference[0]].local_a;
         double scale=0;
-        for(std::size_t i=0;i<candidates.size();++i)if(normalBucket(candidates[i].normal)==static_cast<int>(bucket)) {
+        for(std::size_t i=0;i<candidates.size();++i)if(bucketOf(i)==static_cast<int>(bucket)) {
             const Vec3 p=rotate(ta.rotation,candidates[i].local_a-origin);
             const Point2 projected{dot(p,u),dot(p,v)};
             if(!std::isfinite(projected.x)||!std::isfinite(projected.y))
@@ -292,8 +301,8 @@ void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candi
         for(unsigned category=0;category<3;++category)if(group.classes[category]) {
             work.points.clear();
             for(std::size_t i=0;i<candidates.size();++i)
-                if(normalBucket(candidates[i].normal)==static_cast<int>(bucket)
-                    &&priorityClass(candidates[i].separation,base_margin)==category)
+                if(bucketOf(i)==static_cast<int>(bucket)
+                    &&categoryOf(i)==category)
                     work.points.push_back({work.projected[i],i});
             historyHull(work,candidates,group.rounding);
         }
@@ -324,7 +333,7 @@ void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candi
         std::copy_n(group.reference.begin(),group.count,work.pool.begin());
         for(std::size_t i=0;i<work.mapped_count;++i) {
             const auto index=work.mapped[i];
-            if(normalBucket(candidates[index].normal)!=static_cast<int>(bucket))continue;
+            if(bucketOf(index)!=static_cast<int>(bucket))continue;
             if(std::find(work.pool.begin(),work.pool.begin()+static_cast<std::ptrdiff_t>(pool_count),index)
                     ==work.pool.begin()+static_cast<std::ptrdiff_t>(pool_count))work.pool[pool_count++]=index;
         }
@@ -387,9 +396,8 @@ void applyManifoldHistory(ContactManifold& out,const std::vector<Contact>& candi
     stats.manifold_history_workspace_peak_bytes=std::max(stats.manifold_history_workspace_peak_bytes,work.bytes());
 }
 
-} // namespace
-
-ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const Transform& ta,
+template<bool compact>
+ContactManifold reduceWithPolicy(const std::vector<Contact>& raw_candidates,const Transform& ta,
                                NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
     if(std::isnan(priority_margin)||priority_margin<0)
         throw std::invalid_argument("invalid contact priority margin");
@@ -414,24 +422,54 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
     // their first-occurrence order before the existing depth/feature ordering.
     std::vector<Contact> candidates;
     candidates.reserve(raw_candidates.size());
-    std::unordered_multimap<std::uint64_t,std::size_t> geometry_indices;
-    geometry_indices.reserve(raw_candidates.size());
-    for(const Contact& contact:raw_candidates) {
-        const auto hash=geometryHash(contact);
-        const auto [first,last]=geometry_indices.equal_range(hash);
-        auto match=last;
-        for(auto it=first;it!=last;++it)
-            if(sameGeometry(candidates[it->second],contact)){match=it;break;}
-        if(match==last) {
-            geometry_indices.emplace(hash,candidates.size());
-            candidates.push_back(contact);
-        } else if(canonicalAliasBefore(contact,candidates[match->second])) {
-            candidates[match->second]=contact;
+    // At most 1/2 load; exact comparisons resolve collisions. The general
+    // path still handles arbitrary bucket sizes in the same insertion order.
+    if(compact && raw_candidates.size()<=256) {
+        std::array<std::uint16_t,512> slots{};
+        for(const Contact& contact:raw_candidates) {
+            // A hash chooses a starting slot only; compare all fields
+            // on hits. Normalize both signs of zero. The coarse key is
+            // confined to the bounded run, not the large unordered table.
+            const auto word=[](double x) {
+                const auto b=std::bit_cast<std::uint64_t>(x);
+                return (b<<1)==0?std::uint64_t{}:b;
+            };
+            const auto& q=contact.local_a;
+            const auto h=(word(q.x)^std::rotl(word(q.y),21)^std::rotl(word(q.z),41))*0x9e3779b97f4a7c15ULL;
+            auto i=static_cast<std::size_t>(h>>55);
+            while(slots[i] && !sameGeometry(candidates[slots[i]-1],contact))i=(i+1)&511;
+            if(!slots[i]) {
+                candidates.push_back(contact);
+                slots[i]=static_cast<std::uint16_t>(candidates.size());
+            } else if(canonicalAliasBefore(contact,candidates[slots[i]-1])) {
+                candidates[slots[i]-1]=contact;
+            }
+        }
+    } else {
+        std::unordered_multimap<std::uint64_t,std::size_t> geometry_indices;
+        geometry_indices.reserve(raw_candidates.size());
+        for(const Contact& contact:raw_candidates) {
+            const auto hash=geometryHash(contact);
+            const auto [first,last]=geometry_indices.equal_range(hash);
+            auto match=last;
+            for(auto it=first;it!=last;++it)
+                if(sameGeometry(candidates[it->second],contact)){match=it;break;}
+            if(match==last) {
+                geometry_indices.emplace(hash,candidates.size());
+                candidates.push_back(contact);
+            } else if(canonicalAliasBefore(contact,candidates[match->second])) {
+                candidates[match->second]=contact;
+            }
         }
     }
     stats.duplicate_contacts+=raw_candidates.size()-candidates.size();
+    // Optional label storage outlives class spans and history selection.
+    std::array<std::uint8_t,compact ? 256 : 0> small_labels;
+    std::vector<std::uint8_t> spill_labels;
+    std::uint8_t* labels=nullptr;
     struct Group {
-        std::array<std::vector<std::size_t>,3> classes;
+        using Class=std::conditional_t<compact,std::span<std::size_t>,std::vector<std::size_t>>;
+        std::array<Class,3> classes;
         std::array<std::size_t,4> selected{};
         std::size_t count{};
         unsigned bucket{};
@@ -439,11 +477,39 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
     std::array<Group,14> groups;
     std::array<std::size_t,3> class_counts{};
     for(unsigned i=0;i<groups.size();++i)groups[i].bucket=i;
-    for(std::size_t i=0;i<candidates.size();++i) {
-        const auto& contact=candidates[i];
-        const unsigned category=priorityClass(contact.separation,priority_margin);
-        groups[static_cast<std::size_t>(normalBucket(contact.normal))].classes[category].push_back(i);
-        ++class_counts[category];
+    std::array<std::size_t,compact ? 256 : 0> local_order;
+    std::vector<std::size_t> spill_order;
+    if constexpr(compact) {
+        // Stable counting pass over (normal bucket,priority class). All
+        // memberships are exact. Inputs larger than 256 spill to the heap.
+        if(candidates.size()>small_labels.size())spill_labels.resize(candidates.size());
+        labels=spill_labels.empty()?small_labels.data():spill_labels.data();
+        std::array<std::array<std::size_t,3>,14> sizes{};
+        for(std::size_t i=0;i<candidates.size();++i) {
+            const auto& contact=candidates[i];
+            const unsigned category=priorityClass(contact.separation,priority_margin);
+            const auto bucket=static_cast<std::size_t>(normalBucket(contact.normal));
+            labels[i]=static_cast<std::uint8_t>((bucket<<2)|category);
+            ++sizes[bucket][category];++class_counts[category];
+        }
+        if(candidates.size()>local_order.size())spill_order.resize(candidates.size());
+        auto* next=spill_order.empty()?local_order.data():spill_order.data();
+        for(auto& g:groups)for(unsigned c=0;c<3;++c) {
+            auto& n=sizes[g.bucket][c];
+            g.classes[c]=std::span<std::size_t>{next,n};
+            next+=n;n=0;
+        }
+        for(std::size_t i=0;i<candidates.size();++i) {
+            const auto bucket=labels[i]>>2,category=labels[i]&3;
+            groups[bucket].classes[category][sizes[bucket][category]++]=i;
+        }
+    } else {
+        for(std::size_t i=0;i<candidates.size();++i) {
+            const auto& contact=candidates[i];
+            const unsigned category=priorityClass(contact.separation,priority_margin);
+            groups[static_cast<std::size_t>(normalBucket(contact.normal))].classes[category].push_back(i);
+            ++class_counts[category];
+        }
     }
     const auto depth_order=[&](std::size_t a,std::size_t b) {
         if(candidates[a].separation!=candidates[b].separation)
@@ -452,7 +518,13 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
     };
     unsigned penetrating_buckets=0;
     for(auto& group:groups) {
-        for(auto& indices:group.classes)std::stable_sort(indices.begin(),indices.end(),depth_order);
+        for(auto& indices:group.classes) {
+            if constexpr(!compact)std::stable_sort(indices.begin(),indices.end(),depth_order);
+            else if(indices.size()>1) {
+                const auto minimum=std::min_element(indices.begin(),indices.end(),depth_order);
+                std::rotate(indices.begin(),minimum,minimum+1);
+            }
+        }
         if(!group.classes[0].empty())++penetrating_buckets;
     }
     if(penetrating_buckets>8) {
@@ -475,7 +547,14 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
     // omitted by the four-support sublimit or zero area gain still block it.
     for(unsigned category=0;category<3&&out.count<8;++category) {
         std::array<std::size_t,14> first_new{};
-        std::vector<Group*> active;
+        struct Active {
+            std::array<Group*,14> data;
+            unsigned n{};
+            void push_back(Group* g){data[n++]=g;}
+            Group** begin(){return data.data();}
+            Group** end(){return data.data()+n;}
+        };
+        std::conditional_t<compact,Active,std::vector<Group*>> active;
         for(auto& group:groups) {
             first_new[group.bucket]=group.count;
             const auto& indices=group.classes[category];
@@ -495,19 +574,25 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
             while(group.count<4) {
                 double best=1e-18;
                 std::size_t selected=std::numeric_limits<std::size_t>::max();
+                const Point2 p0=plane_point(group.selected[0]);
+                const Point2 p1=group.count>1?plane_point(group.selected[1]):Point2{};
+                const Point2 p2=group.count>2?plane_point(group.selected[2]):Point2{};
+                const double area=group.count>2?std::abs(cross2(p0,p1,p2))*.5:0;
                 // Only this priority class competes for the next extremum.
                 // Previous higher-class anchors stay fixed in the support set.
                 for(const std::size_t index:indices) {
                     bool duplicate=false;
                     for(std::size_t i=0;i<group.count;++i)if(group.selected[i]==index)duplicate=true;
                     if(duplicate)continue;
-                    const Point2 point=plane_point(index),p0=plane_point(group.selected[0]);
+                    const Point2 point=plane_point(index);
                     double score=0;
                     if(group.count==1)score=(point.x-p0.x)*(point.x-p0.x)+(point.y-p0.y)*(point.y-p0.y);
-                    else if(group.count==2)score=std::abs(cross2(p0,plane_point(group.selected[1]),point));
-                    else score=hullArea({p0,plane_point(group.selected[1]),plane_point(group.selected[2]),point})
-                        -std::abs(cross2(p0,plane_point(group.selected[1]),plane_point(group.selected[2])))*.5;
-                    if(score>best){best=score;selected=index;}
+                    else if(group.count==2)score=std::abs(cross2(p0,p1,point));
+                    else score=hullArea({p0,p1,p2,point})-area;
+                    // Rotate just the first stable depth minimum. All remaining
+                    // ties use depth then feature then original insertion order.
+                    if(score>best || (compact && score==best && selected!=std::numeric_limits<std::size_t>::max()
+                                      && depth_order(index,selected))){best=score;selected=index;}
                 }
                 if(selected==std::numeric_limits<std::size_t>::max())break;
                 group.selected[group.count++]=selected;
@@ -540,9 +625,16 @@ ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const 
         if(!represented[group.bucket]&&(!group.classes[0].empty()||!group.classes[1].empty()||!group.classes[2].empty()))
             ++stats.omitted_normal_groups;
     if(history&&history->previous.count&&out.count)
-        applyManifoldHistory(out,candidates,ta,stats,priority_margin,*history);
+        applyManifoldHistory(out,candidates,ta,stats,priority_margin,*history,labels);
     stats.reduced_contacts+=out.count;
     return out;
+}
+
+} // namespace
+
+ContactManifold reduceContacts(const std::vector<Contact>& raw_candidates,const Transform& ta,
+                               NarrowphaseStats& stats,double priority_margin,const ManifoldHistory* history) {
+    return reduceWithPolicy<fixed_work::enabled>(raw_candidates,ta,stats,priority_margin,history);
 }
 
 } // namespace voxics

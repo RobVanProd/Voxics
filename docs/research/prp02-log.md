@@ -2451,3 +2451,33 @@ user s, no changed engine or human intervention. R7G published as
 6341bd4a880e37df7d8a165fd1e02d945ed03d04; parent reproduced the receipt.
 Next preflight the integrated portable C++ library, starting with
 the exact collision API and deliberately unsupported queries.
+
+## R8A: portable collision preflight, before the last live slot
+
+R7H archived at 530ae797759b47872b5cb9b6b9953b3d67354b69, parent
+report checksum verified. Rebuild the detached R7E pair-only path
+as normal C++ with an OFF-by-default build selector. Keep original
+algorithm choices when OFF. The previous script instrumented a
+copied translation unit with duplicate scalar helpers. Consolidate
+the helpers and route unusual fields and rounding modes to the
+original projection. Predict the selected implementation reproduces
+all 393,216 public query words including accounting in both builds,
+sparse admitted/invalid/capacity cases with raw on/off, all 6,157,251
+recorded raw pair witnesses plus reduced results and original *per
+build* work counters. Test serial calls only before the wider worker
+and history checks. Challenge signed zero, ties, static history and
+label spill above 256 as part of the existing controls. Mode OFF
+must reproduce the original R4B pair probe counts. Any unexplained
+difference blocks the freeze. Minutes expected. Staging sources only:
+no changed response is to flow into a subsequent substep.
+
+**R8A result, 10:01 UTC.** [Native preflight](prp02-preflight-collision.md).
+Both modes reproduced the original 393,216 public query image,
+raw and suppressed sparse challenges, 6,157,251 raw SDF witnesses
+and reduced results. 78,655,499 original vs 56,030,176 fixed field
+probes, each matching the intended per-tick counters. The build
+selector is off by default. Concurrent compile and checks 53.71 /
+50.42 wall, 50.26 / 47.15 user s. This is a preparatory source
+checkpoint, no changed World has been stepped. No intervention.
+Next implement the in-step history policy in a standalone header
+with a differential cache and stale-ownership challenge.

@@ -1,0 +1,46 @@
+{
+  "scope": "C++ isolated preflight, no World integration.",
+  "public": 393216,
+  "raw_sdf": 6157251,
+  "tests": [
+    "collision",
+    "sdf_boundary",
+    "cycle6_queries"
+  ],
+  "tapes": {
+    "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+    "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+  },
+  "modes": {
+    "original": {
+      "work": {
+        "sha": "b5ba0d1ee1a178a4c0fac794cd953f04398204861c30f5445be43622bad2c2e6",
+        "queries": 78655499
+      },
+      "public_image": "2e72bdc547ab545828bf861e48db132860f10f51c149fb2697356b236081f42d",
+      "challenge": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "no_raw": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+      "binaries": {
+        "image": "3e1d6fa1539a60abc6c7e5a8314c20b83e64a3f7d75377da90edeee253afcf76",
+        "challenge": "8058565b556d758c31e94cc150d1fdf50a2cb1565efe3cf02e2b57429a18ebae",
+        "no_raw": "6cb36913f7c1d1c6a26df502972ac8f8433849c679fa4db9f6b3f8d1907c739c",
+        "replay": "bb207951440d3a0713c7899061ea010f32215e7b7101eca9297d8c3efc81e63a"
+      }
+    },
+    "fixed": {
+      "work": {
+        "sha": "49738c64fa803175e867320e7e953583b6468613fb5d62fd92007ce4d165013c",
+        "queries": 56030176
+      },
+      "public_image": "2e72bdc547ab545828bf861e48db132860f10f51c149fb2697356b236081f42d",
+      "challenge": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "no_raw": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+      "binaries": {
+        "image": "f547b4500808066921656aed4ccdbd8a60bb0656d95def47ab8d2657c3fd05a8",
+        "challenge": "3b2458d3584bd62abaeac0a61a2873f15f6d11eb6e8c8c3ec563a4f912b11a53",
+        "no_raw": "7206c88505e7955310e6f1c0bc66e99fb6fa76f6865c6408147cce42b761a6b3",
+        "replay": "85e35953888045760df5e97466feecc59156592c40aa0f2bf11cbff932124337"
+      }
+    }
+  }
+}

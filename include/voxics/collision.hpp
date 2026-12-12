@@ -146,6 +146,13 @@ private:
     // Callers requiring either must use the unchanged full evaluator.
     SdfQuery evaluateScalar(Vec3 grid_local) const;
     SdfQuery projectInside(Vec3 grid_local,const SdfQuery& raw) const;
+    // Internal calls may use projection shortcuts and report different
+    // work. Standalone public query accounting keeps its original contract.
+    template<bool pair_work>
+    SdfQuery projectFor(Vec3 grid_local,const SdfQuery& raw) const;
+    struct SignedProbe {double field_value;SdfStatus status;};
+    SignedProbe projectionProbe(Vec3 point,SdfQuery& result) const;
+    bool hasBoundaryTile(unsigned axis,int plane,int j,int k) const;
     SdfQuery traceFirstExit(Vec3 grid_local,const SdfQuery& raw) const;
     std::optional<std::int8_t> fieldNode(IVec3 cell) const;
     void rebuildProjectionCache();
@@ -166,7 +173,7 @@ private:
     IVec3 occupancy_table_dimensions_{};
     Aabb bounds_{};
     bool solid_cuboid_{}; // Checked occupancy certificate, never inferred from bounds alone.
-    bool nearest_binary64_field_{}; // Required only for exact optional reuse across edits.
+    bool nearest_binary64_field_{}; // Round-to-nearest construction certificate.
     std::vector<std::int32_t> sdf_table_;
     std::vector<SdfBrick> sdf_bricks_;
     std::vector<SurfaceSample> samples_;
