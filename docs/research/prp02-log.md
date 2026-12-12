@@ -1234,3 +1234,42 @@ Reserve (.9913, 4/6), suppress (.9922, 3/6) and both (1.0399,
 2/6) all fail the predeclared timing test. Keep lookup intact.
 Receipt 7f017aedced9024a92cadbd19adaa611a39cfde4e96be53763b8863f0fc4d7b9.
 R5O build started 07:14:07 UTC versus unmodified lookup.
+
+**R5O prerequisites, 07:14 UTC.** Full and sparse raw/no-raw
+outputs matched. 1,048,576 synthetic checks, 90,137 full-interval
+accepts and all reversed signs caught. 34.844 wall/52.698 user s.
+Fresh paired measurements starting against base R5L at 07:14 UTC.
+
+**R5P/verification plan.** The R5K result rules out meeting 4.5 ms
+with dispatch changes alone, but R5A also put everything *outside*
+discovery above 8 ms in the crowded window. Build a fixed post-
+discovery algebra replay to test whether the R5F velocity gains
+survive contact-cache replacement, integration, position correction,
+motion guards and dormant pieces. Distinguish real gains from sparse
+solver-only controls. Export the unchanged R4B 1-worker input and
+output at every substep; verify all 360 physical hashes and existing
+velocity capture. No altered result will advance the next substep.
+Compare exact endpoints, contact anchors/reactions, cache keys/values,
+dynamic impulse pairs, physical metrics, cumulative displacement,
+travel and envelope state to their recorded words; require an injected
+single-word error detected for each of those groups. Keep stale
+cache and unsupported cases explicit. Do not count body hydration,
+discovery, final observer/telemetry, tape or comparison time as
+algebra speed. Run 1/2/4/8, interleaved. Retain the hybrid solver
+only if it wins ≥20% paired crowded post-discovery mean at eight
+workers with no >5% median one-worker regression. Independently
+test sorted contiguous cache, ordered fast-path history and pose
+reuse where justified; prefer the simplest exact implementation.
+No experimental code in the real World until the third freeze.
+This is an offline diagnostic, not a live candidate or pass.
+
+**R5O decision, 07:18 UTC.** [Slope guards](prp02-slope.md)
+saved up to 1,612,639 slope probes but neither met the paired
+whole-query criterion (.9921, 3/6 axial; 1.0536, 2/6 box).
+Reject both. Timing 07:14:51–07:18:21 UTC, 210.463 wall /
+205.488 user seconds. Receipt
+1e5bacc48073116ffb85701876600c5f4f64065a5c2305fe435c9ea3395ac2a5.
+Root independently matched R5N. R5P build and passive export
+begun 07:18 UTC. No change to the two remaining research
+questions (end-to-end fixed work, strict live timing), the one
+remaining live slot or the 24-hour cutoff.
