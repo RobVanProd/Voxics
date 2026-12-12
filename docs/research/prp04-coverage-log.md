@@ -932,3 +932,91 @@ Additional no-sleep controls on c are separate, not a regrade.
 [Events and first changes](../../reports/prp04/coverage/c01/effect-fresh.json).
 Run `prp04_qualify_next.sh` with the original output directory and
 `fresh`, after the known controls; `fresh-read` rechecks existing inputs.
+
+## C11 · can a different last-step response arrest either tip?
+
+**No, at the recorded incoming states under the tested contact model.**
+C7 checked static support. This is a different question: could even a
+short impulse on the voxel corners make the tip slow enough to begin
+or continue its quiet period? Use only the original h6, h7 and i5
+captures, no new live proposal. Inspect all four substeps in each
+tick 277–300 (96 per body), including every final substep. The
+independent geometry, velocity, and momentum tapes reproduced their
+native trajectories. As in C7, only h6 and h7 have identical ordinary
+and no-sleep tip poses throughout this interval.
+
+| Body | Occupied corners no higher than 1.5 mm | Minimum unavoidable K, J | Largest K compatible with quiet speeds, J | Quiet speed pair excluded |
+|---|---|---:|---:|---:|
+| h6 · 211 | 1 in 87 samples, 2 in 5, 3 in 4 | 12.58456 | 0.32717 | **96/96** |
+| h7 · 216 | 1 in 92 samples, 2 in 3, 4 in 1 | 50.54332 | 0.33688 | **96/96** |
+| i5 · 213, no-sleep control | 29 in all samples | 0 | 0.32430 | 0/96 |
+
+**Construction.** Give every occupied cell corner at or below
+1.5 mm arbitrary vector impulses, including unlimited signed forces,
+even if the contact detector would not activate them. This is an
+offline sensitivity band equal to the stored penetration slop, **not**
+a claim that discovery is limited to this band. The geometry here is
+an infinite plane, gravity already applied, rigid body with no other
+simultaneous support. C7 independently excluded dynamic neighbors.
+Of the two momenta, linear may change freely; angular about a sole
+point cannot change. If several points are on a line, its axial
+component cannot change. If three are noncollinear, the relaxed lower
+bound is simply zero. Collinearity is tested on the integer lattice.
+
+For twist `x=(v,ω)` and mass matrix `M=diag(mI,Iworld)`, any twist
+column `Z=(r×a,a)` about the pivot at lever arm r is orthogonal to
+all point impulses there. Use three independent axes a for one
+point, the line direction for a collinear set. Then `L=Zᵀ M x` is
+preserved and minimum post-solve kinetic energy is
+`½ Lᵀ (Zᵀ M Z)⁻¹ L`. With no points it is just initial K. Check again
+by least squares over **all** possible impulses in mass-weighted
+coordinates. Across those 192 h6/h7 samples the largest disagreement
+in the 1.5 mm bound was under 1.1e−12 J. Both inertia and the incoming
+angular momentum are checked against all occupied cell centers plus
+cube self-inertia.
+
+Quiet requires both speeds below 0.05 (m/s, rad/s). Integration
+preserves angular momentum and position correction does not modify
+velocity. For extreme eigenvalues a,b of inertia (0 < a ≤ b), a
+hypothetical quiet result after integration could have at most
+`½ (m + b²/a) × 0.05²` kinetic energy before it. This deliberately
+generous ceiling ignores all other quiet predicates. Comparison is
+per recorded start separately. No energy bound was added across
+different substeps.
+
+**Sensitivity.** With a 5 mm band the exclusion still holds on 92/96
+and 96/96 respectively; with 25 mm, 57/96 and 80/96. Unexcluded means
+inconclusive, not a feasible response. The archived diagnostic also
+checks actual loaded rows and a separate target-based implication.
+A hypothetical quiet endpoint requires a pre-integration angular
+speed no greater than `(b/a) × 0.05`. A speculative row with positive
+normal impulse closing at its zero-restitution target, up to a residual
+ε in m/s, then requires start height no greater than
+`Δt (0.05 + |r_xz| (b/a) 0.05 + ε)`. Results at ε = 0, 0.02 or 0.1
+exclude both tips at all 96 starts each. For ε = 0.02 even the
+largest such gap is under 0.377 mm. Measured maximum absolute errors
+on loaded rows in this window were 0.011594 and 0.007667 m/s. No live
+contact margin, tolerance, time limit or sleep rule changed.
+
+**Independent reproduction:** run
+`python3 -S reports/gate1-columns/prp04_pivot_check.py` on this branch.
+It needs only the standard library and
+[the compact inputs](../../reports/prp04/coverage/c01/reach.json)
+([h6](../../reports/prp04/coverage/c01/pivot-h6.json) ·
+[h7](../../reports/prp04/coverage/c01/pivot-h7.json) ·
+[i5](../../reports/prp04/coverage/c01/pivot-i5.json)).
+It rebuilds world corners and inertia, projects a single conserved
+component and uses Gershgorin bounds rather than the optimized
+projection, eigensolver or least-squares routine. The weaker numerical
+bounds (12.44975 and 50.54332 J versus 0.32750 and 0.33727 J) give
+the same counts. To reconstruct the packets from scratch, run
+[prp04_velocity_reach.py](../../reports/gate1-columns/prp04_velocity_reach.py)
+on the C7 output folder from the external diagnostics directory with
+`PYTHONPATH=reports/gate1-columns`, redirecting stdout to `reach.json`.
+
+This excludes a **single-step** late correction under these
+assumptions. It does not rule out an earlier trajectory change,
+a sequence of responses, compliant contact, or torque-bearing
+material. Floor reactions at arbitrary material points, as opposed
+to the engine's corners, were **not** tested in the momentum bound.
+The diagnostic does not propose adding any of those effects.
