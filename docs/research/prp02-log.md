@@ -2420,3 +2420,34 @@ the integration preflight. No live revision or human intervention.
 Parent reproduced R7F and published 6c78a27068e3a8854729f442b2bb491665635389.
 Next inspect the R7D handoff's actual phase headroom before choosing
 between more one-stage speedups and clean integration.
+
+## R7H: how much headroom is actually necessary?
+
+Use all four matched R7D Work passes, whole tick and phase clocks on
+each individual tick. Test (a) faster queries alone, (b) queries and
+seed+solve together, (c) accelerating *all* stages. Keep everything
+outside the accelerated group at its measured cost. First check this
+linear model against actual 1→2, 2→4 and 4→8 transitions. Predict that
+even a fourfold query-only reduction will miss a strict 4.5 ms
+threshold on the **mean** of every crowded pass; neither that nor
+quadrupling both parallel phases will make **all** ticks fit. Report
+exact integer factor needed for the mean and the strict maximum,
+count unfixable ticks under this model, and compare phase weights
+against R7D's full aggregate. Reject a corrupt clock, wrong worker
+order or a value on the strict boundary. Don't translate hypothetical
+scaling into measured throughput on imaginary hardware. If all four
+crowded query-only means need more than 4×, narrow scalar tweaks
+cannot be our main plan; prioritize combined cost and robustness.
+Seconds expected, no new simulation or benchmark.
+
+**R7H result, 09:56 UTC.** [Whole-tick sensitivity](prp02-headroom.md).
+On four passes over 30 crowded frames, speeding only query staging
+4× would miss on 117/120 observations. Also scaling seed and solve
+still misses on 48/120. Query only would require >7.46× even for
+the easiest crowded mean under frozen other clocks. Naive 2× worker
+predictions already err by up to 40%. Favor combined integration
+and failure-path fidelity; no hardware projection. 0.16 wall / 0.10
+user s, no changed engine or human intervention. R7G published as
+6341bd4a880e37df7d8a165fd1e02d945ed03d04; parent reproduced the receipt.
+Next preflight the integrated portable C++ library, starting with
+the exact collision API and deliberately unsupported queries.
