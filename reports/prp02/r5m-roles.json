@@ -1,0 +1,352 @@
+{
+  "trajectory": "Frozen R4B, dynamic contacts only. No new trajectory.",
+  "coordinate_bins": "Within 1e-10 voxels for descriptive bins only. Not a branch predicate.",
+  "locator": [
+    "tick",
+    "zero-based substep",
+    "a",
+    "b"
+  ],
+  "sha256": {
+    "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+    "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+  },
+  "records": {
+    "all": {
+      "dynamic_pairs": 52337,
+      "with_rows": 50000,
+      "with_penetration": 49460,
+      "raw": 6157251,
+      "rows": 199787,
+      "aliases": 1971430,
+      "raw_roles": {
+        "sample_corner": 1703520,
+        "sample_center": 1405124,
+        "patch_corner": 1903042,
+        "patch_edge": 921842,
+        "patch_center": 9,
+        "patch_interior": 223714
+      },
+      "selected_roles": {
+        "sample_corner": 135664,
+        "sample_center": 15007,
+        "patch_corner": 0,
+        "patch_edge": 47683,
+        "patch_center": 0,
+        "patch_interior": 1433
+      },
+      "penetrating_roles": {
+        "sample_corner": 133983,
+        "sample_center": 14842,
+        "patch_corner": 0,
+        "patch_edge": 46859,
+        "patch_center": 0,
+        "patch_interior": 1378
+      },
+      "without_patches": {
+        "changed_calls": 33547,
+        "geometry_changed_calls": 32743,
+        "lost_reference_rows": 50653,
+        "changed_class_counts": 1785,
+        "lost_penetrating_buckets": 271,
+        "shallower_surviving_buckets": 12542,
+        "reduced_deepest_calls": 12803,
+        "depth_loss_ge_1mm_calls": 133,
+        "lost_all_penetration_calls": 267,
+        "greatest_loss_mm": 2.707229193693206,
+        "before_mm": 3.0213125307488875,
+        "after_mm": 0.3140833370556817,
+        "first_change": [
+          24,
+          0,
+          6,
+          42
+        ],
+        "greatest_loss_at": [
+          37,
+          0,
+          164,
+          200
+        ]
+      },
+      "without_samples": {
+        "changed_calls": 49770,
+        "geometry_changed_calls": 38192,
+        "lost_reference_rows": 68180,
+        "changed_class_counts": 85,
+        "lost_penetrating_buckets": 10,
+        "shallower_surviving_buckets": 15240,
+        "reduced_deepest_calls": 15240,
+        "depth_loss_ge_1mm_calls": 15,
+        "lost_all_penetration_calls": 0,
+        "greatest_loss_mm": 1.8632051970249863,
+        "before_mm": 7.529010434004002,
+        "after_mm": 5.665805236979016,
+        "first_change": [
+          23,
+          3,
+          14,
+          50
+        ],
+        "greatest_loss_at": [
+          35,
+          3,
+          134,
+          170
+        ]
+      }
+    },
+    "t01_35": {
+      "dynamic_pairs": 4228,
+      "with_rows": 3859,
+      "with_penetration": 3464,
+      "raw": 448900,
+      "rows": 15288,
+      "aliases": 151842,
+      "raw_roles": {
+        "sample_corner": 125127,
+        "sample_center": 100762,
+        "patch_corner": 146696,
+        "patch_edge": 62064,
+        "patch_center": 4,
+        "patch_interior": 14247
+      },
+      "selected_roles": {
+        "sample_corner": 9646,
+        "sample_center": 1472,
+        "patch_corner": 0,
+        "patch_edge": 3745,
+        "patch_center": 0,
+        "patch_interior": 425
+      },
+      "penetrating_roles": {
+        "sample_corner": 8582,
+        "sample_center": 1364,
+        "patch_corner": 0,
+        "patch_edge": 3208,
+        "patch_center": 0,
+        "patch_interior": 391
+      },
+      "without_patches": {
+        "changed_calls": 2711,
+        "geometry_changed_calls": 2650,
+        "lost_reference_rows": 4358,
+        "changed_class_counts": 523,
+        "lost_penetrating_buckets": 62,
+        "shallower_surviving_buckets": 838,
+        "reduced_deepest_calls": 899,
+        "depth_loss_ge_1mm_calls": 25,
+        "lost_all_penetration_calls": 60,
+        "greatest_loss_mm": 2.3717101162644694,
+        "before_mm": 2.3717101162644694,
+        "after_mm": 0.0,
+        "first_change": [
+          24,
+          0,
+          6,
+          42
+        ],
+        "greatest_loss_at": [
+          32,
+          0,
+          52,
+          88
+        ]
+      },
+      "without_samples": {
+        "changed_calls": 3817,
+        "geometry_changed_calls": 2623,
+        "lost_reference_rows": 4627,
+        "changed_class_counts": 35,
+        "lost_penetrating_buckets": 9,
+        "shallower_surviving_buckets": 1018,
+        "reduced_deepest_calls": 1018,
+        "depth_loss_ge_1mm_calls": 7,
+        "lost_all_penetration_calls": 0,
+        "greatest_loss_mm": 1.8632051970249863,
+        "before_mm": 7.529010434004002,
+        "after_mm": 5.665805236979016,
+        "first_change": [
+          23,
+          3,
+          14,
+          50
+        ],
+        "greatest_loss_at": [
+          35,
+          3,
+          134,
+          170
+        ]
+      }
+    },
+    "t36_65": {
+      "dynamic_pairs": 22173,
+      "with_rows": 21506,
+      "with_penetration": 21361,
+      "raw": 2629554,
+      "rows": 85959,
+      "aliases": 845986,
+      "raw_roles": {
+        "sample_corner": 725493,
+        "sample_center": 602830,
+        "patch_corner": 816851,
+        "patch_edge": 388521,
+        "patch_center": 5,
+        "patch_interior": 95854
+      },
+      "selected_roles": {
+        "sample_corner": 57559,
+        "sample_center": 6955,
+        "patch_corner": 0,
+        "patch_edge": 20511,
+        "patch_center": 0,
+        "patch_interior": 934
+      },
+      "penetrating_roles": {
+        "sample_corner": 56942,
+        "sample_center": 6898,
+        "patch_corner": 0,
+        "patch_edge": 20224,
+        "patch_center": 0,
+        "patch_interior": 913
+      },
+      "without_patches": {
+        "changed_calls": 14402,
+        "geometry_changed_calls": 14065,
+        "lost_reference_rows": 22144,
+        "changed_class_counts": 1209,
+        "lost_penetrating_buckets": 209,
+        "shallower_surviving_buckets": 5572,
+        "reduced_deepest_calls": 5772,
+        "depth_loss_ge_1mm_calls": 108,
+        "lost_all_penetration_calls": 207,
+        "greatest_loss_mm": 2.707229193693206,
+        "before_mm": 3.0213125307488875,
+        "after_mm": 0.3140833370556817,
+        "first_change": [
+          36,
+          0,
+          3,
+          39
+        ],
+        "greatest_loss_at": [
+          37,
+          0,
+          164,
+          200
+        ]
+      },
+      "without_samples": {
+        "changed_calls": 21324,
+        "geometry_changed_calls": 16444,
+        "lost_reference_rows": 29650,
+        "changed_class_counts": 50,
+        "lost_penetrating_buckets": 1,
+        "shallower_surviving_buckets": 6693,
+        "reduced_deepest_calls": 6693,
+        "depth_loss_ge_1mm_calls": 8,
+        "lost_all_penetration_calls": 0,
+        "greatest_loss_mm": 1.7059840967564854,
+        "before_mm": 5.146320159494788,
+        "after_mm": 3.440336062738303,
+        "first_change": [
+          36,
+          0,
+          1,
+          37
+        ],
+        "greatest_loss_at": [
+          36,
+          0,
+          134,
+          170
+        ]
+      }
+    },
+    "t66_360": {
+      "dynamic_pairs": 25936,
+      "with_rows": 24635,
+      "with_penetration": 24635,
+      "raw": 3078797,
+      "rows": 98540,
+      "aliases": 973602,
+      "raw_roles": {
+        "sample_corner": 852900,
+        "sample_center": 701532,
+        "patch_corner": 939495,
+        "patch_edge": 471257,
+        "patch_center": 0,
+        "patch_interior": 113613
+      },
+      "selected_roles": {
+        "sample_corner": 68459,
+        "sample_center": 6580,
+        "patch_corner": 0,
+        "patch_edge": 23427,
+        "patch_center": 0,
+        "patch_interior": 74
+      },
+      "penetrating_roles": {
+        "sample_corner": 68459,
+        "sample_center": 6580,
+        "patch_corner": 0,
+        "patch_edge": 23427,
+        "patch_center": 0,
+        "patch_interior": 74
+      },
+      "without_patches": {
+        "changed_calls": 16434,
+        "geometry_changed_calls": 16028,
+        "lost_reference_rows": 24151,
+        "changed_class_counts": 53,
+        "lost_penetrating_buckets": 0,
+        "shallower_surviving_buckets": 6132,
+        "reduced_deepest_calls": 6132,
+        "depth_loss_ge_1mm_calls": 0,
+        "lost_all_penetration_calls": 0,
+        "greatest_loss_mm": 0.322427227762212,
+        "before_mm": 1.0997837323343251,
+        "after_mm": 0.7773565045721131,
+        "first_change": [
+          66,
+          0,
+          2,
+          38
+        ],
+        "greatest_loss_at": [
+          70,
+          2,
+          70,
+          106
+        ]
+      },
+      "without_samples": {
+        "changed_calls": 24629,
+        "geometry_changed_calls": 19125,
+        "lost_reference_rows": 33903,
+        "changed_class_counts": 0,
+        "lost_penetrating_buckets": 0,
+        "shallower_surviving_buckets": 7529,
+        "reduced_deepest_calls": 7529,
+        "depth_loss_ge_1mm_calls": 0,
+        "lost_all_penetration_calls": 0,
+        "greatest_loss_mm": 0.16230980283721275,
+        "before_mm": 1.4939511901285174,
+        "after_mm": 1.3316413872913047,
+        "first_change": [
+          66,
+          0,
+          1,
+          37
+        ],
+        "greatest_loss_at": [
+          68,
+          1,
+          33,
+          69
+        ]
+      }
+    }
+  }
+}

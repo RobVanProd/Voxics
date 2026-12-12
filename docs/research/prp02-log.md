@@ -1164,3 +1164,24 @@ be 7.17 ms; don't assume scheduling solves this. 06:57:48–07:01:23
 215.16 wall / 393.84 user s; receipt
 8a935bdb03c5c0ffa1f71376974879f8cd928690810afa6431677f0edd1290dc.
 Recorded dispatch only, not World. No live candidate consumed.
+
+**R5M result, 07:03 UTC (completed before R5L timing).**
+[Counterfactual](prp02-roles.md) rejected both entire-family
+shortcuts. Without optimized patches 267 calls would lose all
+penetration, yet none of the 1.90M at-corner patch labels was
+selected. Only exact, dominated alias elimination is supported
+as a follow-up, not corner-only collision or a tolerance filter.
+9.68 wall/8.18 user s including compile. Receipt
+cda518bd719c49765bd29121e334882552b072469f44464f06f3687eb635c7fa.
+No engine change, no new intervention.
+
+**R5N preregistration.** For the full and sparse cases compare exact
+suppression of confirmed admitted sample aliases (without raw output
+only) with the prior materializing variant, including a stricter
+cache-miss, key, ordering, duplicate and status check. Keep a fastest
+semantic path only if whole-query time improves ≥2%, ≥5/6 paired
+wins. Always check no-output and raw-output modes on opt-in and
+original calls. A raw request still emits the original sequence.
+Do not use a tolerance, change selection policy or lose logical
+candidate, duplicate or cold/warm counts. Reject explicit error
+changes. Separately test body of input, not just time in the reducer.
