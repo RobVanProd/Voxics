@@ -34,10 +34,14 @@ compare body state and pair cache summaries, not merely final positions.
 | Worst SAT, tick 34 | 26.870541 mm (137/173) | 22.510046 mm (156/120) |
 | Worst plane intrusion, tick 35 | 6.022347 mm | 6.022347 mm |
 | Worst solver depth, tick 34 | 10.687298 mm | 10.687298 mm |
-| Actual / allowed substep surface motion, maximum | 0.363891 | 0.363891 |
+| Maximum actual substep travel, voxels (limit 2) | 0.363891 | 0.363891 |
 | Pre-solve discovery envelope exceeded | 791 in 13 ticks | 797 in 14 ticks |
 | Cache correspondences / total solver rows | 435155/471118 (92.37%) | 208008/231689 (89.78%) |
 | Narrowphase pair calls | 129980 | 63952 |
+
+The actual peak was 18.2% of the hard motion limit. `max_motion_ratio`
+counts voxels per substep, including predicted and actual motion, not
+a fraction of that limit. Its peak was 0.365594.
 
 The six extra envelope exceedances are a **diagnostic regression**.
 This is a forecast using the incoming velocity, not the two-voxel hard

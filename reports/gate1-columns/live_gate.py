@@ -58,7 +58,8 @@ def guard(rows):
                 0 <= int(r["sleeping"]) <= 216 and
                 int(r["geometry_refreshes"]) == 4 and r["geometry_budget_ok"] == "1" and
                 r["position_correction_caps_ok"] == "1" and all(r[k] == "0" for k in zero) and
-                all(0 <= float(r[k]) <= 1 for k in ("max_motion_ratio", "max_actual_motion_ratio")) and
+                all(0 <= float(r[k]) <= CONTROL["max_motion_voxels_per_substep"]
+                    for k in ("max_motion_ratio", "max_actual_motion_ratio")) and
                 all(0 <= float(r[k]) <= .005+1e-12 for k in
                     ("max_position_surface_motion_m", "max_position_correction_m")) and
                 all(math.isfinite(float(x)) for x in r.values()) for t, r in enumerate(rows, 1)))
@@ -77,7 +78,7 @@ def negative_controls(rows):
     # Mutate copies, not the measurements. A late wake, an invalid motion,
     # a missed geometry cap, NaN, and a 25.1 mm overlap must fail separately.
     require(all(physical(rows).values()), "needs physics-positive control")
-    for k, v, fail in (("oracle_max_overlap_m", ".0251", "sat"), ("max_motion_ratio", "1.01", "guard"),
+    for k, v, fail in (("oracle_max_overlap_m", ".0251", "sat"), ("max_motion_ratio", "2.01", "guard"),
                        ("final_sdf_queries", "1", "guard"), ("floor_intrusion_m", ".0251", "floor"),
                        ("max_penetration_m", ".0251", "anchor"), ("max_linear_m_s", "nan", "guard")):
         bad = rows.copy()
@@ -87,6 +88,9 @@ def negative_controls(rows):
     bad[-1] = {**bad[-1], "sleeping": "215", "active": "1"}
     require(not physical(bad)["sleep"], "late wake escaped")
     require(not guard(rows[:100]+rows[101:]), "dropped frame escaped")
+    boundary = rows.copy()
+    boundary[0] = {**rows[0], "max_motion_ratio": "2", "max_actual_motion_ratio": "2"}
+    require(guard(boundary), "two-voxel equality excluded")
 
 
 def workload(rows):
@@ -151,8 +155,8 @@ def analyze(prefix, reference, mode, n):
                         SAT_m=sat, peak_tick=t, pair=[int(rows[t-1]["oracle_body_"+k]) for k in "ab"],
                         floor_m=floor, floor_tick=ft, anchor_m=anchor, anchor_tick=at,
                         warm_hits=hits, solver_rows=total, hit_rate=hits/total,
-                        cap_ratio=peak(rows, "max_actual_motion_ratio")[0],
-                        incoming_ratio=peak(rows, "max_motion_ratio")[0],
+                        actual_voxels=peak(rows, "max_actual_motion_ratio")[0],
+                        combined_predicted_and_actual_voxels=peak(rows, "max_motion_ratio")[0],
                         envelope_exceedances=sum(int(r["discovery_envelope_exceedances"]) for r in rows),
                         envelope_ticks=sum(int(r["discovery_envelope_exceedances"]) > 0 for r in rows),
                         envelope_ratio=peak(rows, "max_discovery_envelope_ratio")[0],

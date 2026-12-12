@@ -638,3 +638,22 @@ Then profile the fixed R4A workload by active tick and phase using
 instrumentation and immutable traces, without polluting official timings.
 If new physical defects are found, prioritize those before performance.
 No changes to limits or defaults. Budget: two live candidates remain.
+
+**R4A unit audit and falsification plan (05:14 UTC).** Source
+`World::step` divides predicted and actual travel by the voxel edge;
+the result is in voxels, **not** divided by the cap. The earlier table
+mislabeled this and an extra postprocessing check conservatively used
+1 instead of 2. Corrected to the unchanged 2-voxel gate, with equality
+accepted and excess rejected; neither raw C++ result changed (maximum
+actual 0.363891 voxels). Updated receipt SHA256
+a89ba85148321ba73b421eedcd39f9a23b221fa57c7b89aebe59aa8afd00fa70.
+Next negative control: run the same stock and opt-in binary using
+`scripts/run_gate.py --no-sleep --threads 4` for the full 360 ticks.
+Neither may sleep even once, and both must reset/replay identically.
+For a stronger, non-gate diagnostic, apply the original simple-stack
+velocity thresholds (linear and angular both <0.05) to the maximum
+over all bodies during ticks 301–360. Report failures and compare
+discovery/floor/SAT and peak body IDs without adjusting any threshold.
+A timer that passes while the active bodies accelerate is a failure of
+the proposed explanation regardless of the official pass count. Do not
+compare performance during this control. Cost estimate under 2 minutes.

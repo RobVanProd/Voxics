@@ -23,10 +23,11 @@
     "block": {
       "physics": {
         "SAT_m": 0.022510046282712692,
+        "actual_voxels": 0.3638907557175758,
         "anchor_m": 0.010687298348017361,
         "anchor_tick": 34,
         "at_300": 216,
-        "cap_ratio": 0.3638907557175758,
+        "combined_predicted_and_actual_voxels": 0.36559400231653966,
         "controls": {
           "anchor": true,
           "floor": true,
@@ -57,7 +58,6 @@
         "floor_m": 0.006022347430933501,
         "floor_tick": 35,
         "hit_rate": 0.8977897094812443,
-        "incoming_ratio": 0.36559400231653966,
         "initial": "2711060021443932604",
         "matching_replay": 360,
         "observations_sha256": "75680ced9bdcd73f611c03e5fc520bf7d4bf31dcd9948bc39dfe33d6f5d78898",
@@ -344,10 +344,11 @@
     "stock": {
       "physics": {
         "SAT_m": 0.026870541008420568,
+        "actual_voxels": 0.3638907557175758,
         "anchor_m": 0.010687298348017361,
         "anchor_tick": 34,
         "at_300": 210,
-        "cap_ratio": 0.3638907557175758,
+        "combined_predicted_and_actual_voxels": 0.36559400231653966,
         "controls": {
           "anchor": true,
           "floor": true,
@@ -364,7 +365,6 @@
         "floor_m": 0.006022347430933501,
         "floor_tick": 35,
         "hit_rate": 0.9236645596220056,
-        "incoming_ratio": 0.36559400231653966,
         "initial": "11370402964725632251",
         "matching_replay": 360,
         "observations_sha256": "670b338fb881538a1710ffb9c6b9a18ddc4a62f834b354acdc6bde61727860cf",
