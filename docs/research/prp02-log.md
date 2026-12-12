@@ -1603,3 +1603,34 @@ Plain passes 3% crowded but fails whole and one worker.
 No other qualifier. Stop packet tuning and keep generic R5L.
 Root matched R5X. R5Y negative + cohort controls now building.
 Receipt fc59a4497f6cb9c44c77787211f01155360f6d4103a74e8f200ec764b10a0af5.
+
+**R5Y preflight, 07:54 UTC.** All six 360-tick/1,440-discovery
+replays matched hydrated state and physical counters. 24/24
+deliberate negative cases caught. Original matcher differential:
+51,897 valid cases matched with all injected errors detected;
+13,639 deliberate invalid cases matched exceptions; 2,048
+dense 64-edge challenges. 17.427 wall / 34.811 user s. Begin
+six alternating serial passes in build/r5y2.
+
+**R5Y decision, 07:55 UTC.** [Outside the geometry kernel](prp02-front.md).
+07:54:35–07:54:48 UTC, 13.410 wall / 10.593 user s.
+Sorted prior ranges won all six in each window but missed the
+8% floor overall, .940440 vs .861356 crowded. Vector set also
+passes crowded only; reject the inline-edge replacement.
+Root matched R5W2. Reallocation check on post tape: no retained
+solver list exceeded 4 × number of pairs, including the crowded
+window. A larger initial allocation would not help this case.
+Receipt 5f6496f68e1d8188d2242736a17ee5d9173ea4b49805364a2e3a075fadbc403f.
+
+**R5Y2 preregistration.** Compare prior R5Q ordered control and
+its R5Y ranges implementation to the combination of ranges and
+vector, then read matched prior columns through const references
+instead of copying. Include a separate simultaneous-cell check
+on a varied, non-fixture collection of sorted pairs, old revision
+keys, failed matches, invalid histories, duplicate feature errors
+and exact membership queries. Validate against compiled native
+matching before any recommendation. Same 8% floor, 5/6 wins
+in both windows and simplicity rule. Budget minutes. No altered
+physics or benchmark source. Next address remaining discovery
+architecture, not more scratch tuning, unless this exposes a
+material unanticipated cost.
