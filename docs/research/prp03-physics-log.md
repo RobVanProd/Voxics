@@ -188,3 +188,78 @@ The tape is scratch native 64-bit doubles; do not use it across ABIs.
 The JSON stores the tape SHA256 and reduced windows. Capture calls ran
 sequentially in shared campaign slots, 12:44–12:48 UTC, 11 full forward
 passes (15,840 substeps); observer speed is not an engine benchmark.
+
+## P2 • discarded graph and coverage projections
+
+**Not a live fix.** No World calls the [new helper](../../src/research/linked_support.hpp)
+at this checkpoint. [Projection](../../reports/gate1-columns/prp03_project.cpp)
+reads each P1 sample anew, replays the prior warm start + four sweeps
+*exactly* (all row impulses and body velocities) and tries an alternative
+from the **same** input. No alternate position, sleep or follow-on step.
+[Analysis](../../reports/gate1-columns/prp03_project.py) ·
+[Evidence](../../reports/prp03/physics/p2.json).
+
+For the four P1 alerts and three paired forced controls, the existing
+impact predictor succeeded. On i1/113:149 at 34.3, the peak speed
+shortfall against the actual normal targets fell from 0.434 m/s to
+6.46e−15. The same local check would bless an i5 change at 34.3, which
+[R6I](prp02-transfer-impulse.md) shows would **fail** the real geometry
+check, so this is not a selector. Do not make that change. All four
+alerted components lost kinetic energy in the velocity phase; three
+had a larger peak spin than originally.
+
+For the slow graph, keep all the original warm normals and tangents
+as the starting point, including lateral ones. A single dynamic
+component must have multiple independently loaded paths from a fixed
+plane, every node must be reachable via a previously active reaction,
+and its maximum shortest path must exceed the four ordered sweeps.
+Only components beyond the six-body predictor (7–24 bodies, at most
+192 existing rows and more than 24) with pre-gravity kinetic energy
+≤ mg × slop for **every** body are sampled. Same shift formula as
+[R3G](prp02-primal.md), using the load-path depth. Keep both independent
+contact arms, full world inertia and the existing nonpositive normal
+velocity target t for each speculative point, not a zero-gap weld:
+
+    λ = P_K(x + η (n t − Jv))
+    gradient = M(v−u) − Jᵀλ
+
+Profile Cholesky preserves the full off-diagonal coupling regardless
+of body order. The auxiliary projection supplies only warm impulses,
+not velocities or an extra physical sweep. Independent
+[component tests](../../tests/test_linked_support.cpp) cover irregular
+factorization profiles, a gravity-balanced pair of stacks, compression
+vs a separating gap, load, energy and horizon vetoes and failure without
+partial output.
+
+| Sample set | Projections | Accepted | Median max closing shortfall, old → new, mm/s | Count with peak linear speed >0.05 m/s, old → new |
+|---|---:|---:|---:|---:|
+| i4 | 1,145 | 1,098 | 6.25 → 1.19 | 541 → 350 |
+| i7 | 1,026 | 979 | 8.99 → 1.90 | 832 → 791 |
+| i4 no sleep | 1,146 | 1,087 | 6.58 → 1.21 | 561 → 353 |
+| i7 no sleep | 1,925 | 1,875 | 2.13 → 0.50 | 811 → 736 |
+| All, including passing controls | 6,074 | 5,835 | 5.85 → 1.03 | 3,319 → 2,755 |
+
+Fallback (239 searches exhausted) counts as unchanged, not a hidden
+success. No net kinetic energy gain during any of these velocity
+stages. This does **not** mean every row dissipates: maximum positive
+final tangential work proxy is 0.335 J, vs 0.335 J before. Worst
+velocity-stage speed actually rises 0.175 → 0.185 m/s, and all 259
+late sampled i7 groups containing 187 still miss the speed threshold.
+One-step correction of those late samples would be an implausible fix.
+The uncertainty worth a live trial is whether the **earlier** change
+carries through without destabilizing an already good layout.
+
+```sh
+d=build/p1; f=reports/gate1-columns
+c++ -Iinclude -std=c++20 -O3 -DNDEBUG -ffp-contract=off tests/test_linked_support.cpp -o "$d/check"
+"$d/check"
+c++ -Iinclude -Isrc -std=c++20 -O3 -DNDEBUG -ffp-contract=off "$f/prp03_project.cpp" -o "$d/project"
+"$d/project" "$d" i1 i5 i4 i7 mandatory i0 i2 i3 i6 i4-awake i7-awake >"$d/project.csv"
+python3 "$f/prp03_project.py" "$d/project.csv" >"$d/p2.json"
+cmp "$d/p2.json" reports/prp03/physics/p2.json
+```
+
+12:53–12:54 UTC, one detached native batch followed by one standalone
+test executable; no human interventions, no timing inference. Still
+**0/3** physical attempts. Freeze before any transmission to the live
+World.
