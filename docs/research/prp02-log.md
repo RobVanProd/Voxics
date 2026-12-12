@@ -197,3 +197,31 @@ row permutation on the solved block (1e−8 m/s). Record failure of any
 convergence or conditioning check. If this fails, shift away from a
 last-instant tie-break to the change of active constraint set itself.
 Run a held-out test before spending an engine revision. Minutes forecast.
+
+### R2D outcome, ~04:12 UTC
+
+[Only the component solve passes both](prp02-impact-block.md), 24/24
+order challenges apiece. Solving the pair alone breaks the control.
+The additional cache-seed check exposed another defect: radial clipping
+after a non-scalar inverse can move a valid sliding solution. A scalar
+tangent step preserved the solved point. Diagnostic only, 6.41 wall s
+(6.31 user) excluding build and exploratory runs. R2C published as
+3a0a1aab2c8e639dff45533a00878d199e720f9e and parent reran script with
+matching receipt. No measured engine revisions or human interventions.
+
+## R2E: exposure, perturbations and a withheld impact, ~04:12 UTC
+
+Instrument pristine 216-body stock to count changes that a possible
+*discovery-only* trigger could make. Start with all-positive, base-margin,
+four-point dynamic patches with no positive warm impulse and at least
+one free closing speed exceeding the real target. Separate complete
+support turnover (old in-margin impulse that cannot be reused), all-four
+imminent vs any, new cold patches, and other geometry. Record bounded
+component sizes and frequencies and hashes; do not decide by body IDs
+or a specific tick. Check 34.2 target presence. Before engineering a
+candidate, use the earliest independent qualifying event(s), excluding
+either known stack if available; otherwise predeclare independent
+perturbations. Reject a predicted fix that newly crosses 25 mm, needs
+silent invalid reactions, or changes already accepted physics controls.
+Distinguish tiny isolated-event residual from later position work,
+settling, cost and qualification. Minutes of CPU forecast. No engine edits.

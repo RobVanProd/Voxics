@@ -1,0 +1,530 @@
+{
+  "peak": {
+    "receipt": "0c67684bf47fdc3f4f1a4b89b29fe151185bdc35ff7e26e5c3c1c4a93543144a",
+    "stock": {
+      "patch": {
+        "normal": 0.029276444564121595,
+        "tangent": 0.027344778659450914,
+        "cone": 4.440892098500626e-16,
+        "positive_friction": 0.0,
+        "terminal_work": -122.55136661980194
+      },
+      "component": {
+        "normal": 0.4171267845680758,
+        "tangent": 0.31932440273523244,
+        "cone": 4.440892098500626e-16,
+        "positive_friction": 5.513183661789558,
+        "terminal_work": -434.5082800158506
+      },
+      "impulses_Ns": [
+        182.2630494228167,
+        9.099490752261046,
+        3.077502449245391,
+        4.476768197775378
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1411.5119221856517,
+      "energy_residual": 9.094947017729282e-13,
+      "efforts": [],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 26.870541,
+      "final_mm": 26.870541,
+      "next_max_loaded_z_mm": 150.0,
+      "positive": 0,
+      "orders": 1,
+      "velocity_spread": 0.0,
+      "depth_spread_m": 0.0,
+      "passes": 0
+    },
+    "net_stock": {
+      "patch": {
+        "normal": 0.029276444564121595,
+        "tangent": 0.027344778659450914,
+        "cone": 4.440892098500626e-16,
+        "positive_friction": 0.0,
+        "terminal_work": -122.55136661980194
+      },
+      "component": {
+        "normal": 0.4171267845680758,
+        "tangent": 0.31932440273523244,
+        "cone": 4.440892098500626e-16,
+        "positive_friction": 5.513183661789558,
+        "terminal_work": -434.5082800158506
+      },
+      "impulses_Ns": [
+        182.2630494228167,
+        9.099490752261046,
+        3.077502449245391,
+        4.476768197775378
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1411.5119221856517,
+      "energy_residual": 9.094947017729282e-13,
+      "efforts": [],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 26.870541,
+      "final_mm": 26.870541,
+      "next_max_loaded_z_mm": 150.0,
+      "positive": 0,
+      "orders": 1,
+      "velocity_spread": 0.0,
+      "depth_spread_m": 0.0,
+      "passes": 0
+    },
+    "pair": {
+      "patch": {
+        "normal": 3.22519788653608e-14,
+        "tangent": 3.47231080695656e-14,
+        "cone": 1.1102230246251565e-16,
+        "positive_friction": 0.0,
+        "terminal_work": -69.9740945403456
+      },
+      "component": {
+        "normal": 0.4070510623166039,
+        "tangent": 0.3457244785776971,
+        "cone": 1.1102230246251565e-16,
+        "positive_friction": 6.351730342417908,
+        "terminal_work": -385.6669852966328
+      },
+      "impulses_Ns": [
+        4.192112977073577,
+        0.0,
+        22.312229489085652,
+        165.31384889535394
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1355.615190017207,
+      "energy_residual": 1.1368683772161603e-12,
+      "efforts": [
+        9,
+        28,
+        12,
+        12
+      ],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 19.562141,
+      "final_mm": 19.562141,
+      "next_max_loaded_z_mm": 300.01266,
+      "positive": 0,
+      "orders": 24,
+      "velocity_spread": 3.8191672047105385e-14,
+      "depth_spread_m": 7.216449660063518e-16,
+      "passes": 24
+    },
+    "column": {
+      "patch": {
+        "normal": 2.1094237467877974e-15,
+        "tangent": 2.721012996746581e-15,
+        "cone": 8.881784197001252e-16,
+        "positive_friction": 0.0,
+        "terminal_work": -233.85454503396105
+      },
+      "component": {
+        "normal": 5.198529241441267e-15,
+        "tangent": 4.283289561212119e-15,
+        "cone": 3.552713678800501e-15,
+        "positive_friction": 2.3006131443608143e-13,
+        "terminal_work": -234.0420703127324
+      },
+      "impulses_Ns": [
+        221.68885467927083,
+        0.0,
+        48.85384787050556,
+        129.91922732120153
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1816.3011113884072,
+      "energy_residual": 4.547473508864641e-13,
+      "efforts": [
+        13
+      ],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 0.069863,
+      "final_mm": 7.845609,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 3.2862601528904634e-14,
+      "depth_spread_m": 0.0,
+      "passes": 24
+    },
+    "seed": {
+      "patch": {
+        "normal": 6.741015056532795e-05,
+        "tangent": 0.0109992416043218,
+        "cone": 2.842170943040401e-14,
+        "positive_friction": 0.0,
+        "terminal_work": -234.40410046676328
+      },
+      "component": {
+        "normal": 0.00043856404501371613,
+        "tangent": 0.0109992416043218,
+        "cone": 2.842170943040401e-14,
+        "positive_friction": 0.023140043846678136,
+        "terminal_work": -234.10529333836797
+      },
+      "impulses_Ns": [
+        221.65006710672105,
+        0.0,
+        48.84712697439019,
+        129.9076710629581
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1816.259603248467,
+      "energy_residual": 0.0,
+      "efforts": [
+        13
+      ],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 0.069853,
+      "final_mm": 7.845609,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 3.552713678800501e-14,
+      "depth_spread_m": 0.0,
+      "passes": 24
+    },
+    "disk": {
+      "patch": {
+        "normal": 1.1102230246251565e-16,
+        "tangent": 4.2473590487562747e-16,
+        "cone": 2.842170943040401e-14,
+        "positive_friction": 0.0,
+        "terminal_work": -233.85454503396227
+      },
+      "component": {
+        "normal": 8.831817090478963e-16,
+        "tangent": 1.6700633560955386e-15,
+        "cone": 2.842170943040401e-14,
+        "positive_friction": 5.11297941994057e-15,
+        "terminal_work": -234.04207031273262
+      },
+      "impulses_Ns": [
+        221.68885467927072,
+        0.0,
+        48.85384787050558,
+        129.91922732120145
+      ],
+      "active_bodies": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "D_scene": -1816.3011113884077,
+      "energy_residual": 4.547473508864641e-13,
+      "efforts": [
+        13
+      ],
+      "instant_mm": 13.161153,
+      "final_pair_mm": 0.069863,
+      "final_mm": 7.845609,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 3.019806626980426e-14,
+      "depth_spread_m": 0.0,
+      "passes": 24
+    },
+    "rejected_cone": true,
+    "rejected_state": true
+  },
+  "solo": {
+    "receipt": "d0960f816508306b708787aa9f37b5271d2bc3628e81aacd1fa8906fd239c175",
+    "stock": {
+      "patch": {
+        "normal": 0.19452400659210467,
+        "tangent": 0.02059286832832497,
+        "cone": 1.7763568394002505e-15,
+        "positive_friction": 2.0760110218282404,
+        "terminal_work": -24.35442710024277
+      },
+      "component": {
+        "normal": 0.36048793444683946,
+        "tangent": 0.2727119387350802,
+        "cone": 1.7763568394002505e-15,
+        "positive_friction": 2.0760110218282404,
+        "terminal_work": -334.0909874770707
+      },
+      "impulses_Ns": [
+        212.32241631638138,
+        70.78280642601531,
+        0.0,
+        0.9169802205534432
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -652.3202278341248,
+      "energy_residual": 1.4779288903810084e-12,
+      "efforts": [],
+      "instant_mm": 3.304521,
+      "final_pair_mm": 22.103457,
+      "final_mm": 22.103457,
+      "next_max_loaded_z_mm": 312.443098,
+      "positive": 0,
+      "orders": 1,
+      "velocity_spread": 0.0,
+      "depth_spread_m": 0.0,
+      "passes": 1
+    },
+    "net_stock": {
+      "patch": {
+        "normal": 0.19452400659210467,
+        "tangent": 0.02059286832832497,
+        "cone": 1.7763568394002505e-15,
+        "positive_friction": 2.0760110218282404,
+        "terminal_work": -24.35442710024277
+      },
+      "component": {
+        "normal": 0.36048793444683946,
+        "tangent": 0.2727119387350802,
+        "cone": 1.7763568394002505e-15,
+        "positive_friction": 2.0760110218282404,
+        "terminal_work": -334.0909874770707
+      },
+      "impulses_Ns": [
+        212.32241631638138,
+        70.78280642601531,
+        0.0,
+        0.9169802205534432
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -652.3202278341248,
+      "energy_residual": 1.4779288903810084e-12,
+      "efforts": [],
+      "instant_mm": 3.304521,
+      "final_pair_mm": 22.103457,
+      "final_mm": 22.103457,
+      "next_max_loaded_z_mm": 312.443098,
+      "positive": 0,
+      "orders": 1,
+      "velocity_spread": 0.0,
+      "depth_spread_m": 0.0,
+      "passes": 1
+    },
+    "pair": {
+      "patch": {
+        "normal": 1.9984014443252818e-15,
+        "tangent": 3.1345948778089783e-14,
+        "cone": 8.881784197001252e-16,
+        "positive_friction": 7.46977931391963e-13,
+        "terminal_work": -48.56986866596853
+      },
+      "component": {
+        "normal": 0.3654232535964273,
+        "tangent": 0.26417344831856515,
+        "cone": 8.881784197001252e-16,
+        "positive_friction": 1.1847309102211843,
+        "terminal_work": -342.3933721485136
+      },
+      "impulses_Ns": [
+        155.9297740973611,
+        0.0,
+        0.0,
+        117.19463898464505
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -644.6316525115176,
+      "energy_residual": 7.958078640513122e-13,
+      "efforts": [
+        11,
+        11,
+        10,
+        10
+      ],
+      "instant_mm": 3.257739,
+      "final_pair_mm": 25.602819,
+      "final_mm": 25.602819,
+      "next_max_loaded_z_mm": 150.0,
+      "positive": 0,
+      "orders": 24,
+      "velocity_spread": 9.769962616701378e-15,
+      "depth_spread_m": 2.498001805406602e-16,
+      "passes": 0
+    },
+    "column": {
+      "patch": {
+        "normal": 2.220446049250313e-16,
+        "tangent": 2.1992324729899185e-15,
+        "cone": 1.1102230246251565e-16,
+        "positive_friction": 0.0,
+        "terminal_work": -108.48757908677479
+      },
+      "component": {
+        "normal": 4.071395998117566e-15,
+        "tangent": 1.5632793246362786e-14,
+        "cone": 7.105427357601002e-15,
+        "positive_friction": 9.502139739784953e-13,
+        "terminal_work": -108.51561657364547
+      },
+      "impulses_Ns": [
+        82.72051060738187,
+        0.0,
+        0.0,
+        387.70152456357664
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -1034.0439709899301,
+      "energy_residual": 1.1368683772161603e-12,
+      "efforts": [
+        15
+      ],
+      "instant_mm": 2.885829,
+      "final_pair_mm": 0.185916,
+      "final_mm": 1.859367,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 1.5987211554602254e-14,
+      "depth_spread_m": 1.1102230246251565e-16,
+      "passes": 24
+    },
+    "seed": {
+      "patch": {
+        "normal": 1.5433673501819012e-05,
+        "tangent": 0.0002652967110709897,
+        "cone": 1.3322676295501878e-15,
+        "positive_friction": 0.0,
+        "terminal_work": -108.49589087230194
+      },
+      "component": {
+        "normal": 1.5433673501819012e-05,
+        "tangent": 0.0002652967110709897,
+        "cone": 1.3322676295501878e-15,
+        "positive_friction": 0.00024920866361695084,
+        "terminal_work": -108.51807967831067
+      },
+      "impulses_Ns": [
+        82.72047978230438,
+        0.0,
+        0.0,
+        387.6992873551641
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -1034.0433221139451,
+      "energy_residual": 1.1368683772161603e-12,
+      "efforts": [
+        15
+      ],
+      "instant_mm": 2.885812,
+      "final_pair_mm": 0.185912,
+      "final_mm": 1.859367,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 1.6590895324242183e-14,
+      "depth_spread_m": 0.00016049172261908828,
+      "passes": 24
+    },
+    "disk": {
+      "patch": {
+        "normal": 1.3600232051658168e-15,
+        "tangent": 1.000908246214419e-15,
+        "cone": 1.3322676295501878e-15,
+        "positive_friction": 0.0,
+        "terminal_work": -108.4875790867749
+      },
+      "component": {
+        "normal": 2.0622173300878944e-15,
+        "tangent": 2.3757307974345486e-14,
+        "cone": 7.105427357601002e-15,
+        "positive_friction": 1.8267153579639922e-12,
+        "terminal_work": -108.51561657364502
+      },
+      "impulses_Ns": [
+        82.72051060738194,
+        0.0,
+        0.0,
+        387.70152456357687
+      ],
+      "active_bodies": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "D_scene": -1034.0439709899306,
+      "energy_residual": 6.821210263296962e-13,
+      "efforts": [
+        15
+      ],
+      "instant_mm": 2.885829,
+      "final_pair_mm": 0.123408,
+      "final_mm": 1.698881,
+      "next_max_loaded_z_mm": 500.0,
+      "positive": 4,
+      "orders": 24,
+      "velocity_spread": 1.6167622796103842e-14,
+      "depth_spread_m": 0.0001604865525661331,
+      "passes": 24
+    },
+    "rejected_cone": true,
+    "rejected_state": true
+  },
+  "diagonal_control": {
+    "inverse_then_clip": 0.169714114595759,
+    "scalar_then_clip": 0.0
+  }
+}
