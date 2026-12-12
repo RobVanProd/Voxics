@@ -883,3 +883,27 @@ and a connected shared-dynamic-support negative control. Clocks exclude
 reading tapes and comparison but include all grouping, data preparation
 and actual dispatch, with storage costs reported separately. Minutes
 to hours. Keep one final slot untouched.
+
+**R5E, 06:15 UTC.** [Disjoint dispatch and coefficients](prp02-velocity.md)
+preserved the recorded outputs and passed 48 connected/adversarial
+comparisons and two exception checks. Median paired seed-plus-velocity
+ratio over crowded ticks 0.602 on eight workers and 0.936 on one.
+This passes the detached screen; the extra coefficient cache is not
+clearly beneficial at eight. Preparation 10.82 wall / 21.22 user s.
+Serial forward/reverse 06:13:42–06:14:06 23.42 wall / 27.69 user s.
+Receipt `9165ceb1d2fae3feff47a0e3ba3d5bfbf387ce44b2b4f40e7fdb46d3d7ba4267`.
+Root independently matched the R5D receipt. No new live candidate
+or human intervention.
+
+**R5F preregistration.** The seed still costs more than the sweeps.
+Test whether two graph builds, dispatch barriers and temporary storage
+are worth combining. Simulate one job per dynamic component: stage
+proposals against immutable input, apply the same warm/cold logic to
+that set alone and run its ordered sweeps. No cross-component writes,
+ordered metrics; compare the full reaction and seed stream on the R5D
+tape and all supported test thread counts. Require ≥10% lower median
+combined eight-worker crowded cost vs R5E Both, forward/reverse
+controls without a sustained (>5% median) one-worker regression.
+Reject a fused variant that damages recoverability or materially
+complicates safe failure handling for marginal benefit. No live output
+before final freeze. Budget minutes.
