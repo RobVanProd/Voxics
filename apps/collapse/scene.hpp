@@ -14,11 +14,16 @@ constexpr Vec3 X{1,0,0},Y{0,1,0},Z{0,0,1};
 struct Camera {
     Vec3 focus{0,6.45,0};
     double yaw{.67},pitch{.205},distance{38},fov{.67};
+    // Off-axis projection in fractions of the image height. It can
+    // follow the changing mass center without changing the eye or zoom.
+    static constexpr double travel=.152;
+    double shift{};
+    double track(double drop);
     bool operator==(const Camera&) const=default;
 };
 struct View {
     Vec3 eye,right,up,forward;
-    double focal,hw,hh;
+    double focal,hw,hh,cy;
     View(const Camera&,int w,int h);
     Vec3 ray(double x,double y) const;
     Vec3 project(Vec3 p) const;

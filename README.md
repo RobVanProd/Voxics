@@ -29,6 +29,7 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 | Space / period / S | Pause, advance one tick, toggle quarter speed |
 | R / T | Reset or replay your actual input tape |
 | X / C / F | Joint load, closer camera or initial camera |
+| V | Toggle height tracking and fixed framing |
 | M / H | Mute or hide the overlay |
 | G / ? in the browser | Export the current pose or animation / view controls |
 | Escape | Exit the desktop game or dismiss a browser dialog |
@@ -36,6 +37,11 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 For Blender and game-engine integration, see
 [Working with the building meshes](docs/yard-art.md). Run
 `make -j2 yard-glb` for self-contained intact and animated models.
+
+**Windows x64** · The portable `Voxics.exe` includes SDL2. To cross-build
+from Linux, use the POSIX MinGW-w64 compiler and SDL2's MinGW development
+archive. Run `SDL2_MINGW=/path/to/SDL2-2.32.4/x86_64-w64-mingw32 bash scripts/build_yard_win64.sh`.
+The program and SDL2 notice go in `build/win64/`.
 
 The **same scene** runs without SDL through `make -j2 collapse-bench`.
 Use `make -j2 collapse-check yard-check` for independent geometry,

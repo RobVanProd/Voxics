@@ -200,11 +200,12 @@ using namespace voxics::game;
 API void vx_init() { app=std::make_unique<Browser>(); }
 API int vx_face_size() { return int(app->faces.size()); }
 API const float* vx_faces() { return app->faces.data(); }
-API void vx_view(int w,int h,double yaw,double pitch,double y,double distance,double fov) {
+API void vx_view(int w,int h,double yaw,double pitch,double y,double distance,double fov,double shift) {
     app->w=w;
     app->h=h;
-    app->camera={{0,y,0},yaw,pitch,distance,fov};
+    app->camera={{0,y,0},yaw,pitch,distance,fov,shift};
 }
+API double vx_track() {return app->camera.track(app->frame.fallen);}
 API void vx_reset(int replay) { app->reset(replay!=0); }
 API int vx_pick(double x,double y) { return app->pick(x,y); }
 API int vx_target(int preset) { return target(app->kit,static_cast<Target>(preset)); }

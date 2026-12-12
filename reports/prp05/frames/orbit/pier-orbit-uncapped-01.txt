@@ -1,0 +1,5 @@
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 7188.14 ms, 83.4709 presented or produced per second
+all 600 frames, 83.5047 FPS throughput, frame p50/95/99/max 11.3729/15.1465/30.665/47.7171 ms, 22 over 16.6667 ms, physics 4.30637/7.39437/8.49177/15.3181 ms, 244 over 4.5 ms
+active 466 frames, 83.2057 FPS throughput, frame p50/95/99/max 11.5801/14.4646/25.8157/40.7004 ms, 12 over 16.6667 ms, physics 4.54578/7.53278/8.61658/15.3181 ms, 244 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172

@@ -65,6 +65,15 @@ void testYard() {
     require(plate!=front.end() && plate->joint==pier,"unbound plate");
     Vec3 xy=view.project(plate->center);
     require(player.pick(scene,view,xy.x,xy.y)==pier,"incorrect mouse target");
+    {
+        auto adjust=camera;
+        adjust.track(.8);
+        View lower(adjust,w,h);
+        auto mark=lower.project(plate->center);
+        require(mark.y+60<xy.y && player.pick(scene,lower,mark.x,mark.y)==pier,
+                "moving lens and picker disagree");
+        checkDraw(scene,pipe.front(),serial,parallel,adjust,hud);
+    }
     std::string keys;
     for(int x=0;x<w;++x) {
         int key=toolAt(x,h-20,w,h);
@@ -98,6 +107,12 @@ void testYard() {
             "no impact on glazing");
     checkDraw(scene,pipe.front(),serial,parallel,camera,hud);
     expected.assign(serial.pixels().begin(),serial.pixels().end());
+    {
+        Camera settled=camera;
+        settled.track(1);
+        checkDraw(scene,pipe.front(),serial,parallel,settled,hud);
+        require(!std::equal(expected.begin(),expected.end(),serial.pixels().begin()),"lens didn't move");
+    }
     pipe.reset(true);
     require(player.playingBack() && start==player.simulation().hash(),"replay start");
     for(auto hash:hashes) {

@@ -11,7 +11,7 @@ const tmp = fs.mkdtempSync(path.join(path.dirname(wasmFile), 'parity-'));
 (async () => {
   const M = await create();
   M._vx_init();
-  M._vx_view(1280,720,.67,.205,6.45,38,.67);
+  M._vx_view(1280,720,.67,.205,6.45,38,.67,0);
   assert.equal(M._vx_pick(643,541),M._vx_target(1));
   assert.ok(M._vx_face_size() > 1000*17 && M._vx_face_size()%17 === 0);
   const hash = () => BigInt.asUintN(64, M._vx_hash());

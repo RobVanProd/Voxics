@@ -32,7 +32,7 @@ constexpr int warmup=60;
 
 struct Options {
     int width{1280},height{720},workers{3},physics_workers{1},frames{600},edit_at{30};
-    bool bench{},window{},hud{true},paced{},muted{},verify{};
+    bool bench{},window{},hud{true},paced{},muted{},verify{},fixed{},orbit{},point{};
     std::string output,raw,audio;
     Target scenario{Target::Pier};
 };
@@ -66,6 +66,9 @@ Options options(int argc,char** argv) {
         else if(key=="--no-hud") o.hud=false;
         else if(key=="--mute") o.muted=true;
         else if(key=="--verify") o.verify=true;
+        else if(key=="--fixed-camera") o.fixed=true;
+        else if(key=="--orbit") o.orbit=true;
+        else if(key=="--pointer") o.point=true;
         else if(key=="--width") o.width=number(i,640,4096);
         else if(key=="--height") o.height=number(i,360,2304);
         else if(key=="--render-workers") o.workers=number(i,1,64);
@@ -79,6 +82,9 @@ Options options(int argc,char** argv) {
         else throw std::invalid_argument("unknown option "+std::string(key));
     }
     if(!o.bench) o.window=true;
+    if(!o.bench && (o.orbit || o.point)) throw std::invalid_argument("orbit and pointer tests require --bench");
+    if(o.point && (o.scenario!=Target::Pier || o.orbit))
+        throw std::invalid_argument("the pointer test uses the initial pier view");
     if(!o.bench && (!o.raw.empty() || !o.audio.empty() || !o.output.empty() || o.verify))
         throw std::invalid_argument("recording options require --bench");
     if(o.paced && (!o.raw.empty() || !o.audio.empty() || o.verify))
@@ -90,19 +96,21 @@ struct Session {
     Camera camera;
     Hud hud;
     std::deque<int> cuts;
-    bool step{},quit{},reset_clock{};
+    bool step{},quit{},reset_clock{},follow{true};
     void command(int key,const Building& b,Pipeline& pipe,const Player& player) {
         if(key=='R' || (key>='1' && key<='4')) {
             pipe.reset();
             hud.edits=0;
             hud.paused=false;
             hud.selected=-1;
+            camera.shift=0;
             cuts.clear();
             reset_clock=true;
             step=false;
             if(key!='R') cuts.push_back(target(b,static_cast<Target>(key-'0')));
         } else if(key=='T' && !player.actions().empty()) {
             pipe.reset(true);
+            camera.shift=0;
             hud.paused=false;
             cuts.clear();
             reset_clock=true;
@@ -113,8 +121,11 @@ struct Session {
         else if(key=='M') hud.muted=!hud.muted;
         else if(key=='H') hud.visible=!hud.visible;
         else if(key=='.') { hud.paused=true;step=true; }
-        else if(key=='F') camera=Camera{};
+        else if(key=='V') follow=!follow;
+        else if(key=='F') {camera=Camera{};follow=true;}
         else if(key=='C') {
+            follow=false;
+            camera.shift=0;
             camera.focus.y=2.5;
             camera.pitch=.41;
             camera.distance=31.;
@@ -243,6 +254,7 @@ struct Sample {
     RenderTime stages;
     std::uint64_t hash{};
     double fallen{},contained{};
+    double submission{},spacing{};
 };
 
 void writeCsv(const Options& o,const std::vector<Sample>& samples) {
@@ -251,7 +263,8 @@ void writeCsv(const Options& o,const std::vector<Sample>& samples) {
     out.exceptions(std::ios::badbit|std::ios::failbit);
     out<<"tick,frame_ms,physics_ms,structure_ms,collision_ms,solve_ms,effects_update_ms,render_ms,"
          "project_ms,sun_ms,paint_ms,draw_effects_ms,present_ms,interval_ms,miss,loose,awake,sleeping,"
-         "released,fractures,links,rubble_impacts,refinements,pairs,contacts,overlap_mm,peak_travel,drop,contained,hash\n";
+         "released,fractures,links,rubble_impacts,refinements,pairs,contacts,overlap_mm,peak_travel,drop,contained,hash,"
+         "submitted_at_ms,submit_interval_ms\n";
     out.precision(10);
     int tick=0;
     for(auto& a:samples) {
@@ -263,7 +276,7 @@ void writeCsv(const Options& o,const std::vector<Sample>& samples) {
            <<','<<m.fractures<<','<<m.links_failed<<','<<m.rubble_impacts<<','<<m.refinements<<','<<m.pairs<<','<<m.contacts
            <<','<<m.peak_overlap*1000<<','<<m.peak_motion<<','<<a.fallen<<','<<a.contained<<',';
         if(o.verify) out<<a.hash;
-        out<<'\n';
+        out<<','<<a.submission<<','<<a.spacing<<'\n';
     }
 }
 
@@ -297,12 +310,14 @@ int run(const Options& o) {
     Pipeline pipeline(player);
     Display display(o);
     Session session;
+    session.follow=!o.fixed;
     session.hud.visible=o.hud;
     session.hud.muted=o.muted;
     std::ofstream raw,audio;
     if(!o.raw.empty()) { raw.open(o.raw,std::ios::binary);raw.exceptions(std::ios::badbit|std::ios::failbit); }
     if(!o.audio.empty()) { audio.open(o.audio,std::ios::binary);audio.exceptions(std::ios::badbit|std::ios::failbit); }
     Mixer mixer;
+    Sounds displayed;
     std::vector<Sample> samples;
     if(o.bench) {
         samples.reserve(o.frames);
@@ -314,7 +329,7 @@ int run(const Options& o) {
         }
         pipeline.reset();
     }
-    auto start=Clock::now(),last=start,fps_start=start;
+    auto start=Clock::now(),last=start,fps_start=start,prior_submission=start;
     unsigned fps_count=0;
     double debt=0;
     int n=0;
@@ -322,10 +337,28 @@ int run(const Options& o) {
         auto begin=Clock::now();
         double elapsed=ms(begin-last);
         last=begin;
+        if(session.follow) session.camera.track(pipeline.front().fallen);
+        else session.camera.shift=0;
         display.poll(session,kit,scene,pipeline,player,o.bench);
         if(session.quit) break;
+        if(o.orbit) {
+            // The camera can move during a benchmark or a recording.
+            // All falling, fracture and scoring still use live physics.
+            double phase=double(n)/std::max(1,o.frames-1);
+            auto& v=session.camera;
+            v.yaw=.72-.46*phase;
+            v.pitch=.163+.093*phase+.063*pipeline.front().fallen;
+            v.distance=37.5-4.8*phase;
+        }
+        if(o.point) {
+            session.hud.selected=player.pick(scene,View(session.camera,o.width,o.height),
+                                             643.*o.width/1280.,541.*o.height/720.);
+        }
         if(o.bench && n==o.edit_at && o.scenario!=Target::None) {
-            session.cuts.push_back(target(kit,o.scenario));
+            const int id=target(kit,o.scenario);
+            if(o.point && session.hud.selected!=id)
+                throw std::runtime_error("pointer missed the marked pier");
+            session.cuts.push_back(o.point?session.hud.selected:id);
         }
         int steps=1;
         if(!o.bench) {
@@ -366,6 +399,9 @@ int run(const Options& o) {
             const auto& result=pipeline.front();
             Sample a{ms(end-begin),ms(after-before),ms(shown-after),elapsed,report,
                      renderer.timing(),0,result.fallen,result.contained};
+            a.submission=ms(shown-start);
+            a.spacing=n?ms(shown-prior_submission):0.;
+            prior_submission=shown;
             // Deliberately outside the benchmark clock. Captures are offline
             // illustrations and cannot establish the renderer's frame rate.
             if(o.verify) a.hash=player.simulation().hash();
@@ -373,7 +409,9 @@ int run(const Options& o) {
                                         std::streamsize(renderer.pixels().size_bytes()));
             if(audio.is_open()) {
                 std::array<float,800> pcm;
-                mixer.render(report.sounds,pcm);
+                // The image is the previous complete simulation snapshot.
+                mixer.render(displayed,pcm);
+                displayed=report.sounds;
                 audio.write(reinterpret_cast<const char*>(pcm.data()),sizeof(pcm));
             }
             samples.push_back(a);
@@ -411,7 +449,8 @@ int run(const Options& o) {
 int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--help") {
         std::cout<<"voxics_collapse [--bench [--window] [--paced] [--scenario pier|corner|bay|trim|none]\n"
-                    "  [--edit-at TICK] [--frames COUNT] [--csv FILE] [--verify] [--raw FILE] [--audio FILE]]\n"
+                    "  [--edit-at TICK] [--frames COUNT] [--csv FILE] [--verify] [--raw FILE] [--audio FILE]\n"
+                    "  [--orbit | --pointer]] [--fixed-camera]\n"
                     "  [--width PX] [--height PX] [--physics-workers N] [--render-workers N] [--no-hud] [--mute]\n";
         return 0;
     }

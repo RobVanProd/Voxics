@@ -19,6 +19,7 @@ precision highp int;
 uniform vec3 eye, cameraX, cameraY, cameraZ;
 uniform vec2 lens;
 uniform float focal;
+uniform float shift;
 const vec3 sun = normalize(vec3(-.75,.96,.67));
 const vec3 lightX = normalize(cross(vec3(0.,1.,0.),sun));
 const vec3 lightY = cross(sun,lightX);
@@ -29,7 +30,7 @@ vec3 lightSpace(vec3 p) {
 vec4 project(vec3 p) {
   vec3 v=p-eye;
   float d=dot(v,cameraZ);
-  return vec4(vec2(dot(v,cameraX),dot(v,cameraY))*lens,d*1.001-.34017,d);
+  return vec4(vec2(dot(v,cameraX),dot(v,cameraY))*lens+vec2(0.,shift*d),d*1.001-.34017,d);
 }
 `;
   const fragmentHeader = `#version 300 es
@@ -40,6 +41,7 @@ uniform sampler2D grain;
 uniform sampler2DShadow sunMap;
 uniform vec3 eye, cameraX, cameraY, cameraZ;
 uniform vec2 lens, pixel;
+uniform float shift;
 uniform float elapsed;
 uniform bool rich;
 out vec4 result;
@@ -79,7 +81,7 @@ void main() {
   const terrainFragment=fragmentHeader+`
 in vec2 screen;
 void main() {
-  vec2 dir=screen/lens;
+  vec2 dir=(screen-vec2(0.,shift))/lens;
   vec3 ray=cameraZ+cameraX*dir.x+cameraY*dir.y;
   vec3 r=normalize(ray);
   vec3 sky=atmos(r);
@@ -453,7 +455,7 @@ void main() {}`);
 
   let lastPose=null;
   return function paint(frame,rich) {
-    const [w,h,yaw,pitch,cy,distance,fov]=frame.view;
+    const [w,h,yaw,pitch,cy,distance,fov,shift]=frame.view;
     ensure(w,h,rich);
     const a=Math.sin(yaw),b=Math.cos(yaw),s=Math.sin(pitch),t=Math.cos(pitch);
     const f=1/Math.tan(fov/2);
@@ -464,6 +466,7 @@ void main() {}`);
       if(u.cameraZ) gl.uniform3f(u.cameraZ,-a*t,-s,-b*t);
       if(u.eye) gl.uniform3f(u.eye,a*t*distance,cy+s*distance,b*t*distance);
       if(u.lens) gl.uniform2f(u.lens,f*h/w,f);
+      if(u.shift) gl.uniform1f(u.shift,2*Math.round(h*shift)/h);
       if(u.focal) gl.uniform1f(u.focal,h*f/2);
       if(u.pixel) gl.uniform2f(u.pixel,1/w,1/h);
       if(u.sunMap) gl.uniform1i(u.sunMap,2);

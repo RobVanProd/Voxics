@@ -72,7 +72,7 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
         } else {
             z=1/depth;
             sx=view.hw+dot(view.right,p)*view.focal*z;
-            sy=view.hh-dot(view.up,p)*view.focal*z;
+            sy=view.cy-dot(view.up,p)*view.focal*z;
         }
         poly.p[count++]={float(sx),float(sy),float(z),float(x*u*255),float(y*v*255)};
         top=std::min(top,sy);bottom=std::max(bottom,sy);
@@ -192,7 +192,7 @@ struct Axis {
 struct Renderer::Impl {
     const Scenery& scenery;
     RenderTime times;
-    int w,h;
+    int w,h,extra;
     Buffer frame,bg;
     std::optional<Camera> cached;
     std::vector<float> shadow;
@@ -212,7 +212,8 @@ struct Renderer::Impl {
 #endif
 
     Impl(const Scenery& scene,int width,int height,unsigned workers):
-        scenery(scene),w(width),h(height),frame(w,h),bg(w,h),shadow(sun_size*sun_size),
+        scenery(scene),w(width),h(height),extra(int(std::ceil(h*Camera::travel))),
+        frame(w,h),bg(w,h+extra),shadow(sun_size*sun_size),
         lit_region(h),near_region(h) {
 #ifndef __EMSCRIPTEN__
         if(workers>1) pool=std::make_unique<DeterministicPairExecutor>(workers);
@@ -244,20 +245,25 @@ struct Renderer::Impl {
         // This infinite ground is the same horizontal plane as the physics.
         // The far quay and skyline are decoration outside the play area.
         for(int y=lo;y<hi;++y) {
-            Vec3 dir=view.forward+view.up*((view.hh-y-.5)/view.focal);
+            Vec3 dir=view.forward+view.up*((view.cy-y-.5)/view.focal);
             int k=y*w;
             if(dir.y>-.001) {
                 double tone=std::clamp(-dir.y*3.6+1.,0.,1.);
                 Color sky=mix(0x4581b3,0xd1e1e5,tone*tone);
-                int row=int((y+view.hh)*.51);
+                int row=int((y+view.cy)*.51);
+                int last=std::numeric_limits<int>::min();
+                Color color=sky;
+                std::fill_n(bg.z.data()+k,w,0.f);
                 for(int x=0;x<w;++x) {
                     int i=int((x+view.hw)*.119+view.forward.x*83);
-                    double cloud=std::max(0,int(textures.clouds[((row&255)<<8)+(i&255)])-87)/270.;
-                    Color color=mix(sky,0xfffcf0,cloud);
-                    double hill=(textures.clouds[(64<<8)+(i&255)]+textures.clouds[(87<<8)+((i*4)&255)]*.16)*.00045;
-                    if(dir.y<hill) color=mix(0x9dbacb,0xc7dde4,1.-dir.y/.09);
+                    if(i!=last) {
+                        last=i;
+                        double cloud=std::max(0,int(textures.clouds[((row&255)<<8)+(i&255)])-87)/270.;
+                        color=mix(sky,0xfffcf0,cloud);
+                        double hill=(textures.clouds[(64<<8)+(i&255)]+textures.clouds[(87<<8)+((i*4)&255)]*.16)*.00045;
+                        if(dir.y<hill) color=mix(0x9dbacb,0xc7dde4,1.-dir.y/.09);
+                    }
                     bg.pixels[k+x]=color;
-                    bg.z[k+x]=0;
                 }
                 continue;
             }
@@ -266,15 +272,37 @@ struct Renderer::Impl {
             Vec3 dx=view.right*(depth/view.focal);
             double fog=std::clamp((depth-37.)/103.,0.,1.);
             Color water=mix(0x316175,0xc4dae3,fog);
-            for(int x=0;x<w;++x) {
-                double wx=start.x+dx.x*(x+.5-view.hw),wz=start.z+dx.z*(x+.5-view.hw);
-                bg.z[k+x]=float(1/depth);
-                if(wz<-18.2 || std::abs(wx)>39 || wz>36) {
+            std::fill_n(bg.z.data()+k,w,float(1/depth));
+            // Intersect the row with the quay once. The three glint
+            // frequencies have constant values inside each of these runs.
+            int first=0,last=w;
+            auto clip=[&](double c,double step,double lo,double hi) {
+                if(step==0.) {
+                    if(c<lo || c>hi) last=0;
+                    return;
+                }
+                double a=(lo-c)/step+view.hw-.5,b=(hi-c)/step+view.hw-.5;
+                if(a>b) std::swap(a,b);
+                first=std::max(first,int(std::clamp(std::ceil(a),0.,double(w))));
+                last=std::min(last,int(std::clamp(std::floor(b)+1,0.,double(w))));
+            };
+            clip(start.x,dx.x,-39.,39.);
+            clip(start.z,dx.z,-18.2,36.);
+            if(last<=first) first=last=0;
+            auto basin=[&](int x,int end) {
+                while(x<end) {
                     double glint=noise(x/12,y)*.1+noise(x/5,y/2)*.082+noise(0,y)*.052;
                     double line=std::max(0.,.16-std::abs(noise(x/24,y)))*.62;
-                    bg.pixels[k+x]=mix(water,0xe4f1f5,.12+(glint+line)*(1-fog));
-                    continue;
+                    Color color=mix(water,0xe4f1f5,.12+(glint+line)*(1-fog));
+                    int next=std::min(end,std::min((x/12+1)*12,(x/5+1)*5));
+                    std::fill_n(bg.pixels.data()+k+x,next-x,color);
+                    x=next;
                 }
+            };
+            basin(0,first);
+            basin(last,w);
+            for(int x=first;x<last;++x) {
+                double wx=start.x+dx.x*(x+.5-view.hw),wz=start.z+dx.z*(x+.5-view.hw);
                 int u=int((wx+80)*52),v=int((wz+80)*52);
                 unsigned char light=textures.light[int(Finish::Asphalt)][(u&255)+((v&255)<<8)];
                 Color gravel=std::abs(wx)<10.2 && std::abs(wz)<6.15?0xb4aca0:0x999895;
@@ -284,13 +312,16 @@ struct Renderer::Impl {
         }
     }
 
-    void background(const View& view) {
+    void background(View view) {
+        // Cache the extra strip once. Following a fall only shifts the
+        // optical center and reads a different range of these same rays.
+        view.hh+=extra*.5;
         draw_list.clear();
         for(auto& f:scenery.yard) {
             auto& poly=draw_list.emplace_back();
             if(!project<false>(poly,f,view,textures)) draw_list.pop_back();
         }
-        bands(h,[&](int lo,int hi){
+        bands(h+extra,[&](int lo,int hi){
             environment(view,lo,hi);
             for(auto& p:draw_list) raster<false>(p,lo,hi,w,bg.z.data(),bg.pixels.data());
         });
@@ -333,7 +364,7 @@ struct Renderer::Impl {
         Axis step(view.right/view.focal),eye(view.eye-origin);
         for(int y=lo;y<hi;++y) {
             int base=y*w;
-            Axis start(view.forward+view.up*((view.hh-y-.5)/view.focal)-view.right*((view.hw-.5)/view.focal));
+            Axis start(view.forward+view.up*((view.cy-y-.5)/view.focal)-view.right*((view.hw-.5)/view.focal));
             for(int x=lit_region[y].first;x<lit_region[y].last;++x) {
                 Color& c=frame.pixels[base+x];
                 unsigned power=c>>24;
@@ -489,7 +520,10 @@ struct Renderer::Impl {
             return ms;
         };
         View view(camera,w,h);
-        if(!cached || camera!=*cached) { background(view);cached=camera; }
+        Camera base=camera;
+        base.shift=0;
+        if(!cached || base!=*cached) { background(View(base,w,h));cached=base; }
+        const int offset=int(view.hh-view.cy)*w;
         draw_list.clear();
         light_list.clear();
         std::fill(lit_region.begin(),lit_region.end(),Span{w,0});
@@ -524,8 +558,8 @@ struct Renderer::Impl {
         times.sun=elapsed();
         bands(h,[&](int lo,int hi) {
             int start=lo*w,end=hi*w;
-            std::copy(bg.z.begin()+start,bg.z.begin()+end,frame.z.begin()+start);
-            std::copy(bg.pixels.begin()+start,bg.pixels.begin()+end,frame.pixels.begin()+start);
+            std::copy_n(bg.z.begin()+start+offset,end-start,frame.z.begin()+start);
+            std::copy_n(bg.pixels.begin()+start+offset,end-start,frame.pixels.begin()+start);
             for(auto& p:draw_list) raster<false>(p,lo,hi,w,frame.z.data(),frame.pixels.data());
             shadows(view,lo,hi);
         });

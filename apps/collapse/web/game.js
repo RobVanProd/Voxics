@@ -9,7 +9,7 @@
   const waiting=[];
   let active=false,paused=false,slow=false,muted=false,load=false,hidden=false;
   let epoch=0,pending=null,dirty=true,step=false,playing=false;
-  let cam=home(),pointer=null,down=new Map(),dragged=false,pinch=0;
+  let cam=home(),follow=true,pointer=null,down=new Map(),dragged=false,pinch=0;
   let debt=0,clock=null,fps=0,physics=0,count=0,frameStart=0,frames=0;
   let quality=1,rich=true,first=true;
   let consecutiveFast=0;
@@ -33,7 +33,7 @@
     const max=soft?(!moving || full?1440:768):full?2560:1920;
     const density=Math.min(devicePixelRatio||1,max/Math.max(w,h))*(moving?quality:1);
     return [Math.max(2,Math.round(w*density)),Math.max(2,Math.round(h*density)),
-            cam.yaw,cam.pitch,cam.y,cam.distance,fov];
+            cam.yaw,cam.pitch,cam.y,cam.distance,fov,follow && lastFrame?lastFrame.view[7]:0];
   }
   function notify(text) {
     clearTimeout(toasts);
@@ -176,8 +176,9 @@
         break;
       case 'h':hidden=!hidden;pointer=null;break;
       case 'x':load=!load;break;
-      case 'c':cam.y=2.65;cam.pitch=.403;cam.distance=31;break;
-      case 'f':cam=home();break;
+      case 'c':follow=false;cam.y=2.65;cam.pitch=.403;cam.distance=31;break;
+      case 'f':follow=true;cam=home();break;
+      case 'v':follow=!follow;notify(follow?'Following height':'Fixed framing');break;
       case '?':
         if(lastFrame) label('details',(soft?'CPU':'WebGL 2')+' · '+canvas.width+' × '+canvas.height+
             ' · 60 Hz physics\n'+physics.toFixed(2)+' ms / tick · '+lastFrame.stats[8]+' rubble strikes');
@@ -404,7 +405,7 @@
     if(!dirty && !queued && !pending && !n) return;
     const view=dims(queued || pending?.preset || pending?.replay);
     const scale=xy=>xy?[xy[0]*view[0]/game.clientWidth,xy[1]*view[1]/game.clientHeight]:null;
-    const cmd={epoch,view,soft,load,steps:n,sound:!!sound && !muted,
+    const cmd={epoch,view,soft,load,follow,steps:n,sound:!!sound && !muted,
                hover:scale(pointer),cut:scale(edits.shift()),...pending};
     pending=null;step=false;dirty=false;busy=true;
     worker.postMessage(cmd);

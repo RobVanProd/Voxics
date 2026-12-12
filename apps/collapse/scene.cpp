@@ -6,6 +6,11 @@
 #include <string_view>
 
 namespace voxics::game {
+double Camera::track(double drop) {
+    double t=std::clamp((drop-.055)/.77,0.,1.);
+    double scale=std::min(1.,std::tan(.335)/std::tan(fov*.5));
+    return shift=travel*scale*t*t*(3.-2.*t);
+}
 View::View(const Camera& c,int w,int h) {
     double a=std::sin(c.yaw),b=std::cos(c.yaw),s=std::sin(c.pitch),t=std::cos(c.pitch);
     right={b,0,-a};
@@ -13,13 +18,14 @@ View::View(const Camera& c,int w,int h) {
     forward={-a*t,-s,-b*t};
     eye=c.focus-forward*c.distance;
     hw=w*.5;hh=h*.5;
+    cy=hh-std::round(h*std::clamp(c.shift,0.,Camera::travel));
     focal=hh/std::tan(c.fov*.5);
 }
-Vec3 View::ray(double x,double y) const { return normalized(forward*focal+right*(x-hw)+up*(hh-y)); }
+Vec3 View::ray(double x,double y) const { return normalized(forward*focal+right*(x-hw)+up*(cy-y)); }
 Vec3 View::project(Vec3 p) const {
     Vec3 v=p-eye;
     double z=dot(v,forward);
-    return {hw+dot(v,right)*focal/z,hh-dot(v,up)*focal/z,z};
+    return {hw+dot(v,right)*focal/z,cy-dot(v,up)*focal/z,z};
 }
 
 namespace {

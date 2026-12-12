@@ -54,6 +54,7 @@ self.onmessage = async function ({data: cmd}) {
     if (cut) edit = M._vx_pick(...cut);
     const n = edit >= 0 ? Math.max(steps, 1) : steps;
     M._vx_step(n, edit, +sound);
+    if (cmd.follow) view[7] = M._vx_track();
     const id = hover ? M._vx_pick(...hover) : -1;
     const ptr = M._vx_stats(id) / 8;
     const stats = M.HEAPF64.slice(ptr, ptr + 23);

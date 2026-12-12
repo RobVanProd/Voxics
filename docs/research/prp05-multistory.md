@@ -298,3 +298,65 @@ The lowest-throughput run had 32.6 ms P95 software draws and 16.2 ms P95
 per-tick physics as observed by the worker. See the three `web-*.csv.gz`
 files for actual sizes, display timestamps and tick numbers. The CPU
 fallback works but did not reach 60 across the three plays.
+
+## Tracked camera and repeat-run measurements
+
+The original fixed framing obscured the front of the rubble with the
+toolbar. A vertical lens shift now follows the measured loss of mass height.
+The eye stays put. The camera uses the same off-axis projection for picking,
+shadow lookup, terrain and particle placement. V fixes the framing. C moves
+to the close-up and F restores the original tracking view.
+
+Continuous rotation invalidates the cached background. The first moving
+orbit run averaged 64.27 frames/s with 70 misses. Reusing sky samples
+and clipping the apron against each row before filling constant runs of
+water gave an exact pixel match on 260 moving views. The next two tests
+diverged sharply at 44.75 and 78.34 frames/s. The first also had a 34.28 ms
+P95 physics time. [Trial summaries](../../reports/prp05/frames/orbit-trials.txt)
+and their raw CSVs include that slow run.
+
+The repeat runner includes CPU counters for context, not for subtracting
+time from a frame. Linux VM steal time is the fraction of all virtual CPU
+ticks withheld by the hypervisor during the invocation, including setup
+and teardown. It cannot assign any particular stall to the host. The
+three sets below have the same binary SHA-256, starting from `aa4cf75`
+with the camera, renderer and timing changes in this checkpoint. Hardware,
+compiler, resolution, audio and warm-up match the first desktop runs.
+Each test advances the pier scenario for 600 fixed steps, 466 with moving
+pieces. The pointer test casts a fresh ray through the surface mesh every
+frame and uses the actual picked ID for the edit. The orbit test moves the
+camera for all 600 frames. The edit in that test uses the preset.
+
+| Series | Moving work throughput (frames/s) | P95 frame (ms) | P99 frame (ms) | Moving frames over 16.67 ms out of 466 |
+|---|---|---|---|---|
+| [Pointer](../../reports/prp05/frames/pointer/summary.json) | 114.01 / 124.41 / 131.17 | 11.83 / 9.32 / 9.24 | 18.98 / 11.65 / 11.41 | 6 / 0 / 0 |
+| [Orbit](../../reports/prp05/frames/orbit/summary.json) | 83.21 / 76.79 / 69.00 | 14.46 / 16.05 / 18.72 | 25.82 / 39.47 / 23.97 | 12 / 18 / 63 |
+| [Paced pointer](../../reports/prp05/frames/paced/summary.json) | 108.39 / 95.52 / 99.83 | 11.13 / 15.58 / 16.39 | 15.92 / 37.31 / 25.60 | 4 / 22 / 22 |
+
+Pacing targets 60. Each paced run submitted 600 frames in 10.0001 seconds
+with zero discarded ticks. 18, 71 and 48 submissions missed their absolute
+deadlines including accumulated delay. The table uses frame work only.
+The JSON includes p50, p95, p99, worst frame, submission intervals,
+physics with the original 4.5 ms limit, counters and binary hashes. The
+gzip CSVs are per tick. This supports a 60 Hz real-time game on the tested
+desktop path with occasional hitches. It does not establish a guaranteed
+16.67 ms ceiling or qualify any previous physics gate.
+
+```sh
+make -j2 build/voxics_collapse
+python3 scripts/bench_yard.py build/follow --xvfb --motion pointer
+python3 scripts/bench_yard.py build/orbit --xvfb --motion orbit
+python3 scripts/bench_yard.py build/paced --xvfb --motion pointer --paced
+python3 tests/test_yard_desktop.py --out build/window-test
+```
+
+Use `--window` instead of `--xvfb` on a native desktop. Omit both for
+`build/collapse_bench` without presentation. The optional window input
+test starts its own Xvfb display and requires Python Xlib, Pillow and xauth.
+
+The Windows x64 cross-build uses MinGW-w64 GCC 14 POSIX and the SDL2
+2.32.4 MinGW development archive. With the same compiler arithmetic
+settings, its 540 hashes per preset matched Linux for all five presets.
+The isolated SDL input check also passed under Wine 10.0. This exercises
+the Windows executable through a compatibility layer. Native Windows
+hardware, drivers and sound playback through speakers remain untested.
