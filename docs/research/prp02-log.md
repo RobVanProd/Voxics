@@ -1563,3 +1563,43 @@ but wave vs flag is 1.00609 with two wins. No attribution to
 scheduling or arithmetic alone. Include both in R5W2, together
 with the two buffering variants and R5L. Root matched R5W.
 Receipt e28ba8620588e79f86a888b5065a6a4b14d3eb810d6e0531a3eb03bb5a22eb78.
+
+**R5Y first discriminator, 07:50 UTC.** Stock-map front replay
+joined all 63,861 calls and 231,400 hydrated rows across all
+1,440 substeps. 19 per-tick identity/counter/aggregate fields
+agree bitwise with the prior independent run. Build + check
+5.830 wall / 5.140 user s. Next negative inputs and variants
+after R5W2 uncontended dispatch window.
+
+**R5Y selection rule.** Control map vs R5Q ordered. All
+optimizations compare to ordered, same fixed geometry tape.
+Test (i) scratch-vector reuse + sorting only the newly hydrated
+pair rows (pairs already unique and in increasing key order),
+(ii) add one sorted pair range merge, (iii) replace the queried
+tree set by the already sorted vector, (iv) bounded 8×8 cache
+match scratch on top of (iii). Inspect each phase independently.
+Require full guard agreement then ≥8% median gain with ≥5/6
+wins on both 36–65 and all-tick serial total in a six-pass
+order-reversed matrix vs ordered. Prefer the simpler code if
+within 3% of the fastest qualifying mode. Include altered
+transform, prior hint, threshold and row rejection. Distinct
+pair duplicates must still raise the old error, not silently
+change tie order. Compare parallel feasibility separately;
+no extrapolation to live performance.
+
+**R5Y held-out rule.** A correspondence scratch optimization
+must also handle 65,536 independently generated cohorts with
+near-radius equality, kind/revision mismatch, ties and oversized,
+non-finite and malformed inputs. Differential check against the
+compiled R4B static matcher via its private test friend. Include
+2,048 fully dense 8×8 cases; require original errors by exception
+category and text and every successful index, miss code and
+anchor-distance word. Mutation each successful case.
+
+**R5W2 decision, 07:54 UTC.** [Parallel controls](prp02-gather.md).
+07:50:13–07:53:53 UTC, 220.223 wall / 383.638 user s.
+Wave wins 4/4 crowded but .966883 misses 5% bar, 1/4 whole.
+Plain passes 3% crowded but fails whole and one worker.
+No other qualifier. Stop packet tuning and keep generic R5L.
+Root matched R5X. R5Y negative + cohort controls now building.
+Receipt fc59a4497f6cb9c44c77787211f01155360f6d4103a74e8f200ec764b10a0af5.
