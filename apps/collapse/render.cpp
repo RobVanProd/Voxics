@@ -1,5 +1,6 @@
 #include "render.hpp"
 #include "hud.hpp"
+#include "materials.hpp"
 #ifndef __EMSCRIPTEN__
 #include "voxics/narrowphase_executor.hpp"
 #endif
@@ -14,14 +15,19 @@
 
 namespace voxics::game {
 namespace {
-constexpr int tile=256, sun_size=768;
+using namespace materials;
+#ifdef __EMSCRIPTEN__
+// Only the unaccelerated browser display uses this smaller atlas.
+constexpr int sun_size=512;
+#else
+constexpr int sun_size=768;
+#endif
 constexpr float sun_scale=sun_size/43.f;
 const Vec3 sun=normalized(Vec3{-.75,.96,.67});
 const Vec3 light_x=normalized(cross(Y,sun));
 const Vec3 light_y=cross(sun,light_x);
 constexpr Vec3 origin{0,5.4,0};
 
-int byte(double x) { return int(std::clamp(x,0.,255.)); }
 Color color(double r,double g,double b) {
     return (byte(r)<<16)|(byte(g)<<8)|byte(b);
 }
@@ -37,49 +43,6 @@ Color mix(Color a,Color b,double t) {
                  (a&255)*(1-t)+(b&255)*t);
 }
 
-unsigned hash(unsigned n) {
-    n^=n>>16; n*=0x7feb352d; n^=n>>15; n*=0x846ca68b; n^=n>>16;
-    return n;
-}
-double noise(int x,int y,unsigned mask=255) { return (hash((x&mask)+(y&mask)*291u)&65535)/65535.-.5; }
-double smooth(int x,int y,int span) {
-    int i=x/span,j=y/span;
-    unsigned mask=tile/span-1;
-    double a=(x%span)/double(span),b=(y%span)/double(span);
-    return (noise(i,j,mask)*(1-a)+noise(i+1,j,mask)*a)*(1-b)
-          +(noise(i,j+1,mask)*(1-a)+noise(i+1,j+1,mask)*a)*b;
-}
-
-struct Textures {
-    using Tile=std::array<unsigned char,tile*tile>;
-    std::array<Tile,11> light;
-    Tile clouds;
-    Textures() {
-        for(int y=0;y<tile;++y) for(int x=0;x<tile;++x) {
-            int i=y*tile+x;
-            int edge=std::min({x,y,tile-1-x,tile-1-y});
-            double n=noise(x,y),large=smooth(x,y,32),fine=smooth(x,y,8);
-            double stains=noise(x,0)*std::max(0.,(y-164.)/92);
-            double pits=n<-.475?-28:0;
-            double cement=218+12*n+25*large+14*fine+stains*33+pits;
-            auto set=[&](Finish k,double value){light[int(k)][i]=static_cast<unsigned char>(byte(value));};
-            set(Finish::Solid,226);
-            set(Finish::Stone,cement-(edge<3?14:0)-std::max(0,y-235)*1.2);
-            set(Finish::Metal,226+7*n+10*large+19*stains+(edge<2?-12:0));
-            set(Finish::Pane,145+y*.39+10*large+(((x+y/2)%182)<51?18:0)+(y<55?-19:0));
-            set(Finish::Louvers,144+(y%18)*5+9*n);
-            set(Finish::Hazard,((x+y)%130<58?215:43)+19*n);
-            set(Finish::Stripe,209+28*n+41*fine+pits);
-            set(Finish::Block,cement-((x%64<1||y%64<1)?30:0));
-            set(Finish::Ribbed,219+16*large+6*n-(x%26<8?43:0)+(x%26<3?63:0));
-            set(Finish::Asphalt,209+19*n+24*large+20*fine+11*smooth(x,y,64)+pits*.51-
-                    (edge==0?45:edge==1?7:0));
-            set(Finish::Broken,194+42*n+109*fine+74*large+pits*2.);
-            clouds[i]=static_cast<unsigned char>(byte(102+smooth(x,y,64)*190+smooth(x,y,32)*77+fine*26+5*n));
-        }
-    }
-};
-
 struct Vertex { float x,y,z,u,v; };
 struct Poly {
     std::array<Vertex,6> p;
@@ -91,15 +54,13 @@ struct Poly {
 
 // Clip against the near plane before dividing. The object depth is
 // reciprocal camera depth. Sun depth is an orthographic projection.
-bool project(Poly& poly,const Face& f,const View& view,const Textures& maps,bool light) {
+template<bool light>
+bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
     const Vec3 c=f.center;
     const Vec3 normal=cross(f.u,f.v);
     if(dot(normal,light?sun:view.eye-c)<=1e-12) return false;
-    const Vec3 n=normalized(normal);
     double top=1e30,bottom=-1e30,left=1e30,right=-1e30;
-    double u=std::max(1.,length(f.u)*2./4),v=std::max(1.,length(f.v)*2./4);
-    if(f.finish==Finish::Hazard) {u=std::max(.8,length(f.u)*2.); v=std::max(.8,length(f.v)*2.);}
-    if(f.finish==Finish::Ribbed) {u=length(f.u);v=length(f.v);}
+    auto [u,v]=light?std::pair{0.,0.}:uvScale(f);
     constexpr double near_z=.17;
     int count=0;
     auto vertex=[&](Vec3 p,double x,double y,double depth) {
@@ -138,6 +99,7 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps,bool
     poly.top=std::max(0,int(std::ceil(top-.5)));
     poly.bottom=std::min(h,int(std::ceil(bottom-.5)));
     if(poly.bottom<=poly.top || light) return poly.bottom>poly.top;
+    const Vec3 n=normalized(normal);
     double direct=std::max(0.,dot(n,sun)),sky=.52+.12*n.y;
     double haze=std::clamp((dot(c-view.eye,view.forward)-42)/99.,0.,.88);
     Color lit=modulate(f.color,(sky*.87+direct*.89)*1.17,(sky*.95+direct*.78)*1.17,(sky*1.13+direct*.59)*1.17);
@@ -160,52 +122,55 @@ void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buff
     int begin=std::max(p.top,low),end=std::min(p.bottom,high);
     if(begin>=end) return;
     struct Edge { Vertex start,delta; int first,last; };
-    std::array<Edge,6> edges;
-    int n=0;
+    // Two monotone chains bound a clipped convex face. Pair edges once
+    // for the rows they share. This avoids per-pixel-row edge searches.
+    std::array<Edge,6> left,right;
+    int nl=0,nr=0;
     for(int k=0;k<p.count;++k) {
         Vertex a=p.p[k],b=p.p[k+1==p.count?0:k+1];
+        bool from_left=(a.y<b.y)!=Light;
         if(a.y>b.y) std::swap(a,b);
         if(b.y-a.y<1.e-6f) continue;
         int first=std::max(begin,int(std::ceil(a.y-.5f)));
         int last=std::min(end,int(std::ceil(b.y-.5f)));
         if(last<=first) continue;
         float r=1.f/(b.y-a.y);
-        edges[n++]={a,{(b.x-a.x)*r,0,(b.z-a.z)*r,(b.u-a.u)*r,(b.v-a.v)*r},first,last};
+        auto& edge=from_left?left[nl++]:right[nr++];
+        edge={a,{(b.x-a.x)*r,0,(b.z-a.z)*r,(b.u-a.u)*r,(b.v-a.v)*r},first,last};
     }
-    for(int y=begin;y<end;++y) {
-        Vertex span[2];
-        int size=0;
-        for(int e=0;e<n && size<2;++e) {
-            auto& a=edges[e];
-            if(y<a.first || y>=a.last) continue;
-            float t=y+.5f-a.start.y;
-            span[size++]={a.start.x+t*a.delta.x,0,a.start.z+t*a.delta.z,
-                          a.start.u+t*a.delta.u,a.start.v+t*a.delta.v};
-        }
-        if(size<2) continue;
-        auto& a=span[0];auto& b=span[1];
-        if(a.x>b.x) std::swap(a,b);
-        int from=std::max(0,int(std::ceil(a.x-.5f)));
-        int to=std::min(stride,int(std::ceil(b.x-.5f)));
-        if(from>=to || b.x<=a.x) continue;
-        float inv=1.f/(b.x-a.x);
-        float dz=(b.z-a.z)*inv;
-        float offset=from+.5f-a.x;
-        const int base=y*stride+from;
-        float value=a.z+offset*dz;
-        if constexpr(Light) {
-            for(int x=0;x<to-from;++x) z[base+x]=std::max(value+x*dz,z[base+x]);
-        } else {
-            constexpr float scale=4096;
-            float du=(b.u-a.u)*inv,dv=(b.v-a.v)*inv;
-            int u=int((a.u+du*offset)*scale),v=int((a.v+dv*offset)*scale);
-            int iu=to-from==1?0:int(du*scale),iv=to-from==1?0:int(dv*scale);
-            for(int x=0;x<to-from;++x) {
-                float depth=value+x*dz;
-                if(depth<=z[base+x]) continue;
-                z[base+x]=depth;
-                int ix=((u+x*iu)>>12)&255,iy=((v+x*iv)>>12)&255;
-                color_buffer[base+x]=dim(p.color,p.texture[256*iy+ix]) | (p.color&0xff000000u);
+    for(int l=0;l<nl;++l) for(int r=0;r<nr;++r) {
+        const Edge& lo=left[l];
+        const Edge& hi=right[r];
+        int first=std::max(lo.first,hi.first),last=std::min(lo.last,hi.last);
+        for(int y=first;y<last;++y) {
+            auto at=[y](const Edge& e) {
+                float t=y+.5f-e.start.y;
+                return Vertex{e.start.x+t*e.delta.x,0,e.start.z+t*e.delta.z,
+                              e.start.u+t*e.delta.u,e.start.v+t*e.delta.v};
+            };
+            Vertex a=at(lo),b=at(hi);
+            int from=std::max(0,int(std::ceil(a.x-.5f)));
+            int to=std::min(stride,int(std::ceil(b.x-.5f)));
+            if(from>=to || b.x<=a.x) continue;
+            float inv=1.f/(b.x-a.x);
+            float dz=(b.z-a.z)*inv;
+            float offset=from+.5f-a.x;
+            const int base=y*stride+from;
+            float value=a.z+offset*dz;
+            if constexpr(Light) {
+                for(int x=0;x<to-from;++x) z[base+x]=std::max(value+x*dz,z[base+x]);
+            } else {
+                constexpr float scale=4096;
+                float du=(b.u-a.u)*inv,dv=(b.v-a.v)*inv;
+                int u=int((a.u+du*offset)*scale),v=int((a.v+dv*offset)*scale);
+                int iu=to-from==1?0:int(du*scale),iv=to-from==1?0:int(dv*scale);
+                for(int x=0;x<to-from;++x) {
+                    float depth=value+x*dz;
+                    if(depth<=z[base+x]) continue;
+                    z[base+x]=depth;
+                    int ix=((u+x*iu)>>12)&255,iy=((v+x*iv)>>12)&255;
+                    color_buffer[base+x]=dim(p.color,p.texture[256*iy+ix]) | (p.color&0xff000000u);
+                }
             }
         }
     }
@@ -234,7 +199,13 @@ struct Renderer::Impl {
     struct Span { int first,last; };
     std::vector<Aabb> local;
     std::vector<Span> lit_region,near_region;
-    Textures textures;
+    // The renderer is re-created on changes of canvas resolution. The
+    // weathered surfaces and clouds have no resolution-dependent data.
+    static const Textures& tiles() {
+        static const Textures maps;
+        return maps;
+    }
+    const Textures& textures=tiles();
     std::vector<Poly> draw_list,light_list;
 #ifndef __EMSCRIPTEN__
     std::unique_ptr<DeterministicPairExecutor> pool;
@@ -317,7 +288,7 @@ struct Renderer::Impl {
         draw_list.clear();
         for(auto& f:scenery.yard) {
             auto& poly=draw_list.emplace_back();
-            if(!project(poly,f,view,textures,false)) draw_list.pop_back();
+            if(!project<false>(poly,f,view,textures)) draw_list.pop_back();
         }
         bands(h,[&](int lo,int hi){
             environment(view,lo,hi);
@@ -539,10 +510,10 @@ struct Renderer::Impl {
                 if(target==hud.selected) f.color=mix(f.color,0xffb72e,.62);
                 if(f.casts) {
                     auto& p=light_list.emplace_back();
-                    if(!project(p,f,view,textures,true)) light_list.pop_back();
+                    if(!project<true>(p,f,view,textures)) light_list.pop_back();
                 }
                 auto& p=draw_list.emplace_back();
-                if(!project(p,f,view,textures,false)) draw_list.pop_back();
+                if(!project<false>(p,f,view,textures)) draw_list.pop_back();
             }
         }
         times.project=elapsed();

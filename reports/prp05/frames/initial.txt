@@ -1,0 +1,42 @@
+
+stable-1
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 5478.6 ms, 109.517 presented or produced per second
+all 600 frames, 109.563 FPS throughput, frame p50/95/99/max 8.93375/12.1808/15.0857/18.9993 ms, 3 over 16.6667 ms, physics 3.22939/5.3087/7.84617/13.6522 ms, 90 over 4.5 ms
+active 466 frames, 105.643 FPS throughput, frame p50/95/99/max 9.25976/12.5025/15.6036/18.9993 ms, 3 over 16.6667 ms, physics 3.33062/5.48028/10.554/13.6522 ms, 90 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172
+
+stable-2
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 5571.95 ms, 107.682 presented or produced per second
+all 600 frames, 107.712 FPS throughput, frame p50/95/99/max 8.94738/11.4762/18.7159/68.2254 ms, 9 over 16.6667 ms, physics 3.15448/5.22301/6.36611/9.24636 ms, 92 over 4.5 ms
+active 466 frames, 103.966 FPS throughput, frame p50/95/99/max 9.15957/11.9012/20.5578/68.2254 ms, 8 over 16.6667 ms, physics 3.30377/5.41817/6.93441/9.24636 ms, 92 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172
+
+stable-3
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 4825.35 ms, 124.343 presented or produced per second
+all 600 frames, 124.401 FPS throughput, frame p50/95/99/max 8.04298/10.3708/13.0538/24.5901 ms, 3 over 16.6667 ms, physics 4.88479/8.24392/9.92084/15.1069 ms, 347 over 4.5 ms
+active 466 frames, 117.239 FPS throughput, frame p50/95/99/max 8.35402/10.632/13.5246/24.5901 ms, 3 over 16.6667 ms, physics 5.26284/8.63806/10.313/15.1069 ms, 346 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172
+
+raster-1
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 5357.56 ms, 111.991 presented or produced per second
+all 600 frames, 112.02 FPS throughput, frame p50/95/99/max 7.97261/12.7743/34.558/100.152 ms, 15 over 16.6667 ms, physics 4.67917/7.55211/9.77117/14.0514 ms, 329 over 4.5 ms
+active 466 frames, 108.011 FPS throughput, frame p50/95/99/max 8.19306/12.7743/34.558/100.152 ms, 13 over 16.6667 ms, physics 4.99086/7.87915/10.8055/14.0514 ms, 329 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172
+
+raster-2
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 5285.02 ms, 113.528 presented or produced per second
+all 600 frames, 113.555 FPS throughput, frame p50/95/99/max 8.29826/11.1347/20.5607/60.4722 ms, 9 over 16.6667 ms, physics 3.46006/6.72042/11.0638/21.7864 ms, 152 over 4.5 ms
+active 466 frames, 107.7 FPS throughput, frame p50/95/99/max 8.6145/11.6998/22.35/60.4722 ms, 9 over 16.6667 ms, physics 3.66068/6.84778/11.7654/21.7864 ms, 152 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172
+
+raster-3
+SDL x11, SDL_PIXELFORMAT_RGB888
+1280x720  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 5109.56 ms, 117.427 presented or produced per second
+all 600 frames, 117.455 FPS throughput, frame p50/95/99/max 8.16093/10.545/19.6846/64.0497 ms, 11 over 16.6667 ms, physics 3.30437/5.49012/6.49813/11.3167 ms, 101 over 4.5 ms
+active 466 frames, 114.765 FPS throughput, frame p50/95/99/max 8.31667/10.9501/19.6846/44.761 ms, 8 over 16.6667 ms, physics 3.48798/5.67305/6.7883/11.3167 ms, 101 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172

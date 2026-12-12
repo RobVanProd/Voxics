@@ -1,0 +1,31 @@
+none 540/540 + replay, loose 0 last moving 0 final hash 2895428056285523921
+pier 540/540 + replay, loose 172 last moving 466 final hash 8436234469360376864
+bay 540/540 + replay, loose 6 last moving 183 final hash 13403508179342584041
+trim 540/540 + replay, loose 0 last moving 0 final hash 11313882443289425595
+corner 540/540 + replay, loose 171 last moving 446 final hash 17946874710562085398
+PASS native / WebAssembly exact physics and replay
+
+Native GLB in Blender 4.3.2
+PASS 601 frames, 95053 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08
+
+Packed Blender scene
+PASS 601 frames, 95053 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08
+
+CPU browser UI test
+Browser 156.0.8078.79, renderer cpu
+intact.glb  124 pieces  1,487,496 bytes
+cut.glb  220 pieces  4,581,552 bytes
+pile.glb  172 pieces  1,618,364 bytes
+PASS browser input, view, export, reset, offline loading
+
+Browser GLB compared with native ticks 60 through 600, inclusive
+PASS 541 frames, 87613 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08
+
+WebGL 2 smoke test, software emulation
+Browser 156.0.8078.79, renderer webgl2
+intact.glb  124 pieces  1,487,496 bytes
+PASS browser input, view, export, reset, offline loading
+Browser 156.0.8078.79, renderer cpu
+464 moving views, 59.41 updates/s, interval p50/95/99/max 16.70/22.10/27.20/64.00 ms
+373 moving views, 48.02 updates/s, interval p50/95/99/max 18.00/40.80/95.40/118.00 ms
+451 moving views, 57.77 updates/s, interval p50/95/99/max 17.00/23.80/30.60/40.20 ms

@@ -210,3 +210,31 @@ build/edit_survey: reports/prp05/edit_survey.cpp tests/collapse_oracle.hpp tests
 .PHONY: collapse-survey
 collapse-survey: build/edit_survey
 	./build/edit_survey $(ARGS)
+
+# Offline, single-file browser build. No server, runtime downloads or ports.
+EMXX ?= em++
+WEB_SOURCE := src/brickmap.cpp $(COLLAPSE_SRC) $(YARD_SRC) apps/collapse/glb.cpp apps/collapse/web.cpp
+WEB_ASSETS := $(wildcard apps/collapse/web/*)
+build/yard_wasm.js: Makefile $(WEB_SOURCE) $(YARD_HEADERS) $(wildcard include/voxics/*.hpp include/voxics/lab/collapse/*.hpp src/lab/collapse/*.hpp) | build
+	$(EMXX) -std=c++20 -O3 -DNDEBUG -ffp-contract=off -fexceptions -Iinclude -Iapps/collapse $(WEB_SOURCE) \
+		--no-entry -sMODULARIZE=1 -sEXPORT_NAME=createVoxics -sSINGLE_FILE=1 -sSINGLE_FILE_BINARY_ENCODE=0 -sENVIRONMENT=worker,node \
+		-sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=2097152 \
+		-sEXPORTED_RUNTIME_METHODS=HEAPF32,HEAPF64,HEAPU8 -o $@
+build/Voxics.html: build/yard_wasm.js $(WEB_ASSETS) scripts/bundle_yard.py
+	python3 scripts/bundle_yard.py $< $@
+.PHONY: web
+web: build/Voxics.html
+
+.PHONY: yard-parity
+yard-parity: build/collapse_bench build/yard_wasm.js
+	node tests/yard_parity.cjs $^
+
+build/yard_export: apps/collapse/export.cpp $(YARD_HEADERS) build/yard/glb.o build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< build/yard/glb.o build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+
+.PHONY: yard-glb
+yard-glb: build/yard_export
+	./build/yard_export build/Yard-04.glb pier
+	./build/yard_export build/Yard-04-intact.glb intact
+
+-include build/yard/glb.d

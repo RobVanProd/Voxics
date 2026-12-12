@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16212a">
+<title>Voxics · Yard 04</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.1 2.8Q12 12.3 12 14m0 2.5v.3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 6l1-2h6l1 2h5v14H3V6z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-paused" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5v14l10-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.8"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/><path d="M11 9v6l4-3z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+    <symbol id="i-load" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-aim" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M12 9v6m3-3H9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 8v5l3 1M8 3h8m4 3-2 2"/><circle cx="12" cy="13" r="8"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M6 3l15 11-7 1-4 6z" fill="currentColor"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 3v6M5 10h14"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.2"/><path d="m15 15 6 6M10 7v6M7 10h6"/></symbol>
+  </defs>
+</svg>
+<main id="game">
+  <canvas id="view" tabindex="0" aria-label="Four-story building. Click to cut a part, drag to orbit and scroll to zoom. Number keys one through four select preset cuts."></canvas>
+  <div id="loading"><div class="wordmark">VOXICS</div><div id="boot">Building the yard…</div></div>
+  <div id="hud">
+    <header>
+      <div id="brand" class="panel">
+        <svg viewBox="0 0 40 36" aria-hidden="true" class="mark">
+          <path fill="#ffb840" d="m1 6 9-5 9 5-9 5zM21 6l9-5 9 5-9 5zM11 19l9-5 9 5-9 5z"/>
+          <path fill="#ff9e18" d="m1 9 8 4v10l-8-5zM11 13l8-4v4l-8 4zM21 9l8 4v4l-8-4zM31 13l8-4v9l-8 5z"/>
+          <path fill="#ffb840" d="m11 22 8 5v8l-8-5z"/><path fill="#dd7620" d="m21 27 8-5v8l-8 5z"/>
+        </svg>
+        <div class="wordmark">VOXICS</div>
+        <span class="site mono">Yard 04</span>
+      </div>
+      <div class="right">
+        <div class="panel readout mono" title="Frame rate of newly rendered views"><i id="dot"></i><span id="fps">Ready</span></div>
+        <div class="panel icons">
+          <button data-key="m" id="sound" aria-label="Mute sound" title="Sound (M)"><svg><use href="#i-sound"/></svg></button>
+          <button data-key="g" aria-label="Export 3D scene" title="Save 3D model (G)"><svg><use href="#i-export"/></svg></button>
+          <button data-key="?" aria-label="Controls and game rules" title="Controls (?)"><svg><use href="#i-help"/></svg></button>
+          <button data-key="fullscreen" id="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen"><svg><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <aside id="mission" class="panel">
+      <div class="brief"><svg id="goal-icon"><use href="#i-aim"/></svg><strong id="status">Controlled drop</strong></div>
+      <div class="bar">
+        <div class="stat"><span>Height drop</span><b id="drop">0%</b><span class="target">/ 75%</span></div>
+        <div class="track"><i id="m-drop"></i><em style="left:75%"></em></div>
+      </div>
+      <div class="bar">
+        <div class="stat"><span>Inside zone</span><b id="inside">—</b><span class="target">/ 80%</span></div>
+        <div class="track"><i id="m-inside"></i><em style="left:80%"></em></div>
+      </div>
+      <div id="goal-copy">Keep debris inside the yellow lines.</div>
+      <div id="result" hidden><span id="rest"></span><span id="cuts"></span></div>
+    </aside>
+    <div id="overlay-load" class="panel" hidden><strong>Joint load</strong><div class="gradient"></div><div>Low<span>High</span></div></div>
+    <div class="side panel">
+      <button data-key="x" id="loads" aria-label="Show joint loads" aria-pressed="false" title="Joint load (X)"><svg><use href="#i-load"/></svg></button>
+      <button data-key="c" aria-label="Close view" title="Close view (C)"><svg><use href="#i-focus"/></svg></button>
+      <button data-key="f" aria-label="Reset camera" title="Reset camera (F)"><svg><use href="#i-camera"/></svg></button>
+    </div>
+    <div id="hover" class="panel" hidden></div>
+    <div id="dock">
+      <div id="tip" class="mono">Click to cut <i></i> Drag to orbit <i></i> Scroll to zoom</div>
+      <nav class="panel">
+        <div id="presets" role="group" aria-label="Reset and apply a preset cut">
+          <button data-key="1" title="Start over and cut the marked pier"><kbd>1</kbd>Pier</button>
+          <button data-key="2" title="Start over and cut an upper bay"><kbd>2</kbd><span class="wide">Upper </span>bay</button>
+          <button data-key="3" title="Start over and remove a roof trim"><kbd>3</kbd>Trim</button>
+          <button data-key="4" title="Start over and cut the corner"><kbd>4</kbd>Corner</button>
+        </div>
+        <div id="time" role="group" aria-label="Playback controls">
+          <button data-key="p" id="play" title="Pause (space)" aria-label="Pause"><svg><use href="#i-paused"/></svg></button>
+          <button data-key="." id="step" title="Step one tick (.)" aria-label="Single step" hidden><svg><use href="#i-step"/></svg></button>
+          <button data-key="s" id="speed" title="Quarter speed (S)" aria-pressed="false" aria-label="Quarter speed">1×</button>
+          <button data-key="t" id="replay" title="Replay cuts (T)" aria-label="Replay recorded cuts" disabled><svg><use href="#i-replay"/></svg></button>
+          <button data-key="r" class="reset" title="Reset (R)"><svg><use href="#i-reset"/></svg>Reset</button>
+        </div>
+      </nav>
+    </div>
+  </div>
+  <button id="unhide" data-key="h" aria-label="Show controls" title="Show controls (H)" hidden><svg><use href="#i-square"/></svg></button>
+  <div id="alert" role="status" aria-live="polite" hidden></div>
+</main>
+<dialog id="help">
+  <div class="dialogTitle"><h1>Yard controls</h1><button data-key="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <p>Cut a part to lower the building. The goal is a 75% drop with 80% of the loose mass inside the yellow zone when everything settles.</p>
+  <dl>
+    <dt>Click or tap a surface</dt><dd>Cut it</dd>
+    <dt>Drag / scroll or pinch</dt><dd>Orbit / zoom</dd>
+    <dt>1 / 2 / 3 / 4</dt><dd>Reset and try a preset</dd>
+    <dt>Space / . / S</dt><dd>Pause / step / slow</dd>
+    <dt>X / C / F</dt><dd>Load / close / home</dd>
+    <dt>R / T</dt><dd>Reset / replay cuts</dd>
+    <dt>M / H / G</dt><dd>Sound / hide / export</dd>
+  </dl>
+  <p class="description">Striped plates select the enclosed joint. The blue-to-orange view shows relative load. Height drop measures the loss in mass-weighted elevation. A piece counts as inside when its center is inside the line.</p>
+  <div id="details" class="mono"></div>
+  <button data-key="close" class="primary">Back to yard</button>
+</dialog>
+<dialog id="export">
+  <div class="dialogTitle"><h1>Export scene</h1><button data-key="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <p>Save a self-contained glTF model in meters with one local coordinate frame per piece. Open it in a 3D editor to replace the concrete, steel and glass meshes.</p>
+  <button class="export-option" data-key="mesh"><svg><use href="#i-square"/></svg><span>Current model<small>Visible geometry in its current pose</small></span></button>
+  <button class="export-option" data-key="animation" id="animation"><svg><use href="#i-replay"/></svg><span>Animated collapse<small id="duration">All recorded frames at 60 Hz</small></span></button>
+  <p class="description">The export includes the building and fracture pieces. Dust, audio and the surrounding harbor stay in the game.</p>
+</dialog>
+<script type="text/plain" id="worker">@@WORKER@@</script>
+<script>@@RENDER@@</script>
+<script>@@GAME@@</script>
+</body>
+</html>

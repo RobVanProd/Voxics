@@ -218,3 +218,83 @@ were asleep at tick 300 while an overstressed joint continued accumulating
 damage. Its later release grew the pile to 150 bodies. The game now
 withholds the settled state until overloads are gone, and the test suite
 explicitly replays that quiet interval. No threshold was changed.
+
+## Offline player and art pipeline
+
+[Build and usage](../yard-art.md) · [test receipts](../../reports/prp05/web-checks.txt)
+
+The single-file web player embeds the C++ engine, UI, shaders, sound
+generator and two local worker entry paths. One worker owns the physics
+state, the tape and recording. An accelerated WebGL 2 view draws the rest
+meshes by instancing faces with each piece's current pose. Software-only
+machines use a second worker with the native rasterizer. Only immutable
+pose and effect buffers cross to that renderer. View delivery is bounded
+during stalls. The simulation never depends on the view's reduced precision.
+
+Emscripten 4.0.23, GCC 14.2 and Chromium 156 on x86-64 Linux were used here.
+All five 540-tick sequences matched native 64-bit physical hashes in the
+WebAssembly build and on replay. The default Make tests and all 60 enabled
+CMake tests passed. In an isolated browser, a real mouse click selected
+piece 45. Pause, step, view changes, slow motion, replay, three kinds of
+GLB download, reset, the short controls and a portrait layout passed.
+The automated test supplied the complete HTML contents to Chromium. The
+managed browser blocked direct file navigation. No network dependency,
+physical GPU measurement or double-click test on a user's PC is claimed.
+The multi-pass WebGL path ran a shorter UI test with software emulation.
+
+The native and web GLB writer preserves independent piece origins, rotations,
+family IDs, voxel counts and local centers of mass. Replacing an original
+with children, or shedding infill, uses stepped visibility. The Khronos
+glTF validator 2.0.0-dev.3.10 reported zero errors, warnings, hints and
+infos on native intact, animated and harbor files and the three browser
+downloads. A real import into Blender 4.3.2 matched all 95,053 visible
+poses of the 601-sample native export and the packaged Blender scene.
+A second import matched the 87,613 visible poses common to the browser
+replay and the native run after its one-second lead-in. Maximum position
+and quaternion component-vector errors were 6.60e-7 m and 4.82e-8.
+
+### First whole-frame timings
+
+[All summaries](../../reports/prp05/frames/initial.txt) and adjacent
+gzip CSVs cover the initial desktop build at `3ec31e1` (`stable`) and the
+next rasterizer (`raster`). The cloud machine exposes a virtual Xeon
+Platinum 8573C with five logical processors and a four-core CPU quota.
+GCC 14.2, GNU Make defaults (`-O3 -DNDEBUG -ffp-contract=off`), SDL
+2.32.4, X11 in Xvfb and dummy audio were used. Reproduce each run with
+
+```sh
+make -j2 build/voxics_collapse
+SDL_AUDIODRIVER=dummy xvfb-run -a -s '-screen 0 1600x1000x24 -nolisten tcp' \
+  ./build/voxics_collapse --bench --window --scenario pier --csv run.csv
+```
+
+These are uncapped 1280 × 720 window presentations with three rendering
+workers including the caller, one simulation thread, 60 intact warm-up
+frames and a reset before 600 timed steps. The preset enters at boundary
+30. Each frame includes event polling, a full step, rendering, presentation,
+audio and the join. Per-stage times overlap. The display contains the
+previous completed state. No discarded ticks. Filter `awake > 0` for
+the 466 moving samples in each run. Timing excludes CSV writing, and
+no recording or hashing runs in these measurements.
+
+A convex polygon's two edge chains can be paired once for their common
+scanlines. The new path matched every pixel of the original during a
+400-frame comparison at 853 × 481 and 1280 × 720. It also shares the
+procedural tiles across view sizes. A Wasm SIMD build produced identical
+hashes but did not give a consistent speedup, so it was left out.
+
+Initial moving throughput was 104.0–117.2 frames/s with 14 of 1,398 frames
+over 16.67 ms. The second set reached 107.7–114.8 frames/s with 30 misses.
+Its slowest moving frame took 100.15 ms, including 89.56 ms for the sun
+pass. Another run had a 50.99 ms SDL presentation. Average throughput is
+above 60. A hard frame limit and the historical 4.5 ms physics target both
+remain unmet. The virtual display measures submission, without scanout.
+
+The initial software browser run measured with `--runs 3` at a 1280 × 720
+viewport delivered 59.41, 48.02 and 57.77 moving canvas updates per second.
+The cloud system has no hardware GPU. The first active view was 768 × 432.
+Adaptive resolution continued across resets and fell as low as 384 × 216.
+The lowest-throughput run had 32.6 ms P95 software draws and 16.2 ms P95
+per-tick physics as observed by the worker. See the three `web-*.csv.gz`
+files for actual sizes, display timestamps and tick numbers. The CPU
+fallback works but did not reach 60 across the three plays.

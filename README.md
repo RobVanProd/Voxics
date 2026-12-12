@@ -8,6 +8,14 @@ while keeping 80% of the loose mass inside the yellow lines. The structure
 redistributes load, joints fail and falling pieces can fracture other parts.
 Motion is simulated live at 60 fixed ticks per second.
 
+**Browser** · Open `Voxics.html` from the download. To generate it locally
+with the Emscripten SDK activated and Python 3 installed, run `make web`
+and open `build/Voxics.html`. It is a single offline file. Click **Pier**
+for a full collapse, **Upper bay** for a local fall, or **Trim** for the
+standing control. Click or tap the actual building to try your own cuts.
+Press **G** to save the current model or your run as an animated GLB.
+
+**Desktop** ·
 With a C++20 compiler, GNU Make and the SDL2 development package
 (`libsdl2-dev` on Debian or Ubuntu), run
 
@@ -21,7 +29,13 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 | Space / period / S | Pause, advance one tick, toggle quarter speed |
 | R / T | Reset or replay your actual input tape |
 | X / C / F | Joint load, closer camera or initial camera |
-| M / H / Escape | Mute, hide the overlay or exit |
+| M / H | Mute or hide the overlay |
+| G / ? in the browser | Export the current pose or animation / view controls |
+| Escape | Exit the desktop game or dismiss a browser dialog |
+
+For Blender and game-engine integration, see
+[Working with the building meshes](docs/yard-art.md). Run
+`make -j2 yard-glb` for self-contained intact and animated models.
 
 The **same scene** runs without SDL through `make -j2 collapse-bench`.
 Use `make -j2 collapse-check yard-check` for independent geometry,
