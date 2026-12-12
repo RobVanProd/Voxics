@@ -63,9 +63,9 @@ FIND='''            const auto iu=edge_axis(patch.edge_u),iv=edge_axis(patch.edg
 
 def sources(mode):
     h=(HERE/'lattice.hpp').read_text()
-    if mode in ('zero','lower','rank','witness'):
+    if mode in ('zero','lower','rank','witness','rankproof'):
         h='#define PRP_LOWER '+('1' if mode=='zero' else '2')+'\n'+h
-    if mode=='rank':h='#define PRP_RANK_ONLY 1\n'+h
+    if mode in ('rank','rankproof'):h='#define PRP_RANK_ONLY 1\n'+h
     c=(ROOT/'src/collision.cpp').read_text()
     r=(COLS/'pair_replay.cpp').read_text()
     if mode=='base':
@@ -83,7 +83,7 @@ def sources(mode):
                 table.add(sample.feature_id,target_point,raw,rotated_axes);
                 emit(sample,target_point,raw);''')
     start='            double best_u=0.5,best_v=0.5;'
-    if mode in ('screen','witness'):
+    if mode in ('screen','witness','rankproof'):
         h+='#include <cstdio>\n#include <stdexcept>\n'+COUNTERS
         c=once(c,start,FIND+start)
         c=before(c,'++stats.optimized_patches;',ORACLE)
@@ -126,14 +126,14 @@ def replay(d,tape,mode,run=True):
     require(len(rows)==360 and sum(int(r[4]) for r in rows)==6157251,'complete rows')
     require(all(a['tick']==r[1] and a['narrowphase_sdf_pair_calls']==r[2]
                 and a['narrowphase_plane_pair_calls']==r[3] and a['optimized_patches']==r[11]
-                and a['sdf_queries']==r[8] if mode in ('base','screen','witness') else
+                and a['sdf_queries']==r[8] if mode in ('base','screen','witness','rankproof') else
                 a['tick']==r[1] and a['optimized_patches']==r[11] and int(a['sdf_queries'])>=int(r[8])
                 for a,r in zip(check,rows,strict=True)),'coverage')
     summary={}
     for tag,w in WINDOWS.items():
         q=sum(int(k['sdf_queries']) for k in check[w])
         s=summary[tag]=dict(probes=q,avoided=q-sum(int(r[8]) for r in rows[w]))
-        if mode in ('screen','witness'):
+        if mode in ('screen','witness','rankproof'):
             counts=read(d/'screen.csv')
             require(all(a['tick']==r['tick'] and a['optimized_patches']==r['patches']
                         for a,r in zip(check,counts,strict=True)),'screen coverage')

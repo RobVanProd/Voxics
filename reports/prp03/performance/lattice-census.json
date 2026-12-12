@@ -1,0 +1,421 @@
+{
+  "builds": {
+    "compact": {
+      "binary": "20494087e2f699fbe54f90375d233595348931f87d5e6901a6e965e22c78d7f7",
+      "end": "2026-12-12T13:25:28Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "lattice.hpp": "c020c602099a9301a26d011e60fbad3d0469f452e10582f0177cce23ea7d3587",
+        "pairs.cpp": "ccea6603432172e686eab0c4dcaa935ae45ab6137320498b0175711d1bcb44e4",
+        "queries.cpp": "86587f812ffe4515ed6f3f981819dc8a78153d1b5302fd39d309cc34fde6f74c"
+      },
+      "mode": "compact",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "f859b5ac59da860d1f74bb46c7245b09e2317d1ae267507287152de6b9b73087"
+      },
+      "start": "2026-12-12T13:25:15Z",
+      "summary": {
+        "crowded": {
+          "avoided": 2828344,
+          "probes": 23979446
+        },
+        "full": {
+          "avoided": 6246366,
+          "probes": 56030176
+        },
+        "tick34": {
+          "avoided": 80014,
+          "probes": 612764
+        }
+      },
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "rankproof": {
+      "binary": "799f349f5dad7092c1544c41a9846ccff9c42fed6de068e0eeb2934a63412928",
+      "end": "2026-12-12T13:31:19Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "lattice.hpp": "ce9f3d977cedd203cb69e26e0eb52857e72eb6030eaf2b1344203faa54aa9241",
+        "pairs.cpp": "72519e7039506a8916ff8967e7881a91652823296b02b471608044ff490a4614",
+        "queries.cpp": "fba4d446e46ba9632c1a23f4fb95357b66db61cc5c82984634d6d278fd685691"
+      },
+      "mode": "rankproof",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "f859b5ac59da860d1f74bb46c7245b09e2317d1ae267507287152de6b9b73087"
+      },
+      "start": "2026-12-12T13:31:07Z",
+      "summary": {
+        "crowded": {
+          "all": 1611439,
+          "avoided": 0,
+          "corners": 1611575,
+          "decisions": 1319284,
+          "n0": 0,
+          "n1": 0,
+          "n2": 0,
+          "n3": 2,
+          "n4": 890,
+          "n5": 1611439,
+          "patches": 1612331,
+          "potential": 5277136,
+          "probes": 23979446,
+          "stopped": 0
+        },
+        "full": {
+          "all": 3738181,
+          "avoided": 0,
+          "corners": 3738817,
+          "decisions": 2982660,
+          "n0": 0,
+          "n1": 0,
+          "n2": 2,
+          "n3": 4,
+          "n4": 3251,
+          "n5": 3738181,
+          "patches": 3741438,
+          "potential": 11930640,
+          "probes": 56030176,
+          "stopped": 0
+        },
+        "tick34": {
+          "all": 43120,
+          "avoided": 0,
+          "corners": 43120,
+          "decisions": 35429,
+          "n0": 0,
+          "n1": 0,
+          "n2": 0,
+          "n3": 0,
+          "n4": 8,
+          "n5": 43120,
+          "patches": 43128,
+          "potential": 141716,
+          "probes": 612764,
+          "stopped": 0
+        }
+      },
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "screen": {
+      "binary": "2dc4e038908eebdc58b83b2e4cf6529e3c2c2a87c35533ca81991f0eba929131",
+      "end": "2026-12-12T13:25:52Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "lattice.hpp": "c1d55a4bccc49a48df3f25106ea917b9ccd2b9359dd07c571eb7331c8bf7aa13",
+        "pairs.cpp": "72519e7039506a8916ff8967e7881a91652823296b02b471608044ff490a4614",
+        "queries.cpp": "fba4d446e46ba9632c1a23f4fb95357b66db61cc5c82984634d6d278fd685691"
+      },
+      "mode": "screen",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "f859b5ac59da860d1f74bb46c7245b09e2317d1ae267507287152de6b9b73087"
+      },
+      "start": "2026-12-12T13:25:39Z",
+      "summary": {
+        "crowded": {
+          "all": 560394,
+          "avoided": 0,
+          "corners": 560491,
+          "decisions": 533536,
+          "n0": 110752,
+          "n1": 222892,
+          "n2": 554299,
+          "n3": 101862,
+          "n4": 62132,
+          "n5": 560394,
+          "patches": 1612331,
+          "potential": 2828344,
+          "probes": 23979446,
+          "stopped": 347100
+        },
+        "full": {
+          "all": 1316851,
+          "avoided": 0,
+          "corners": 1317227,
+          "decisions": 1184045,
+          "n0": 222356,
+          "n1": 521836,
+          "n2": 1302030,
+          "n3": 233216,
+          "n4": 145149,
+          "n5": 1316851,
+          "patches": 3741438,
+          "potential": 6246366,
+          "probes": 56030176,
+          "stopped": 755093
+        },
+        "tick34": {
+          "all": 14921,
+          "avoided": 0,
+          "corners": 14921,
+          "decisions": 14837,
+          "n0": 4202,
+          "n1": 4934,
+          "n2": 14994,
+          "n3": 2658,
+          "n4": 1419,
+          "n5": 14921,
+          "patches": 43128,
+          "potential": 80014,
+          "probes": 612764,
+          "stopped": 10333
+        }
+      },
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "witness": {
+      "binary": "d0fd761509c3d9c2a0f0d6bad0f30c9d55a5436a269d2b9ae8c0de5d9f870004",
+      "end": "2026-12-12T13:24:08Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "lattice.hpp": "050f6cea6ca406b0575c3f9e0fa49450b8e2104f551236bb55635d39f5e18677",
+        "pairs.cpp": "72519e7039506a8916ff8967e7881a91652823296b02b471608044ff490a4614",
+        "queries.cpp": "fba4d446e46ba9632c1a23f4fb95357b66db61cc5c82984634d6d278fd685691"
+      },
+      "mode": "witness",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "f859b5ac59da860d1f74bb46c7245b09e2317d1ae267507287152de6b9b73087"
+      },
+      "start": "2026-12-12T13:23:53Z",
+      "summary": {
+        "crowded": {
+          "all": 1611439,
+          "avoided": 0,
+          "corners": 1611575,
+          "decisions": 1318708,
+          "n0": 0,
+          "n1": 0,
+          "n2": 0,
+          "n3": 2,
+          "n4": 890,
+          "n5": 1611439,
+          "patches": 1612331,
+          "potential": 6921162,
+          "probes": 23979446,
+          "stopped": 823165
+        },
+        "full": {
+          "all": 3738181,
+          "avoided": 0,
+          "corners": 3738817,
+          "decisions": 2980537,
+          "n0": 0,
+          "n1": 0,
+          "n2": 2,
+          "n3": 4,
+          "n4": 3251,
+          "n5": 3738181,
+          "patches": 3741438,
+          "potential": 15559832,
+          "probes": 56030176,
+          "stopped": 1818842
+        },
+        "tick34": {
+          "all": 43120,
+          "avoided": 0,
+          "corners": 43120,
+          "decisions": 35428,
+          "n0": 0,
+          "n1": 0,
+          "n2": 0,
+          "n3": 0,
+          "n4": 8,
+          "n5": 43120,
+          "patches": 43128,
+          "potential": 188794,
+          "probes": 612764,
+          "stopped": 23541
+        }
+      },
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    },
+    "zero": {
+      "binary": "63bd94a8c9111b5f0f54258df39b48228d6b0c0eeef03a197a044d7111fba8ac",
+      "end": "2026-12-12T13:25:02Z",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-Isrc",
+        "-Ireports/gate1-columns",
+        "-DPRP_ALTERNATIVE_WORK"
+      ],
+      "inputs": {
+        "lattice.hpp": "e638df4387fda5d4e89844471d5ba81e839a413029f9c1e96a58ac1395b70658",
+        "pairs.cpp": "ccea6603432172e686eab0c4dcaa935ae45ab6137320498b0175711d1bcb44e4",
+        "queries.cpp": "86587f812ffe4515ed6f3f981819dc8a78153d1b5302fd39d309cc34fde6f74c"
+      },
+      "mode": "zero",
+      "objects": {
+        "brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+        "manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+        "narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+        "plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+        "world.o": "f859b5ac59da860d1f74bb46c7245b09e2317d1ae267507287152de6b9b73087"
+      },
+      "start": "2026-12-12T13:24:47Z",
+      "summary": {
+        "crowded": {
+          "avoided": 5270306,
+          "probes": 23979446
+        },
+        "full": {
+          "avoided": 12103134,
+          "probes": 56030176
+        },
+        "tick34": {
+          "avoided": 120940,
+          "probes": 612764
+        }
+      },
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      }
+    }
+  },
+  "decisions": "3f510312226ba733f149680d3f7911f1404351045f8586327cef5c43c91fde3c",
+  "holdout": {
+    "end": "2026-12-12T13:24:20Z",
+    "flags": [
+      "-Iinclude",
+      "-Itests",
+      "-Isrc",
+      "-Ireports/gate1-columns",
+      "-DVOXICS_PRP02_FIXED_WORK=1",
+      "-DVOXICS_PRP03_IMPACT_FRONT=1",
+      "-std=c++20",
+      "-DNDEBUG",
+      "-O3",
+      "-ffp-contract=off",
+      "-pthread"
+    ],
+    "modes": {
+      "lower": {
+        "contacts": {
+          "binary": "c6d8fe6069621b93e2202280df372136a8c9b31b0ccf11a7c7975f20c203937f",
+          "result": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+          "stdout": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+        },
+        "suppressed": {
+          "binary": "0de36ecb453eaea8341a0dfa31bc53dea5aeb86903390cc488a889118e258d99",
+          "result": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+          "stdout": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+        }
+      },
+      "rank": {
+        "contacts": {
+          "binary": "a3aa53e9fd9f423510a8765dec06c08b3a747c17840633b41ee3cc5853ced94c",
+          "result": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+          "stdout": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+        },
+        "suppressed": {
+          "binary": "34b37247a42b2d1fe8475b0c700e96393bb6b00f618e4248fa10b52caa2ecb36",
+          "result": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+          "stdout": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+        }
+      }
+    },
+    "start": "2026-12-12T13:23:56Z"
+  }
+}
