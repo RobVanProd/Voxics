@@ -2145,3 +2145,40 @@ timing claims). Direct spot check of 7 at 140, 343, 360 agreed.
 Root checked/published R6J 4a95a1bc18f8b4a5ecd3448e82cba7f17f4a0dad.
 No new live attempt, no intervention. Check the two exceptions
 with strict per-bucket capacity before moving on.
+
+## R6L: single exchange test, 09:11 UTC
+
+Two R6K gravity solutions might depend on a large contact budget.
+Try replacing just one penetrating witness, same pair and bucket,
+keeping the deepest row and all cardinalities. Require projected
+support area not to fall relative to the recorded set (1e−12 m²
+roundoff only). Treat geometric feasibility with incomplete groups
+separately from complete four-point eligibility. A strict reduced-set
+dual surviving a new point excludes that exchange even before a row
+is withdrawn. Check any remaining candidate directly. Include
+known single-point rescue, lost mandatory deepest and area mutations.
+Expected minutes, no feeds into World. This is post-hoc potential,
+not an online selector or an extra physical attempt.
+
+### R6L interim and control
+
+Strictly nondecreasing area found one valid swap on 7 and none
+on 4; dual screening left just 45 and 24 exchanges, 44 and 21
+excluded by the area/class check. Discriminator: remove *only*
+this extra area condition on the remaining recorded groups,
+not class or depth, and report any feasible replacements and
+how much projected area they sacrifice. This does not evaluate
+or alter the engine's history allowance relative to a fresh set.
+
+### R6L outcome, 09:13 UTC
+
+[Single-exchange bounds](prp02-load-swap.md). A rare exception in
+7 can be addressed within original point counts and greater support
+area, but 4 needs a tradeoff in this one-swap space. All 69 direct
+swap checks classified with verified force or separating witnesses;
+one geometric identity check against 896 independently projected
+convex hulls. 6.47 + 8.00 + 8.88 s wall (5.33 + 6.88 + 7.43 s user)
+for strict, area ablation and full audit. Root reproduced and
+published R6K 0738c0f626c919b2274f7c40df0a3b4be3ec5d64. No retroactive
+seed-based selector, intervention or new live revision. Return
+to fixed-work speed; preserve the demonstrated transfer limits.
