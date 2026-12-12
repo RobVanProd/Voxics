@@ -1,0 +1,157 @@
+{
+  "block": {
+    "accepted_by_layout": {
+      "11": {
+        "load_2": 231
+      }
+    },
+    "completed_1000_tick_runs": 1,
+    "direct_exit": 1,
+    "direct_sha256": "a9267d6dc08db7bac8860d9d9a5f7637c75d69db91f085278c8c31c2a527eb65",
+    "displacements": [
+      {
+        "first_impulse": "249",
+        "first_wake": "249",
+        "held_ticks": "311",
+        "hit_number": "1",
+        "layout": "11",
+        "lower_delta_m": "0.0543278326431",
+        "lower_wake": "249",
+        "max_floor_m": "0.00583444253855",
+        "max_sat_m": "0.00499865227473",
+        "rest_tick": "310",
+        "side_delta_m": "0",
+        "side_wake": "0",
+        "upper_delta_m": "0.0916301308588",
+        "upper_wake": "249"
+      },
+      {
+        "first_impulse": "655",
+        "first_wake": "655",
+        "held_ticks": "274",
+        "hit_number": "2",
+        "layout": "11",
+        "lower_delta_m": "0.0173981626786",
+        "lower_wake": "655",
+        "max_floor_m": "0.0127988768356",
+        "max_sat_m": "0.0129592195442",
+        "rest_tick": "727",
+        "side_delta_m": "1.9205076133e-05",
+        "side_wake": "668",
+        "upper_delta_m": "0.0544978777079",
+        "upper_wake": "655"
+      }
+    ],
+    "failure": "hit failed to permanently rearrange two old pieces",
+    "first_job": 67,
+    "last_job": 298,
+    "tapped_sha256": "85009443b3a7f1c0c90f32de29362aa73a800ef75412300d4b9e3d9a245ab91d",
+    "two_hit_by_phase": {
+      "1:220": {
+        "load_2": 117
+      },
+      "221:248": {},
+      "249:620": {
+        "load_2": 114
+      },
+      "621:654": {},
+      "655:1000": {}
+    }
+  },
+  "different_by_release": {
+    "220": [
+      6,
+      8
+    ],
+    "620": [
+      6,
+      8,
+      9
+    ]
+  },
+  "first_pose_difference": [
+    67,
+    6
+  ],
+  "pile": {
+    "accepted": {
+      "impact": 5,
+      "load_3": 6,
+      "load_5": 4,
+      "load_6": 5599
+    },
+    "jobs_sha256": "154de0d3d4a5fc5ed2d4dc7dc0e4fbedb910c850eb71f142b0530b747e8f972a",
+    "short_by_root_and_tick": {
+      "36:29": 2,
+      "36:30": 3,
+      "36:31": 1
+    },
+    "trace_sha256": "caab3fe06de0dd870364da7f7056e0a04ddcf954eb72e16f235bac9e8ea9ac7c"
+  },
+  "scope": "Stock jobs are detached outputs, never committed. Block jobs are live. All counts by layout use the initial 1-worker trial.",
+  "stock": {
+    "accepted_by_layout": {
+      "00": {
+        "load_2": 117
+      },
+      "10": {
+        "load_2": 219
+      },
+      "11": {
+        "load_2": 219
+      }
+    },
+    "completed_1000_tick_runs": 12,
+    "direct_exit": 0,
+    "direct_sha256": "08a0c3abf0bc2777280b6f8e7a758ba073d6790a54b93f75565c7b056673096e",
+    "displacements": [
+      {
+        "first_impulse": "249",
+        "first_wake": "249",
+        "held_ticks": "312",
+        "hit_number": "1",
+        "layout": "11",
+        "lower_delta_m": "0.0600719451842",
+        "lower_wake": "249",
+        "max_floor_m": "0.00603622438595",
+        "max_sat_m": "0.00495331632575",
+        "rest_tick": "309",
+        "side_delta_m": "0",
+        "side_wake": "0",
+        "upper_delta_m": "0.0724514762119",
+        "upper_wake": "249"
+      },
+      {
+        "first_impulse": "655",
+        "first_wake": "655",
+        "held_ticks": "257",
+        "hit_number": "2",
+        "layout": "11",
+        "lower_delta_m": "0.0554040195976",
+        "lower_wake": "655",
+        "max_floor_m": "0.0106352543854",
+        "max_sat_m": "0.0133011380088",
+        "rest_tick": "744",
+        "side_delta_m": "0.00357232768093",
+        "side_wake": "664",
+        "upper_delta_m": "0.564358565779",
+        "upper_wake": "655"
+      }
+    ],
+    "failure": null,
+    "first_job": 67,
+    "last_job": 296,
+    "tapped_sha256": "120984586056e93bdb8f0a6bc03502bcada31c3abe4fab268ba15f5fa12f9c09",
+    "two_hit_by_phase": {
+      "1:220": {
+        "load_2": 117
+      },
+      "221:248": {},
+      "249:620": {
+        "load_2": 102
+      },
+      "621:654": {},
+      "655:1000": {}
+    }
+  }
+}

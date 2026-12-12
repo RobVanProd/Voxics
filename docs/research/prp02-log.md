@@ -657,3 +657,65 @@ discovery/floor/SAT and peak body IDs without adjusting any threshold.
 A timer that passes while the active bodies accelerate is a failure of
 the proposed explanation regardless of the official pass count. Do not
 compare performance during this control. Cost estimate under 2 minutes.
+
+**R4A control update (05:18 UTC).** No-sleep final-second maxima
+linear 0.22633 → 0.00497 m/s and angular 0.24751 → 0.01166 rad/s,
+full 216 awake for 360 ticks. This contradicts a timer-only explanation.
+An isolated opt-in copy of the 54 CTests exposed a regression: 53 pass
+but the repeated-rubble second hit rearranges only one of two old pieces
+by more than 25 mm. The final old-block displacements are 17.4 and
+54.5 mm. Cross-fixture compatibility **failed**. Keep the assertions.
+
+Pre-register R4D diagnosis before another candidate: (a) reproduce with
+the ordinary Release library and only the configuration bit set directly
+in a copy of the original test. Compare first divergent poses with the
+initial formation and two impacts. (b) On detached copies of solver inputs
+from both unchanged trajectories, count turnover and support responses
+by contact-chain length. Hypothesis: the side effect starts *before* the
+second hit because R4A also changes short loaded stacks that four sweeps
+can already traverse in both directions. Competing causes: a turnover
+during the impact; a larger support network; a test-adapter artifact.
+Each adjacent link ordering adds one delay going out or coming back,
+so a far-end disturbance applied at a link's first visit can return to it
+through L ordered links no sooner than sweep L. This is an information
+horizon, not a convergence proof. Test for a naturally distinct scope:
+loaded chains longer than the available sweep count, with the impact
+criterion unchanged. Reject a prediction of exact preservation if any
+turnover or over-horizon load job would be accepted in unmodified stock
+rubble. Do not use fixture IDs, the observed displacements or a time gate.
+This is an observational step only. The phase-by-phase incoming-envelope
+audit remains next before choosing a second live attempt.
+
+R4E preregistration: Check the first 40 ticks, covering **all** 791/797
+forecast exceedances and both independent peaks in the gate CSVs. In a
+separate pose-only observer record positions/orientations before velocity,
+after integration, and after each position sweep. Record queried pair IDs,
+retained-row IDs and displacement budgets; do *not* call geometry inside
+the solver. A second process reconstructs the actual occupied maps from
+the seed and uses the same 15 SAT axes but a different candidate filter.
+It must agree with each original end-tick SAT/floor sample and all 40
+state hashes. Count exceedances by body/substep, not just their net delta.
+Check whether they coincide with previously disjoint pairs overlapping
+without a retained row, a completely unqueried overlap, or any sampled
+overlap >25 mm. Keep separate post-integration, post-correction and
+official tick-end maxima. This remains a sampled test, not swept CCD.
+Design failure = state/count disagreement. New unqueried collision or
+a larger substep hazard must be investigated before a live revision.
+Expected seconds to a minute; no response changes.
+
+**R4D result, 05:22 UTC.** [Transfer rejection and cause](prp02-controls.md).
+The ordinary-library run confirms 17.398 mm second-hit lower displacement.
+Divergence at 67, not 655; all jobs on this path are short loads.
+The all-pile trigger census shows only six of 5,609 live load jobs fit
+within four sweeps. Do not mask the failed control. No-sleep, corpus
+and direct-census receipt SHA256s respectively:
+`4867ce0e931e928d63e1709179d00e86384cd910cae1f2e578e0438da73cbe04`,
+`bd13c774235d3ed28d02f11cd4f5ce68a452a2ce43d203761c9ad0a7d920faaf`,
+`ca8ba44c302e304ebb0c314177241c2fd90208c39a19e7fe0cc2c249b8cc3290`.
+No-sleep pair took 71.09 wall s in total, 199.57 user s, concurrent
+with a private correctness build (143.76 wall / 261.13 user s).
+Two setup-only adapter compilation failures (local name conflict,
+omitted fixture include) fixed before that instrumented build.
+The direct probe took 23.27 wall + 11.07 for the pile, 38.40 total
+user s excluding the separate pile wrapper compilation. No live
+candidate consumed. Next read the independent R4E data.
