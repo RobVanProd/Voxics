@@ -561,3 +561,38 @@ and [prp04_sanitize.sh](../../reports/gate1-columns/prp04_sanitize.sh).
 The local and remote commit names differ as noted above; verify the
 tree. This checkpoint is **not** a fresh-layout, no-sleep or clock
 verdict.
+
+## C6 · preregister a finite-turn falsifier, before opening c
+
+2026-12-12 15:47 UTC. Detached diagnostics only; **no new live
+proposal**. The no-sleep repeats are still running. No c results yet.
+
+On the original A tape, i5's 140/176 front has only 0.022 mm of
+opening in a first-order free step. It participates in the transfer to
+the late piece. Rather than tuning an opening threshold on that pair,
+test whether the *sign itself* can be defended. Among every rolling
+request in 17 known native A histories, compare:
+
+1. Original sign of normal-point velocity, multiplied by the substep.
+2. A sufficient sign under finite rotation: project both actual free
+   rigid displacements onto the original normal. Require at least one
+   represented opening and one closing that retain their signs.
+3. An analytic certificate: the first-order normal travel for each
+   witness can vary by at most
+   `h²/2 · Σ |ω × (ω × r)|` for constant world twists; the sum
+   covers both bodies. Require simultaneous signs that survive this
+   bound, without using a scalar tuning value.
+4. As a countercheck, transport the normal with either body and test
+   sign agreement in both frames. This is not the same as a certified
+   change of the nearest distance between occupied sets.
+
+Check the explicit rotation against the bound on **every** witness.
+If a rule suppresses the local i5 request but loses h2 or h3's repaired
+fronts, reject that rule. If it suppresses none of the implicated
+requests, do **not** use it as evidence for an i5 repair. No new live
+proposal on this basis alone. Continue to treat h6/h7's later motion
+as a separate problem. Do not adapt to c outcomes. For any subsequent
+approved candidate, independently reserve d0…d7, big-endian first
+four bytes of SHA-256 of ASCII `Voxics/PRP-04/Collision/Verification/{i}`
+for decimal i=0 through 7. Check distinctness against all previous
+seeds. Do not observe d while qualifying C01.
