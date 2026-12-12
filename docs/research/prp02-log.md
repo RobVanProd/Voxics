@@ -247,3 +247,27 @@ responses. Use the scalar-disk seed control with four sweeps. Require
 terminal residual checks from R2D. Report any failed solve or independent
 new >25 mm overlap before considering a live attempt. These are not
 tests of new collisions outside a frozen projection. No timing claim.
+
+### R2E transfer result, ~04:19 UTC
+
+[Held-out test](prp02-transfer.md). 73/73 recorded-start projections pass
+25 mm, all three full-turnover holdouts improve at the end, but 28/73
+in the broad set worsen. Additional stock replay 14.56 wall/27.48 user s.
+Matrix 12.70/11.62 s and repeated identical table 12.53/11.42 s.
+Census published as 58ce2469332522c148a89e3dbb69b0252e13f83b with parent
+independent analysis of pinned artifacts. No engine revision yet.
+
+## R2F: native reaction viability, ~04:19 UTC
+
+Before writing any opt-in World path, reimplement a bounded dense
+complementarity seed for small components in a standalone C++ harness.
+A prospective active budget is ≤24 retained contacts, at most 48
+proximal stages and 16 linearizations per stage, with explicit rejection
+on overflow, nonfinite values, failed physical residual or cone checks.
+Never pass unverified output to the engine. Check solved velocities on
+the 73 transfer inputs against the independent Python reference, with
+1e−8 tolerance, normal and tangent residuals <1e−8 m/s, cone <1e−9 N·s,
+positive friction work per contact <1e−8 J, no positive terminal work.
+Test analytical/corrupt controls, record rejected systems and time cost.
+Any unexplained full-turnover mismatch blocks a live revision. Estimate
+minutes of CPU time. Separately assess sleep before combining fixes.
