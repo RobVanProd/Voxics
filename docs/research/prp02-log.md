@@ -1942,3 +1942,40 @@ dispatch compile + raw check 34.4 s, measurement 135.1 s wall
 R6D summary reproduced by parent; published 00c52460.
 Before spending the third live slot, test the underlying physical
 transfer to seeds not used to develop the current responses.
+
+## R6F: transfer beyond the qualifying seed
+
+The primary R4B result is on one mandatory frozen pile. Independently
+challenge *unchanged, already frozen* stock and R4B opt-in binaries
+via the documented `scripts/run_gate.py --seed`, not a new engine.
+This never replaces the original target or generates selection
+criteria. Eight deterministic unseen 32-bit seeds = first four
+SHA-256 bytes, big-endian, ASCII `Voxics/PRP-02/R6F/i` for i=0…7:
+3878260103, 2715700530, 2926710795, 4175334140, 3099365970,
+2069160437, 3023252430, 3198647345. No seed replacement. Same
+infinite-plane-v2 generator, 216 bodies, four substeps and 360
+ticks, eight workers, alternate configuration order by index.
+Record aborted/invalid initializers separately; an abort never
+counts as a pass. Verify reset, replay and physical guards from
+CSV + independent SAT, separate persistent sleep from peak
+overlap, report exact pass counts and paired outcomes. Test for
+any capacity/tunnel/motion failure. No elapsed-time comparison.
+
+Hypotheses: R4B consistently helps both failure modes; only
+the persistent load response transfers; or either regresses.
+Require all eight R4B physical passes to call this holdout clean.
+A strict benefit on just one measure is not a combined pass.
+For follow-up, select the *largest R4B SAT overrun*, with first
+index as tie-break; if no SAT miss, select most awake at 300,
+then index. Repeat that pair on a different worker count and
+compare all hashes, with a one-bit rejection control. Preserve
+the declaration and inputs before measurement. Estimate 5–9
+minutes, no intervention. This study does not authorize changing
+the acceptance fixture, any new response, or moving beyond Gate 1.
+
+Preregistered 08:42 UTC, R4B Make gate binary SHA-256
+`89028d83601ba5ae3f74a46446e1046abfcc7bca56a27152cc53cbceb088d4c4`.
+Commands from checkout root:
+`python3 reports/gate1-columns/transfer_seeds.py run build/r6f`,
+then replace run with repeat and check. Interrupted work resumes
+only from intact manifests and never overwrites partial outputs.
