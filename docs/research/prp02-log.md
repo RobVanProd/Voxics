@@ -985,3 +985,56 @@ Preparation 28.84 wall / 49.00 user s; timed 06:32:44–06:36:50
 245.66 / 240.84. Receipt
 04ce5ca910b66289badd9859fb07601bba763be5825c20dffccf1f6cfe55f9f5.
 R5I in progress; no live change or human intervention.
+
+**R5I follow-up screen planned, 06:38 UTC.** First runs expose
+a potential interaction: groups, coarse key and points together look
+stronger than their single runs; the independent bucket optimization
+may cost more than the dots. Recheck these against fresh paired
+ablations, including groups+points, coarse+groups and coarse+labels.
+Prefer the smaller variant within 2% of best only if it clears the
+10% overall detached bound. Require the existing transfer outputs
+on the selected R5H kernel and no increase in median whole SDF time
+in four new interleaved process runs before carrying to integration.
+If none passes, inspect dominant reducer work rather than claiming a win.
+
+**R5I first reducer screen.** The exhaustive 14-direction loop beat
+the shorter exact sign search 8/8. Coarse hash + grouped tags + tangent
+cache beat the prior reducer 8/8 (paired ratio 0.797). All first-stage
+checks held including 1,216,000 adversarial angular comparisons.
+Setup 29.93 wall / 60.63 user s plus initial reference compile/check
+3.11 / 2.36. 06:37:22–06:38:46 uncontended 83.69 / 72.75. Receipt
+9f72cd37963a589d9afe9568c27e3fb36d15ebaf75da5638fc96d92aa09daa47.
+
+Root independently reproduced the R5H confirmation receipt before
+the second reducer timing. The second screen reuses the same recorded
+witnesses and the identical R5H collision source
+bfee5bbc8c4075246a4beea57aa2f07e401cd73a68818e691d493f0227a82aee
+for transfer. No new live engine or additional intervention.
+
+**R5I second screen, 06:40 UTC.** The smaller coarse key + ordered
+groups won 8/8 (0.819 median ratio vs 0.814 with points). Select it:
+no 4 KiB tangent array, no arithmetic sign search. Prepare 14.01 wall /
+19.55 user s, timed 06:39:24–06:40:20 55.82 / 48.77. Receipt
+6fb01e018a503dd65a00dd045da558cb19b0edff484037e7e69fa718a2a64ac9.
+Full SDF call confirmation next.
+
+**R5I confirmation, 06:42 UTC.** [Cheaper reduction](prp02-reducer.md):
+winning single-worker reduction translated to 2.2–5.8% less time on
+full fixed SDF calls, 4/4 wins (median 4.591 → 4.405 s).
+Prepare 18.50 wall / 33.75 user s, timed 06:40:42–06:42:19
+97.47 / 95.21. Receipt
+3f46500e1c1ba4fe31e7aaf7d91cab9e014a42cb626f8a9357d94bbaa195a7c9.
+No new live path or intervention.
+
+**R5J preregistration.** The R5G section profile still has ~2.35 s
+in patches including projections. Inspect the fixed z,y,x evaluation:
+can we remove repeated reciprocals and coordinate work without changing
+the exact corner tie or slope arithmetic? Compare hoisting, bounded
+early eligibility, and explicitly shared evaluation of the four corner
+coordinates including a separate SIMD version only on supported CPUs.
+No fast-math or contraction, no new platform requirement. Require
+full raw and reduced output, counters and held-out queries, tolerate
+only differences in actual work explicitly counted. Initial bar:
+≥3% total SDF reduction in both directions or, where inconclusive,
+win ≥5 of 6 new paired comparisons with ≥3% median. No live use
+yet. First isolate shared wins before combining.

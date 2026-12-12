@@ -1,0 +1,677 @@
+{
+  "scope": "Isolated SDF manifold only. Times in ns unless otherwise stated. No floor or World.",
+  "order": [
+    "base",
+    "bucket",
+    "coarse",
+    "labels",
+    "groups",
+    "points",
+    "all",
+    "packed",
+    "binds",
+    "layout"
+  ],
+  "repeats": 4,
+  "counts": {
+    "pairs": 52337,
+    "hints": 46722,
+    "raw": 6157251,
+    "unique": 4185821,
+    "retained": 199787,
+    "large": 0,
+    "max_raw": 157
+  },
+  "results": {
+    "base": {
+      "binary_sha256": "06fa02432b8e47a5e8ac8b4ebc20f23a9e84e5352b7e9be90ba3a324a805940f",
+      "samples": [
+        {
+          "all": 875463656,
+          "crowded": 382574730,
+          "workspace": 16760
+        },
+        {
+          "all": 950408415,
+          "crowded": 410076562,
+          "workspace": 16760
+        },
+        {
+          "all": 922921869,
+          "crowded": 406487130,
+          "workspace": 16760
+        },
+        {
+          "all": 874009434,
+          "crowded": 376799415,
+          "workspace": 16760
+        },
+        {
+          "all": 922076580,
+          "crowded": 384733649,
+          "workspace": 16760
+        },
+        {
+          "all": 911059931,
+          "crowded": 405907658,
+          "workspace": 16760
+        },
+        {
+          "all": 938607566,
+          "crowded": 422540823,
+          "workspace": 16760
+        },
+        {
+          "all": 898036603,
+          "crowded": 394768861,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.9165683,
+          "paired_ratio": 1.0,
+          "wins": 0,
+          "range_ratio": [
+            1.0,
+            1.0
+          ]
+        },
+        "crowded": {
+          "median_s": 0.4003383,
+          "paired_ratio": 1.0,
+          "wins": 0,
+          "range_ratio": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "bucket": {
+      "binary_sha256": "8f326b8dc07d8f7a712a15f62e65294c583250fbca5fb50da06316dd28150e3c",
+      "samples": [
+        {
+          "all": 1066683088,
+          "crowded": 468486027,
+          "workspace": 16760
+        },
+        {
+          "all": 994483370,
+          "crowded": 425944795,
+          "workspace": 16760
+        },
+        {
+          "all": 992988664,
+          "crowded": 443042914,
+          "workspace": 16760
+        },
+        {
+          "all": 955856664,
+          "crowded": 415778661,
+          "workspace": 16760
+        },
+        {
+          "all": 994878999,
+          "crowded": 429059669,
+          "workspace": 16760
+        },
+        {
+          "all": 1070017734,
+          "crowded": 516414538,
+          "workspace": 16760
+        },
+        {
+          "all": 995040065,
+          "crowded": 433323543,
+          "workspace": 16760
+        },
+        {
+          "all": 1055870922,
+          "crowded": 428850449,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.9949595,
+          "paired_ratio": 1.0863,
+          "wins": 0,
+          "range_ratio": [
+            1.046375,
+            1.218421
+          ]
+        },
+        "crowded": {
+          "median_s": 0.4311916,
+          "paired_ratio": 1.09669,
+          "wins": 0,
+          "range_ratio": [
+            1.025519,
+            1.272246
+          ]
+        }
+      }
+    },
+    "coarse": {
+      "binary_sha256": "dc298f7d164add55225f74eb581b06d536d7c355bb9baef436c4049717bf5684",
+      "samples": [
+        {
+          "all": 887130225,
+          "crowded": 387289338,
+          "workspace": 16760
+        },
+        {
+          "all": 864017664,
+          "crowded": 380889816,
+          "workspace": 16760
+        },
+        {
+          "all": 835944710,
+          "crowded": 362602679,
+          "workspace": 16760
+        },
+        {
+          "all": 822160834,
+          "crowded": 358991922,
+          "workspace": 16760
+        },
+        {
+          "all": 846930106,
+          "crowded": 366356030,
+          "workspace": 16760
+        },
+        {
+          "all": 835207846,
+          "crowded": 364344013,
+          "workspace": 16760
+        },
+        {
+          "all": 854160254,
+          "crowded": 378127047,
+          "workspace": 16760
+        },
+        {
+          "all": 841694095,
+          "crowded": 363983803,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.8443121,
+          "paired_ratio": 0.917623,
+          "wins": 7,
+          "range_ratio": [
+            0.905759,
+            1.013326
+          ]
+        },
+        "crowded": {
+          "median_s": 0.36535,
+          "paired_ratio": 0.925422,
+          "wins": 7,
+          "range_ratio": [
+            0.89204,
+            1.012323
+          ]
+        }
+      }
+    },
+    "labels": {
+      "binary_sha256": "b9e9fa3f609d3ed1a95c0dbe0cb5da22673727fde69433c5bf4ff4148a98453b",
+      "samples": [
+        {
+          "all": 879460085,
+          "crowded": 368222794,
+          "workspace": 16760
+        },
+        {
+          "all": 851466635,
+          "crowded": 350247962,
+          "workspace": 16760
+        },
+        {
+          "all": 862686691,
+          "crowded": 383671851,
+          "workspace": 16760
+        },
+        {
+          "all": 813904785,
+          "crowded": 351249860,
+          "workspace": 16760
+        },
+        {
+          "all": 823931886,
+          "crowded": 363520960,
+          "workspace": 16760
+        },
+        {
+          "all": 828060000,
+          "crowded": 345456939,
+          "workspace": 16760
+        },
+        {
+          "all": 820313378,
+          "crowded": 354155122,
+          "workspace": 16760
+        },
+        {
+          "all": 852442054,
+          "crowded": 353851921,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.8397633,
+          "paired_ratio": 0.920064,
+          "wins": 7,
+          "range_ratio": [
+            0.873968,
+            1.004565
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3540035,
+          "paired_ratio": 0.914273,
+          "wins": 8,
+          "range_ratio": [
+            0.838156,
+            0.962486
+          ]
+        }
+      }
+    },
+    "groups": {
+      "binary_sha256": "bd216c6382ae6e3ebc90494f4f94bea2ffda8f702e7a4f935542fbeae5e75362",
+      "samples": [
+        {
+          "all": 838360771,
+          "crowded": 367230660,
+          "workspace": 16760
+        },
+        {
+          "all": 794322397,
+          "crowded": 341112929,
+          "workspace": 16760
+        },
+        {
+          "all": 1027147182,
+          "crowded": 518274555,
+          "workspace": 16760
+        },
+        {
+          "all": 791652580,
+          "crowded": 341511318,
+          "workspace": 16760
+        },
+        {
+          "all": 791898676,
+          "crowded": 340280729,
+          "workspace": 16760
+        },
+        {
+          "all": 824679817,
+          "crowded": 359433743,
+          "workspace": 16760
+        },
+        {
+          "all": 800446460,
+          "crowded": 346144355,
+          "workspace": 16760
+        },
+        {
+          "all": 792392792,
+          "crowded": 341419645,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.7973844,
+          "paired_ratio": 0.893774,
+          "wins": 7,
+          "range_ratio": [
+            0.83577,
+            1.11293
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3438278,
+          "paired_ratio": 0.884982,
+          "wins": 7,
+          "range_ratio": [
+            0.819197,
+            1.275009
+          ]
+        }
+      }
+    },
+    "points": {
+      "binary_sha256": "82f4f45b54b6dd4c34c364573c81785e3e153f4c9caebeae07006a17cff44966",
+      "samples": [
+        {
+          "all": 901493752,
+          "crowded": 386922505,
+          "workspace": 16760
+        },
+        {
+          "all": 876747965,
+          "crowded": 383688797,
+          "workspace": 16760
+        },
+        {
+          "all": 874164331,
+          "crowded": 380883764,
+          "workspace": 16760
+        },
+        {
+          "all": 923011149,
+          "crowded": 403378478,
+          "workspace": 16760
+        },
+        {
+          "all": 884291423,
+          "crowded": 382592299,
+          "workspace": 16760
+        },
+        {
+          "all": 861416906,
+          "crowded": 374424158,
+          "workspace": 16760
+        },
+        {
+          "all": 884518249,
+          "crowded": 386392016,
+          "workspace": 16760
+        },
+        {
+          "all": 883056032,
+          "crowded": 377272816,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.8836737,
+          "paired_ratio": 0.953096,
+          "wins": 6,
+          "range_ratio": [
+            0.922496,
+            1.056065
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3831405,
+          "paired_ratio": 0.946347,
+          "wins": 6,
+          "range_ratio": [
+            0.914449,
+            1.070539
+          ]
+        }
+      }
+    },
+    "all": {
+      "binary_sha256": "09ffe21d76732948cb6435ed68581629241a37b6d85c1447940996e8c6092a94",
+      "samples": [
+        {
+          "all": 776713964,
+          "crowded": 320547255,
+          "workspace": 16760
+        },
+        {
+          "all": 787155642,
+          "crowded": 340071005,
+          "workspace": 16760
+        },
+        {
+          "all": 751625060,
+          "crowded": 325848314,
+          "workspace": 16760
+        },
+        {
+          "all": 756764962,
+          "crowded": 333267021,
+          "workspace": 16760
+        },
+        {
+          "all": 815005588,
+          "crowded": 384206465,
+          "workspace": 16760
+        },
+        {
+          "all": 780055584,
+          "crowded": 338475862,
+          "workspace": 16760
+        },
+        {
+          "all": 803806030,
+          "crowded": 350524759,
+          "workspace": 16760
+        },
+        {
+          "all": 760722690,
+          "crowded": 328525999,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.7783848,
+          "paired_ratio": 0.856294,
+          "wins": 8,
+          "range_ratio": [
+            0.814397,
+            0.887203
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3358714,
+          "paired_ratio": 0.833036,
+          "wins": 8,
+          "range_ratio": [
+            0.80162,
+            0.99863
+          ]
+        }
+      }
+    },
+    "packed": {
+      "binary_sha256": "7f08e67ffb4dd14d47e8afe454385053dcd492d844a83d8f969e91ba89e72149",
+      "samples": [
+        {
+          "all": 800516898,
+          "crowded": 340209621,
+          "workspace": 16760
+        },
+        {
+          "all": 825678432,
+          "crowded": 358108294,
+          "workspace": 16760
+        },
+        {
+          "all": 828749611,
+          "crowded": 359311323,
+          "workspace": 16760
+        },
+        {
+          "all": 835507699,
+          "crowded": 352053699,
+          "workspace": 16760
+        },
+        {
+          "all": 832299285,
+          "crowded": 363586762,
+          "workspace": 16760
+        },
+        {
+          "all": 832003941,
+          "crowded": 353371007,
+          "workspace": 16760
+        },
+        {
+          "all": 827611586,
+          "crowded": 359450720,
+          "workspace": 16760
+        },
+        {
+          "all": 858822212,
+          "crowded": 392643434,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.8303768,
+          "paired_ratio": 0.907931,
+          "wins": 8,
+          "range_ratio": [
+            0.868762,
+            0.956333
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3587098,
+          "paired_ratio": 0.886603,
+          "wins": 8,
+          "range_ratio": [
+            0.850689,
+            0.994616
+          ]
+        }
+      }
+    },
+    "binds": {
+      "binary_sha256": "3a3e4f7a0fc432226b365cca679a4f62ff300ded226bc8ea742f449544bc0d4d",
+      "samples": [
+        {
+          "all": 826351868,
+          "crowded": 361154657,
+          "workspace": 16760
+        },
+        {
+          "all": 898961785,
+          "crowded": 387952105,
+          "workspace": 16760
+        },
+        {
+          "all": 856577070,
+          "crowded": 369432266,
+          "workspace": 16760
+        },
+        {
+          "all": 852180189,
+          "crowded": 372377704,
+          "workspace": 16760
+        },
+        {
+          "all": 904141861,
+          "crowded": 400809052,
+          "workspace": 16760
+        },
+        {
+          "all": 861676579,
+          "crowded": 372968537,
+          "workspace": 16760
+        },
+        {
+          "all": 846434407,
+          "crowded": 366841802,
+          "workspace": 16760
+        },
+        {
+          "all": 840785938,
+          "crowded": 359006154,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.8543786,
+          "paired_ratio": 0.944849,
+          "wins": 8,
+          "range_ratio": [
+            0.901798,
+            0.98055
+          ]
+        },
+        "crowded": {
+          "median_s": 0.370905,
+          "paired_ratio": 0.931431,
+          "wins": 7,
+          "range_ratio": [
+            0.868181,
+            1.041783
+          ]
+        }
+      }
+    },
+    "layout": {
+      "binary_sha256": "c5a6e2dadfd3305bbb3abffef0daa72accaca36cac91a535946a5920feebe72d",
+      "samples": [
+        {
+          "all": 758354860,
+          "crowded": 326057956,
+          "workspace": 16760
+        },
+        {
+          "all": 739677724,
+          "crowded": 306279328,
+          "workspace": 16760
+        },
+        {
+          "all": 723000371,
+          "crowded": 321517673,
+          "workspace": 16760
+        },
+        {
+          "all": 699617571,
+          "crowded": 305301207,
+          "workspace": 16760
+        },
+        {
+          "all": 732542514,
+          "crowded": 313887450,
+          "workspace": 16760
+        },
+        {
+          "all": 717997580,
+          "crowded": 316897949,
+          "workspace": 16760
+        },
+        {
+          "all": 768479552,
+          "crowded": 337734080,
+          "workspace": 16760
+        },
+        {
+          "all": 739465836,
+          "crowded": 320387605,
+          "workspace": 16760
+        }
+      ],
+      "summary": {
+        "all": {
+          "median_s": 0.7360042,
+          "paired_ratio": 0.797459,
+          "wins": 8,
+          "range_ratio": [
+            0.778274,
+            0.866232
+          ]
+        },
+        "crowded": {
+          "median_s": 0.3186428,
+          "paired_ratio": 0.804771,
+          "wins": 8,
+          "range_ratio": [
+            0.746883,
+            0.852273
+          ]
+        }
+      }
+    }
+  }
+}
