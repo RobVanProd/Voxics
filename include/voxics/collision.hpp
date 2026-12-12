@@ -199,7 +199,7 @@ struct CollisionBodyView {
     bool is_static{};
 };
 
-enum class ContactKind : std::uint8_t { QuantizedSdf, AnalyticTop, InfinitePlane };
+enum class ContactKind : std::uint8_t { QuantizedSdf, AnalyticTop, InfinitePlane, SharpEdge };
 
 struct Contact {
     Vec3 local_a{};

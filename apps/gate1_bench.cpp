@@ -150,6 +150,7 @@ struct Options {
     bool research_contact_blocks=false;
     bool research_load_horizon=false;
     bool research_linked_rubble=false;
+    bool research_collision_coverage=false;
 };
 std::string escaped(const std::string& s) {
     std::string r;
@@ -323,6 +324,8 @@ int main(int argc,char** argv) {
             const std::string arg=argv[i];
             if(arg=="--research-floor-support")opt.research_floor_support=true;
             else if(arg=="--research-contact-blocks")opt.research_contact_blocks=true;
+            else if(arg=="--research-collision-coverage")
+                opt.research_collision_coverage=opt.research_linked_rubble=opt.research_load_horizon=opt.research_contact_blocks=true;
             else if(arg=="--research-linked-rubble")
                 opt.research_linked_rubble=opt.research_load_horizon=opt.research_contact_blocks=true;
             else if(arg=="--research-load-horizon")opt.research_load_horizon=opt.research_contact_blocks=true;
@@ -336,7 +339,7 @@ int main(int argc,char** argv) {
                 else if(arg=="--substeps")opt.substeps=std::stoi(value);
                 else if(arg=="--threads")opt.threads=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support] [--research-contact-blocks|--research-load-horizon|--research-linked-rubble]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support] [--research-contact-blocks|--research-load-horizon|--research-linked-rubble|--research-collision-coverage]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
         if(opt.threads<1||opt.threads>64)throw std::runtime_error("threads must be 1..64 including the caller");
@@ -358,6 +361,10 @@ int main(int argc,char** argv) {
         work.header(csv);
         if(opt.research_load_horizon)csv<<",step_return_ms";
         if(opt.research_linked_rubble)for(const auto& c:block_report::linked)csv<<",prp03_"<<c.name;
+        if(opt.research_collision_coverage) {
+            for(const auto& c:block_report::coverage_totals)csv<<",prp04_"<<c.name;
+            csv<<",prp04_first_substep,prp04_first_a,prp04_first_b,prp04_event_digest";
+        }
         if(opt.research_floor_support)csv<<",floor_support_trials,floor_support_admissions,floor_support_exits,floor_support_overflow";
         csv<<'\n';
         csv<<std::setprecision(17);
@@ -371,6 +378,7 @@ int main(int argc,char** argv) {
         config.research_contact_blocks=opt.research_contact_blocks;
         config.research_load_horizon=opt.research_load_horizon;
         config.research_linked_rubble=opt.research_linked_rubble;
+        config.research_collision_coverage=opt.research_collision_coverage;
         World world(config);
         const auto setup_start=Clock::now();
         BodyId floor_id;
@@ -627,6 +635,14 @@ int main(int argc,char** argv) {
                 if(opt.research_load_horizon)csv<<','<<return_times.back();
                 if(opt.research_linked_rubble)
                     for(const auto& c:block_report::linked)csv<<','<<(metrics.blocks.*(c.member));
+                if(opt.research_collision_coverage) {
+                    const auto& p=metrics.coverage;
+                    for(const auto& c:block_report::coverage_totals) {
+                        csv<<','<<(p.*(c.member));
+                        performance_totals.coverage.*(c.member)+=p.*(c.member);
+                    }
+                    csv<<','<<p.first_substep<<','<<p.first_a<<','<<p.first_b<<','<<p.event_digest;
+                }
                 if(opt.research_floor_support)csv<<','<<metrics.floor_support_trials<<','<<metrics.floor_support_admissions
                     <<','<<metrics.floor_support_exits<<','<<metrics.floor_support_overflow;
                 csv<<'\n';
@@ -788,6 +804,7 @@ int main(int argc,char** argv) {
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
         if(opt.research_contact_blocks)block_report::json(json,performance_totals.blocks);
         if(opt.research_linked_rubble)block_report::linkedJson(json,performance_totals.blocks);
+        if(opt.research_collision_coverage)block_report::coverageJson(json,performance_totals.coverage);
         work.json(json);
         if(opt.research_floor_support)json<<",\n  \"research_floor_support\": true";
         if(!return_times.empty())json<<",\n  \"step_return_ms\": {\"median\": "<<median(return_times)

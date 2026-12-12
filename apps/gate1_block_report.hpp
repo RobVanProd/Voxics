@@ -29,6 +29,21 @@ constexpr std::array linked{
     Counter{"linked_accepts",&ContactBlockMetrics::linked_accepts},
     Counter{"linked_rows",&ContactBlockMetrics::linked_rows}
 };
+struct CoverageCounter {const char* name;std::uint64_t CoverageMetrics::*member;};
+constexpr std::array coverage_totals{
+    CoverageCounter{"searches",&CoverageMetrics::searches},
+    CoverageCounter{"unsupported",&CoverageMetrics::unsupported},
+    CoverageCounter{"segment_pairs",&CoverageMetrics::segment_pairs},
+    CoverageCounter{"edge_rows",&CoverageMetrics::edge_rows},
+    CoverageCounter{"fronts",&CoverageMetrics::fronts}
+};
+inline void coverageJson(std::ostream& out,const CoverageMetrics& sum) {
+    out<<",\n  \"research_collision_coverage\": {\"enabled\": true";
+    for(const auto& c:coverage_totals)out<<", \""<<c.name<<"\": "<<(sum.*(c.member));
+    out<<", \"scope\": \"Forward counts only. Fronts request component seeds; not necessarily accepted. "
+       <<"Edge rows enter existing row budgets. First event and digest are per tick.\"}";
+}
+
 inline void linkedJson(std::ostream& out,const ContactBlockMetrics& sum) {
     out<<",\n  \"research_linked_rubble\": {\"enabled\": true";
     for(const auto& c:linked)out<<", \""<<c.name<<"\": "<<(sum.*(c.member));

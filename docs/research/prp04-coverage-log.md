@@ -343,3 +343,46 @@ not Gate 1. A full live falsification is now warranted.
 [Observer](../../reports/prp04/coverage/c5-patch.json) ·
 [Four arms, starting depths and local evidence](../../reports/prp04/coverage/c5-compare.json) ·
 [Reproduction](../../reports/gate1-columns/prp04_c5.sh).
+
+## C01 · freeze before live qualification
+
+2026-12-12 15:22 UTC. **PRP-04 shared live proposal 1 of 3**.
+Coverage only. No work-policy or performance proposal merged, no
+reserved PRP-03 attempt consumed. C5 is
+[a040a94](https://github.com/RobVanProd/Voxics/tree/a040a941b35c2d33d402d5860b2d30ed55281f2c).
+The preregistered first-touch screen uses exactly three points, not
+the broader equivalent-coverage rule. Independent branches of this
+single opt-in hypothesis are the C3 sharp fallback, C4 rolling front
+and C5 cold triangle; replay ablations are recorded above. The latter
+two only request initialization of the existing constrained problem.
+The sharp fallback supplies a single new normal to a previously empty
+pair, in the existing discovery, with its own cache class. No floor,
+solver, damping or sleep changes. Domains over 512 surface patches
+on either body fall back to unchanged A without partial search.
+
+Opt-in: use the fixed build and `--research-collision-coverage` (or
+the corresponding WorldConfig switch with all A prerequisites).
+Without it the policy, cache keys, hash and output columns stay A's.
+With it the normal state hash is separately tagged, applying the
+existing hashWord function to `0x5052503034433031` **last**, so it is
+possible to compare against every A state up to first intervention.
+Event counts and canonical digest are telemetry, not solver inputs.
+
+Source and local Release SHA-256 before qualification:
+
+* World `088415c5a8670546c4c35f783ab74dd288bf868f9da8365ac3514d13318f6fb1`
+* coverage `937f1d9183de8cef1564b989184aae4b5847465ae9dccbd10b7d6e7baa844400`
+* edge `69732162db37d7d77fb15f096da55fb382ff1e5fc55553f6cf52f17a92233882`
+* gate `a46b9bde6ff50300335c79116f44ea270bdf794a5e41ce4858af10af282706d7`
+* column `818d894ab47e4cb30ec6cb16be0d1de01ef9c4e7a604a800db21fc3d3e7f2866`
+
+At this freeze the geometry/policy constructor unit ran with no
+simulation steps. Planned qualification: unchanged column, normal and
+fixed control suites, forced-policy diagnostic and repeated hit/miss;
+all 17 known native layouts × 1/2/4/8, paired A controls, no-sleep
+motion and actual post-rest perturbation before the fresh C0 challenge.
+Native fixed-build timings interleave A/C, reverse order on alternate
+pairs, eight pairs at eight workers on mandatory, no observer copies;
+report every 360-tick distribution, caller and phase breakdown at
+tick 34, crowded 36–65 and misses. No best-run selection. The 4.5 ms
+ceiling remains strict. No Gate 2, throughput claim or default change.

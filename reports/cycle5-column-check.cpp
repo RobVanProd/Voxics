@@ -283,10 +283,11 @@ int main(int argc,char** argv) {
         return 0;
     }
     try {
-        const bool linked=argc==3 && std::string(argv[2])=="--research-linked-rubble";
+        const bool coverage=argc==3 && std::string(argv[2])=="--research-collision-coverage";
+        const bool linked=coverage || (argc==3 && std::string(argv[2])=="--research-linked-rubble");
         const bool horizon=linked || (argc==3 && std::string(argv[2])=="--research-load-horizon");
         const bool blocks=horizon || (argc==3 && std::string(argv[2])=="--research-contact-blocks");
-        require(argc==2 || blocks,"usage: cycle5_column_check OUTPUT_PREFIX [--research-contact-blocks|--research-load-horizon|--research-linked-rubble]");
+        require(argc==2 || blocks,"usage: cycle5_column_check OUTPUT_PREFIX [--research-contact-blocks|--research-load-horizon|--research-linked-rubble|--research-collision-coverage]");
         const std::string prefix=argv[1];
         for(const char* suffix:{".json","-ticks.csv","-bodies.csv"})
             require(!std::filesystem::exists(prefix+suffix),"refusing to overwrite column evidence");
@@ -297,7 +298,7 @@ int main(int argc,char** argv) {
         body_log<<"tick,id,x,y,z,qw,qx,qy,qz,vx,vy,vz,wx,wy,wz,mass,lowest_y,sleeping,sleep_timer\n";
         WorldConfig config;config.friction=.7;config.restitution=0;
         config.research_contact_blocks=blocks;config.research_load_horizon=horizon;
-        config.research_linked_rubble=linked;configContract(config);
+        config.research_linked_rubble=linked;config.research_collision_coverage=coverage;configContract(config);
         World world(config);world.addStaticPlane();
         for(unsigned level=0;level<required_bodies;++level) {
             BrickMap map({5,5,5},.1);
@@ -369,8 +370,11 @@ int main(int argc,char** argv) {
         std::size_t memory=0;
         std::vector<double> times,active_times,awake_times;
         ContactBlockMetrics block_totals;
+        CoverageMetrics coverage_totals;
         for(const auto& row:rows) {
             if(blocks)block_report::add(block_totals,row.m.blocks);
+            if(coverage)for(const auto& c:block_report::coverage_totals)
+                coverage_totals.*(c.member)+=row.m.coverage.*(c.member);
             position.add(row.m);history.add(row.m);
             all.add(row);if(row.tick<=60)beginning.add(row);
             if(row.tick>60&&row.tick<=120)middle.add(row);
@@ -411,6 +415,7 @@ int main(int argc,char** argv) {
         quoted(summary,fault);
         if(blocks)block_report::json(summary,block_totals);
         if(linked)block_report::linkedJson(summary,block_totals);
+        if(coverage)block_report::coverageJson(summary,coverage_totals);
         work.json(summary);
         if(horizon)summary<<",\n  \"research_load_horizon\": true";
         summary<<",\n  \"architecture_checks_pass\":"<<boolean(completed)

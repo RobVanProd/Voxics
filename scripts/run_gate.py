@@ -36,6 +36,7 @@ def main():
                         help='select the separately compiled make research-fixed executables')
     parser.add_argument('--research-floor-support', action='store_true')
     parser.add_argument('--research-linked-rubble', action='store_true')
+    parser.add_argument('--research-collision-coverage', action='store_true')
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
         parser.error("label must contain lowercase letters, digits, hyphens or underscores")
@@ -61,7 +62,9 @@ def main():
         command.append("--research-floor-support")
     if args.no_sleep:
         command.append("--no-sleep")
-    if args.research_linked_rubble:
+    if args.research_collision_coverage:
+        command.append("--research-collision-coverage")
+    elif args.research_linked_rubble:
         command.append("--research-linked-rubble")
     elif args.research_load_horizon:
         command.append("--research-load-horizon")

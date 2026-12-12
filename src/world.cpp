@@ -1,5 +1,6 @@
 #include "floor_support_query.hpp"
 #include "research/contact_dispatch.hpp"
+#include "research/coverage.hpp"
 #include "research/fixed/selection.hpp"
 #include "research/fixed/tick_history.hpp"
 #include "research/fixed/velocity.hpp"
@@ -240,6 +241,7 @@ World::World(WorldConfig config) : config_(config) {
     if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
         || (config_.research_load_horizon && !config_.research_contact_blocks)
         || (config_.research_linked_rubble && !config_.research_load_horizon)
+        || (config_.research_collision_coverage && !config_.research_linked_rubble)
         || config_.velocity_iterations == 0 || config_.position_iterations == 0
         || config_.narrowphase_threads == 0 || config_.narrowphase_threads > 64
         || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
@@ -841,7 +843,7 @@ StepMetrics World::step() {
         metrics.broadphase_ms+=elapsed(broad_start);
 
         const auto narrow_start=Clock::now();
-        struct StagedPair { Link pair; ContactManifold manifold; bool hidden{}; };
+        struct StagedPair { Link pair; ContactManifold manifold; bool hidden{},front{}; };
         struct PairResult {
             ContactManifold manifold;
             NarrowphaseStats stats{};
@@ -852,6 +854,7 @@ StepMetrics World::step() {
             unsigned floor_trials{};
             bool hidden{};
             std::size_t alert_heap{};
+            coverage::Receipt observed;
         };
         std::vector<StagedPair> staged;
         staged.reserve(pairs.size());
@@ -941,6 +944,17 @@ StepMetrics World::step() {
                     manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,inspect?&raw:nullptr,history_view);
                     output.hidden=inspect && linked_dispatch::hidden(a,b,raw,manifold,h,margin,quantum);
                     output.alert_heap=raw.capacity()*sizeof(Contact);
+                    if(config_.research_collision_coverage && !plane) {
+                        auto& detail=output.observed;
+                        if(coverage::sharp(a,b,radii[a.id],radii[b.id],margin,quantum,h,stats,manifold,detail)) {
+                            ++stats.candidate_contacts;
+                            ++stats.reduced_contacts;
+                        } else if(!history_view) {
+                            detail.front=coverage::firstPatch(a,b,margin,quantum,h,manifold);
+                        } else if(inspect) {
+                            detail.front=coverage::front(a,b,margin,quantum,h,config_.penetration_slop_m,raw,manifold);
+                        }
+                    }
                 }
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
@@ -975,7 +989,21 @@ StepMetrics World::step() {
             // wake closure. Static supports do not join unrelated islands.
             if(manifold.count && !a.is_static && !b.is_static)wake_uf.join(a.id,b.id);
             metrics.blocks.largest_alert_heap=std::max(metrics.blocks.largest_alert_heap,output.alert_heap);
-            staged.push_back({pair,manifold,output.hidden});
+            if(config_.research_collision_coverage) {
+                auto& v=metrics.coverage;
+                const auto& d=output.observed;
+                v.searches+=d.search;v.unsupported+=d.unsupported;v.segment_pairs+=d.pairs;
+                if(d.admitted || d.front) {
+                    if(!v.edge_rows && !v.fronts){
+                        v.first_substep=substep;v.first_a=a.id;v.first_b=b.id;
+                        v.event_digest=1469598103934665603ULL;
+                    }
+                    v.edge_rows+=d.admitted;v.fronts+=d.front;
+                    hashWord(v.event_digest,substep);hashWord(v.event_digest,a.id);hashWord(v.event_digest,b.id);
+                    hashWord(v.event_digest,d.admitted?1:2);
+                }
+            }
+            staged.push_back({pair,manifold,output.hidden,output.observed.front});
         };
         if(!narrowphase_executor_) {
             // Keep the one-thread path direct and in the original pair order.
@@ -1033,7 +1061,7 @@ StepMetrics World::step() {
             const auto previous=prior.previous(index,lower);
             const auto begin=result.size();
             hydrate(manifold,a,b,previous,pair_key,unit,margin,substep,result,true);
-            if(entry.hidden && linked_dispatch::exchanged(a,b,std::span<const Constraint>{result}.subspan(begin))) {
+            if(entry.front || (entry.hidden && linked_dispatch::exchanged(a,b,std::span<const Constraint>{result}.subspan(begin)))) {
                 // Every retained point carries the flag through canonical sorting.
                 for(auto j=begin;j<result.size();++j)result[j].coverage_turnover=true;
             }
@@ -1419,6 +1447,10 @@ std::uint64_t World::stateHash() const {
         hashWord(hash,static_cast<std::uint64_t>(e.voxel.y));
         hashWord(hash,static_cast<std::uint64_t>(e.voxel.z));
     }
+    // Domain-separate the opt-in after all physical state. Comparing
+    // hashWord(parent_hash, tag) to this hash preserves the complete
+    // state and cache hash when auditing the first causal divergence.
+    if(config_.research_collision_coverage)hashWord(hash,0x5052503034433031ULL); // PRP04C01
     return hash;
 }
 std::size_t World::memoryBytes() const {

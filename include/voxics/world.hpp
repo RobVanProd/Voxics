@@ -56,6 +56,9 @@ struct WorldConfig {
     // PRP-03 physics A; multiplane-root load graph and mixed witness turnover.
     // Requires both PRP-02 options. Off by default, not a timing policy.
     bool research_linked_rubble{false};
+    // PRP-04: isolated sharp crossing and early patch alerts.
+    // Requires linked rubble. Disabled by default.
+    bool research_collision_coverage{false};
 };
 
 struct Body {
@@ -92,8 +95,16 @@ struct ContactBlockMetrics {
     std::size_t dispatch_peak_bytes{}; // Heap slots only; excludes worker stacks.
 };
 
+struct CoverageMetrics {
+    std::uint64_t searches{},unsupported{},segment_pairs{},edge_rows{},fronts{};
+    // First emitted row/alert in canonical input order; zero events if
+    // edge_rows and fronts are both zero. Never drives the response.
+    std::uint64_t first_substep{},first_a{},first_b{},event_digest{};
+};
+
 struct StepMetrics {
     ContactBlockMetrics blocks{};
+    CoverageMetrics coverage{};
     double tick_ms{};
     double broadphase_ms{};
     double narrowphase_ms{};
