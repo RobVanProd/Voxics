@@ -1414,3 +1414,35 @@ interleaved serial timing 07:29:15–07:30:25 UTC 70.449 wall /
 unreviewed loss of normal or temporal coherence. Receipt
 8b9eef1d623b4308618e2fc977fb58dace38296369892067690a915528374c93.
 R5T setup started 07:30:49 UTC. No live change.
+
+**R5T preflight, 07:31 UTC.** Flag-only, full witness, slope and
+combined builds matched the R5L probe counts and exact raw and
+sparse normal/no-raw signatures. Independently disabled automatic
+vectorization in the single-node reference. 1,048,576 test
+fraction/cell combinations including 154 subnormal scalar results
+all matched in four lanes; one-bit injected errors detected.
+Build/verify 34.501 wall/90.158 user s, primitive 1.837 / 1.312.
+Timing two interleaved processes per mode at build/r5t.
+
+**R5U preregistration.** R5S counted a 72.46% acceptance rate
+among the 14,443,260 line evaluations. R5T creates a scalar in the
+same lane packet as the derivative, so trial scalar + derivative
+can in principle execute together instead of reading all weights
+again on success. Compare eager line-only, plus separate witness
+packet on/off, and a reuse-negative control (same function shape,
+discard computed derivative). Do not replace center or corner
+probes. Keep central classification lazy until the actual accepted
+step. Count genuinely executed gradients, not just accepted ones.
+An extra arithmetic lane must not appear as another SDF call; the
+same eight signed nodes, one cell address, one evaluation. Screen
+exact raw/reduced and sparse controls. Require ≥3% median gain
+against generic with at least 3/4 wins before parallel testing.
+Continue with actual multipoint batching if ineffective.
+
+**R5T decision, 07:33 UTC.** [Within-probe packet](prp02-derivative.md).
+Only the witness version meets both 3% screens (.924/.927).
+Flag, slope and combined fail. Carry witness to parallel
+comparison; no deployment yet. 07:31:41–07:33:22 UTC, 101.326
+wall / 98.821 user s. Receipt
+9e7360ea16a8fcfe2b3a753620003540cb516a29582320ebbc5949fe594aaeb0.
+Root matched R5S. R5U build started 07:33:48 UTC.
