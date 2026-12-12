@@ -386,3 +386,73 @@ pairs, eight pairs at eight workers on mandatory, no observer copies;
 report every 360-tick distribution, caller and phase breakdown at
 tick 34, crowded 36–65 and misses. No best-run selection. The 4.5 ms
 ceiling remains strict. No Gate 2, throughput claim or default change.
+
+## C01 · live baseline comparison, first four-worker panel
+
+2026-12-12 15:33 UTC. C01 **not qualified**. The first full live
+matrix has better coverage at the cost of a missed sleep control.
+The executable was built before the first simulation and frozen at
+[b24eceb](https://github.com/RobVanProd/Voxics/tree/b24eceb6a65a0c49e666a9332e34066eabc22fa0).
+The local CLI records identify commit
+`946c0d0dfa4c9ea697b3a0a99e5f078d5a8d0a46`; the connector authored the
+remote commit above and the exact tree on both sides is
+`fd7a4dd5bcb868ea61b8d104d6483a6998429b08`.
+A here is the unchanged PRP-03 native archive; a second fresh run of
+that same mode in C01, all worker counts and other controls are separate.
+
+| 216 pieces, 360 live ticks and complete reset replay | Physics A | Coverage C01 |
+|---|---:|---:|
+| SAT, solver and floor depth all ≤25 mm | 14/17 | **17/17** |
+| All physical checks, including sleep | 13/17 | **14/17** |
+| Original nine physical checks | 9/9 | 8/9 |
+| Old challenge eight physical checks | 4/8 | 6/8 |
+| Strict timing | 0/17 | 0/17 |
+
+These are **known** layouts; no results for the new c family here.
+Independent corner checks reconstructed the captured peak contacts and
+floor. Full reset replay matched at all 360 ticks per run. Each native
+process returned 1, not 0. These correctness runs shared compute and
+are **not** the planned fresh clock comparison.
+
+* **h2, h3**: recover both sleep and depth requirements. End-of-tick
+  occupied overlap peaks 25.681 → 17.327 and 25.326 → 22.076 mm.
+* **h6**: 76.423 → **21.223 mm**. At tick 34 three early requests
+  constrained the other stack; at 36.3 the only new sharp row was
+  157/193, and tick 37 ended at 10.139 mm. Still **211** asleep at
+  300, **213** at 360. Piece 211 reaches 1.118 m/s and descends
+  104.7 mm from 300 to 360. **h7**: still 213 then 214; piece 216
+  reaches 1.187 m/s and descends 69.0 mm. Neither is just a timer.
+* **i5: an actual regression.** Peak SAT holds at 24.988676 mm, but
+  first all-asleep moves 286 → **301**. Piece 213 is the one awake at
+  300. Its angular speed was still 0.127299 rad/s on 276. Independent
+  records show every quiet predicate met 277–300 inclusive. At the
+  nominal clock, 24/60 = 2/5 second. Precisely multiplying the stored
+  binary64 interval by 24 leaves it **half** a last-place unit short
+  of the stored duration. Repeated addition returns 0.39999999999999997
+  (one unit short); a single rounded product gives 0.4. This offline
+  arithmetic comparison does **not** change the kinetic history or
+  rescore the trial. Both the different motion and the final comparison
+  matter. No duration, timer, threshold or sleep rule changed.
+* **Mandatory**: 22.510 → 21.613 mm; sleeps at 148 instead of 140.
+  The six-piece prerequisite sleeps at 98, 7.340 mm SAT, 90.983%
+  warm matches. Ordinary Make tests and policy tests passed. Clean
+  fixed CI: 57 CTest plus ten Python. The repeated-hit test and both
+  misses preserve all 12,315 observed body rows against stock; each
+  1,000-tick case replays exactly at 1/2/4/8. This does not establish
+  the post-pile wake check.
+
+[Full comparison, events and movements](../../reports/prp04/coverage/c01/first.json) ·
+[Original nine](../../reports/prp04/coverage/c01/c01-first-nine.json) ·
+[Eight known challenges](../../reports/prp04/coverage/c01/c01-first-transfer.json) ·
+[Exact quiet clock](../../reports/prp04/coverage/c01/quiet-clock.json) ·
+[Six-body check](../../reports/prp04/coverage/c01/prp04-c01-column.json) ·
+[Hit and miss](../../reports/prp04/coverage/c01/repeat.json) ·
+[Reproduce](../../reports/gate1-columns/prp04_initial.sh).
+
+To reproduce the frozen tree, put the five post-freeze scripts
+`prp04_initial.{sh,py}`, `prp04_origin.py`, `prp04_origin_report.py`
+and `prp04_quiet_clock.py` together **outside** the clean checkout and
+invoke the shell script from its root. The passive program recompiles a
+separate observer only, and checks every state including the initial
+hash against the official replay. It reports events after selection;
+neither the sampled body nor the time diagnostic affects the solver.
