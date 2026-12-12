@@ -1273,3 +1273,37 @@ Root independently matched R5N. R5P build and passive export
 begun 07:18 UTC. No change to the two remaining research
 questions (end-to-end fixed work, strict live timing), the one
 remaining live slot or the 24-hour cutoff.
+
+**R5P export, 07:19 UTC.** Checksummed the fixed 217-body post-
+discovery corpus (1,440 independent snapshots with both boundaries;
+530,097,784 bytes), SHA-256
+5c226f1d644c839bc1514e69a9f98ade960872aa0c66795461656e385c43661d.
+Combined compile and export 35.113 wall / 41.122 user s. All 360
+reference hashes, SAT, contact and block counters matched; the
+separate R5D velocity export also reproduced byte-for-byte. Plan
+6 forward/reversed interleaved pairs at each of 1/2/4/8 after
+independent untimed correctness passes. One stock and one R5F
+hybrid; no debug seed writes inside the measured solve.
+
+**R5P result, 07:20 UTC.** [Complete post-discovery replay](prp02-post.md)
+retains hybrid solver. Exact on all 1,440 substeps, six negative
+groups; crowded 8-worker .629 ratio (6/6) from 4.262 to 2.695 ms
+per nominal tick, 1-worker .963. This is not a full tick clock.
+Preflight 5.319 wall / 5.591 user s, timed 07:19:33–07:20:05 UTC
+31.770 / 33.651 s. Receipt
+7d47d3eddf04a9d1e4cf8eef307e3fe8ec4272cbcb3b5ee3b48e1a4720651c6e.
+Root independently matched R5O. Cache phase .441 ms on 8-worker
+crowded window; measure a simpler sorted alternative.
+
+**R5Q preregistration.** Replace only the intra-step impulse
+cache on detached inputs. Compare (i) hinted std::map insertion,
+(ii) linear merge of two sorted streams (dormant old survivors,
+new active reactions) with binary-search readers. Preserve key,
+revision and previous-contact order, duplicate failures and
+physical counters. Perturb queried, motion/sleep, old revision,
+margin equality and key order in stand-alone controls, including
+read-only lower_bound comparisons. Include old cache destruction
+in the timed ownership transition. Require ≥5% paired median
+crowded improvement vs retained solve at 8 workers and no >5%
+single-worker median regression, or reject for the live slot.
+If equivalent within 2%, prefer the simpler map. No World feedback.
