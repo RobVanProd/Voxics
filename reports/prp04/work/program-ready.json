@@ -1,0 +1,483 @@
+{
+  "adversaries": {
+    "build": {
+      "X": {
+        "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+        "obj": "7469644330bae7317a8897c92a8614fab59495d2e6f4c045679fd5d840317b28",
+        "recipe": "39e4f1594c2ebce10e43ac6ac9629878254588284e3631162e7dc8cb41e5ffc5"
+      },
+      "capture": {
+        "image": "a799b7069fc4d421435d33338856ffbb5bc63712ba412fcb9295a6cde37340aa",
+        "obj": "1b06d0571498a68b1ba61725c87f61e41bbeff64d715077d51e23690e6ee027d",
+        "recipe": "73eabf8956128d0a460d6f86d76517ed5e01976c328258fc1fb253c5b3c35729"
+      },
+      "driver": "a96a534a66256a36438840eb5c4084c0c2269874a5accb99dafb6ab9fc843d43",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread"
+      ],
+      "generated_header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+      "header": "9b071593fd1d8620bbbf2eb11d0bfecf629717f9dd9ba2016abbb63335c329d8",
+      "reference": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221"
+    },
+    "end": "2026-12-12T15:18:28Z",
+    "start": "2026-12-12T15:17:53Z",
+    "tests": {
+      "contacts": {
+        "A": {
+          "begin": "2026-12-12T15:17:55Z",
+          "binary_output": "ddfc237ccb553c20f05e68683311c687b7ed1acea855949a28c3f6265a0c20ff",
+          "bytes": 44778446,
+          "capture": null,
+          "code": 0,
+          "cpu": 0.9080069999999998,
+          "end": "2026-12-12T15:17:55Z",
+          "exe": "3ae50c2bbe3a353880752f71ca2c24e6d6a976ddf80f0d26ce6b534221fd127a",
+          "log": "78f20a646a41af75347dc046d76486ba5ad4364ef75af72012e1bd0f68dfaba3",
+          "rss_kib": 164344,
+          "source": "4f7b5456896ab332d2b6db082dcca44692ff6b4b7b32c5958929d520415796c2",
+          "wall": 0.9093596759994398
+        },
+        "X": {
+          "begin": "2026-12-12T15:18:00Z",
+          "binary_output": "ddfc237ccb553c20f05e68683311c687b7ed1acea855949a28c3f6265a0c20ff",
+          "bytes": 44778446,
+          "capture": {
+            "aliases": 66906,
+            "calls": 960,
+            "capacity_bytes": 13412816,
+            "patches": 99870,
+            "samples": 206960
+          },
+          "code": 0,
+          "cpu": 0.8043949999999997,
+          "end": "2026-12-12T15:18:01Z",
+          "exe": "354ea7d3e27e6ea54640a5bb5f1ad9d4313a04324eb8dd371871af80f2fac197",
+          "log": "78f20a646a41af75347dc046d76486ba5ad4364ef75af72012e1bd0f68dfaba3",
+          "program": "080d57a0c0d2ac6312a66d224a834a6b9f9ba7b217f5ea171ba59694463e53ba",
+          "rss_kib": 174960,
+          "source": "3513dcec33fc37d7b3b57bb59c38a53fc246aace3f134d47ad2a0a7bc8270339",
+          "wall": 0.8069115389989747
+        },
+        "capture": {
+          "begin": "2026-12-12T15:17:57Z",
+          "binary_output": "ddfc237ccb553c20f05e68683311c687b7ed1acea855949a28c3f6265a0c20ff",
+          "bytes": 44778446,
+          "capture": {
+            "aliases": 66906,
+            "calls": 960,
+            "capacity_bytes": 22911744,
+            "patches": 99870,
+            "samples": 206960
+          },
+          "code": 0,
+          "cpu": 0.9249470000000002,
+          "end": "2026-12-12T15:17:58Z",
+          "exe": "8aabb76ca687ffa1919cca334a095f78d2377c52c78fbd1463a0ac6df36c2a23",
+          "log": "78f20a646a41af75347dc046d76486ba5ad4364ef75af72012e1bd0f68dfaba3",
+          "program": "080d57a0c0d2ac6312a66d224a834a6b9f9ba7b217f5ea171ba59694463e53ba",
+          "rss_kib": 169664,
+          "source": "3513dcec33fc37d7b3b57bb59c38a53fc246aace3f134d47ad2a0a7bc8270339",
+          "wall": 0.9260434229981911
+        }
+      },
+      "dense": {
+        "A": {
+          "begin": "2026-12-12T15:18:10Z",
+          "binary_output": "bf4f6077d7b89c6b4899da1b577cf0604a9ac15f26a5d6c76492eafd3a826c07",
+          "bytes": 54890716,
+          "capture": null,
+          "code": 0,
+          "cpu": 1.7304819999999994,
+          "end": "2026-12-12T15:18:12Z",
+          "exe": "2c01363f12e8e3de272b65c259478d4e58d2ab6b4632f2da231236870c8e4c4b",
+          "log": "62111addd76479a4c0ad745b86e8cb3c92ca87bd0102f94ff02226605c633afe",
+          "rss_kib": 174960,
+          "source": "970216f0876e3f33f288cfd1e83396d0c71a66e7d70b0ea34956a1ea63d5e014",
+          "wall": 1.7419038900006854
+        },
+        "X": {
+          "begin": "2026-12-12T15:18:18Z",
+          "binary_output": "bf4f6077d7b89c6b4899da1b577cf0604a9ac15f26a5d6c76492eafd3a826c07",
+          "bytes": 54890716,
+          "capture": {
+            "aliases": 105118,
+            "calls": 5760,
+            "capacity_bytes": 26652128,
+            "patches": 201260,
+            "samples": 412628
+          },
+          "code": 0,
+          "cpu": 1.4202079999999975,
+          "end": "2026-12-12T15:18:19Z",
+          "exe": "16d84ce835372586cad05c4392a2bdc305871dc7f5937fe6c40b1a84204f6675",
+          "log": "62111addd76479a4c0ad745b86e8cb3c92ca87bd0102f94ff02226605c633afe",
+          "program": "4d60164ef4cae2e7527d1fd4a32e6153a57fee57ac624aabf644c8265742553a",
+          "rss_kib": 174960,
+          "source": "9725cbd91caf71ffceea87e5f501adf70d863548d913e84d6b298fb8f4b41a17",
+          "wall": 1.4215941509974073
+        },
+        "capture": {
+          "begin": "2026-12-12T15:18:14Z",
+          "binary_output": "bf4f6077d7b89c6b4899da1b577cf0604a9ac15f26a5d6c76492eafd3a826c07",
+          "bytes": 54890716,
+          "capture": {
+            "aliases": 105118,
+            "calls": 5760,
+            "capacity_bytes": 41785488,
+            "patches": 201260,
+            "samples": 412628
+          },
+          "code": 0,
+          "cpu": 1.6975499999999992,
+          "end": "2026-12-12T15:18:16Z",
+          "exe": "70685c1f0a3b5e422c1450b4f307cd30fb25eb611443fc14a3ca3f04b412bcba",
+          "log": "62111addd76479a4c0ad745b86e8cb3c92ca87bd0102f94ff02226605c633afe",
+          "program": "4d60164ef4cae2e7527d1fd4a32e6153a57fee57ac624aabf644c8265742553a",
+          "rss_kib": 174960,
+          "source": "9725cbd91caf71ffceea87e5f501adf70d863548d913e84d6b298fb8f4b41a17",
+          "wall": 1.7069086900010007
+        }
+      },
+      "hidden": {
+        "A": {
+          "begin": "2026-12-12T15:18:20Z",
+          "binary_output": "065cbcf6b16508a5111d58816e202d618b51980cd8b1d44d5367f8eef23501c8",
+          "bytes": 26540956,
+          "capture": null,
+          "code": 0,
+          "cpu": 1.406683000000001,
+          "end": "2026-12-12T15:18:22Z",
+          "exe": "039faf349ab806d1f28684069efa8e8b9dc9c784673607bc69d635e3f22ec96e",
+          "log": "e5149cd8f1597321e51d8ab11e9dc4f66d7ccdf36c4c2c0a6d8ee1acd9cdcf42",
+          "rss_kib": 174960,
+          "source": "5ff37722ae9fa503851474ffb8a033ad9cda4ad19ececdd6911b1cd9adaa8efd",
+          "wall": 1.408045405998564
+        },
+        "X": {
+          "begin": "2026-12-12T15:18:27Z",
+          "binary_output": "065cbcf6b16508a5111d58816e202d618b51980cd8b1d44d5367f8eef23501c8",
+          "bytes": 26540956,
+          "capture": {
+            "aliases": 105118,
+            "calls": 5760,
+            "capacity_bytes": 26652128,
+            "patches": 201260,
+            "samples": 412628
+          },
+          "code": 0,
+          "cpu": 1.3334209999999995,
+          "end": "2026-12-12T15:18:28Z",
+          "exe": "e9d597e558e3dfc2a2c9f338202f0ea46b0412357e1c70501a19be967e5234ce",
+          "log": "e5149cd8f1597321e51d8ab11e9dc4f66d7ccdf36c4c2c0a6d8ee1acd9cdcf42",
+          "program": "4d60164ef4cae2e7527d1fd4a32e6153a57fee57ac624aabf644c8265742553a",
+          "rss_kib": 174960,
+          "source": "68e93ec212b3f4e6c957f7284d07f4b320f03e89f20c9d1bd0d3f2b18dfba2ec",
+          "wall": 1.3392181109993544
+        },
+        "capture": {
+          "begin": "2026-12-12T15:18:23Z",
+          "binary_output": "065cbcf6b16508a5111d58816e202d618b51980cd8b1d44d5367f8eef23501c8",
+          "bytes": 26540956,
+          "capture": {
+            "aliases": 105118,
+            "calls": 5760,
+            "capacity_bytes": 41785488,
+            "patches": 201260,
+            "samples": 412628
+          },
+          "code": 0,
+          "cpu": 1.4505519999999983,
+          "end": "2026-12-12T15:18:25Z",
+          "exe": "191d6653e924a837cc6995164948eedba237959f082fff8be761ecd9adfca2cf",
+          "log": "e5149cd8f1597321e51d8ab11e9dc4f66d7ccdf36c4c2c0a6d8ee1acd9cdcf42",
+          "program": "4d60164ef4cae2e7527d1fd4a32e6153a57fee57ac624aabf644c8265742553a",
+          "rss_kib": 174960,
+          "source": "68e93ec212b3f4e6c957f7284d07f4b320f03e89f20c9d1bd0d3f2b18dfba2ec",
+          "wall": 1.4518606640012877
+        }
+      },
+      "suppressed": {
+        "A": {
+          "begin": "2026-12-12T15:18:03Z",
+          "binary_output": "243140c13e1e3e5b271bb7f729a0d189d8779cd3554717cbd8a255478bc53c3f",
+          "bytes": 29479694,
+          "capture": null,
+          "code": 0,
+          "cpu": 0.9668840000000003,
+          "end": "2026-12-12T15:18:04Z",
+          "exe": "18bdb1742d72c4de833fe21977c412bddab2756350cf0f180dd60338d3288da0",
+          "log": "1a299a4190fa2be840b8c7c9ea08ec02c7268f9c7c92e52381cd8ee58314e5f6",
+          "rss_kib": 174960,
+          "source": "9de09279a3bb2f7b21f1706307835650bbe486606019d185199fcbabaa247b5e",
+          "wall": 0.9801145390010788
+        },
+        "X": {
+          "begin": "2026-12-12T15:18:08Z",
+          "binary_output": "243140c13e1e3e5b271bb7f729a0d189d8779cd3554717cbd8a255478bc53c3f",
+          "bytes": 29479694,
+          "capture": {
+            "aliases": 66906,
+            "calls": 960,
+            "capacity_bytes": 13412816,
+            "patches": 99870,
+            "samples": 206960
+          },
+          "code": 0,
+          "cpu": 0.8143820000000006,
+          "end": "2026-12-12T15:18:09Z",
+          "exe": "10a72bd31b73e6d33bdb99f3eafb13737108bd283f3dfd914deede7a99ecaed1",
+          "log": "1a299a4190fa2be840b8c7c9ea08ec02c7268f9c7c92e52381cd8ee58314e5f6",
+          "program": "080d57a0c0d2ac6312a66d224a834a6b9f9ba7b217f5ea171ba59694463e53ba",
+          "rss_kib": 174960,
+          "source": "5687128c3e8073f3349998e113ce2770267ac629fcdc2f8eef94f3d2388897ac",
+          "wall": 0.8155394390014408
+        },
+        "capture": {
+          "begin": "2026-12-12T15:18:05Z",
+          "binary_output": "243140c13e1e3e5b271bb7f729a0d189d8779cd3554717cbd8a255478bc53c3f",
+          "bytes": 29479694,
+          "capture": {
+            "aliases": 66906,
+            "calls": 960,
+            "capacity_bytes": 22911744,
+            "patches": 99870,
+            "samples": 206960
+          },
+          "code": 0,
+          "cpu": 1.0430009999999994,
+          "end": "2026-12-12T15:18:06Z",
+          "exe": "ac49d84259ccbe4434828f9ab8a3f99c6737dd0d636f9f93baf73670a8e79a07",
+          "log": "1a299a4190fa2be840b8c7c9ea08ec02c7268f9c7c92e52381cd8ee58314e5f6",
+          "program": "080d57a0c0d2ac6312a66d224a834a6b9f9ba7b217f5ea171ba59694463e53ba",
+          "rss_kib": 174960,
+          "source": "5687128c3e8073f3349998e113ce2770267ac629fcdc2f8eef94f3d2388897ac",
+          "wall": 1.044577892000234
+        }
+      }
+    }
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "base": {
+    "header": "894540b6c71943eb57458ef04ece3abaa59a9aa60cf253707b520227d73131a9",
+    "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+    "object": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+    "source": "e51af52ec809e1b25bc55ce1a24d4db41ca51c61f5763eea75028cb70de5caef",
+    "trace": null
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "independent": {
+    "begin": "2026-12-12T15:19:11Z",
+    "end": "2026-12-12T15:19:17Z",
+    "schedule": "9c78746bdc446acaf1ccd43d4f4a2eb6ec6f57f875f4d88d447f3e5a18debcc6",
+    "script": "d34799f203efe16fe2a8e19beb7f4d40d7e321089445e969fae8692bdfedfdbd",
+    "windows": {
+      "crowded": {
+        "aliases": 816844,
+        "calls": 22173,
+        "direct": 1978852,
+        "kept": 85959,
+        "patch": 555203,
+        "penetrating": 15183,
+        "raw": 2629554,
+        "rejected": 166142,
+        "sample": 1423649,
+        "source_bytes": 92755736,
+        "spec": 150959
+      },
+      "full": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "direct": 4624474,
+        "kept": 199787,
+        "patch": 1301871,
+        "penetrating": 27466,
+        "raw": 6157251,
+        "rejected": 370253,
+        "sample": 3322603,
+        "source_bytes": 216683528,
+        "spec": 342787
+      },
+      "tick34": {
+        "aliases": 21478,
+        "calls": 589,
+        "direct": 53517,
+        "kept": 2238,
+        "patch": 14626,
+        "penetrating": 408,
+        "raw": 65383,
+        "rejected": 9612,
+        "sample": 38891,
+        "source_bytes": 2498464,
+        "spec": 9204
+      }
+    }
+  },
+  "inputs": {
+    "build/stencil-atlas/brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+    "build/stencil-atlas/collision.o": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+    "build/stencil-atlas/manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+    "build/stencil-atlas/narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+    "build/stencil-atlas/plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+    "build/stencil-atlas/world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+  },
+  "orders": [
+    "AX",
+    "XA",
+    "XA",
+    "AX",
+    "XA",
+    "AX",
+    "AX",
+    "XA"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "proof": {
+    "build": {
+      "X": {
+        "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+        "obj": "7469644330bae7317a8897c92a8614fab59495d2e6f4c045679fd5d840317b28",
+        "recipe": "39e4f1594c2ebce10e43ac6ac9629878254588284e3631162e7dc8cb41e5ffc5"
+      },
+      "capture": {
+        "image": "a799b7069fc4d421435d33338856ffbb5bc63712ba412fcb9295a6cde37340aa",
+        "obj": "1b06d0571498a68b1ba61725c87f61e41bbeff64d715077d51e23690e6ee027d",
+        "recipe": "73eabf8956128d0a460d6f86d76517ed5e01976c328258fc1fb253c5b3c35729"
+      },
+      "driver": "a96a534a66256a36438840eb5c4084c0c2269874a5accb99dafb6ab9fc843d43",
+      "flags": [
+        "-Iinclude",
+        "-Itests",
+        "-DVOXICS_PRP02_FIXED_WORK=1",
+        "-DVOXICS_PRP03_IMPACT_FRONT=1",
+        "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-pthread"
+      ],
+      "generated_header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+      "header": "9b071593fd1d8620bbbf2eb11d0bfecf629717f9dd9ba2016abbb63335c329d8",
+      "reference": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221"
+    },
+    "charged": {
+      "crowded": {
+        "full": 1978852,
+        "projection": 1258400,
+        "queries": 3237252,
+        "scalar": 1258400,
+        "searches": 0
+      },
+      "full": {
+        "full": 4624474,
+        "projection": 2807996,
+        "queries": 7432470,
+        "scalar": 2807996,
+        "searches": 0
+      },
+      "tick34": {
+        "full": 53517,
+        "projection": 25562,
+        "queries": 79079,
+        "scalar": 25562,
+        "searches": 0
+      }
+    },
+    "program": {
+      "bytes": 216683544,
+      "sha": "9c78746bdc446acaf1ccd43d4f4a2eb6ec6f57f875f4d88d447f3e5a18debcc6"
+    },
+    "runs": {
+      "X-raw": {
+        "begin": "2026-12-12T15:18:06Z",
+        "capture": {
+          "aliases": 1903030,
+          "calls": 52337,
+          "capacity_bytes": 219195704,
+          "patches": 1301871,
+          "samples": 3322603
+        },
+        "code": 0,
+        "cpu": 10.264019999999999,
+        "end": "2026-12-12T15:18:17Z",
+        "exe": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+        "log": "e281780791f392dd58e844a18dddfd6306ff29922b6a2f6f8069e1fc4422436e",
+        "rss_kib": 509096,
+        "wall": 10.292692814000475
+      },
+      "X-timed": {
+        "begin": "2026-12-12T15:18:17Z",
+        "capture": {
+          "aliases": 1903030,
+          "calls": 52337,
+          "capacity_bytes": 219195704,
+          "patches": 1301871,
+          "samples": 3322603
+        },
+        "code": 0,
+        "cpu": 9.510413000000003,
+        "end": "2026-12-12T15:18:26Z",
+        "exe": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+        "log": "af57f2588113fe732699459600910e9ed399865db805f51884646f40f9791595",
+        "rss_kib": 509096,
+        "wall": 9.531986365000193
+      },
+      "capture-raw": {
+        "begin": "2026-12-12T15:17:53Z",
+        "capture": {
+          "aliases": 1903030,
+          "calls": 52337,
+          "capacity_bytes": 304101784,
+          "patches": 1301871,
+          "samples": 3322603
+        },
+        "code": 0,
+        "cpu": 12.876572,
+        "end": "2026-12-12T15:18:06Z",
+        "exe": "a799b7069fc4d421435d33338856ffbb5bc63712ba412fcb9295a6cde37340aa",
+        "log": "41f0db263348ab6b1ebb7e4c9f44f24ff4333559375e6433b8133177938251ec",
+        "rss_kib": 509096,
+        "wall": 12.912723076002294
+      }
+    },
+    "tape": {
+      "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+      "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+    }
+  },
+  "recipes": {
+    "program.hpp": "9b071593fd1d8620bbbf2eb11d0bfecf629717f9dd9ba2016abbb63335c329d8",
+    "program.py": "27dff7f8d28e8fdca70dcd95faa663917399084501de37effbcb29371bd94ee9",
+    "program_check.py": "027b47fb27c078b7bf5456e5d698c528e770250a7724790b6e364645b5c4adf0",
+    "program_clock.py": "4aba19c3f89d94bbbf784ab0562f70aa566cf458a383bd52164d0649a985537b",
+    "program_validate.py": "d34799f203efe16fe2a8e19beb7f4d40d7e321089445e969fae8692bdfedfdbd"
+  },
+  "spec": "a39771e16e9c39ba751c91d7767a79f829898791905d1c17368ea97a3e3f48cb",
+  "utc": "2026-12-12T15:20:22Z"
+}
