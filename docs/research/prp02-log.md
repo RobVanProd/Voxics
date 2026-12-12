@@ -2299,3 +2299,43 @@ Root reproduced R7B and published it at
 bb23d178a90c17dbe84d9f81a6ed88f978331e06. No live revision or
 human intervention. Keep R5L; next join the detached discovery and
 response paths, checking the actual handoff instead of adding clocks.
+
+## R7D: can discovery and response share their actual buffers?
+
+R5Z checked discovery and R5P/Q checked response, but a naïve
+sum misses ownership, memory locality and handoff errors. On the
+unaltered R4B inputs run through pair discovery, Newton seed,
+velocity, new history, integration and both position corrections
+as one fragment. Use one executor, travel and actual queried
+pairs for the solver (vector membership with a sorted search in
+View); admit no pre-filled rows, solver branch shortcuts or
+intervening manifold reconstruction. Drop all results before the
+next input. Map = R4B detached; Work = R5L + R5Z View + R5F
+hybrid + R5Q flat. Check 1/2/4/8, exactly 1,440 handoffs, every
+R4B post word in six physical groups, mutated single-bit failures
+and the R5Z query/work checks. Do not confuse inactive floor-
+support-off replay with testing general wake behavior.
+
+After preflight compare four opposed passes for each worker
+count. Require 8-worker median paired ratios <=.75 on the complete
+and crowded (36–65) mean and >=3/4 wins on each before retaining
+Work. No 1-worker regression on whole median paired ratio. If the
+8-worker crowded result still exceeds 4.5 ms, attribute the
+remaining stages and challenge the most favorable interpretation
+before live freeze. This is a screen only. Forecast minutes for
+the rehearsal; no changed result passed to a later substep.
+
+### R7D decision 09:39 UTC
+
+[Retain combined work](prp02-handoff.md): matched full handoff and
+post words across eight preflight and 32 timed passes. At eight
+workers crowded mean 24.017 → 12.481 ms, 4/4 wins. Query/merge
+alone overruns on 64–70 ticks; nonquery stages on 2–5. This
+improves detached latency, not enough to qualify even without
+live tick end and sleep costs. Initial generator assumed one
+rather than two motion metadata reads and stopped before compile;
+corrected both. Build 16.71 wall/15.05 user s, check 45.60/72.45,
+timing 148.18/257.35. R7C reproduced/published by root at
+a6d1febd390e92319b67e054cb0126a5021ca5cb. No live revision or human
+intervention. Next verify general public query accounting, wide
+input controls and worker ownership outside the no-wake tape.
