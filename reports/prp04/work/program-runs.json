@@ -1,0 +1,340 @@
+{
+  "baseline": "1ae433be035e42bc85d2b1c7f4dcdfada072ca06c491ab77990b058e87666c08",
+  "locks": [
+    {
+      "begin": "2026-12-12T15:25:00Z",
+      "end": "2026-12-12T15:25:21Z",
+      "order": "AX",
+      "request": "2026-12-12T15:25:00Z"
+    },
+    {
+      "begin": "2026-12-12T15:25:21Z",
+      "end": "2026-12-12T15:25:41Z",
+      "order": "XA",
+      "request": "2026-12-12T15:25:21Z"
+    },
+    {
+      "begin": "2026-12-12T15:25:41Z",
+      "end": "2026-12-12T15:26:01Z",
+      "order": "XA",
+      "request": "2026-12-12T15:25:41Z"
+    },
+    {
+      "begin": "2026-12-12T15:26:01Z",
+      "end": "2026-12-12T15:26:21Z",
+      "order": "AX",
+      "request": "2026-12-12T15:26:01Z"
+    },
+    {
+      "begin": "2026-12-12T15:26:21Z",
+      "end": "2026-12-12T15:26:41Z",
+      "order": "XA",
+      "request": "2026-12-12T15:26:21Z"
+    },
+    {
+      "begin": "2026-12-12T15:26:41Z",
+      "end": "2026-12-12T15:27:01Z",
+      "order": "AX",
+      "request": "2026-12-12T15:26:41Z"
+    },
+    {
+      "begin": "2026-12-12T15:27:01Z",
+      "end": "2026-12-12T15:27:21Z",
+      "order": "AX",
+      "request": "2026-12-12T15:27:01Z"
+    },
+    {
+      "begin": "2026-12-12T15:27:21Z",
+      "end": "2026-12-12T15:27:41Z",
+      "order": "XA",
+      "request": "2026-12-12T15:27:21Z"
+    }
+  ],
+  "order": [
+    "AX",
+    "XA",
+    "XA",
+    "AX",
+    "XA",
+    "AX",
+    "AX",
+    "XA"
+  ],
+  "receipt": "dadd9dff0335c88db2ba20f4cb260fb8879fa77e7c5e908afc708120095a7532",
+  "runs": {
+    "0A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 11.243486,
+      "end": "2026-12-12T15:25:11Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 130,
+      "log": "41345b87e6d387431816c67e3bb8765d2a3fbb123611acec77b2488c1309fea7",
+      "peak_kib": 188932,
+      "pid": 6,
+      "start": "2026-12-12T15:25:00Z",
+      "voluntary": 1,
+      "wall": 11.272881961998792
+    },
+    "0X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.785785,
+      "end": "2026-12-12T15:25:21Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 74,
+      "log": "c37754401bb0862da6063b15311e794b8cf57ec38aff7965a56dea204ce7cb66",
+      "peak_kib": 404824,
+      "pid": 7,
+      "start": "2026-12-12T15:25:11Z",
+      "voluntary": 1,
+      "wall": 9.79340165800022
+    },
+    "1A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.785074,
+      "end": "2026-12-12T15:25:41Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 132,
+      "log": "e5db3f61c15fe87e1424d04a74afd04d6f82812aac66717e64bbfcc13bb4eba0",
+      "peak_kib": 188928,
+      "pid": 9,
+      "start": "2026-12-12T15:25:31Z",
+      "voluntary": 1,
+      "wall": 10.80821239099896
+    },
+    "1X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.540246,
+      "end": "2026-12-12T15:25:31Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 93,
+      "log": "d424c16ac1ea42ad9c46b0ff9b55f863dc295a7e5cc834b0eaf78d8090ae09dd",
+      "peak_kib": 404740,
+      "pid": 8,
+      "start": "2026-12-12T15:25:21Z",
+      "voluntary": 1,
+      "wall": 9.553981290999218
+    },
+    "2A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.399977,
+      "end": "2026-12-12T15:26:01Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 314,
+      "log": "39639abbcc7d13a5f1c9ad4a77224219d531263d251b7b5bbbc95460c101198b",
+      "peak_kib": 188640,
+      "pid": 11,
+      "start": "2026-12-12T15:25:51Z",
+      "voluntary": 1,
+      "wall": 10.434647848000168
+    },
+    "2X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.407922,
+      "end": "2026-12-12T15:25:51Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 75,
+      "log": "386c744b730606a5cdccafe94267370b8fc6784e35e61b30b1a6574ff055209f",
+      "peak_kib": 404724,
+      "pid": 10,
+      "start": "2026-12-12T15:25:41Z",
+      "voluntary": 1,
+      "wall": 9.416247117998864
+    },
+    "3A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 9.97731,
+      "end": "2026-12-12T15:26:11Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 465,
+      "log": "95b26a12cb2b8799ba047e7ef2460d189ff9c9c734800e239892fbb5942344e7",
+      "peak_kib": 188924,
+      "pid": 12,
+      "start": "2026-12-12T15:26:01Z",
+      "voluntary": 1,
+      "wall": 10.013241918000858
+    },
+    "3X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.495236,
+      "end": "2026-12-12T15:26:21Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 94,
+      "log": "752951a9fa4ba643ba8d5d0a62e0a254238a0339c1ac1a7b6678cfb7df629a64",
+      "peak_kib": 404740,
+      "pid": 13,
+      "start": "2026-12-12T15:26:11Z",
+      "voluntary": 3,
+      "wall": 9.506071890002204
+    },
+    "4A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.812274,
+      "end": "2026-12-12T15:26:41Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 194,
+      "log": "7513ab0928698e6e620e46a64e04dac7fc49649ae1bb4f6d648874fc6111d830",
+      "peak_kib": 188944,
+      "pid": 15,
+      "start": "2026-12-12T15:26:30Z",
+      "voluntary": 1,
+      "wall": 10.837565243997233
+    },
+    "4X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.279659,
+      "end": "2026-12-12T15:26:30Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 226,
+      "log": "1c27cb31f4129cfc678cd4cdfe97fd473dcbe1bc763b24c0ca7ef0da7356ec04",
+      "peak_kib": 404760,
+      "pid": 14,
+      "start": "2026-12-12T15:26:21Z",
+      "voluntary": 1,
+      "wall": 9.300911498998175
+    },
+    "5A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.303550000000001,
+      "end": "2026-12-12T15:26:51Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 170,
+      "log": "8ed51bf326e114b04ccdb700dc331342832be6f7186fbfb295fa85f0dfe7048e",
+      "peak_kib": 188756,
+      "pid": 16,
+      "start": "2026-12-12T15:26:41Z",
+      "voluntary": 1,
+      "wall": 10.33007172300131
+    },
+    "5X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.708497000000001,
+      "end": "2026-12-12T15:27:01Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 137,
+      "log": "66fab17c231841893e15b5c002401649c24f2a4e5bd7ac8bf425142d2d8b58f6",
+      "peak_kib": 404744,
+      "pid": 17,
+      "start": "2026-12-12T15:26:51Z",
+      "voluntary": 3,
+      "wall": 9.730759680998744
+    },
+    "6A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.656535,
+      "end": "2026-12-12T15:27:12Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 231,
+      "log": "7e11ab54313084045778597adf3c3a49e154aad8f2b009b3b8b73da9f6b800da",
+      "peak_kib": 188812,
+      "pid": 18,
+      "start": "2026-12-12T15:27:01Z",
+      "voluntary": 1,
+      "wall": 10.690982121999696
+    },
+    "6X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.312643999999999,
+      "end": "2026-12-12T15:27:21Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 89,
+      "log": "39fafb9eef9ecdf370e55335681e007f03e9fbec3353cf491c61da6a56e865f9",
+      "peak_kib": 404844,
+      "pid": 19,
+      "start": "2026-12-12T15:27:12Z",
+      "voluntary": 2,
+      "wall": 9.346042289998877
+    },
+    "7A": {
+      "code": 0,
+      "counts": null,
+      "cpu": 10.63733,
+      "end": "2026-12-12T15:27:41Z",
+      "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+      "involuntary": 358,
+      "log": "b38cafbe1582ce89ca70325a238016e419f52be1520cdd40b77bb4d114747f53",
+      "peak_kib": 188880,
+      "pid": 21,
+      "start": "2026-12-12T15:27:30Z",
+      "voluntary": 1,
+      "wall": 10.662160766001762
+    },
+    "7X": {
+      "code": 0,
+      "counts": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "cpu": 9.334465,
+      "end": "2026-12-12T15:27:30Z",
+      "image": "5aa491cb853c61bd49488a1c42a1cbc05bfbd075c8efbb7dc7eda82b539345e8",
+      "involuntary": 80,
+      "log": "68c0ce219f3feeb14d832f25bf25ad22ec61eb56038e54368da90d2992357dd1",
+      "peak_kib": 404724,
+      "pid": 20,
+      "start": "2026-12-12T15:27:21Z",
+      "voluntary": 1,
+      "wall": 9.346383479001815
+    }
+  },
+  "time": "42dee9d5514976a668b032d9190583bc7d97eaa25ed0ba96be0da1342c039754",
+  "work": "f6f395f6486373d3a0a844516250f81387830a839d6b3c4790b793dcec5a5c3b"
+}

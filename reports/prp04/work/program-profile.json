@@ -1,0 +1,145 @@
+{
+  "logs": [
+    {
+      "begin": "2026-12-12T15:31:16Z",
+      "capture": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "code": 0,
+      "cpu": 10.032315,
+      "end": "2026-12-12T15:31:26Z",
+      "exe": "c0734dbf6cd4b867cdb61fe4be42711e71c757f2e5dbe994631cccb821370c51",
+      "log": "1ebcffa744e521da0ac2134782e2f55bf563b7f7cbea2863cd0daa0ff4bc1b7a",
+      "rss_kib": 404556,
+      "wall": 10.111990754001454
+    },
+    {
+      "begin": "2026-12-12T15:31:45Z",
+      "capture": {
+        "aliases": 1903030,
+        "calls": 52337,
+        "capacity_bytes": 219195704,
+        "patches": 1301871,
+        "samples": 3322603
+      },
+      "code": 0,
+      "cpu": 9.976413,
+      "end": "2026-12-12T15:31:55Z",
+      "exe": "c0734dbf6cd4b867cdb61fe4be42711e71c757f2e5dbe994631cccb821370c51",
+      "log": "79d6c470fd698ba532f6a0d1a0cf65a02f74c31fdae55d0c40bfce457c21e5d1",
+      "rss_kib": 404948,
+      "wall": 9.991638429997693
+    }
+  ],
+  "setup": {
+    "driver": "a5d0c12fd49e03ff11a18be7976153946c2c711b72065754106e9eb425e9a3bf",
+    "exe": "c0734dbf6cd4b867cdb61fe4be42711e71c757f2e5dbe994631cccb821370c51",
+    "flags": [
+      "-Iinclude",
+      "-Itests",
+      "-DVOXICS_PRP02_FIXED_WORK=1",
+      "-DVOXICS_PRP03_IMPACT_FRONT=1",
+      "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+      "-O3",
+      "-DNDEBUG",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-ffp-contract=off",
+      "-pthread",
+      "-DRECORD=0",
+      "-DW1_TRACE=0",
+      "-DPRP_ALTERNATIVE_WORK"
+    ],
+    "kernel": "813a128b824daefa154967ccc508827c6ab23fc3139cf5bb508a672346d0141d",
+    "proof": "dadd9dff0335c88db2ba20f4cb260fb8879fa77e7c5e908afc708120095a7532",
+    "schedule": "9c78746bdc446acaf1ccd43d4f4a2eb6ec6f57f875f4d88d447f3e5a18debcc6",
+    "script": "dd1beca90a306fd48ece4bb3edd90669ae19b991960c3a988dd54f6309ff2db0"
+  },
+  "sha": "090e2bf7b140ac0420c72fd7fe94e2eea2f1ba33db7058200b8ede49d0281143",
+  "summary": {
+    "crowded": [
+      {
+        "calls": 21936,
+        "dispatch": 310322750,
+        "other": 6366485,
+        "reduce": 308947047,
+        "shares": {
+          "dispatch": 0.49601143496342176,
+          "other": 0.010176016294400266,
+          "reduce": 0.49381254874217795
+        },
+        "total": 625636282
+      },
+      {
+        "calls": 21936,
+        "dispatch": 304429115,
+        "other": 6342723,
+        "reduce": 309456304,
+        "shares": {
+          "dispatch": 0.49083408891820324,
+          "other": 0.010226435355782357,
+          "reduce": 0.4989394757260144
+        },
+        "total": 620228142
+      }
+    ],
+    "full": [
+      {
+        "calls": 51516,
+        "dispatch": 735594993,
+        "other": 15527361,
+        "reduce": 741214526,
+        "shares": {
+          "dispatch": 0.4929148390409007,
+          "other": 0.01040472912523612,
+          "reduce": 0.4966804318338631
+        },
+        "total": 1492336880
+      },
+      {
+        "calls": 51516,
+        "dispatch": 721472179,
+        "other": 16521426,
+        "reduce": 742961188,
+        "shares": {
+          "dispatch": 0.4871669158371129,
+          "other": 0.011155928646905023,
+          "reduce": 0.501677155515982
+        },
+        "total": 1480954793
+      }
+    ],
+    "tick34": [
+      {
+        "calls": 582,
+        "dispatch": 8658278,
+        "other": 163695,
+        "reduce": 5796613,
+        "shares": {
+          "dispatch": 0.5922787607501847,
+          "other": 0.011197731435858433,
+          "reduce": 0.39652350781395684
+        },
+        "total": 14618586
+      },
+      {
+        "calls": 582,
+        "dispatch": 7253959,
+        "other": 157243,
+        "reduce": 5806496,
+        "shares": {
+          "dispatch": 0.5488065319694851,
+          "other": 0.011896398298705266,
+          "reduce": 0.4392970697318096
+        },
+        "total": 13217698
+      }
+    ]
+  }
+}
