@@ -827,3 +827,18 @@ probe invariant reuse vs independent components, and preserve all seed,
 ordering, guard and conservation behavior. Budget tens of minutes to
 hours. No alternative output enters a live step before a single final
 freeze; do not count detached timing as qualification.
+
+**R5B partial, 06:02 UTC.** [Isolated aliases, hash table and stable
+selection](prp02-detached.md) cleared both individual paired speed
+screens and the combined path saved 14.3–22.2%. Alias removed 29.1%
+of projection probes. All tape outputs and held-out test streams matched
+exactly; no alternative output entered a live World. Serial AB...BA
+05:57:46–06:00:40 173.98 wall / 170.43 user s, transfer 8.80 / 7.47;
+two concurrent preparation batches ~28 wall s each. Receipt
+`3207091790e847d65585574f5aecf673872dbd7020edf5414e8456eadcfa3087`.
+Root independently matched the R5A reanalysis at 020314dc. No human
+intervention. Continue isolated arithmetic and velocity checks. Next:
+test bounded integer addressing, delayed central derivative work, shared
+accepted-step interpolation and packetized gradient calculations against
+the same raw and off-trajectory inputs. Hold exact identities, semantic
+counters and original tolerances. Same ≥3% screen for added complexity.
