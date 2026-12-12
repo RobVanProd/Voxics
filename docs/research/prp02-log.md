@@ -859,3 +859,27 @@ Estimate coupling from output-independent graph links. Test slower
 serial setup against amortized reuse and disjoint job ownership, then
 revisit the residual collision costs. No support, sleep or physical
 policy changes. Budget minutes to hours; one live slot.
+
+**R5D, 06:09 UTC.** [Row boundary and graph audit](prp02-rows.md)
+found 36 typical dynamic components on crowded ticks despite the
+shared floor. A single connected component does not explain this
+trajectory's serial cost. Replaying the literal solver body agreed with
+every recorded word on 231,400 rows at 1 and 8 workers; removing or
+changing a response is not needed to exploit these sets. Capture +
+verification with concurrent reference compilation 31.98 wall /
+33.73 user s. Receipt
+`b4a870843c2a899e8cff10e45ea74858630d1e7c3fe161655a2aacf52451978b`.
+No different output in a live step; no human intervention.
+
+**R5E preregistration.** Compare (i) single warm/first-sweep preparation
+of pose-only coefficients, (ii) disjoint-component dispatch retaining
+canonical order within each group, (iii) both, and if barriers matter
+(iv) combine seed and velocity dispatch. Preserve safety exceptions;
+no impulse or tangency approximation. Predict that at least one exact
+option saves ≥15% of combined seed+velocity time on crowded ticks at
+eight workers without weakening the 1-worker path. Require exact
+seed and output words at 1, 2, 4, 8, repeat reversed fresh inputs,
+and a connected shared-dynamic-support negative control. Clocks exclude
+reading tapes and comparison but include all grouping, data preparation
+and actual dispatch, with storage costs reported separately. Minutes
+to hours. Keep one final slot untouched.

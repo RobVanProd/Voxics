@@ -1,0 +1,45 @@
+{
+  "cumulative_seed_counts": {
+    "capacity": 0,
+    "exhausted": 21,
+    "impact_accepts": 5,
+    "impact_stages": 78,
+    "impact_trials": 5,
+    "invalid": 0,
+    "linearizations": 19517,
+    "load_accepts": 5570,
+    "load_lines": 24210,
+    "load_trials": 5591,
+    "residual": 0,
+    "seeded_matches": 131684,
+    "seeded_rows": 133736
+  },
+  "footprint": {
+    "all": {
+      "active_substeps": 484,
+      "disk_rows": 72,
+      "dynamic_rows": 188047,
+      "largest_component": 51,
+      "lower_bound_row_fraction_8_workers": 0.132731,
+      "median_component_count": 25.0,
+      "peak_component_count": 36,
+      "rows": 231400,
+      "single_component_substeps": 0,
+      "substeps": 1440
+    },
+    "crowded": {
+      "active_substeps": 120,
+      "disk_rows": 0,
+      "dynamic_rows": 85959,
+      "largest_component": 51,
+      "lower_bound_row_fraction_8_workers": 0.125292,
+      "median_component_count": 36.0,
+      "peak_component_count": 36,
+      "rows": 103191,
+      "single_component_substeps": 0,
+      "substeps": 120
+    }
+  },
+  "tape_sha256": "0d7a44b96a7f86444ce733d2d5a09261dc80b8d72aaff719e7315d52a7e6c52f",
+  "trace": "e195e017baa0e0ce7a82b546bc328877d2689fac5adfaae6c726700de575de3b"
+}
