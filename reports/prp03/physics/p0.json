@@ -1,0 +1,750 @@
+{
+  "binary": "23fa243d4a9696b82fa81a5e8477878eb462d5b36aa5f705b3ee000439a4c3c0",
+  "compiler": "14.2.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "modes": "fixed, horizon, 8 workers, 216 bodies, 360 ticks + reset/replay",
+  "order": [
+    "prp02-r9-pair-h-8-0-f",
+    "prp02-r9-transfer-h-8-1-f",
+    "prp02-r9-transfer-h-8-5-f",
+    "prp02-r9-transfer-h-8-4-f",
+    "prp02-r9-transfer-h-8-7-f",
+    "prp02-r9-transfer-h-8-0-f",
+    "prp02-r9-transfer-h-8-2-f",
+    "prp02-r9-transfer-h-8-3-f",
+    "prp02-r9-transfer-h-8-6-f"
+  ],
+  "recipe": "-Iinclude -Itests -DVOXICS_PRP02_FIXED_WORK=1 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread",
+  "runs": {
+    "i0": {
+      "cpu_s": 21.966996000000012,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "e0e271e1caa2e75c864448361869b057208076c11c4c8e453e1d73cfb21d8ec7",
+        "-peak-sat.json": "81ecd9cc16875d2d0a7269bc2c62841e31aca20f2a4e6a42ca1aa5e0cfb6659d",
+        ".csv": "d71d0bcaa1749cfb2cc5d3e8033c1e0b10d9e868da7f2a6eac62fc8494cfdbe3",
+        ".json": "9f1fec94e36eec0c333a8a22694e63d12f82453cf801a8a289e9a44451157f53",
+        ".log": "e80ce2fae543477e051fde0b96da220cc98a0b7db9c31f24c93979e79e3c18f0",
+        ".manifest.json": "57c7a9b61480be252f93f267b34462bf23752e0514e3cd87d2fe55896ac43de5"
+      },
+      "initial": "10451471046175924367",
+      "peaks": {
+        "floor": [
+          0.005284979695992136,
+          37
+        ],
+        "motion_ratio": [
+          0.3734106008630395,
+          37
+        ],
+        "pair": [
+          76,
+          112
+        ],
+        "sat": [
+          0.021149234903695746,
+          31
+        ],
+        "solver": [
+          0.01117746545925029,
+          34
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.030014,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 3878260103,
+      "sleeping": [
+        225,
+        216,
+        216
+      ],
+      "states": "6beb68415886dd5ef77dd5b53c4f7fc7d3be6370a69b458b9ec75e10b6584a15",
+      "t34_ms": {
+        "narrowphase_ms": 10.025525,
+        "physics_ms": 14.904606,
+        "solver_ms": 4.417709
+      },
+      "utc": "2026-12-12T12:39:25Z",
+      "wall_s": 11.329724257000635,
+      "work": {
+        "over_limit": 107,
+        "pairs": 84507,
+        "phases_ms": {
+          "broadphase": 95.055667,
+          "narrowphase": 945.933111,
+          "solver": 353.254078
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 24.236026,
+          "median": 1.583414,
+          "p50": 1.574516,
+          "p95": 13.045748,
+          "p99": 16.295501
+        },
+        "total_ms": 1423.815823
+      }
+    },
+    "i1": {
+      "cpu_s": 21.301437000000004,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "cf63b155fc90171c13361c3c54b7819e6d8e1914382590f6a85ebfdee67ce89a",
+        "-peak-sat.json": "5d457c0e426f656ee5b19e4b9f02c3321ba638c5a13a12233e8fdf8ad4ffcf96",
+        ".csv": "7755f65328190611dc4179ad89516ad6d32d6e5c128ebd767020f8415a80e68f",
+        ".json": "fac61cbbd94a378cbd47e80706ae3f48658cc191b7cdc7638c5a70b57b280229",
+        ".log": "c5b9e805ed9f6e8d4a839f871cb2034da2cf57a4f26da4867c8af776021980b8",
+        ".manifest.json": "cfd9c647fbcb1341e594084f253d99b163e9170a60cb3547e446464de778e9cc"
+      },
+      "initial": "2689067755498007706",
+      "peaks": {
+        "floor": [
+          0.005113605141406789,
+          37
+        ],
+        "motion_ratio": [
+          0.3638289196994965,
+          37
+        ],
+        "pair": [
+          149,
+          113
+        ],
+        "sat": [
+          0.025217913549207036,
+          34
+        ],
+        "solver": [
+          0.009680001165545833,
+          34
+        ]
+      },
+      "physical": false,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.036033,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 2715700530,
+      "sleeping": [
+        195,
+        216,
+        216
+      ],
+      "states": "f1fc19d7c3872bcfab10840c05532192286e2be204c117ad538c0f57b6ccd25d",
+      "t34_ms": {
+        "narrowphase_ms": 7.712327999999999,
+        "physics_ms": 12.502552,
+        "solver_ms": 4.421489
+      },
+      "utc": "2026-12-12T12:38:37Z",
+      "wall_s": 11.440929460000916,
+      "work": {
+        "over_limit": 91,
+        "pairs": 73081,
+        "phases_ms": {
+          "broadphase": 85.202744,
+          "narrowphase": 849.826125,
+          "solver": 324.193376
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 32.768015,
+          "median": 0.684437,
+          "p50": 0.678903,
+          "p95": 12.497884,
+          "p99": 18.030749
+        },
+        "total_ms": 1287.006323
+      }
+    },
+    "i2": {
+      "cpu_s": 20.325395999999987,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "45c64efc2707a9e6cbacc5441c7bf91e3d4da848d178505d8b007f4395dbfb41",
+        "-peak-sat.json": "cc5d22c416844bdfd0b4c202662a13bf892aee04de4b4c3018bd9139c8b93d8d",
+        ".csv": "6146bcfc857283ed24a8df71bdbc3861894fcbf82bfc55e5ff326e565cc90421",
+        ".json": "7d4abb3d9fe0bfde3fbe642c812684b04c2087256a9b140a06bb0b8b9208665a",
+        ".log": "ff5aec474da95a527a67ebce5ab33d479067b4f794fffd44daf9e53d17ca0050",
+        ".manifest.json": "572afd0ffc72704488478a2caccdaf672a3829bf20541bce1583118cb3af0dbf"
+      },
+      "initial": "16682507886772188369",
+      "peaks": {
+        "floor": [
+          0.005983164120604741,
+          28
+        ],
+        "motion_ratio": [
+          0.36918102084611104,
+          37
+        ],
+        "pair": [
+          76,
+          40
+        ],
+        "sat": [
+          0.023531043379218727,
+          28
+        ],
+        "solver": [
+          0.0115417874107006,
+          31
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.031787,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 2926710795,
+      "sleeping": [
+        197,
+        216,
+        216
+      ],
+      "states": "f37a026ce7459d289ac0150cd1f275f51eb6de6a463f03e4a5be42a59206384b",
+      "t34_ms": {
+        "narrowphase_ms": 8.204625,
+        "physics_ms": 15.079606,
+        "solver_ms": 6.437302999999999
+      },
+      "utc": "2026-12-12T12:39:37Z",
+      "wall_s": 11.1778143119991,
+      "work": {
+        "over_limit": 92,
+        "pairs": 71054,
+        "phases_ms": {
+          "broadphase": 92.131004,
+          "narrowphase": 806.794212,
+          "solver": 342.646703
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 24.821713,
+          "median": 0.860517,
+          "p50": 0.856796,
+          "p95": 13.437649,
+          "p99": 15.408161
+        },
+        "total_ms": 1272.305698
+      }
+    },
+    "i3": {
+      "cpu_s": 21.74934600000001,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "fa40b2dd32e56a2895fa91066bef79e803bf735e2ab8b6e5cb587ee75f029ee2",
+        "-peak-sat.json": "316f40d6ff1ca9b7af3b20ed3e63bc9d7d2632f7504770771a51069fe1424ff9",
+        ".csv": "82a3e4e3022dc2f697e172c895934178b654c57ead9b0414aab8b6aff4aa6a6d",
+        ".json": "7463b7ebfa0acbb420effa0e341b1cf3e8680a81fcf2cd9573c1b3a720959054",
+        ".log": "9ca24d9c95488271d0bb65bb6f4423ac337eb90ea250b84fc6777aa08cb15055",
+        ".manifest.json": "3fefecf2d8c67776d125bdd7d569fe80e3a1316fbd115e33429b9a2cf4a20cf5"
+      },
+      "initial": "14119430523479353317",
+      "peaks": {
+        "floor": [
+          0.0052731973441834555,
+          28
+        ],
+        "motion_ratio": [
+          0.37312430999517215,
+          37
+        ],
+        "pair": [
+          162,
+          126
+        ],
+        "sat": [
+          0.0222526516521242,
+          34
+        ],
+        "solver": [
+          0.011161506102176052,
+          34
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.038307,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 4175334140,
+      "sleeping": [
+        199,
+        216,
+        216
+      ],
+      "states": "a49a07f14e1b0e383cb69eccf6af465a96da039b9622f521497fa108533686d1",
+      "t34_ms": {
+        "narrowphase_ms": 7.242603,
+        "physics_ms": 10.812689,
+        "solver_ms": 3.136275
+      },
+      "utc": "2026-12-12T12:39:48Z",
+      "wall_s": 11.172315357001935,
+      "work": {
+        "over_limit": 102,
+        "pairs": 82137,
+        "phases_ms": {
+          "broadphase": 83.84078,
+          "narrowphase": 878.853979,
+          "solver": 295.86336
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 25.600161,
+          "median": 0.986269,
+          "p50": 0.56798,
+          "p95": 11.982791,
+          "p99": 15.762573
+        },
+        "total_ms": 1284.541273
+      }
+    },
+    "i4": {
+      "cpu_s": 26.793479000000005,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "c5b0d0d4b7cc07b1ab686de2e1dcfd6b3ca95de3b63618add1b61e7f228108f4",
+        "-peak-sat.json": "94e0824c4db15944b5161216e30c172b1dd6d1052b9300765178bbfeee8e4cbb",
+        ".csv": "c9b0b3953534ca0a2d772b331303f50e525dbabc4c7c409274db45434e32ea1a",
+        ".json": "606684d4e6830b1cf22d4e7e6fa7dbccea696321480590fbed19e6a9eecadf9d",
+        ".log": "e50d02076cbad448492e10465777f9cd67ebe45b0c34366f097ae5e4dc365c45",
+        ".manifest.json": "cd169012a74aab42a068f3eb53b18df5b80082a9141c21f82936adebcbeb5619"
+      },
+      "initial": "1661677830275071943",
+      "peaks": {
+        "floor": [
+          0.005025753242712093,
+          28
+        ],
+        "motion_ratio": [
+          0.3706932309475611,
+          37
+        ],
+        "pair": [
+          130,
+          94
+        ],
+        "sat": [
+          0.018047709764429015,
+          31
+        ],
+        "solver": [
+          0.008467057490154408,
+          34
+        ]
+      },
+      "physical": false,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.056954,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0679499479290325,
+          302
+        ],
+        "max_linear_m_s": [
+          0.07724853258077832,
+          347
+        ]
+      },
+      "seed": 3099365970,
+      "sleeping": [
+        -1,
+        198,
+        192
+      ],
+      "states": "18cf598574c7a045316ff3bd9585ee16ccfd379708b04cfea2ccaf4473dd735c",
+      "t34_ms": {
+        "narrowphase_ms": 8.908875,
+        "physics_ms": 13.983214,
+        "solver_ms": 4.705313
+      },
+      "utc": "2026-12-12T12:39:00Z",
+      "wall_s": 13.327022592999128,
+      "work": {
+        "over_limit": 111,
+        "pairs": 101504,
+        "phases_ms": {
+          "broadphase": 107.255269,
+          "narrowphase": 1273.039376,
+          "solver": 427.421637
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 28.486626,
+          "median": 2.827541,
+          "p50": 2.827113,
+          "p95": 14.660975,
+          "p99": 21.243868
+        },
+        "total_ms": 1844.083278
+      }
+    },
+    "i5": {
+      "cpu_s": 20.232281999999998,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "478ab6816b667e33a60d4e11adff5f7a7da434c7f6b569e59ea451bf0c92dfd7",
+        "-peak-sat.json": "0c310eb55e0657ecb2b83b2e20c4c9f0870089b94103d2df9dfff85151384543",
+        ".csv": "882527a12e687364ce52e66d61e5326ed4e4d7394acc57006682df7228f39f41",
+        ".json": "a30c34c1c72d7e63364f30e4359e63df5d0fcae073f76fa10f07642feb8f2d58",
+        ".log": "049a019b6dce797e6c549d791d447c9167f62e04681fbc190dba6ffe50b9547e",
+        ".manifest.json": "caf8072647b2488fad43c5caee62d9d9c5ec330b9e5ae4f0ab7136dc0563595c"
+      },
+      "initial": "9467925046863383062",
+      "peaks": {
+        "floor": [
+          0.005590483659959238,
+          37
+        ],
+        "motion_ratio": [
+          0.36560556021296764,
+          37
+        ],
+        "pair": [
+          137,
+          173
+        ],
+        "sat": [
+          0.024988675528311327,
+          34
+        ],
+        "solver": [
+          0.01207031729375725,
+          34
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.030756,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 2069160437,
+      "sleeping": [
+        170,
+        216,
+        216
+      ],
+      "states": "a0e3f9ea697544601b2bf8724363c331e28c1e646a0a158a04f9754761db0d59",
+      "t34_ms": {
+        "narrowphase_ms": 7.691795000000001,
+        "physics_ms": 21.442657,
+        "solver_ms": 13.107601999999998
+      },
+      "utc": "2026-12-12T12:38:49Z",
+      "wall_s": 10.961037424000097,
+      "work": {
+        "over_limit": 87,
+        "pairs": 70009,
+        "phases_ms": {
+          "broadphase": 82.683859,
+          "narrowphase": 767.17181,
+          "solver": 298.667177
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 21.442657,
+          "median": 0.499949,
+          "p50": 0.499188,
+          "p95": 12.822629,
+          "p99": 13.856597
+        },
+        "total_ms": 1174.81657
+      }
+    },
+    "i6": {
+      "cpu_s": 21.283920999999996,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "0ffc555b66f9d94705e5b746287ef15f133e8bed1599760c53415298ff3e9456",
+        "-peak-sat.json": "cfadc18ba1d8dbd06f1becc9c71e5d0d7431b2091035dcd11d389e45b296b63d",
+        ".csv": "2977ec34fbe925dade1fb083471e120fea6e638cfadbb2a95b8baa21d5f9273f",
+        ".json": "05a84d21316864d49d022ef012f56c7be41f5337af91fd76f49f2730332b9bd7",
+        ".log": "a18d859095a0e7471404dd01bf07b059aeacadd28ab3aa9a3dfa66ae3581d5e3",
+        ".manifest.json": "828227de73a0355413559e4f049c2bf456737a4358415db6173384536bbb87c6"
+      },
+      "initial": "6892771291930786810",
+      "peaks": {
+        "floor": [
+          0.005105097683234203,
+          32
+        ],
+        "motion_ratio": [
+          0.3633011428908815,
+          37
+        ],
+        "pair": [
+          130,
+          94
+        ],
+        "sat": [
+          0.0194639541835962,
+          31
+        ],
+        "solver": [
+          0.015561848170710416,
+          34
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.102261,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 3023252430,
+      "sleeping": [
+        202,
+        216,
+        216
+      ],
+      "states": "30682a43a5649ebba4185b5f823c27848fb13e818139404054ca5db3549f7375",
+      "t34_ms": {
+        "narrowphase_ms": 10.927053,
+        "physics_ms": 13.453899,
+        "solver_ms": 2.042491
+      },
+      "utc": "2026-12-12T12:39:59Z",
+      "wall_s": 11.350054489001195,
+      "work": {
+        "over_limit": 106,
+        "pairs": 79462,
+        "phases_ms": {
+          "broadphase": 92.979817,
+          "narrowphase": 897.912785,
+          "solver": 368.480126
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 34.992281,
+          "median": 1.448386,
+          "p50": 1.433088,
+          "p95": 12.728146,
+          "p99": 18.127538
+        },
+        "total_ms": 1387.226426
+      }
+    },
+    "i7": {
+      "cpu_s": 24.526791000000003,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "67b02879cf90ecbeb02afc7b2105b13a8120bedf1b76a8d67cb580c36684c5fc",
+        "-peak-sat.json": "16c53219ce5d759ffb70fba92d8c5a13cb72eb7bcf0309cb5922dd23328e29c0",
+        ".csv": "61e1c0ff9ef508a3f4fa92e9a34658c5bb5c0482ed93c2f0faac972171a90592",
+        ".json": "45eee1082e058de8568a66c91042bb99392592fda072a94e1ce25bf8c6165824",
+        ".log": "9756b63978f4918404b46dc0e64232de458295afa9f07cd673b0eafb31938a69",
+        ".manifest.json": "793396eda482cb1d40e35979cd026f5cd0c7f6cb3e264295c156be514e534f0a"
+      },
+      "initial": "12751191080055362841",
+      "peaks": {
+        "floor": [
+          0.00541493565915822,
+          35
+        ],
+        "motion_ratio": [
+          0.3631705931034702,
+          37
+        ],
+        "pair": [
+          162,
+          126
+        ],
+        "sat": [
+          0.020145602404588597,
+          34
+        ],
+        "solver": [
+          0.011294710012441136,
+          34
+        ]
+      },
+      "physical": false,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.056184,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.4179108957215607,
+          360
+        ],
+        "max_linear_m_s": [
+          0.7969416127632188,
+          360
+        ]
+      },
+      "seed": 3198647345,
+      "sleeping": [
+        -1,
+        198,
+        198
+      ],
+      "states": "85567975b9acbf93cf63c620ae30eb295ae55d96363d1c980ca2938fcfa9b3f2",
+      "t34_ms": {
+        "narrowphase_ms": 8.335597,
+        "physics_ms": 13.829996,
+        "solver_ms": 5.127287000000001
+      },
+      "utc": "2026-12-12T12:39:13Z",
+      "wall_s": 11.958262804997503,
+      "work": {
+        "over_limit": 139,
+        "pairs": 103418,
+        "phases_ms": {
+          "broadphase": 111.696481,
+          "narrowphase": 1335.429109,
+          "solver": 422.125426
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 31.469952,
+          "median": 3.658802,
+          "p50": 3.6541,
+          "p95": 13.387924,
+          "p99": 20.64714
+        },
+        "total_ms": 1907.551499
+      }
+    },
+    "mandatory": {
+      "cpu_s": 19.641444,
+      "guard": true,
+      "hashes": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "16326720abfc3db72470ca3f7d31a03a11957247e319959f2223ce58bcfd515c",
+        ".json": "b328cc6e4c1d01ebb2d7ae883563119e296ab49e7500ecffe160a10df114c95f",
+        ".log": "ea474d7f0bdc7b3f4270903d9721fe3066bd442ecb656a565f11acce3609eaf1",
+        ".manifest.json": "c06428a417bcda6d48c75863c66eac4accf0ee2c0d1b15c9b939b64ff0e0d30a"
+      },
+      "initial": "16498193450655852264",
+      "peaks": {
+        "floor": [
+          0.006022347430933501,
+          35
+        ],
+        "motion_ratio": [
+          0.3638907557175758,
+          37
+        ],
+        "pair": [
+          156,
+          120
+        ],
+        "sat": [
+          0.022510046282712692,
+          34
+        ],
+        "solver": [
+          0.010687298348017361,
+          34
+        ]
+      },
+      "physical": true,
+      "real_gate_exit": 1,
+      "replay": 360,
+      "reset_ms": 0.031046,
+      "residual_301_360": {
+        "max_angular_rad_s": [
+          0.0,
+          301
+        ],
+        "max_linear_m_s": [
+          0.0,
+          301
+        ]
+      },
+      "seed": 1448040521,
+      "sleeping": [
+        140,
+        216,
+        216
+      ],
+      "states": "205cc34336aa78e1cc257f2bb4bdac50f9c99e53e6e8c83eb09e4c27b38e937c",
+      "t34_ms": {
+        "narrowphase_ms": 8.281566,
+        "physics_ms": 13.833921,
+        "solver_ms": 5.1581410000000005
+      },
+      "utc": "2026-12-12T12:38:26Z",
+      "wall_s": 11.002650042999448,
+      "work": {
+        "over_limit": 87,
+        "pairs": 63861,
+        "phases_ms": {
+          "broadphase": 88.315735,
+          "narrowphase": 753.256527,
+          "solver": 283.407787
+        },
+        "ticks": 360,
+        "times_ms": {
+          "max": 22.897324,
+          "median": 0.539467,
+          "p50": 0.538435,
+          "p95": 13.270619,
+          "p99": 17.136862
+        },
+        "total_ms": 1154.272376
+      }
+    }
+  },
+  "source": "043fbf575091193ac8a3e175f2db1906b8c1f0a2"
+}
