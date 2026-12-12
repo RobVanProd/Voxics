@@ -1774,3 +1774,38 @@ afc39669d990829cbf18b9e3577cdd7561ac877bfbf29df8bd74d45f7b0ffe95.
 Next: distinguish sparse active support from required search
 by comparing dynamic projection charts with an independent current
 geometry oracle; no new live revision.
+
+## R6B: continuous charts versus isolated cheap cells, 08:20 UTC
+
+R6A eliminates stale support masks, not current geometry proofs.
+[Wave census](prp02-wave.md) found many individual trilinear
+cells to be univariate affine. Does that survive across all five
+patch probes? Test for a common coordinate, slope and constant on
+the cells of all five actual projected-descent seeds. Independently
+predict the corner via signs on the two transformed patch edges;
+exclude near-tangent/uncertain ties. Check the chosen seed and
+the final optimized position and reject even one disagreement.
+If these cover ≥25% of all patches and ≥15% of combined scalar
+plus winner/accepted slope probes in the crowded interval, seek
+a certificate before the five seed samples. This test is not
+that certificate. Flipping an edge sign must be detected.
+
+Alternative: does the quantized lattice instead permit sparse
+evaluation of isolated scalar terms? Census the actual R5L integer
+stencils across seed, trial and accepted-slope queries; require
+≥80% of the crowded scalar probes in a simple class with ≥50%
+zero coefficient slots to investigate term-skipping alone.
+Also quantify reuse across backtracks and any axis bias. Read
+only model-scale evidence, confirm every raw witness and original
+R5L work counters. No live stepping; budget minutes. No intervention;
+parent matched R6A and published be8e3ca7.
+
+R6B result 08:24 UTC: [three windows](prp02-chart.md), SHA
+`00aff1ce89d2866cf7e7654161c6ec65347e34f4e120ce9cba89bf4b46a6f864`.
+24.4 s wall, 23.0 s user plus 1.4 s system. All 595,663 predicted
+corners, endpoints, zero-trial and sign controls match. Only
+17.38% patches and 8.32% of their combined probes in the crowded
+window; scalar sparsity coverage 68.37%. Reject both shortcuts
+on coverage. R6C: test an immutable compact direct-index
+representation for *all* stencils, not a scalar substitution,
+in detached current-pose calls. No physical revision.
