@@ -149,7 +149,7 @@ def compare(data, pair):
     return list(map(str, payload)), score
 
 
-def transfer(event, blocks, exe):
+def transfer(event, blocks, exe, reaction=compare):
     trial, ids, frames = interval(event, blocks)
     data = frames[0]
     s = event["s"]
@@ -163,7 +163,7 @@ def transfer(event, blocks, exe):
     # The original serializer uses 34 as a dictionary key for ordering
     # only. Real tick labels and measured input come from the event.
     alone = {(34, s): data, (34, s-1): dict(F=[], J=[], L=[])}
-    external, result = compare(data, ids)
+    external, result = reaction(data, ids)
     length = 1+int(external is not None)
     fields = patch_sets.encode(trial, alone, ids, s, [key]*length, pool).split()
     step = ["4", *map(str, key)]

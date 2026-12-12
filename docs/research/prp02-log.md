@@ -271,3 +271,32 @@ positive friction work per contact <1e−8 J, no positive terminal work.
 Test analytical/corrupt controls, record rejected systems and time cost.
 Any unexplained full-turnover mismatch blocks a live revision. Estimate
 minutes of CPU time. Separately assess sleep before combining fixes.
+
+### R2F result, ~04:26 UTC
+
+[Native viability](prp02-native.md). 70/73 accepted, three explicit
+oversized skips. All four full-turnover cases solve and reproduce the
+projected depths to reporting precision. Verification 14.87 wall /
+13.76 user s; earlier direct-only comparison 5.84 / 4.81 s. The dense
+solve alone occasionally exceeds a frame budget; this is an accuracy
+reference, not a timing result for World. Parent verified R2E transfer at
+ebe14eb84c2b2de1b1bd97efd9c46e4ca0e2f9e1 and its script output. Zero
+physical attempts or human interventions.
+
+## R3A: cost and energy of rest support, ~04:26 UTC
+
+A: the same native reaction preconditioner can be applied early enough
+to avoid repeated velocity work and additional floor lift. B: a load
+distribution is feasible but the *selected* rows cannot stop this motion,
+or floor penetration is already over slop before a near-rest patch even
+exists. C: static sticking via a cheap exact wrench balance can replace
+most dense solves. First replay the 252 frozen states in R1; reject
+unverified reactions and any count suggesting use on every support.
+Use the same numerical/physical criteria as R2F; compare each velocity
+and pose projection to stock independently. Profile the earlier stock
+prefix for availability of quiet, already supported, zero-target contacts
+before over-slop floor intrusion. Check full mechanical energy including
+position work, not D alone, and separate transient correction of existing
+penetration from sustained injection. Reserve independent columns in the
+216-body recording for a no-ID exposure check. Prefer a fully causal
+selective predictor. Estimate minutes of CPU time, no live edits yet.

@@ -1,0 +1,230 @@
+{
+  "control_table": "a99b1f7b9ad0286e9c58b3e4b32541c41c8aecc1b9a4f1279568707f64786db6",
+  "native_input": "becfeac0456c032b2eddaad633e573f28ca38a1a5bc7478bedb8a2404bb9e228",
+  "native_output": "b812c61057be39a6a826d219ebe7a4355b95be9862b228d28c9b74d7ef8c683d",
+  "per_case_sha256": "09e2cbe4a169b978f649237a09cd4e13d05acad7ea85a603a8d4278b3d71d9b7",
+  "count": {
+    "accepted": 70,
+    "capacity": 3
+  },
+  "max_projection_delta_mm": 0.060376,
+  "max_projection_mm": 13.568902,
+  "max_velocity_error": 4.643772033574578e-10,
+  "max_stages": 39,
+  "max_linearizations": 394,
+  "max_retries": 14,
+  "worst_velocity_work": -2.681201418420838,
+  "max_errors": {
+    "residual": {
+      "normal": 8.978928711655954e-14,
+      "tangent": 3.577407227884812e-13,
+      "cone": 5.684341886080802e-14,
+      "positive_friction": 3.803868809173845e-11,
+      "terminal_work": -0.272671333721469
+    },
+    "polished": {
+      "normal": 1.4577228313328305e-13,
+      "tangent": 4.4898542095263295e-13,
+      "cone": 5.684341886080802e-14,
+      "positive_friction": 7.438680122313555e-11,
+      "terminal_work": -0.27267133372152186
+    }
+  },
+  "turnover": [
+    {
+      "status": "accepted",
+      "stages": 15,
+      "steps": 84,
+      "retries": 0,
+      "residual": {
+        "normal": 8.881784197001252e-16,
+        "tangent": 1.282840965169951e-13,
+        "cone": 1.4210854715202004e-14,
+        "positive_friction": 0.0,
+        "terminal_work": -121.19118705447607
+      },
+      "polished": {
+        "normal": 9.797718192317006e-15,
+        "tangent": 2.034792302599811e-13,
+        "cone": 5.842548667089886e-15,
+        "positive_friction": 0.0,
+        "terminal_work": -121.1911870544807
+      },
+      "max_velocity_error": 6.661338147750939e-16,
+      "velocity_work": -738.7581816002071,
+      "projected_mm": [
+        0.035662,
+        0.412451,
+        0.467493,
+        0.46026
+      ],
+      "projection_sha256": "3165e4ee7b5d8cdc1dcd215645de180af9b6ba5d3e54a8228e0077358dbc8a80",
+      "projection_delta_mm": 0.0,
+      "id": [
+        25,
+        0,
+        4,
+        40
+      ],
+      "rows": 8,
+      "full_turnover": true
+    },
+    {
+      "status": "accepted",
+      "stages": 16,
+      "steps": 98,
+      "retries": 1,
+      "residual": {
+        "normal": 3.774758283725532e-15,
+        "tangent": 1.1462277662929124e-14,
+        "cone": 6.661338147750939e-16,
+        "positive_friction": 8.242286724304359e-14,
+        "terminal_work": -228.0185643203605
+      },
+      "polished": {
+        "normal": 3.3306690738754696e-16,
+        "tangent": 1.6903255568314452e-14,
+        "cone": 4.884981308350689e-15,
+        "positive_friction": 2.042016976609231e-13,
+        "terminal_work": -228.01856432036047
+      },
+      "max_velocity_error": 2.886579864025407e-15,
+      "velocity_work": -1196.9674561721768,
+      "projected_mm": [
+        0.0,
+        0.218732,
+        0.231887,
+        0.23034
+      ],
+      "projection_sha256": "86e0d5ecfac450496c427dd2f4f57d397a31daf7a8a73aa8d6112fd5ed253a5e",
+      "projection_delta_mm": 0.0,
+      "id": [
+        25,
+        0,
+        14,
+        50
+      ],
+      "rows": 8,
+      "full_turnover": true
+    },
+    {
+      "status": "accepted",
+      "stages": 19,
+      "steps": 141,
+      "retries": 3,
+      "residual": {
+        "normal": 3.219646771412954e-15,
+        "tangent": 4.911677032229652e-15,
+        "cone": 5.684341886080802e-14,
+        "positive_friction": 4.992928866198738e-13,
+        "terminal_work": -676.5993035845748
+      },
+      "polished": {
+        "normal": 8.938608059173485e-16,
+        "tangent": 1.3257241773205026e-15,
+        "cone": 2.842170943040401e-14,
+        "positive_friction": 6.869903076502197e-14,
+        "terminal_work": -676.5993035845746
+      },
+      "max_velocity_error": 7.993605777301127e-15,
+      "velocity_work": -2043.7607132277917,
+      "projected_mm": [
+        2.372777,
+        5.041346,
+        4.170717,
+        2.31974,
+        1.454222
+      ],
+      "projection_sha256": "5adfb40c02a33527ecaacb3ce68975aa979d2c297764329cce9f7eafc5824155",
+      "projection_delta_mm": 0.0,
+      "id": [
+        31,
+        3,
+        107,
+        143
+      ],
+      "rows": 16,
+      "full_turnover": true
+    },
+    {
+      "status": "accepted",
+      "stages": 13,
+      "steps": 59,
+      "retries": 0,
+      "residual": {
+        "normal": 4.99015472441212e-15,
+        "tangent": 4.051393930770446e-15,
+        "cone": 3.552713678800501e-15,
+        "positive_friction": 7.601683710077975e-14,
+        "terminal_work": -234.0420703127446
+      },
+      "polished": {
+        "normal": 2.7840027385759773e-15,
+        "tangent": 3.0919136203079164e-15,
+        "cone": 1.0658141036401503e-14,
+        "positive_friction": 8.705457928803637e-14,
+        "terminal_work": -234.0420703127453
+      },
+      "max_velocity_error": 4.000966224992908e-14,
+      "velocity_work": -1027.422752895012,
+      "projected_mm": [
+        2.230673,
+        1.161331
+      ],
+      "projection_sha256": "cc888fcd8ce2d81ccebc1971f0b130316a5a6deb8dbb64ce2ddeead09a86bf59",
+      "projection_delta_mm": 0.0,
+      "id": [
+        34,
+        2,
+        137,
+        173
+      ],
+      "rows": 20,
+      "full_turnover": true
+    }
+  ],
+  "rejected": [
+    {
+      "status": "capacity",
+      "stages": 0,
+      "steps": 0,
+      "retries": 0,
+      "id": [
+        31,
+        2,
+        95,
+        131
+      ],
+      "rows": 33,
+      "full_turnover": false
+    },
+    {
+      "status": "capacity",
+      "stages": 0,
+      "steps": 0,
+      "retries": 0,
+      "id": [
+        42,
+        1,
+        41,
+        77
+      ],
+      "rows": 26,
+      "full_turnover": false
+    },
+    {
+      "status": "capacity",
+      "stages": 0,
+      "steps": 0,
+      "retries": 0,
+      "id": [
+        43,
+        3,
+        113,
+        149
+      ],
+      "rows": 25,
+      "full_turnover": false
+    }
+  ]
+}
