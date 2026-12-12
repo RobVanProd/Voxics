@@ -2116,3 +2116,32 @@ searches. 51.24 wall / 75.49 user seconds read-only capture; 9.48 /
 8.55 s certificate suite. Root independently reproduced and published
 R6I e058d6221716577b47ef9a9509c880c12a56a13d. No intervention, same
 two live revisions. Next: challenge the limits of the reduced set.
+
+## R6K: reduction, geometry or true lack of support? 09:07 UTC
+
+Repeat the R6J observations from serial R4B. Match every physical
+tick, every retained closed point, and collect **all** actual closed
+raw points from the same plane/voxel discovery (no second discovery,
+no surrogate contacts). For each excluded reaction test, can an
+added discarded point restore feasibility versus a strict separator
+surviving the whole set? Keep the same components and the no-side
+control. I expect 7 to need side loads late, but some earlier gaps
+in support may only reflect lost manifold coverage. Include a
+deliberately missing witness and synthetic reducing examples.
+This is an offline bound, never feeding the enlarged set to the
+response. Budget a few CPU minutes. If the feasible set materially
+expands, test whether original per-pair and patch budgets could in
+principle retain the relevant rows. No live revision or threshold edit.
+
+### R6K outcome, 09:10 UTC
+
+[Expansion](prp02-load-expanded.md) recovers 4 at 160.0 and 7 at
+248.2 only; all 124 prior arrest exclusions and all 69 no-side
+exclusions survive against the full 178,367 captured closed points
+across tracked components. Thus selection sometimes matters but
+does not explain the whole phenomenon. 80.75 wall / 77.45 CPU user
+s serial capture; 77.28 / 75.60 s reanalysis (part overlapped, no
+timing claims). Direct spot check of 7 at 140, 343, 360 agreed.
+Root checked/published R6J 4a95a1bc18f8b4a5ecd3448e82cba7f17f4a0dad.
+No new live attempt, no intervention. Check the two exceptions
+with strict per-bucket capacity before moving on.
