@@ -2182,3 +2182,50 @@ for strict, area ablation and full audit. Root reproduced and
 published R6K 0738c0f626c919b2274f7c40df0a3b4be3ec5d64. No retroactive
 seed-based selector, intervention or new live revision. Return
 to fixed-work speed; preserve the demonstrated transfer limits.
+
+## R7A: how much exact search can spatial rejection remove? 09:15 UTC
+
+Prior R5M and R6A rejected removing witness families or old-contact
+selection; R5O/R6B found little room at stationary corners. Different
+question: before the patch descent, could a local spatial bound
+certify *the entire rectangle* out of range? On the pinned R5A pair
+tape and R5L code, count full actual probe work from ordinary and
+patch origins. For ordinary samples test optimistic exact scalar and
+coarse convex distance. For patches compare target-space axis boxes,
+26-direction occupancy support, a deliberately expensive lower bound
+on the interpolated scalar over the enclosing target-coordinate box,
+and perfect hindsight on final scalar/acceptance. Count actual original
+calls charged to these origins rather than just rectangle counts.
+Require identical raw output and per-tick semantics. A false admission
+rejection disqualifies a bound; check a deliberately broken one.
+Budget a few CPU minutes. Only pursue a cheap implementation of
+spatial rejection if a checked mechanism has a path to save >=20%
+of combined probes on crowded ticks (36–65); also report all ticks.
+This is an empirical headroom test, not a general floating-point proof.
+
+### R7A first falsification
+
+The first detached pass reproduced native raw output but the report
+properly refused a scalar bound: 51 ordinary and 51 final sliding
+patch emissions had scalar > margin. R5S already warned of the
+normalization; actual admission compares f/|grad f|. Keep all
+negative controls. Add a padded variant using a conservative
+1.5·sqrt(3) derivative bound (per-axis half-grid difference plus
+two quantization half-steps) to each spatial test, and count the
+*actual* optimistic final distance control separately. Do not move
+the 20% threshold. Even absent emissions and false center tests are
+important to quantify. A prior compile error on an ambiguous Vec3
+constructor was fixed before any output.
+
+### R7A outcome, 09:19 UTC
+
+[Spatial bounds](prp02-spatial.md) reject distance-based pruning
+as the main next step. Even actual final normalized distance grants
+15.16% of probes at best on the crowded window; only a perfect
+foreknowledge of every non-emission, including incompatible directions, exceeds
+20% (20.60%). Padded clipped model below 9% including no modeled cost
+for >5.5 million extra crowded probes. 28.40 / 26.26 and 29.85 / 27.97
+wall / user seconds for initial and padded sensors. Root reproduced
+and published R6L aeda03c1dd80d5e70c85a14bfc95e120b18ffbe2. No human
+action or new live attempt. Next: separate branch/instruction-layout
+effects from explicit new arithmetic on the *contributing* workload.
