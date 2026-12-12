@@ -1,0 +1,274 @@
+{
+  "block": {
+    "body_substep_excess": 797,
+    "bounds": {
+      "dynamic": {
+        "intervals": 23535,
+        "lower_m": 0.023588408274571163,
+        "midpoints": 1293,
+        "unresolved": 0,
+        "upper_m": 0.023636550912005172,
+        "witnessed": 0
+      },
+      "floor": {
+        "intervals": 8991,
+        "lower_m": 0.009384008023880501,
+        "midpoints": 1704,
+        "unresolved": 0,
+        "upper_m": 0.009428453557849499,
+        "witnessed": 0
+      },
+      "not_queried": {
+        "intervals": 11216754,
+        "lower_m": 0.0,
+        "midpoints": 0,
+        "unresolved": 0,
+        "upper_m": 0.0,
+        "witnessed": 0
+      }
+    },
+    "disjoint_start_positive_samples_incident": 277,
+    "events_with_new_pair": 155,
+    "excess_ticks": 14,
+    "extremes_m_tick_substep_a_b": {
+      "correction_1": {
+        "dynamic": [
+          0.022753444862914807,
+          37,
+          1,
+          164,
+          200
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          1,
+          0,
+          28
+        ]
+      },
+      "correction_2": {
+        "dynamic": [
+          0.022723047962336318,
+          37,
+          1,
+          164,
+          200
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          1,
+          0,
+          28
+        ]
+      },
+      "input": {
+        "dynamic": [
+          0.022723047962336318,
+          37,
+          2,
+          164,
+          200
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          2,
+          0,
+          28
+        ]
+      },
+      "integrated": {
+        "dynamic": [
+          0.023588408274571163,
+          35,
+          0,
+          120,
+          156
+        ],
+        "floor": [
+          0.009384008023880501,
+          21,
+          2,
+          0,
+          28
+        ]
+      }
+    },
+    "no_row": [
+      [
+        24,
+        0,
+        1,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ],
+      [
+        24,
+        0,
+        2,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ],
+      [
+        24,
+        0,
+        3,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ]
+    ],
+    "positive_pair_samples_incident": 3633,
+    "snapshots": 640,
+    "sweep_sha256": "f90cb5fb837db7e4ba49f62b31cf0b94380cd1ddd619fd8f6690b84d6df03436",
+    "trace_sha256": "9c243d3d71d2aa187523b8aa37444ec18f8aca9073936a2d84853b236dbb0ced"
+  },
+  "candidate_only": 25,
+  "common": 772,
+  "scope": "Independent candidate indexing; same SAT axes. Linear COM, short-arc rotation per phase, first 40 ticks only. Engineering bounds, not formal interval arithmetic.",
+  "stock": {
+    "body_substep_excess": 791,
+    "bounds": {
+      "dynamic": {
+        "intervals": 23448,
+        "lower_m": 0.026954087996770848,
+        "midpoints": 1527,
+        "unresolved": 0,
+        "upper_m": 0.026979679340301824,
+        "witnessed": 5
+      },
+      "floor": {
+        "intervals": 8997,
+        "lower_m": 0.009384008023880501,
+        "midpoints": 1704,
+        "unresolved": 0,
+        "upper_m": 0.009428453557849499,
+        "witnessed": 0
+      },
+      "not_queried": {
+        "intervals": 11216835,
+        "lower_m": 0.0,
+        "midpoints": 0,
+        "unresolved": 0,
+        "upper_m": 0.0,
+        "witnessed": 0
+      }
+    },
+    "disjoint_start_positive_samples_incident": 258,
+    "events_with_new_pair": 149,
+    "excess_ticks": 13,
+    "extremes_m_tick_substep_a_b": {
+      "correction_1": {
+        "dynamic": [
+          0.02690948656514651,
+          34,
+          3,
+          137,
+          173
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          1,
+          0,
+          28
+        ]
+      },
+      "correction_2": {
+        "dynamic": [
+          0.026870541008420568,
+          34,
+          3,
+          137,
+          173
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          1,
+          0,
+          28
+        ]
+      },
+      "input": {
+        "dynamic": [
+          0.026870541008420568,
+          35,
+          0,
+          137,
+          173
+        ],
+        "floor": [
+          0.008981562826895793,
+          21,
+          2,
+          0,
+          28
+        ]
+      },
+      "integrated": {
+        "dynamic": [
+          0.026954087996770848,
+          34,
+          3,
+          137,
+          173
+        ],
+        "floor": [
+          0.009384008023880501,
+          21,
+          2,
+          0,
+          28
+        ]
+      }
+    },
+    "no_row": [
+      [
+        24,
+        0,
+        1,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ],
+      [
+        24,
+        0,
+        2,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ],
+      [
+        24,
+        0,
+        3,
+        10,
+        46,
+        0.0003563226981530415,
+        1,
+        false
+      ]
+    ],
+    "positive_pair_samples_incident": 3597,
+    "snapshots": 640,
+    "sweep_sha256": "233ea592fe8c5a3c16fe66609463f034250b6208750536374a4d79ae8e9cf84e",
+    "trace_sha256": "79b787f81499c8e6d364d1322d3e9dd3accf7dc6f3284566c9bce3558165c794"
+  },
+  "stock_only": 19
+}

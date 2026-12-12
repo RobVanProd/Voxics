@@ -1222,3 +1222,11 @@ across 1/2/4/8 workers per configuration). Gate 1 still fails on timing:
 Full warm falls to 89.78%, six additional incoming-envelope overruns,
 no hard motion violation. Next: cross-fixture controls and active-cost
 analysis. No promotion or later gate authorized.
+
+R4A [cross-fixture check](../docs/research/prp02-controls.md):
+**rejected for transfer**. In the original repeat-rubble test with the
+opt-in active the second hit moves only one old piece over 25 mm.
+The divergent support history begins at tick 67 on a two-link stack.
+[Travel audit](../docs/research/prp02-motion.md) found no unqueried
+overlap over the first 40 ticks of the independent 216-body check.
+R4B pre-registered in the research ledger; no live trial yet.

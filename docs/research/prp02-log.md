@@ -719,3 +719,26 @@ omitted fixture include) fixed before that instrumented build.
 The direct probe took 23.27 wall + 11.07 for the pile, 38.40 total
 user s excluding the separate pile wrapper compilation. No live
 candidate consumed. Next read the independent R4E data.
+
+**R4E, 05:30 UTC.** [Pose and inter-phase checks](prp02-motion.md)
+reproduce the expected stock violation, no comparable R4A violation.
+Same sub-millimeter queried but rowless event in both, no missed pair
+found. First 40 ticks, not a general swept response. Capture and
+external evaluation ~37.9 wall / 36.6 user s. Receipt SHA256
+`e7eb07fbd1a571ebca8a798e9be6ad0afd37cd28d5c1cbcc0cb0c82b537c2db8`.
+No candidate or maintained default changed.
+
+**R4B preregistration (candidate 2/3, not yet run).** The earlier
+[transfer census](prp02-controls.md) motivates restricting the slow
+support preconditioner to chains with more contact patches than fixed
+velocity sweeps. Keep turnover and all other criteria unchanged. Rival:
+even the six removed short-chain jobs may have been essential to the
+full pass, or the long-chain response may fail a different transfer
+case. Predict unchanged stock poses for repeat rubble, retention of the
+six-high stabilization, no 25 mm failure. First verify short-chain
+inactivity, longer activation and rollback/guard checks, ordinary and
+opt-in correctness corpus, regular and irregular columns, then repeat
+the frozen full 1/2/4/8 pair matrix and controls only if warranted.
+Several minutes, no latency improvement assumed. A transfer failure,
+new safety risk or missed physical threshold vetoes promotion regardless
+of timing. Preserve R4A opt-in and all original thresholds.
