@@ -1,0 +1,390 @@
+{
+  "complete": true,
+  "completed_steps": {
+    "batch_checkpoint_cli": {
+      "floor_flag": 10440,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 27240
+    },
+    "cycle2_geometry": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 120,
+      "seeded_rows": 0,
+      "ticks": 120
+    },
+    "cycle3_cluster": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 120
+    },
+    "cycle3_floor": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 121,
+      "seeded_rows": 0,
+      "ticks": 121
+    },
+    "cycle3_incoming": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 360
+    },
+    "cycle4_solver": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 123,
+      "seeded_rows": 0,
+      "ticks": 123
+    },
+    "cycle4_wake": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 258
+    },
+    "cycle5_cache": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 21,
+      "seeded_rows": 0,
+      "ticks": 47
+    },
+    "cycle5_position": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 36,
+      "seeded_rows": 0,
+      "ticks": 36
+    },
+    "cycle6_parallel": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 512
+    },
+    "floor_regression": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 1
+    },
+    "floor_support_edits": {
+      "floor_flag": 1748,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 1748
+    },
+    "floor_support_impact": {
+      "floor_flag": 2364,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 2364
+    },
+    "floor_support_native_debris": {
+      "floor_flag": 5040,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 5040
+    },
+    "floor_support_slabs": {
+      "floor_flag": 5220,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 5720
+    },
+    "floor_support_translations": {
+      "floor_flag": 12180,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 12180
+    },
+    "fragment_handoff": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 1440
+    },
+    "gate2_bending_toy": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 5340
+    },
+    "gate2_gravity_toy": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 4466
+    },
+    "gate2_support_batch": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 17452
+    },
+    "gate2_support_cascade": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 5774
+    },
+    "gate2_support_graph": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 2701
+    },
+    "infinite_plane": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 240
+    },
+    "live_split": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 4921
+    },
+    "multimodule_isolation": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 2821
+    },
+    "replay_cli": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 3302
+    },
+    "rubble_chain": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 2940
+    },
+    "rubble_contact": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 2100
+    },
+    "rubble_repeat": {
+      "floor_flag": 12000,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 12000
+    },
+    "rubble_spread": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 4000
+    },
+    "staged_wall": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 1240
+    },
+    "structural_debris": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 3960
+    },
+    "support_edit": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 1920
+    },
+    "support_replay_cli": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 7993
+    },
+    "toy_building": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 4320
+    },
+    "toy_building_airborne": {
+      "floor_flag": 0,
+      "impact_accepts": 4,
+      "impact_trials": 4,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 32,
+      "ticks": 4320
+    },
+    "toy_building_replay_cli": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 0,
+      "seeded_rows": 0,
+      "ticks": 6500
+    },
+    "world": {
+      "floor_flag": 0,
+      "impact_accepts": 0,
+      "impact_trials": 0,
+      "load_accepts": 0,
+      "load_trials": 0,
+      "no_sleep": 341,
+      "seeded_rows": 0,
+      "ticks": 1003
+    }
+  },
+  "ctest56": true,
+  "failures": [],
+  "python10": true,
+  "world_sha256_before": "7bb70e2c96fa88c78b25368db26d48e875ebfe454647183d14fda1a3111ff34c",
+  "world_sha256_instrumented": "739d1a96d13cbc7d9071dda34a6a2262c9f1da6170855330b6c7010c2c71ef07"
+}

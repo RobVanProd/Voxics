@@ -1,0 +1,84 @@
+{
+  "cases": {
+    "i4": {
+      "body": 208,
+      "result": {
+        "anchor": 0.0015400799429168385,
+        "first_stable_tick": 386,
+        "floor": 0.0015546509877811681,
+        "impulse_pairs": 130,
+        "linked_seeds": 0,
+        "max_shift_m": 0.0036721727056209727,
+        "motion": 0.009407226498208318,
+        "prefix": "a4ed67f407429e499326ab5f62b701f8dfa4dd43361ed3dcc79a52b77853f3cc",
+        "sat": 0.0017975013660984918,
+        "states": "68328f3edf0b0db863400bf87f855da1a881db2574076588c3b6d8ea940f60eb",
+        "woke": 6
+      },
+      "seed": 3099365970
+    },
+    "i5": {
+      "body": 209,
+      "result": {
+        "anchor": 0.0015429764828865451,
+        "first_stable_tick": 387,
+        "floor": 0.0015491597156667308,
+        "impulse_pairs": 135,
+        "linked_seeds": 0,
+        "max_shift_m": 0.004545295464787429,
+        "motion": 0.010156015510172891,
+        "prefix": "4cfe4d5db0651a10cddf9cdaf509579776de00e936077dab9309356b0511cbd3",
+        "sat": 0.0018691198137394532,
+        "states": "c5cc8e79b38f94ac72b9fa04ead4616478d1a1c98be738ba95de0e6084e6c236",
+        "woke": 6
+      },
+      "seed": 2069160437
+    },
+    "i7": {
+      "body": 187,
+      "result": {
+        "anchor": 0.0017679578599761173,
+        "first_stable_tick": 392,
+        "floor": 0.0017010215007463283,
+        "impulse_pairs": 352,
+        "linked_seeds": 122,
+        "max_shift_m": 0.004017383930976823,
+        "motion": 0.008796284470253567,
+        "prefix": "d757617aedd54c49fcba2babf68ec5e1f90571a96bbcb23c3a76e10d222d48c4",
+        "sat": 0.002124156985376144,
+        "states": "f3b775c867d98fe68b1c0bbeb3c72c6dc6caa5f665388916098406e73d47d552",
+        "woke": 12
+      },
+      "seed": 3198647345
+    },
+    "mandatory": {
+      "body": 205,
+      "result": {
+        "anchor": 0.0015003643022582054,
+        "first_stable_tick": 386,
+        "floor": 0.0016596174945879344,
+        "impulse_pairs": 130,
+        "linked_seeds": 0,
+        "max_shift_m": 0.003657807239023904,
+        "motion": 0.008829596083420762,
+        "prefix": "2955e1a32a656eb7b73df90da3480d8bbb89c3ee6602d073325d45801be4a2b7",
+        "sat": 0.0018420317016464571,
+        "states": "b042d67611bf4069969c3eaba815c1a29b18879a958807a3a9473602e9b278c1",
+        "woke": 6
+      },
+      "seed": 1448040521
+    }
+  },
+  "delta_v_m_s": [
+    0.2,
+    0.0,
+    0.0
+  ],
+  "post_tick": 360,
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ]
+}

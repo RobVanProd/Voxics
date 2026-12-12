@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise R4A or R4B on the unmodified research test corpus in an isolated build.
+"""Exercise R4A, R4B or PRP-03 A on the unmodified research test corpus in an isolated build.
 
 A test-only constructor adapter selects the opt-in on legacy World users.
 No in-tree source, input, oracle, test assertion or acceptance limit is changed.
@@ -17,6 +17,7 @@ import sys
 from verify import require
 
 ROOT = Path(__file__).resolve().parents[2]
+LINKED_PIN = "7bb70e2c96fa88c78b25368db26d48e875ebfe454647183d14fda1a3111ff34c"
 HORIZON_PIN = "f578c352ff8abb42559fe89daa058f9651046581f615a6191e24f344093a8188"
 PIN = "fc58c8a3841114f3f57ef2ec0d4b728115a74836d91fb303b4ffe47d9219bb1e"
 FIELDS = "ticks floor_flag no_sleep impact_trials impact_accepts load_trials load_accepts seeded_rows".split()
@@ -68,7 +69,7 @@ void record_completed_step(const voxics::WorldConfig& cfg, const voxics::StepMet
 """
 
 
-def prepare(folder, horizon=False, fixed=False):
+def prepare(folder, horizon=False, fixed=False, linked=False):
     folder.mkdir(parents=True)
     src = folder/"copy"
     targets = ("CMakeLists.txt", "include", "src", "apps", "examples", "tests",
@@ -88,7 +89,7 @@ def prepare(folder, horizon=False, fixed=False):
     if fixed:
         from preflight_native import WORLD
         require(horizon, "fixed control requires R4B physics")
-        expected = WORLD
+        expected = LINKED_PIN if linked else WORLD
     require(sha256(world.read_bytes()).hexdigest() == expected, "wrong World source")
     cpp = world.read_text()
     substitutions = {
@@ -108,6 +109,13 @@ def prepare(folder, horizon=False, fixed=False):
         substitutions["if (!cfg.research_contact_blocks) std::abort();"] = (
             "if (!cfg.research_contact_blocks || !cfg.research_load_horizon || "
             "!voxics::World::fixedWorkEnabled()) std::abort();")
+    if linked:
+        require(fixed and horizon, "PRP-03 A corpus requires fixed and horizon")
+        substitutions["World::World(WorldConfig config) : config_(config) {"] += (
+            '\n    if(std::getenv("PRP02_CONTROL")) config_.research_linked_rubble=true;')
+        substitutions["if (!cfg.research_contact_blocks) std::abort();"] = (
+            "if (!cfg.research_contact_blocks || !cfg.research_load_horizon || "
+            "!cfg.research_linked_rubble || !voxics::World::fixedWorkEnabled()) std::abort();")
     for a, b in substitutions.items():
         require(cpp.count(a) == 1, "instrumentation anchor "+a)
         cpp = cpp.replace(a, b)
@@ -131,7 +139,7 @@ def ctest_pass(text, number=54):
                for line in text.splitlines())
 
 
-def report(folder, horizon=False, fixed=False):
+def report(folder, horizon=False, fixed=False, linked=False):
     records = {}
     for path in sorted((folder/"test/counts").glob("*.dat")):
         count = Counter()
@@ -143,12 +151,17 @@ def report(folder, horizon=False, fixed=False):
     require(('if(std::getenv("PRP02_CONTROL")) config_.research_load_horizon=true;' in wrapper) == horizon,
             "wrong control mode")
     number = 55 if fixed else 54
+    if linked:
+        require(fixed and horizon and
+                'if(std::getenv("PRP02_CONTROL")) config_.research_linked_rubble=true;' in wrapper and
+                "!cfg.research_linked_rubble ||" in wrapper, "wrong linked adapter")
+        number = 56
     expected = HORIZON_PIN if horizon else PIN
     if fixed:
         from preflight_native import WORLD
         require(horizon and "!voxics::World::fixedWorkEnabled()) std::abort();" in wrapper,
                 "wrong corpus execution policy")
-        expected = WORLD
+        expected = LINKED_PIN if linked else WORLD
     failures = [s.strip().split(" - ",1)[-1] for s in text.splitlines()
                 if "(Failed)" in s or "(Subprocess aborted)" in s]
     print(json.dumps(dict(complete=int((folder/"exit.txt").read_text()) == 0,
@@ -170,10 +183,13 @@ if __name__ == "__main__":
     p.add_argument("--run", action="store_true", help="prepare a new throwaway tree and run the suite")
     p.add_argument("--horizon", action="store_true")
     p.add_argument("--fixed", action="store_true", help="force R9 fixed build and require --horizon")
+    p.add_argument("--linked", action="store_true", help="PRP-03 A control, requires --fixed --horizon")
     args = p.parse_args()
+    if args.linked and not args.fixed:
+        p.error("--linked requires --fixed --horizon")
     if args.fixed and not args.horizon:
         p.error("--fixed requires --horizon")
     location = args.output.resolve()
     if args.run:
-        prepare(location, args.horizon, args.fixed)
-    report(location, args.horizon, args.fixed)
+        prepare(location, args.horizon, args.fixed, args.linked)
+    report(location, args.horizon, args.fixed, args.linked)

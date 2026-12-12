@@ -2,6 +2,10 @@
 
 **First physical revision (1/3).** This is a physics result, not a strict
 Gate 1 pass, a default change or a performance measurement campaign.
+**Decision:** the three named physics failures are closed on these
+fixtures, 36/36 native runs. [Fresh challenge](#fresh-challenge)
+is 4/8 for both versions, and timing still fails. Do not promote.
+
 The [prior](prp03-physics-log.md) was 6 of 9. A gives **9 of 9** at
 eight workers, including the original; same 216-body fixtures, 360
 ticks, plus exact native reset and 360-tick replay. All are asleep
@@ -85,3 +89,138 @@ python3 "$f" "$d" i4 i7 mandatory --workers 4 --awake
 python3 "$f" "$d" mandatory i1 i5 i4 i7 i0 i2 i3 i6 --workers 8 --read
 python3 "$f" "$d" i4 i7 mandatory --workers 4 --awake --read
 ```
+
+## Qualification • unchanged A
+
+The first normal run was not selected from repeated attempts. The
+same frozen implementation subsequently ran with 1, 2 and 4 workers.
+The comparison checks the initial state plus every tick, **not just
+the final pose**; for each seed the 361 integer hashes and all non-time,
+non-storage, non-scheduling observations agree exactly. Each process
+also performed its own 360-tick replay from reset.
+
+* [Nine fixtures × four worker counts](../../reports/prp03/physics/a-nine.json).
+  All 36 physical checks pass with unchanged limits. For every run,
+  independently reconstruct all occupied cube corners from the saved
+  peak poses and quaternion, reproject on fixed and crossed SAT axes,
+  check the same penetration with endpoints swapped and zero when
+  separated, and independently lower-bound the floor from the lowest
+  corner. Tie each peak to the native state hash and tick. Checks
+  reject artificial 25.1 mm overlaps, dropped ticks, nonfinite values,
+  trial motion over budget, broken discovery budget, a late wake, and
+  a single changed digest word. This cross-check addresses the captured
+  maxima, not unseen continuous-time contacts.
+* [Impulse after rest](../../reports/prp03/physics/a-wake.json).
+  Run the unchanged fixture all the way to 360 and compare its entire
+  prefix to the command-line run. Apply an impulse of mass × 0.2 m/s
+  to the top piece at its center; observe 120 more ticks. With i7
+  twelve bodies woke, 122 linked seeds were accepted on the continuing
+  path and all settled by 392. i4, the original and i5 woke six bodies
+  each and slept again at 386, 386 and 387. No distant whole-world wake.
+  At 1/2/4/8 workers, each continued trajectory, including the post-
+  impulse state, matched the other workers and its own full reset.
+* [Repeat hit and misses](../../reports/prp03/physics/a-repeat.json).
+  The untouched test assertions pass for two hits, two offsets, and a
+  hit followed by an offset, with floor support enabled. All three
+  layouts match the stock dynamic states (12,315 dynamic body records
+  serialized in hexadecimal), including sleep timers. Full hashes match
+  across workers and reset **within** each configuration; enabling A
+  changes the configuration hash. The second hit moves the top block
+  0.56436 m; the second miss leaves all three original pieces put.
+* [Column](../../reports/prp03/physics/a-column.json), ordinary Make
+  tests, fixed research CMake suite, and the separate [test-only
+  constructor adapter](../../reports/prp03/physics/a-corpus.json) all
+  pass. Each CMake run covered 56 tests plus 10 Python tests. In 38
+  instrumented tests reporting 156,743 completed steps, including 48,992 with
+  floor support and 762 with no sleep, the four impact seeds and zero
+  load seeds are sparse coverage. These tests do not replace the native
+  linked-group trials above.
+
+### Is it actually still, or merely marked asleep?
+
+The [separate read-only audit](../../reports/prp03/physics/a-post.json)
+matches the real command-line prefix exactly, including every tick in
+both no-sleep runs. It observes 1,440 substeps per trial and never
+returns a constraint to the World. For the same 18 bodies fixed before
+revision A, the first positive side reactions remain at 46.1 (208/214)
+and 49.0 (187/193). From ticks 45–59 the side normal impulses total
+260.96 and 107.56 N·s respectively. Side rows were not silenced. With
+sleep disabled at 301–360 on i7, accumulated side normal impulse is
+still 288.77 N·s, while the measured kinetic change is effectively
+zero instead of +305.08 J. On i4 the original group is also quiet; its
+late side load has fallen to zero. The work sum matches the velocity
+stage kinetic change on the touched bodies within 2.28e−12 J. This is
+a check of impulse accounting, **not** proof of global conservation or
+physical uniqueness. Late speeds for these groups are not maxima over
+the whole world; see the direct body-wide checks separately.
+
+The paired impact also survives inspection. At 34.3 the independent
+peak for i1 is 24.364407 mm after integration and 24.330110 after
+position correction. For i5 it is **25.030505 → 24.988676 mm**. The
+25 mm contract is at tick end; this does not mean no intermediate pose
+ever crossed it. A's two i5 impact alerts occurred later at 37, not in
+the near-limit event. Its twelve contact wake events are six reported
+at tick 121 and six at 177, not necessarily twelve distinct pieces.
+
+### Limits of the result
+
+The qualification samples above were run against the original frozen
+candidate tree. The normal matrix used ~771 child CPU seconds on the
+cloud host. No timing pass in any of these 36 native runs. The direct
+timings in the receipts include competing correctness work; the
+performance branch must measure its own changes in isolation. An
+independent new layout set has already found exceptions to the nine-
+case result. **No generalization, merge or default activation.**
+
+Reproduction: from a clean checkout run
+`bash reports/gate1-columns/prp03_qualify.sh`. The
+[script](../../reports/gate1-columns/prp03_qualify.sh) serializes the
+checks so the CLI can verify a clean tree between runs; cloud collection
+also used isolated copies of that same clean tree and the identical
+binary for separate input arms. Keep native exit 1 in the record;
+qualifying physics is not a strict timing pass.
+
+## Fresh challenge
+
+Reserved *before* the candidate: first four bytes of SHA-256 of
+`Voxics/PRP-03/Physics/{i}`, big endian, indices 0–7. Same profile,
+body count, time and acceptance limits. [PRP-02 reference, 4
+workers](../../reports/prp03/physics/a-prior.json) versus [A, 8
+workers](../../reports/prp03/physics/a-blind8.json), each including
+360-tick reset replay and independent re-open of both peak artifacts.
+The comparison concerns **physics only**; wall times cannot be
+compared across these runs. Both use the exact same binary with
+the new opt-in respectively off and on. The reference fixture
+comparison was not used to revise the candidate.
+
+| Case | Seed | SAT mm both / tick | First all asleep, ref → A | 300 / 360 both | Physical result both |
+|---|---:|---:|---:|---:|---|
+| h0 | 1125012099 | 24.590776 / 31 | 185 → 185 | 216 / 216 | pass |
+| h1 | 2109067682 | 18.634236 / 34 | 213 → 213 | 216 / 216 | pass |
+| h2 | 1181481397 | 25.680784 / 34 | 207 → 207 | 216 / 216 | overlap |
+| h3 | 3545804423 | 25.326328 / 34 | 181 → 173 | 216 / 216 | overlap |
+| h4 | 2894729980 | 20.385731 / 28 | 183 → 183 | 216 / 216 | pass |
+| h5 | 2646311226 | 24.274960 / 34 | 201 → 200 | 216 / 216 | pass |
+| h6 | 1549424321 | 76.423209 / 37 | never → never | 211 / 213 | SAT, solver depth and sleep |
+| h7 | 1527261364 | 23.563240 / 31 | never → never | 213 / 214 | sleep |
+
+These are real failures. Of eight new layouts, four pass on both,
+four fail on both. The independently observed maxima and ticks
+are identical, not the trajectories. h6's worst occupied overlap
+is on bodies 157/193; it also hits 56.201 mm solver penetration
+on tick 38. At ticks 301–360 h6 and h7 respectively reach 1.118
+and 1.187 m/s, 3.223 and 3.725 rad/s. The existing controls rule
+out calling the three original fixes a universal cure.
+
+**Complete:** original plus eight known cases, exact reset/replay and
+worker comparison, independent peak checks, native perturbations,
+repeat-hit and offset controls, default and adapted research suites.
+All nine [sleep-disabled controls at 4 workers](../../reports/prp03/physics/a-awake4.json)
+pass their original end-window speed, depth and guard checks; maxima
+are 0.007380 m/s and 0.011664 rad/s. These checks do not claim the
+asleep predicate passes with sleeping off.
+
+**Open:** qualify the remaining worker counts on fresh and no-sleep
+cases, check all opt-out trajectories against P0, and finish auxiliary
+sanitizer diagnostics. The ordinary 4.5 ms gate remains open outside
+the scope of this track. No new physical revision was made after A.
