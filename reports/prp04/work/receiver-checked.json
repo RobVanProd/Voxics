@@ -1,0 +1,145 @@
+{
+  "end": "2026-12-12T15:04:06Z",
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1"
+  },
+  "flags": [
+    "-Iinclude",
+    "-Itests",
+    "-DVOXICS_PRP02_FIXED_WORK=1",
+    "-DVOXICS_PRP03_IMPACT_FRONT=1",
+    "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-pthread",
+    "-O1",
+    "-g1",
+    "-D_GLIBCXX_ASSERTIONS",
+    "-fno-sanitize-recover=all",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "-no-pie",
+    "-DW1_TRACE=0",
+    "-Isrc",
+    "-Isrc/research/fixed",
+    "-Ireports/gate1-columns"
+  ],
+  "images": {
+    "contacts-A": {
+      "binary_output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "end": "2026-12-12T15:02:38Z",
+      "exit": 0,
+      "image": "ef74c5cb2a45160a696cb4851f6ca23304eb27e6863527d1d06efc40062dfe09",
+      "release_coverage_matches": true,
+      "release_output_matches": true,
+      "size": 44778446,
+      "stderr": "",
+      "stdout": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+    },
+    "contacts-D": {
+      "binary_output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+      "end": "2026-12-12T15:03:25Z",
+      "exit": 0,
+      "image": "79a3290cc5a56de91d6c476ce5248a3036c26ed74353cb9db0e2a93918679165",
+      "release_coverage_matches": true,
+      "release_output_matches": true,
+      "size": 44778446,
+      "stderr": "",
+      "stdout": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200"
+    },
+    "dense-A": {
+      "binary_output": "71ee0e96b8a24002de14a495bf217bab74783a06f3cba33b992749f4f156c243",
+      "end": "2026-12-12T15:03:01Z",
+      "exit": 0,
+      "image": "08cbc1f2d801cbe32b6d54c753780650137d9b302f1ab23031fc0e3682a4fde3",
+      "release_coverage_matches": false,
+      "release_output_matches": false,
+      "size": 54890524,
+      "stderr": "",
+      "stdout": "extra 5760 miss 1114 penetration_rows 16338 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28148 overflows 99 invalid 410 large 200"
+    },
+    "dense-D": {
+      "binary_output": "71ee0e96b8a24002de14a495bf217bab74783a06f3cba33b992749f4f156c243",
+      "end": "2026-12-12T15:03:49Z",
+      "exit": 0,
+      "image": "fd615408d9efc0221f36a879225221f75718b419136453dbcb8e6ce704bf2ad4",
+      "release_coverage_matches": false,
+      "release_output_matches": false,
+      "size": 54890524,
+      "stderr": "",
+      "stdout": "extra 5760 miss 1114 penetration_rows 16338 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28148 overflows 99 invalid 410 large 200"
+    },
+    "hidden-A": {
+      "binary_output": "9d4f741f6a5c931a595b9317a233d81f6b7a4a8496583c5fa7fbda426e06cc06",
+      "end": "2026-12-12T15:03:16Z",
+      "exit": 0,
+      "image": "deb50ab99bf7fbf7f985833aad9da9462491ed250341e3e4d347d6653e81043c",
+      "release_coverage_matches": false,
+      "release_output_matches": false,
+      "size": 26540764,
+      "stderr": "",
+      "stdout": "extra 5760 miss 1114 penetration_rows 16338 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28148 overflows 99 invalid 410 large 200"
+    },
+    "hidden-D": {
+      "binary_output": "9d4f741f6a5c931a595b9317a233d81f6b7a4a8496583c5fa7fbda426e06cc06",
+      "end": "2026-12-12T15:04:06Z",
+      "exit": 0,
+      "image": "f51ef91656a5f4af9b70174df87f1c6924941597e2d06d182bdace985ab33ccf",
+      "release_coverage_matches": false,
+      "release_output_matches": false,
+      "size": 26540764,
+      "stderr": "",
+      "stdout": "extra 5760 miss 1114 penetration_rows 16338 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28148 overflows 99 invalid 410 large 200"
+    },
+    "suppressed-A": {
+      "binary_output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+      "end": "2026-12-12T15:02:46Z",
+      "exit": 0,
+      "image": "9801a667be5acc0f56d6bbe1fdaa871051541d807c722393c5667706cc466e80",
+      "release_coverage_matches": true,
+      "release_output_matches": true,
+      "size": 29479694,
+      "stderr": "",
+      "stdout": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+    },
+    "suppressed-D": {
+      "binary_output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+      "end": "2026-12-12T15:03:34Z",
+      "exit": 0,
+      "image": "85bd1a35d6549349653a5eb77d59f3d57b50f2520d9262fb759f2dac84a6cce6",
+      "release_coverage_matches": true,
+      "release_output_matches": true,
+      "size": 29479694,
+      "stderr": "",
+      "stdout": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200"
+    }
+  },
+  "objects": {
+    "A": "00337014e35bd99157cf0af990b725dd3fd2e0740b77de8f0ccc5e38b50a9c46",
+    "D": "ebd8162ad909e92df5f3b9b665dd01b1d8210b0db71a2466a7b0f9ac09bc96ce",
+    "brickmap": "2c91154a4708e5c1e2c45b651713f58c98d609029a9878091cd8e0c4d4c5bb5f",
+    "contacts": "8f8def3605f67245c3344a36827825b891c40acff992e17358aba978dfbe1395",
+    "dense": "764f804092f491ff273bca296d454bff898a8e1d414001db11c299181ae0a82c",
+    "hidden": "ee2342261242c95a26dc57fda80455a6cb6054f01f7a7e0de6ef37e2b8920cd0",
+    "manifold": "61ad1c9dcdb1c8d252da343176abd7197e2b3099c9a01d564f1408adc4eeb421",
+    "narrowphase_executor": "0384f7c2372cef8e465956ea2ca2ead67350ad1a5d5bb05cc2107d6de6bc7ab3",
+    "suppressed": "50f01226adb13d641ea4a3c4fb8d5ac976be2c5f8ee15e84a234ebd4cec7c6da"
+  },
+  "sources": {
+    "A": "e51af52ec809e1b25bc55ce1a24d4db41ca51c61f5763eea75028cb70de5caef",
+    "D": "6e9db8f78e7ae65a6e9a29ca793dad57b20e46da465ef91cd5b820342efba335",
+    "brickmap": "97c635975be3518444ba3e51941c3fa81178ec8d02a6f5e0856237c3427c97a1",
+    "contacts": "a2d16c37c98c02c06f680bc36ccc76d6d215a3c70b72cd305bc2a37040f6977c",
+    "dense": "7b76b8095658837f4bbb041449a9db95f2ae1ead5c368a3f29833715c54ee357",
+    "hidden": "7aea09ae2f8f24917d1dba2333102c4db8b1171832e1213a2ede1308e8c5c000",
+    "manifold": "7ce7c724d367dff0ae31fcad32b42efbbce5c548e1f627d8fcf4ab03ea9d28cf",
+    "narrowphase_executor": "c2263951b5ab27db4d7b7491c817d8da72b4e7351e0d070139279a67e88539b8",
+    "suppressed": "0790e6a3e91dabb566cfe1efbf0adacf5aed8022c472598b0b6c7a07d960d25d"
+  },
+  "start": "2026-12-12T15:02:28Z"
+}
