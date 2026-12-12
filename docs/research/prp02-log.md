@@ -300,3 +300,28 @@ position work, not D alone, and separate transient correction of existing
 penetration from sustained injection. Reserve independent columns in the
 216-body recording for a no-ID exposure check. Prefer a fully causal
 selective predictor. Estimate minutes of CPU time, no live edits yet.
+
+### R3A outcome, ~04:31 UTC
+
+[Reject broad dense support](prp02-rest.md). The 252 earlier inputs,
+including 80 budget failures, isolate a position-work problem and a
+cost problem. Added earlier stock prefix: no quiet six-body support with
+its floor inside slop through 115. Capture 16.08 wall/17.03 user s,
+pose build 5.48/4.45 s, direct analysis 18.31/17.79 s and checked/warm
+54.52/53.93 s. Parent reproduced R2F at published 7e7137b0b59a3b2995384c246add5d397cd02bcf.
+Zero engine attempts or human interventions.
+
+## R3B: can the recorded contacts arrest motion with no position work?
+
+Audit all 360 substeps × 4 in the stock 216-body pile, independent of
+the isolated columns. For each rooted contact tree with active closed
+zero-target rows only, test direct Newton-Euler balance of the **actual**
+incoming velocity, propagated down from leaves. Use a constructive wrench
+distribution checked per contact against Coulomb disks and per body for
+linear and angular balance. No snapping or imposed zero velocity. Distinguish
+no witness from impossibility. Count valid events, before and after imposing
+a no-position-work condition (every selected anchor inside slop), first
+opportunity and breadth. If this cannot reach the six before its original
+deadline, explore the low-dimensional warm-start subspace suggested by
+the tree rather than unrestricted new dense solves. Recheck exact stock
+trajectory and controls. Minutes of CPU expected, no live revision.
