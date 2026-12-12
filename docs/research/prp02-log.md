@@ -2367,3 +2367,30 @@ image comparison 6.68/5.86 s; recompile + all cases 67.20/62.22 s.
 R7D reproduced/published by root a498a85ee0c76367ae568fbbb87642856b319a5a.
 No live revision or human intervention. Check seed/solver worker
 ownership on mixed independent subgraphs next.
+
+## R7F: challenge fused dispatch beyond the pile
+
+Frozen input stresses one particular graph. Generate 512 detached
+plans containing multiple interleaved islands sharing static
+anchors, short and tall chains, multi-point ordinary patches,
+loaded arriving pairs, old misses, rejected and accepted proposals
+and sleeping bystanders. Vary friction, iterations and inertia as
+component tests only. Compare the native isolated initialize +
+serial velocity loop with hybrid execution at 1/2/4/8 total workers:
+all velocity, reaction, proposal and physical counter words must
+agree twice under host scheduling, including a shared-executor
+challenge. Probe invalid normal and singular friction systems,
+then reuse the executor. Check deliberate corruptions and run
+ASan/UBSan independently. Cost forecast minutes. These are not
+new candidate parameters, a live time step or a gate replacement.
+
+### R7F decision 09:48 UTC
+
+[Retain the hybrid](prp02-ownership.md). 512 shuffled plans,
+4,096 comparisons, 256 further shared-pool comparisons, all
+physical words agree. Guards and executor recovery pass, no
+diagnostics from ASan/UBSan or the extra TSan build. 20.39 wall /
+20.15 user s for Release+ASan/UBSan, 9.56/10.45 for TSan. Root
+reproduced and published R7E 523eb8c69dd7849573bd1f93ab31b9899be1be87.
+No live revision or human intervention. Next challenge: deterministic
+failure selection when malformed contacts occur in separate jobs.
