@@ -1342,3 +1342,41 @@ of the 5%/5% criterion over the combined 12 pairs along with
 ≥8/12 wins. Compare R5R alternatives directly to flat only,
 irrespective of R5Q confirmation; do not carry an altered control
 into the live build without independent support.
+
+**R5R prerequisites, 07:24 UTC.** Inline and reuse matched
+1/2/4/8 R5P boundaries (including the three actual island
+scale events). Synthetic correction challenge passed 131,072
+rows, 11,509 nominally inactive rows became active, 11,438
+opened, 112,685 detected sign reversals. Build/verify 15.211 wall
+/14.529 user s, challenge 1.392 / 1.146. R5R measurements use
+flat as first control and also retain hybrid for the R5Q check.
+Root independently rebuilt R5Q challenge and matched summary.
+
+**R5R decision, 07:26 UTC.** [Anchor-arm test](prp02-position.md)
+appears to meet the external-control criterion (.894,5/6), but the
+inline-only control does too (.910,5/6). Explicit reuse vs inline
+was 1.005,3/6 and the real World already defines both functions in
+one translation unit. Do not modify position solve. R5Q confirmed
+.868 paired 8w median, 8/12 wins, .948 1w. Timing 07:24:30–07:25:22
+UTC 52.169 wall / 57.368 user s. Receipt
+8eb98827081221ecae0129a41ff5a726a79e9646ab64155879d5229efc239277.
+Pivot back to the larger residual, discovery. Do not simply sum
+independent phase timings to claim live savings.
+
+**R5S preregistration.** Determine whether explicit wider
+execution has enough independent work to matter, before building
+another ISA-specific kernel. Remeasure R5L samples, patch search,
+reduction and nested exit costs with no changed outputs. Count
+each stage and actual Armijo depth. For successive independent
+patches in the same direction, compute exact packed utilization
+at width 4 and 8 with ordinary masked lockstep, and optimistic
+regrouping by stage; account for partial packets. Separately
+measure fixed-sample outcomes and whether exact positive-distance
+rejection deserves attention. Require scalar/probe consistency
+across the whole original raw stream and same-order contacts;
+puncture a packet statistic in the checker as a negative test.
+Favor an explicit packet experiment if a stage with ≥20% measured
+exposure keeps ≥60% utilization at width 4, or if a measured
+regrouping raises utilization enough to justify the overhead.
+If not, pursue a different algorithmic reduction. One-worker
+offline only, no World feedback.
