@@ -1133,3 +1133,83 @@ the two previous reference arms and intact motion/impulse checks.
 Keep h6 tick 37's already failed input visible. Classify any miss
 or unrelated change as a failed discriminator. No tuning, second
 screen or live freeze on a failed result.
+
+## C13 result: the preview cannot distinguish the safe controls
+
+2026-12-12 16:36 UTC. **Rejected.** The [frozen screen](https://github.com/RobVanProd/Voxics/commit/1abe787ed644e97c7564f171e9a680fc3a5a1fc2)
+recovered all four fresh failing starts, but changed **155 body
+states across 21 of the 52 already passing starts**. These are
+body/start observations, not unique bodies. No new live freeze or
+proposal, no new seed sets examined, no acceptance change.
+
+| A start | A end (mm) | Selected shadow end (mm) | Cause |
+|---|---:|---:|---|
+| h2:34 | 25.681 | 17.327 | rolling pressure front |
+| h3:34 | 25.326 | 20.398 | rolling pressure fronts |
+| h6:34 | 28.211 | 17.649 | includes cold triangle 129/165 |
+| h6:36 | 26.754 | 10.858 | C01 empty-pair sharp fallback, not a preview win |
+| i5:34 | 24.989 | 24.989 | 25 other bodies changed |
+| h6:37 | 76.423 | 76.423 | starts at 26.754 mm, no intervention |
+
+Numbers are **whole-start** independent occupied-voxel maxima at
+the corrected end of one tick, not 360-tick trajectories. Each
+starts anew from A. In particular, the i5 transient is still
+25.031 mm and the unchanged maximum (137/173) masks the changes
+elsewhere. C01 itself moved 30 bodies there. This predictor
+suppressed 125/161, not the historically relevant 140/176 group.
+
+**Why threshold tuning cannot repair this score.** Of 41 component
+requests, 38 were flagged. Three of those had an internal A end
+overlap above 25 mm and 35 did not. The three declined components
+were below 25 mm. None first flagged at h; 11, 20 and 7 first
+flagged at 2h, 3h and 4h. These are comparisons to the declared
+end-of-tick objective, not assertions about every later impact.
+The flagged i5 140/176 component scored **78.398 mm** yet measured
+only **11.547 mm** internally in A. Conversely, the genuinely failing
+h6 129/165 component scored **27.045 mm** and measured **28.211 mm**.
+No scalar lower cutoff on this score can retain that h6 warning
+while suppressing this i5 one. One-tick extrapolation freezes
+twists and witnesses and cannot account for later pressure
+redistribution. This is not an exclusion of other predictive models.
+
+**Support diagnostic.** Of 200 body/component observations, 33
+had a projected COM inside an upward loaded nondegenerate support
+triangle throughout the preview and 167 never did. None crossed
+from covered to uncovered. Thin, sparse, dynamic and airborne
+patches can all lack such a triangle; absence does not establish a
+topple. This test offers no evidence of a transition that could
+justify overriding the failed motion controls. C7/C11's late
+motion remains a separate result.
+
+**Boundary and checks.** Only A advanced live through the entry
+tick. The four arms start from the same saved state. Their copies
+are discarded after four substeps. The extra velocity pass used
+copied rows and restored every input twist; a fourth arm previewed
+and then granted everything. It matched C01 on all 104 substep
+digests of corrected poses, velocities and current impulses; all
+26 A and C01 endpoint records matched C5, all native prefix hashes
+matched, and the motion, position and friction guards passed. The
+31 nonintervening C5 cases have identical A and C01 outcomes and
+never reach a request or sharp proposal; a subset-only filter
+cannot make the first change in them. They were checked from C5,
+not rerun. The 26 child runs used 213.615 CPU seconds including
+native prefixes, charts of projected contacts and oracle work;
+**not a performance benchmark**.
+
+[Results including transient maxima and per-component evidence](../../reports/prp04/coverage/c13-report.json)
+· [aggregate checks](../../reports/prp04/coverage/c13-check.json)
+· [build fingerprints](../../reports/prp04/coverage/c13-compile.json)
+· [process log](../../reports/prp04/coverage/c13-run.log).
+Run `python3 reports/gate1-columns/prp04_component_check.py`
+here for the offline audit. For fresh shadows, run the
+[driver](../../reports/gate1-columns/prp04_component.sh) via its
+absolute path with Bash from the clean
+[C5 checkout](https://github.com/RobVanProd/Voxics/tree/a040a941b35c2d33d402d5860b2d30ed55281f2c)
+using C5's fixed build and the C5 data folder as its argument
+(as in C6; supply the pinned `c5-compare.json` next to `baseline/`).
+Use an empty `component/` subdirectory. Compile and
+report fingerprints include machine/build details; the guards
+check physical values independently of process times.
+
+The single authorized discriminator is exhausted. C01 stays
+rejected. No further variant or promotion is justified by C13.
