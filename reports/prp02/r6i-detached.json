@@ -1,0 +1,567 @@
+{
+  "scope": "One offline response only. Second projected discovery at s=3 is stock when s=2 is changed.",
+  "sources": {
+    "control.cpp": "08dec61ac19b3701fbead063852f548877767b10afb0a52588f2fb7c4bc16fc0",
+    "shadow_generated.hpp": "6848fb25d1b5ef3aa4f1bff596fb482240cb56d699b5f30854e825cd06559a1f"
+  },
+  "cases": {
+    "miss": {
+      "sha256": "2e2b7f0e091d7edf369ac0fb95f900321bff48c0555ca9fb38ea9ffd33e1eaa5",
+      "ids": [
+        5,
+        41,
+        77,
+        113,
+        149,
+        185
+      ],
+      "watched": [
+        113,
+        149
+      ],
+      "response": {
+        "-1": {
+          "bounds": {
+            "motion_voxels": 0.33717859252597693,
+            "position_surface_mm": 0.9532079257533074,
+            "budget_ratio": 1.728365520938451
+          },
+          "2I": {
+            "pair_mm": -0.123822438,
+            "max_dynamic_mm": 5.452847472,
+            "floor_mm": 2.222268213
+          },
+          "2Q": {
+            "pair_mm": 0.39879208,
+            "max_dynamic_mm": 3.506865945,
+            "floor_mm": 1.917198588
+          },
+          "3I": {
+            "pair_mm": 25.277236659,
+            "max_dynamic_mm": 25.277236659,
+            "floor_mm": 1.846599485
+          },
+          "3Q": {
+            "pair_mm": 25.217913549,
+            "max_dynamic_mm": 25.217913549,
+            "floor_mm": 1.732031909
+          }
+        },
+        "2": {
+          "bounds": {
+            "motion_voxels": 0.3360457190838059,
+            "position_surface_mm": 0.8393329428254025,
+            "budget_ratio": 1.728365520938451
+          },
+          "solve": {
+            "stages": 16,
+            "linearizations": 100,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 1.180442248897588e-13,
+            "normal_residual_m_s": 4.003741782554471e-15,
+            "tangent_residual_m_s": 5.951096905507404e-14,
+            "cone_excess_Ns": 1.0747550309487889e-16,
+            "positive_friction_work_J": 4.511201637024021e-13,
+            "terminal_work_J": -14.575804220075476,
+            "delta_K_J": -573.1685583274232
+          },
+          "2I": {
+            "pair_mm": -0.286767806,
+            "max_dynamic_mm": 5.233678039,
+            "floor_mm": 1.170383635
+          },
+          "2Q": {
+            "pair_mm": 0.565784637,
+            "max_dynamic_mm": 3.378253037,
+            "floor_mm": 1.183051019
+          },
+          "3I": {
+            "pair_mm": 21.413735967,
+            "max_dynamic_mm": 21.413735967,
+            "floor_mm": 0.443384374
+          },
+          "3Q": {
+            "pair_mm": 21.229642556,
+            "max_dynamic_mm": 21.229642556,
+            "floor_mm": 0.456925821
+          }
+        },
+        "3": {
+          "bounds": {
+            "motion_voxels": 0.33717859252597693,
+            "position_surface_mm": 0.8773368468580527,
+            "budget_ratio": 1.728365520938451
+          },
+          "solve": {
+            "stages": 39,
+            "linearizations": 405,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 2.0542198343006415e-13,
+            "normal_residual_m_s": 8.000544671205034e-15,
+            "tangent_residual_m_s": 1.614734651108206e-13,
+            "cone_excess_Ns": 7.779549423887657e-16,
+            "positive_friction_work_J": 2.7054794192389103e-13,
+            "terminal_work_J": -0.15100441065712214,
+            "delta_K_J": -872.3535075254882
+          },
+          "2I": {
+            "pair_mm": -0.123822438,
+            "max_dynamic_mm": 5.452847472,
+            "floor_mm": 2.222268213
+          },
+          "2Q": {
+            "pair_mm": 0.39879208,
+            "max_dynamic_mm": 3.506865945,
+            "floor_mm": 1.917198588
+          },
+          "3I": {
+            "pair_mm": 24.364407089,
+            "max_dynamic_mm": 24.364407089,
+            "floor_mm": 1.539022303
+          },
+          "3Q": {
+            "pair_mm": 24.330109856,
+            "max_dynamic_mm": 24.330109856,
+            "floor_mm": 1.525520998
+          }
+        }
+      }
+    },
+    "near": {
+      "sha256": "2641312db6f5477ed68a09272e3d8b15cf0719ec0fb4c2522d1663c7d35ba84e",
+      "ids": [
+        29,
+        65,
+        101,
+        137,
+        173,
+        209
+      ],
+      "watched": [
+        137,
+        173
+      ],
+      "response": {
+        "-1": {
+          "bounds": {
+            "motion_voxels": 0.3266683474566665,
+            "position_surface_mm": 0.34886909387994114,
+            "budget_ratio": 2.3596237250775727
+          },
+          "2I": {
+            "pair_mm": -0.251389419,
+            "max_dynamic_mm": 2.868992448,
+            "floor_mm": 2.918492914
+          },
+          "2Q": {
+            "pair_mm": 0.132401436,
+            "max_dynamic_mm": 2.900683342,
+            "floor_mm": 2.583809565
+          },
+          "3I": {
+            "pair_mm": 25.030504679,
+            "max_dynamic_mm": 25.030504679,
+            "floor_mm": 2.46526904
+          },
+          "3Q": {
+            "pair_mm": 24.988675528,
+            "max_dynamic_mm": 24.988675528,
+            "floor_mm": 2.458697485
+          }
+        },
+        "2": {
+          "bounds": {
+            "motion_voxels": 0.33150886369134214,
+            "position_surface_mm": 0.34886909387994114,
+            "budget_ratio": 2.3596237250775727
+          },
+          "solve": {
+            "stages": 17,
+            "linearizations": 93,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 3.457650183405701e-13,
+            "normal_residual_m_s": 1.908195823574488e-15,
+            "tangent_residual_m_s": 1.227101974527432e-15,
+            "cone_excess_Ns": 1.4210854715202004e-14,
+            "positive_friction_work_J": 6.990076987253559e-14,
+            "terminal_work_J": -34.7282711825718,
+            "delta_K_J": -575.8278141910415
+          },
+          "2I": {
+            "pair_mm": -0.272146695,
+            "max_dynamic_mm": 2.650283183,
+            "floor_mm": 1.881754838
+          },
+          "2Q": {
+            "pair_mm": 0.028416913,
+            "max_dynamic_mm": 2.312356333,
+            "floor_mm": 1.811685746
+          },
+          "3I": {
+            "pair_mm": 27.539214703,
+            "max_dynamic_mm": 27.539214703,
+            "floor_mm": 0.84126109
+          },
+          "3Q": {
+            "pair_mm": 27.539214703,
+            "max_dynamic_mm": 27.539214703,
+            "floor_mm": 0.84126109
+          }
+        },
+        "3": {
+          "bounds": {
+            "motion_voxels": 0.3267930499337155,
+            "position_surface_mm": 0.34886909387994114,
+            "budget_ratio": 2.3596237250775727
+          },
+          "solve": {
+            "stages": 11,
+            "linearizations": 54,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 8.333745502213149e-14,
+            "normal_residual_m_s": 9.275976239818562e-15,
+            "tangent_residual_m_s": 8.769266549614586e-15,
+            "cone_excess_Ns": 6.158473877155612e-16,
+            "positive_friction_work_J": 2.38119267881264e-13,
+            "terminal_work_J": -0.030933054178944007,
+            "delta_K_J": -154.06855490667192
+          },
+          "2I": {
+            "pair_mm": -0.251389419,
+            "max_dynamic_mm": 2.868992448,
+            "floor_mm": 2.918492914
+          },
+          "2Q": {
+            "pair_mm": 0.132401436,
+            "max_dynamic_mm": 2.900683342,
+            "floor_mm": 2.583809565
+          },
+          "3I": {
+            "pair_mm": 25.371136851,
+            "max_dynamic_mm": 25.371136851,
+            "floor_mm": 2.583809565
+          },
+          "3Q": {
+            "pair_mm": 25.330488101,
+            "max_dynamic_mm": 25.330488101,
+            "floor_mm": 2.478046728
+          }
+        }
+      }
+    },
+    "source": {
+      "sha256": "bb8c3a673725621bb7101f8d89c245d20d3db0fc5018698368c27edd941dc928",
+      "ids": [
+        23,
+        29,
+        59,
+        65,
+        95,
+        101,
+        131,
+        137,
+        167,
+        173,
+        203,
+        209
+      ],
+      "watched": [
+        137,
+        173
+      ],
+      "response": {
+        "-1": {
+          "bounds": {
+            "motion_voxels": 0.3116739621139696,
+            "position_surface_mm": 2.552957426905932,
+            "budget_ratio": 1.893539544688565
+          },
+          "2I": {
+            "pair_mm": -0.183827296,
+            "max_dynamic_mm": 13.164143456,
+            "floor_mm": 2.420730354
+          },
+          "2Q": {
+            "pair_mm": 0.130485026,
+            "max_dynamic_mm": 13.161152764,
+            "floor_mm": 2.140233653
+          },
+          "3I": {
+            "pair_mm": 26.954087997,
+            "max_dynamic_mm": 26.954087997,
+            "floor_mm": 4.170522269
+          },
+          "3Q": {
+            "pair_mm": 26.870541008,
+            "max_dynamic_mm": 26.870541008,
+            "floor_mm": 3.594514589
+          }
+        },
+        "2": {
+          "bounds": {
+            "motion_voxels": 0.29988938505431423,
+            "position_surface_mm": 2.552957426905932,
+            "budget_ratio": 1.893539544688565
+          },
+          "solve": {
+            "stages": 13,
+            "linearizations": 59,
+            "points": 20,
+            "members": [
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 2.274291798198536e-13,
+            "normal_residual_m_s": 2.7840027385759773e-15,
+            "tangent_residual_m_s": 3.1431961375620674e-15,
+            "cone_excess_Ns": 1.0978598030651717e-14,
+            "positive_friction_work_J": 8.706104031063903e-14,
+            "terminal_work_J": -234.0420703127455,
+            "delta_K_J": -1065.482988080681
+          },
+          "2I": {
+            "pair_mm": -0.127341317,
+            "max_dynamic_mm": 13.164143456,
+            "floor_mm": 2.253938419
+          },
+          "2Q": {
+            "pair_mm": -0.135037121,
+            "max_dynamic_mm": 13.161152764,
+            "floor_mm": 2.140233653
+          },
+          "3I": {
+            "pair_mm": 0.069863338,
+            "max_dynamic_mm": 13.191480201,
+            "floor_mm": 4.170522269
+          },
+          "3Q": {
+            "pair_mm": 0.069863338,
+            "max_dynamic_mm": 7.845608609,
+            "floor_mm": 3.594514589
+          }
+        },
+        "3": {
+          "bounds": {
+            "motion_voxels": 0.3108336793695515,
+            "position_surface_mm": 2.552957426905932,
+            "budget_ratio": 1.893539544688565
+          },
+          "solve": {
+            "stages": 25,
+            "linearizations": 189,
+            "points": 20,
+            "members": [
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 1.1718571004216928e-13,
+            "normal_residual_m_s": 8.161873954470877e-16,
+            "tangent_residual_m_s": 1.913205287414335e-15,
+            "cone_excess_Ns": 5.985775778259423e-16,
+            "positive_friction_work_J": 1.5910234878802237e-13,
+            "terminal_work_J": -1.9658661820031016,
+            "delta_K_J": -465.0517875218659
+          },
+          "2I": {
+            "pair_mm": -0.183827296,
+            "max_dynamic_mm": 13.164143456,
+            "floor_mm": 2.420730354
+          },
+          "2Q": {
+            "pair_mm": 0.130485026,
+            "max_dynamic_mm": 13.161152764,
+            "floor_mm": 2.140233653
+          },
+          "3I": {
+            "pair_mm": 26.948848819,
+            "max_dynamic_mm": 26.948848819,
+            "floor_mm": 4.170522269
+          },
+          "3Q": {
+            "pair_mm": 26.890133323,
+            "max_dynamic_mm": 26.890133323,
+            "floor_mm": 3.594514589
+          }
+        }
+      }
+    },
+    "alone": {
+      "sha256": "9102a3d69df739f5b9c62a520fafde598875bb6fead098fca1979b2e59492252",
+      "ids": [
+        29,
+        65,
+        101,
+        137,
+        173,
+        209
+      ],
+      "watched": [
+        137,
+        173
+      ],
+      "response": {
+        "-1": {
+          "bounds": {
+            "motion_voxels": 0.31107418213549914,
+            "position_surface_mm": 0.650742628882182,
+            "budget_ratio": 1.9202775094506217
+          },
+          "2I": {
+            "pair_mm": -0.200337461,
+            "max_dynamic_mm": 4.031234469,
+            "floor_mm": 1.9193621
+          },
+          "2Q": {
+            "pair_mm": 0.321713829,
+            "max_dynamic_mm": 3.304521151,
+            "floor_mm": 2.022371409
+          },
+          "3I": {
+            "pair_mm": 22.291233024,
+            "max_dynamic_mm": 22.291233024,
+            "floor_mm": 2.388368576
+          },
+          "3Q": {
+            "pair_mm": 22.103457174,
+            "max_dynamic_mm": 22.103457174,
+            "floor_mm": 2.389098472
+          }
+        },
+        "2": {
+          "bounds": {
+            "motion_voxels": 0.30497387746902166,
+            "position_surface_mm": 0.2751051535969841,
+            "budget_ratio": 1.9202775094506217
+          },
+          "solve": {
+            "stages": 15,
+            "linearizations": 89,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 1.3427439519153504e-13,
+            "normal_residual_m_s": 1.841173030671332e-15,
+            "tangent_residual_m_s": 2.570599846048648e-14,
+            "cone_excess_Ns": 2.842170943040401e-14,
+            "positive_friction_work_J": 1.9809052269042784e-12,
+            "terminal_work_J": -108.51561657364253,
+            "delta_K_J": -1074.0872122363644
+          },
+          "2I": {
+            "pair_mm": -0.099361877,
+            "max_dynamic_mm": 3.127154617,
+            "floor_mm": 0.845805947
+          },
+          "2Q": {
+            "pair_mm": 0.097319403,
+            "max_dynamic_mm": 2.885829044,
+            "floor_mm": 0.897435659
+          },
+          "3I": {
+            "pair_mm": 0.074927644,
+            "max_dynamic_mm": 1.812361468,
+            "floor_mm": 0.52038594
+          },
+          "3Q": {
+            "pair_mm": 0.123407877,
+            "max_dynamic_mm": 1.698880871,
+            "floor_mm": 0.520562783
+          }
+        },
+        "3": {
+          "bounds": {
+            "motion_voxels": 0.31107418213549914,
+            "position_surface_mm": 0.650742628882182,
+            "budget_ratio": 1.9202775094506217
+          },
+          "solve": {
+            "stages": 12,
+            "linearizations": 45,
+            "points": 20,
+            "members": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "verified_points": 20,
+            "linear_or_angular_impulse_error": 1.1368683772161603e-13,
+            "normal_residual_m_s": 2.0085286193481163e-15,
+            "tangent_residual_m_s": 1.240921956397954e-15,
+            "cone_excess_Ns": 5.688438897552396e-16,
+            "positive_friction_work_J": 8.383361193022756e-15,
+            "terminal_work_J": -10.3399627063959,
+            "delta_K_J": -698.6791273345834
+          },
+          "2I": {
+            "pair_mm": -0.200337461,
+            "max_dynamic_mm": 4.031234469,
+            "floor_mm": 1.9193621
+          },
+          "2Q": {
+            "pair_mm": 0.321713829,
+            "max_dynamic_mm": 3.304521151,
+            "floor_mm": 2.022371409
+          },
+          "3I": {
+            "pair_mm": 22.250343956,
+            "max_dynamic_mm": 22.250343956,
+            "floor_mm": 2.022371409
+          },
+          "3Q": {
+            "pair_mm": 22.145393999,
+            "max_dynamic_mm": 22.145393999,
+            "floor_mm": 2.066285609
+          }
+        }
+      }
+    }
+  }
+}

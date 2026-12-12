@@ -2070,3 +2070,32 @@ eligibility for full implementation by itself. Estimated a few
 CPU minutes, no modified response in a World. Separately test
 gravity balance in the new sideways contact groups before
 considering any new load calculation.
+
+### R6I outcome, 09:00 UTC
+
+[Reject broad activation](prp02-transfer-impulse.md). .2 forced
+response helps i=1 (25.218 → 21.230 mm), hurts i=5 (24.989 →
+27.539); .3 similarly, and late-only intervention still fails the
+original. All eight velocity solves verified separately. Body motion
+in the following stock projection, not the immediate velocity residual,
+decides the overlap. ~20.5 wall / 18.8 user s build and trial, 0.8 s
+check, no new live test. R6H published 7ffd2e41, receipt repeated.
+
+## R6J • are sideways contacts supportable? 09:01 UTC
+
+Do not assume the 18-body groups deserve sleep. On the unchanged
+R4B inputs analyze the actual active component at discovery: can
+closed retained point contacts carry gravity under Coulomb friction?
+Compare the stricter one-step arrest demand separately; that is a
+bound, **not** a proposal to stop moving bodies. Use i=4,7 current
+side groups and i=1 six-piece positives during approach to rest.
+Probe all substeps at ticks 120, 140, 160, 180, 195, 210, 240, 248,
+260, 280, 300, 320, 343 and 360. Keep every currently connected
+piece, excluding paths through the plane. Reconcile all phase-0
+hashes available and the actual tick-end records. Require a checked
+constructive primal certificate or a checked separating dual witness;
+an optimizer's inability to solve by itself is inconclusive. Include
+known support, impossible torque, friction and deliberately wrong
+controls. If support feasible in some but not others, identify when
+loss is first observed, and do not equate the snapshot with a future
+trajectory. Expected minutes of CPU, no engine change or intervention.
