@@ -1895,3 +1895,50 @@ reserve for all other physics. Coarse component task assignment
 adds 9.44%, short of the 10% rejection, but 25.12% on the
 whole stream. No blanket impossibility claim. Keep pair-level
 dispatch; test the tile's transfer and unsupported behavior first.
+
+## R6E: independent tile transfer, 08:36 UTC
+
+R6C's code falls through to full ordinary field queries on every
+unsupported direct search probe. This was exact on challenge
+points but could regress badly for elongated fragments. The
+new ABI, linker layout and cache ownership also confound the
+first timing. Test a layout-only shadow (same memory and build,
+R5L query), combined R6C, and a dual specialization selecting the
+original R5L search once per direction for every ineligible target.
+Include an unmodified R5L control. Compare raw and reduced fields,
+contact error behavior and semantic counters over a *new* separate
+corpus of both-eligible, mixed and ineligible shape pairs. Repeat
+timings in six forward/reverse process orders without raw requests
+and require the same outputs as the unmodified control. Report
+1-worker means, paired ratios, wins and worst pass on each class.
+Reject any variant with >5% paired median regression vs either
+control on either fallback class. Also require no regression
+on eligible held-out pairs vs shadow; this is not a repeat
+of the frozen pile. If both survive, prefer the simpler combined
+version unless dual specialization wins by >3% on both fallback
+classes. Finalists must still show a reproducible overall and
+crowded gain against shadow R5L ≥3%, and ≥3/4 wins at eight
+workers, no slower median 1-worker mean, full R5A raw/reduced
+and exact workload. No new World configuration. Budget ≤12 min.
+Parent verified publication of R6C a7d893c7. No interventions.
+
+Transfer screen 08:38 UTC: simple R6C regresses ~23% vs original
+on outside-only, dual survives. Shadow itself was 12% slower on
+eligible inputs. Before fresh parallel measurement add a third
+matched-driver original R5L control. Require the same ≥3% and
+3/4 wins against **both** controls; never accept a result just
+because a new layout slowed the baseline. Original, shadow, dual
+comparisons remain detached. No change to physics.
+
+[R6E decision](prp02-transfer-tile.md) 08:41 UTC: reject both
+direct-tile variants. Matched layout / original / dual at 8w:
+Dual vs shadow all/crowded 1.012/1.002, two of four wins each,
+vs original .949/.984, three of four. Does not clear 3%.
+Thresholds unchanged. No engine change. Elapsed holdout 6.2 s,
+dispatch compile + raw check 34.4 s, measurement 135.1 s wall
+236.0 s user. SHA-256 holdout / dispatch
+`ea9ea1883d0008b84a0529608243ee17edcaf49218a0cc3b30e3cd54ed9dff74` /
+`10fac18317e442c6627a9a376827ceb00a04cf47ae2bccd36aa7c05eb9b2beb7`.
+R6D summary reproduced by parent; published 00c52460.
+Before spending the third live slot, test the underlying physical
+transfer to seeds not used to develop the current responses.

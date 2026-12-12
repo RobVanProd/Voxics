@@ -1,0 +1,271 @@
+{
+  "scope": "New detached corpus, elapsed ms per 384 calls. Setup and output checks excluded.",
+  "raw_sha256": "4e6893403c3b47417692ce08cd3ff7705da5d5f1fe18c31caa5a835dbd73da1d",
+  "timed_sha256": "e98a064e3c654152d29f8dfe1dff9ff72eb9df587631d22bf9ee8d802be866b9",
+  "old_holdout_sha256": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+  "controls": {
+    "eligible": {
+      "calls": 384,
+      "with_history": 380,
+      "exception": 0,
+      "candidates": 76798,
+      "retained": 1765
+    },
+    "mixed": {
+      "calls": 384,
+      "with_history": 380,
+      "exception": 0,
+      "candidates": 91724,
+      "retained": 1652
+    },
+    "outside": {
+      "calls": 384,
+      "with_history": 380,
+      "exception": 0,
+      "candidates": 161330,
+      "retained": 1894
+    }
+  },
+  "observations": {
+    "original": {
+      "binary": "0fdb49396cd1ee771994f9d0b227cabc10df2e10418767a14df5423b73f41e3b",
+      "eligible": {
+        "total_ms": [
+          37.725492,
+          40.487848,
+          37.078455,
+          37.689793,
+          40.592787,
+          38.978106
+        ],
+        "mean_ms": 38.758747,
+        "median_ms": 38.351799,
+        "worst_ms": 40.592787
+      },
+      "mixed": {
+        "total_ms": [
+          47.87526,
+          47.186519,
+          46.706309,
+          45.688259,
+          48.830969,
+          48.408821
+        ],
+        "mean_ms": 47.449356,
+        "median_ms": 47.53089,
+        "worst_ms": 48.830969
+      },
+      "outside": {
+        "total_ms": [
+          80.822436,
+          81.083093,
+          78.242721,
+          77.831074,
+          82.143259,
+          80.146004
+        ],
+        "mean_ms": 80.044764,
+        "median_ms": 80.48422,
+        "worst_ms": 82.143259
+      }
+    },
+    "shadow": {
+      "binary": "24686f8ecb62b15ba003a1a852a5ea5c0817fcf9a31c2638957e181c6091c552",
+      "eligible": {
+        "total_ms": [
+          40.837541,
+          55.180709,
+          42.883387,
+          40.301551,
+          56.201796,
+          39.560885
+        ],
+        "mean_ms": 45.827645,
+        "median_ms": 41.860464,
+        "worst_ms": 56.201796,
+        "vs_original": {
+          "ratio": 1.119525,
+          "wins": 0
+        }
+      },
+      "mixed": {
+        "total_ms": [
+          47.699883,
+          44.954728,
+          50.614214,
+          51.518155,
+          51.607622,
+          47.438505
+        ],
+        "mean_ms": 48.972184,
+        "median_ms": 49.157049,
+        "worst_ms": 51.607622,
+        "vs_original": {
+          "ratio": 1.0266,
+          "wins": 3
+        }
+      },
+      "outside": {
+        "total_ms": [
+          80.429651,
+          78.85315,
+          94.730726,
+          91.372688,
+          101.198056,
+          81.121625
+        ],
+        "mean_ms": 87.950983,
+        "median_ms": 86.247156,
+        "worst_ms": 101.198056,
+        "vs_original": {
+          "ratio": 1.09308,
+          "wins": 2
+        }
+      }
+    },
+    "both": {
+      "binary": "1a00d3b612461817ce8785feb6c1dfc707c99c11692d87c705e871f5ef6ca72c",
+      "eligible": {
+        "total_ms": [
+          39.084973,
+          37.909193,
+          41.626822,
+          38.684123,
+          45.976713,
+          39.081587
+        ],
+        "mean_ms": 40.393902,
+        "median_ms": 39.08328,
+        "worst_ms": 45.976713,
+        "vs_original": {
+          "ratio": 1.031209,
+          "wins": 1
+        },
+        "vs_shadow": {
+          "ratio": 0.958476,
+          "wins": 6
+        }
+      },
+      "mixed": {
+        "total_ms": [
+          50.314738,
+          50.31675,
+          53.352804,
+          51.908712,
+          56.026139,
+          51.440092
+        ],
+        "mean_ms": 52.226539,
+        "median_ms": 51.674402,
+        "worst_ms": 56.026139,
+        "vs_original": {
+          "ratio": 1.101244,
+          "wins": 0
+        },
+        "vs_shadow": {
+          "ratio": 1.069586,
+          "wins": 0
+        }
+      },
+      "outside": {
+        "total_ms": [
+          91.827677,
+          92.248452,
+          100.992229,
+          95.084231,
+          101.996668,
+          103.408556
+        ],
+        "mean_ms": 97.592969,
+        "median_ms": 98.03823,
+        "worst_ms": 103.408556,
+        "vs_original": {
+          "ratio": 1.231683,
+          "wins": 0
+        },
+        "vs_shadow": {
+          "ratio": 1.103906,
+          "wins": 0
+        }
+      }
+    },
+    "dual": {
+      "binary": "ac5b17b14d89e434d68d65f88897a88e445941693721ae2212cade5e1ae08cc0",
+      "eligible": {
+        "total_ms": [
+          38.154981,
+          50.601639,
+          38.447958,
+          51.893335,
+          39.112825,
+          39.623342
+        ],
+        "mean_ms": 42.972347,
+        "median_ms": 39.368083,
+        "worst_ms": 51.893335,
+        "vs_original": {
+          "ratio": 1.026745,
+          "wins": 1
+        },
+        "vs_shadow": {
+          "ratio": 0.925664,
+          "wins": 4
+        },
+        "vs_both": {
+          "ratio": 0.995034,
+          "wins": 3
+        }
+      },
+      "mixed": {
+        "total_ms": [
+          45.899967,
+          46.560347,
+          46.971734,
+          52.493135,
+          49.824279,
+          47.800263
+        ],
+        "mean_ms": 48.258288,
+        "median_ms": 47.385998,
+        "worst_ms": 52.493135,
+        "vs_original": {
+          "ratio": 0.996556,
+          "wins": 3
+        },
+        "vs_shadow": {
+          "ratio": 0.986535,
+          "wins": 3
+        },
+        "vs_both": {
+          "ratio": 0.918801,
+          "wins": 5
+        }
+      },
+      "outside": {
+        "total_ms": [
+          75.786852,
+          76.138132,
+          93.27719,
+          110.040231,
+          81.356908,
+          78.867137
+        ],
+        "mean_ms": 85.911075,
+        "median_ms": 80.112022,
+        "worst_ms": 110.040231,
+        "vs_original": {
+          "ratio": 0.987235,
+          "wins": 4
+        },
+        "vs_shadow": {
+          "ratio": 0.968889,
+          "wins": 5
+        },
+        "vs_both": {
+          "ratio": 0.825338,
+          "wins": 5
+        }
+      }
+    }
+  }
+}
