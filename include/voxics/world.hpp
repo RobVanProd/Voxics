@@ -151,6 +151,10 @@ struct StepMetrics {
     double max_position_virtual_linear_rate{};
     double max_position_virtual_angular_rate{};
     std::size_t position_workspace_peak_bytes{};
+    // Extra transient capacities in the fixed-work research build only.
+    // Old + next history, query list(s) and index; velocity geometry and
+    // staged motion. Component plan / jobs are counted in blocks separately.
+    std::size_t fixed_history_peak_bytes{},fixed_velocity_peak_bytes{};
     std::uint64_t final_retained_contacts{};
     std::uint64_t sdf_queries{};
     std::uint64_t duplicate_contacts{};
@@ -230,6 +234,8 @@ public:
     const std::vector<Body>& bodies() const { return bodies_; }
     const WorldConfig& config() const { return config_; }
     std::uint64_t tick() const { return tick_; }
+    // Execution policy compiled into this library, not a physics flag.
+    static bool fixedWorkEnabled();
     StepMetrics step();
 
     void applyImpulse(BodyId id, Vec3 impulse, Vec3 world_point);
@@ -274,6 +280,9 @@ private:
         std::array<double,8> anchor_distance{};
         CacheMatches() { previous.fill(-1); }
     };
+    template<class Previous>
+    static CacheMatches matchContactSpan(const ContactManifold& current,
+        const Previous& previous,const ContactKey& pair,double match_distance,double base_margin);
     static CacheMatches matchContactCache(const ContactManifold& current,
         const std::vector<CachedContact>& previous,const ContactKey& pair,
         double match_distance,double base_margin);

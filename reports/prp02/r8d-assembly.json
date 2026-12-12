@@ -1,0 +1,43 @@
+{
+  "scope": "One substep at a time; no World step, no wake, floor-support opt-in off.",
+  "world": "1c835dc48d8cb4ec35faaac9653a168f7ee1e551a1c463a640e3753ef9ca2782",
+  "header": "447ad24514783ddd8b09c6e1183bbee7715da7515fb7d84113219f445841024b",
+  "post": "5c226f1d644c839bc1514e69a9f98ade960872aa0c66795461656e385c43661d",
+  "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "substeps": 1440,
+  "rows": 231400,
+  "pairs": 63861,
+  "with_history": 57537,
+  "with_contacts": 61505,
+  "rejected_output_groups": 6,
+  "paths": {
+    "map": {
+      "binary": "f7cb6a5f077fe86a899f6e5e39c150d990748196cf90146a3767e203f8b6941d",
+      "replay": "03793ad9e9e981e388fa54da760f4c4c2e02a774fabbd55773bdb2fc2db21d3c",
+      "generated": {
+        "decoder.hpp": "a60fd7668400b2243354ef838716ce471f86f36647580db23401055d7e1bbac0",
+        "front_core.hpp": "c4a2cd4efb057a1ee2a3b5d52261bcf5a0b27e7cdbdfa3920719f656a93ea208",
+        "front_work.hpp": "25b56d625738d5cb415b77cbfb231cdb8e33f988134d549e954a327feedac95f",
+        "post_generated.hpp": "660791465b9f4bbe01ef46ff24edcad57a263af512b6bc2a76d510b987cbb679",
+        "joined.cpp": "dd4125fc872b1a21c7147863c7edb143b4689685344def31ad2417e9bb59eea7"
+      }
+    },
+    "fixed": {
+      "binary": "19ce98678896c8f8517ce15002f80e142a5511f6e1d280354a4e07bdd78517ff",
+      "replay": "53e2de6aa8a70bf30d2539369d7e2a435f3ac533dfd2bbdc493bb0b9c2b5fefa",
+      "generated": {
+        "decoder.hpp": "a60fd7668400b2243354ef838716ce471f86f36647580db23401055d7e1bbac0",
+        "front_core.hpp": "c4a2cd4efb057a1ee2a3b5d52261bcf5a0b27e7cdbdfa3920719f656a93ea208",
+        "front_work.hpp": "25b56d625738d5cb415b77cbfb231cdb8e33f988134d549e954a327feedac95f",
+        "post_generated.hpp": "660791465b9f4bbe01ef46ff24edcad57a263af512b6bc2a76d510b987cbb679",
+        "joined.cpp": "dd4125fc872b1a21c7147863c7edb143b4689685344def31ad2417e9bb59eea7"
+      }
+    }
+  }
+}

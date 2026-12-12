@@ -1,5 +1,8 @@
 #include "floor_support_query.hpp"
 #include "research/contact_dispatch.hpp"
+#include "research/fixed/selection.hpp"
+#include "research/fixed/tick_history.hpp"
+#include "research/fixed/velocity.hpp"
 #include "voxics/world.hpp"
 #include "voxics/narrowphase_executor.hpp"
 
@@ -87,6 +90,8 @@ std::pair<Vec3, Vec3> tangents(Vec3 n) {
 } // namespace
 
 Transform Body::gridTransform() const { return {position - rotate(orientation, local_com), orientation}; }
+bool World::fixedWorkEnabled() {return fixed_work::enabled;}
+
 Mat3 Body::worldInverseInertia() const {
     if (is_static) return {};
     const Mat3 r = rotationMatrix(orientation);
@@ -96,12 +101,19 @@ Mat3 Body::worldInverseInertia() const {
 World::CacheMatches World::matchContactCache(const ContactManifold& current,
         const std::vector<CachedContact>& previous,const ContactKey& pair,
         double match_distance,double base_margin) {
+    return matchContactSpan(current,previous,pair,match_distance,base_margin);
+}
+
+template<class Previous>
+World::CacheMatches World::matchContactSpan(const ContactManifold& current,
+        const Previous& previous,const ContactKey& pair,double match_distance,double base_margin) {
     if(current.count>8 || previous.size()>8)
         throw std::runtime_error("CONTACT_CACHE_MANIFOLD_OVERFLOW");
     if(!(match_distance>0) || !std::isfinite(match_distance)
         || !(base_margin>0) || !std::isfinite(base_margin) || match_distance>base_margin)
         throw std::invalid_argument("invalid contact cache matching domain");
-    for(const auto& old:previous) {
+    for(std::size_t j=0;j<previous.size();++j) {
+        const auto& old=previous[j];
         const auto& v=old.impulse;
         if(!finite(v.normal) || !finite(v.tangent) || !finite(v.local_a) || !finite(v.local_b)
             || !std::isfinite(v.normal_impulse) || v.normal_impulse<0
@@ -455,9 +467,9 @@ StepMetrics World::step() {
     // This contains only the immediately preceding discovery/velocity-solve
     // cohort for active pairs, plus untouched sleeping contacts. An earlier
     // substep's vanished row must not reappear with an old impulse later.
-    auto solved_impulses=cache_;
+    fixed_work::TickHistory<fixed_work::enabled,ContactKey,CachedImpulse,CachedContact,Link> tick_history(cache_);
+    const auto& solved_impulses=tick_history.solved();
     auto floor_epochs=floor_epochs_;
-    std::set<Link> queried_pairs;
     std::set<std::pair<BodyId,BodyId>> dynamic_impulse_pairs;
 
     const auto recordMotion=[&](const Body& body,Vec3 translation,Vec3 rotation,
@@ -593,13 +605,13 @@ StepMetrics World::step() {
         }
     };
     const auto hydrate=[&](const ContactManifold& manifold,const Body& a,const Body& b,
-                          const std::vector<CachedContact>& previous,const ContactKey& pair_key,
+                          const auto& previous,const ContactKey& pair_key,
                           double unit,double margin,unsigned substep,auto& rows,bool record) {
         // At most the existing 5 mm contact margin in the frozen fixture,
         // with a quarter-voxel ceiling. This controls identity reuse only;
         // it changes neither contact geometry nor penetration tolerance.
         const double match_distance=std::min(.25*unit,margin);
-        const CacheMatches matches=matchContactCache(manifold,previous,pair_key,match_distance,margin);
+        const CacheMatches matches=matchContactSpan(manifold,previous,pair_key,match_distance,margin);
         for(unsigned i=0;i<manifold.count;++i) {
             const Contact& c=manifold.contacts[i];
             Constraint row;
@@ -729,7 +741,6 @@ StepMetrics World::step() {
         return chosen;
     };
     const auto discover=[&](unsigned substep) {
-        queried_pairs.clear();
         ++metrics.geometry_refreshes;
         const auto broad_start=Clock::now();
         std::vector<double> travel(count,0);
@@ -842,10 +853,11 @@ StepMetrics World::step() {
         std::vector<StagedPair> staged;
         staged.reserve(pairs.size());
         UnionFind wake_uf(count);
+        const auto prior=tick_history.prepare(pairs);
         // No task writes World state, shared metrics, query sets or wake graph.
         // All pair-local validity checks belong here, before indexed exception
         // selection, so an earlier invalid-stat pair outranks a later throw.
-        const auto queryPair=[&](const Link& pair) {
+        const auto queryPair=[&](const Link& pair,std::size_t index) {
             PairResult output;
             const auto pair_start=Clock::now();
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
@@ -856,7 +868,7 @@ StepMetrics World::step() {
             history.match_distance_m=std::min(.25*unit,margin);
             const ContactKey history_lower{a.id,b.id,0,0,0,ContactKind::QuantizedSdf};
             unsigned floor_rows=0,floor_loaded=0;
-            for(auto old=solved_impulses.lower_bound(history_lower);old!=solved_impulses.end()
+            for(auto old=prior.first(index,history_lower);old!=solved_impulses.end()
                 && old->first.a==a.id && old->first.b==b.id;++old) {
                 if(old->first.revision_a!=a.map.revision() || old->first.revision_b!=b.map.revision())continue;
                 if(config_.research_floor_support && old->first.kind==ContactKind::InfinitePlane){
@@ -926,7 +938,7 @@ StepMetrics World::step() {
         };
         std::size_t batch_history_workspace=0;
         const auto mergePair=[&](const Link& pair,const PairResult& output) {
-            queried_pairs.insert(pair);
+            tick_history.mark(pair);
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
             const auto& manifold=output.manifold;
             ++metrics.narrowphase_pair_calls;
@@ -953,13 +965,13 @@ StepMetrics World::step() {
         if(!narrowphase_executor_) {
             // Keep the one-thread path direct and in the original pair order.
             // Its first exception stops discovery immediately.
-            for(const Link& pair:pairs)mergePair(pair,queryPair(pair));
+            for(std::size_t i=0;i<pairs.size();++i)mergePair(pairs[i],queryPair(pairs[i],i));
         } else {
             // Size before launch: each callback owns one ordinary vector
             // element, and neither resizes nor appends any shared container.
             std::vector<PairResult> outputs(pairs.size());
             narrowphase_executor_->parallelFor(pairs.size(),[&](std::size_t index) {
-                outputs[index]=queryPair(pairs[index]);
+                outputs[index]=queryPair(pairs[index],index);
             });
             for(std::size_t index=0;index<pairs.size();++index)
                 mergePair(pairs[index],outputs[index]);
@@ -985,7 +997,9 @@ StepMetrics World::step() {
         std::vector<Constraint> result;
         result.reserve(pairs.size()*4);
         std::uint64_t dynamic_pairs=0;
-        for(const auto& entry:staged) {
+        const auto by_key=[](const Constraint& a,const Constraint& b){return a.key<b.key;};
+        for(std::size_t index=0;index<staged.size();++index) {
+            const auto& entry=staged[index];
             const Link& pair=entry.pair;
             const ContactManifold& manifold=entry.manifold;
             const Body& a=bodies_[pair.a];const Body& b=bodies_[pair.b];
@@ -1000,26 +1014,27 @@ StepMetrics World::step() {
                 (b.kind==BodyKind::InfinitePlane?a.map.voxelSize():std::min(a.map.voxelSize(),b.map.voxelSize()));
             const double margin=config_.contact_margin_voxels*unit;
             const ContactKey pair_key{a.id,b.id,a.map.revision(),b.map.revision(),0,ContactKind::QuantizedSdf};
-            std::vector<CachedContact> previous;
             const ContactKey lower{a.id,b.id,0,0,0,ContactKind::QuantizedSdf};
-            for(auto old=solved_impulses.lower_bound(lower);old!=solved_impulses.end()
-                && old->first.a==a.id && old->first.b==b.id;++old)
-                previous.push_back({old->first,old->second});
+            const auto previous=prior.previous(index,lower);
+            const auto begin=result.size();
             hydrate(manifold,a,b,previous,pair_key,unit,margin,substep,result,true);
+            // Sorted, unique pair order is the first part of ContactKey.
+            // No row can cross a pair boundary, even with several revisions.
+            if constexpr(fixed_work::enabled)
+                std::sort(result.begin()+static_cast<std::ptrdiff_t>(begin),result.end(),by_key);
         }
         // The public manifold remains deepest-first for its geometry contract.
         // Solve hydrated rows in stable physical-feature order so a tiny depth
         // crossover cannot reorder otherwise identical warm constraints. Move
         // each complete row, including its associated normal/tangent impulse.
-        std::sort(result.begin(),result.end(),[](const Constraint& a,const Constraint& b) {
-            return a.key<b.key;
-        });
+        if constexpr(!fixed_work::enabled)std::sort(result.begin(),result.end(),by_key);
         for(std::size_t i=1;i<result.size();++i)
             if(result[i-1].key==result[i].key)
                 throw std::runtime_error("DUPLICATE_CONTACT_CACHE_FEATURE");
         metrics.dynamic_contact_pairs=std::max(metrics.dynamic_contact_pairs,dynamic_pairs);
         metrics.contacts=std::max<std::uint64_t>(metrics.contacts,result.size());
         metrics.total_contact_rows+=result.size();
+        tick_history.finish(std::move(pairs));
         metrics.narrowphase_ms+=elapsed(narrow_start);
         return result;
     };
@@ -1065,32 +1080,29 @@ StepMetrics World::step() {
             inverse_inertia[b.id]=b.worldInverseInertia();
             if(!b.is_static && !b.sleeping)b.linear_velocity+=config_.gravity*h;
         }
-        if(config_.research_contact_blocks)
-            contact_dispatch::initialize<UnionFind>(constraints,bodies_,inverse_inertia,solved_impulses,
-                                                      config_,h,narrowphase_executor_.get(),metrics.blocks);
-        solveVelocities(constraints,[&](BodyId id) {
-            Body& body=bodies_[id];
-            return velocityEndpoint(body,body.linear_velocity,body.angular_velocity);
-        },[&](BodyId id)->const Mat3& {return inverse_inertia[id];});
-        std::map<ContactKey,CachedImpulse> next_impulses;
-        for(const auto& [key,value]:solved_impulses) {
-            const Body& a=bodies_[key.a];const Body& b=bodies_[key.b];
-            if((a.is_static||a.sleeping) && (b.is_static||b.sleeping)
-                && !queried_pairs.contains({key.a,key.b})
-                && key.revision_a==a.map.revision() && key.revision_b==b.map.revision())
-                next_impulses.emplace(key,value);
+        if(fixed_work::enabled && config_.research_contact_blocks) {
+            const auto bytes=fixed_work::solve<UnionFind>(constraints,bodies_,inverse_inertia,
+                solved_impulses,config_,h,narrowphase_executor_.get(),metrics.blocks,
+                velocityEndpoint,tangents,[](std::size_t,const Constraint&){});
+            metrics.fixed_velocity_peak_bytes=std::max(metrics.fixed_velocity_peak_bytes,bytes);
+        } else {
+            if(config_.research_contact_blocks)
+                contact_dispatch::initialize<UnionFind>(constraints,bodies_,inverse_inertia,solved_impulses,
+                                                          config_,h,narrowphase_executor_.get(),metrics.blocks);
+            solveVelocities(constraints,[&](BodyId id) {
+                Body& body=bodies_[id];
+                return velocityEndpoint(body,body.linear_velocity,body.angular_velocity);
+            },[&](BodyId id)->const Mat3& {return inverse_inertia[id];});
         }
-        for(const auto& c:constraints) {
-            if(c.contact.separation<=c.margin) {
-                const CachedImpulse value{c.contact.normal,c.tangent,c.normal_impulse,
-                    c.contact.local_a,c.contact.local_b};
-                if(!next_impulses.emplace(c.key,value).second)
-                    throw std::runtime_error("DUPLICATE_CONTACT_CACHE_FEATURE");
-            }
+        tick_history.advance(constraints,[&](const ContactKey& key) {
+            const Body& a=bodies_[key.a];const Body& b=bodies_[key.b];
+            return (a.is_static||a.sleeping) && (b.is_static||b.sleeping)
+                && !tick_history.queried({key.a,key.b})
+                && key.revision_a==a.map.revision() && key.revision_b==b.map.revision();
+        },[&](const Constraint& c) {
             if(!bodies_[c.key.a].is_static && !bodies_[c.key.b].is_static && c.normal_impulse>0)
                 dynamic_impulse_pairs.emplace(c.key.a,c.key.b);
-        }
-        solved_impulses=std::move(next_impulses);
+        });
         for(Body& b:bodies_)if(!b.is_static && !b.sleeping) {
             const Vec3 translation=b.linear_velocity*h;
             const Vec3 rotation=b.angular_velocity*h;
@@ -1284,9 +1296,10 @@ StepMetrics World::step() {
     // The per-pair history maximum remains a diagnostic. Count the declared
     // concurrency bound instead, once. Other collision temporaries, OS thread
     // stacks and allocator overhead remain outside these named capacities.
+    metrics.fixed_history_peak_bytes=tick_history.peakBytes();
     metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes
         +metrics.narrowphase_task_slot_peak_bytes+metrics.narrowphase_history_workspace_bound_bytes
-        +metrics.blocks.dispatch_peak_bytes;
+        +metrics.blocks.dispatch_peak_bytes+metrics.fixed_history_peak_bytes+metrics.fixed_velocity_peak_bytes;
     floor_epochs_=std::move(floor_epochs);
     metrics.tick_ms=elapsed(tick_start);
     return metrics;

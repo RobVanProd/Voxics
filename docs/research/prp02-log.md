@@ -2531,3 +2531,24 @@ substeps per path and count. Both canonical error guards and executor
 reuse passed. Concurrent builds + tests 24.98 / 49.92 / 44.96 wall,
 23.70 / 56.02 / 53.86 user s. No World run, no human intervention.
 Next check native assembly in isolation before freezing the last slot.
+
+## R8D: wire the native handoff before committing to replay
+
+Stage the World switch and compile both policies without running a
+changed World. Last detached preflight: replay the assembled native
+query index, match, proposal, solve, carry, integration and projection
+from R4B tape inputs; discard each result before reading the next
+input. Require the R7D frozen 63,861 calls, 231,400 rows, identical
+pair and six groups of handoff words at 1/2/4/8 in both policies,
+detection of one-bit faults, and no altered input hidden in the
+handoff. Keep work counts separate. This does not cover waking or
+floor opt-in and cannot qualify a live run. Cost minutes of CPU.
+
+**R8D result, 10:15 UTC.** [Native handoff](prp02-preflight-assembly.md).
+Both policies matched all one-substep controls and rejected the six
+mutations. Independent parent reanalysis of R8C matched and its tree
+was verified on remote 1382e69c257fe9c379f3f08fb7c84e09f8030609.
+Concurrent map/fixed harness builds and controls 56.34 / 49.82 wall,
+71.96 / 56.19 user s plus separate warning builds. No live fixed
+run, no human intervention. Next expose a distinct opt-in build,
+report its extra capacities and verify provenance before freezing.

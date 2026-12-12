@@ -42,7 +42,7 @@ NEGATIVES="""
             }"""
 
 
-def harness(src,mode):
+def harness(src,mode,sort_anchor="        std::sort(result.begin(),result.end(),[](const Constraint&"):
     # The selected tape is fixed floor-support OFF. Do not alter task slot
     # layout, worker launch, statistic reduction or geometric error checks.
     t=(part(src,"    const auto addStats=[&]","    const auto solveVelocities=[&]")
@@ -61,7 +61,7 @@ def harness(src,mode):
     start=t.index("                if(config_.research_floor_support && old->first.kind")
     t=t[:start]+t[t.index("                if(history.previous.count>=8)",start):]
     for index,key in enumerate(("        const auto narrow_start=","        std::vector<bool> awake_root(count,false);",
-                                "        std::vector<Constraint> result;","        std::sort(result.begin(),result.end(),[](const Constraint&")):
+                                "        std::vector<Constraint> result;",sort_anchor)):
         prefix='        demand(calls.size()==pairs.size(),"pair count");\n' if index==0 else ''
         t=replace(t,key,prefix+f"        clocks.mark({index});\n"+key)
     anchor="            validateDiscoveredPair(pair,manifold,stats);"
