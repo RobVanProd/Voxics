@@ -188,3 +188,56 @@ this screen.
 [Events, corpus receipts and observed corrected depths](../../reports/prp04/coverage/c2-cases.json) ·
 [Independent agreement](../../reports/prp04/coverage/c2-mask.json) ·
 [Reproduce after C1](../../reports/gate1-columns/prp04_c2.sh).
+
+## C3 · the missing row can help; the same late seed cannot
+
+**Detached, one tick only.** 14:55–15:01 UTC; 41.01 child CPU-s on
+five projections plus compilation. The only live World was unchanged
+Physics A. Copy its 216-body state and impulse history just before
+tick 36 (h6) or 34 (the other layouts). Generate the four substeps of
+the A solver from the pinned source and run on disposable data, dropping
+final cache publication, sleep, tick advance and any later feedback. No
+pending events or sleeping bodies. The unmodified branch matched all
+217 poses and linear and angular velocities exactly at tick end in each
+case; native hash prefixes match C1. SAT and energy are read-only
+telemetry. Neither the FNV prefix nor the current engine was changed.
+
+Four arms: 0 = A; 1 = single, positive-gap sharp crossing from C2 on an
+otherwise empty, fast, valid, speculative-only dynamic rejection;
+2 = alert the existing component seed if four closed but compressing
+points predict less than the slop while a currently omitted point
+inside the base margin is closing by more than one quantum;
+3 = both. The sharp geometry joins the normal solver before hydration,
+with its own key class. The alert changes no contact slots. Each
+admission arose from the state (no target ID or target time test).
+Values are the **tick-end maximum across all dynamic pairs**, mm:
+
+| Case | A | Sharp | Alert | Both |
+|---|---:|---:|---:|---:|
+| h6, 36 | 26.754 | 10.858 | 26.754 | 10.858 |
+| h2, 34 | 25.681 | 25.681 | 27.303 | 27.303 |
+| h3, 34 | 25.326 | 25.326 | 25.208 | 25.208 |
+| i5, 34 | 24.989 | 24.989 | 24.989 | 24.989 |
+| i1, 34 | 24.330 | 24.330 | 24.330 | 24.330 |
+
+The h6 row was added at 36.3. It carried **452.312 N·s** normal and
+144.833 N·s tangential impulse (inside the friction disk). Its own
+pair had no positive measured overlap afterward; 120/156 became
+the worst pair. Six connected bodies changed, none outside that stack.
+Full mechanical energy decreased by 1,668.36 J more over that tick than
+in A. Surface travel rose from 0.310 to 0.335 voxel (cap 2.0); the
+estimated reach allocation was exceeded in **both** runs (peak ratio
+1.772 → 1.886). This telemetry vetoes sleep for affected bodies and
+is **not** the hard travel cap. It limits any extrapolation to later
+steps. The independent i5 *uncorrected* depth still reaches 25.031 mm,
+as in C1.
+
+**Reject the late alert:** although both affected components accepted
+the seed and mechanical energy fell more, h2 got worse and h3 stayed
+above 25 mm. An impulse on existing closed points does not necessarily
+constrain the opposite, approaching edge. Test a causal intervention
+earlier before considering a combined proposal. A better h6 step is
+not evidence about tick 37 or sleep at tick 300. No live attempts.
+
+[Projection receipts and ablations](../../reports/prp04/coverage/c3-projection.json) ·
+[Reproduce](../../reports/gate1-columns/prp04_c3.sh).
