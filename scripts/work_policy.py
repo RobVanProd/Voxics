@@ -11,14 +11,18 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def select(root, name, fixed, front=False):
+def select(root, name, fixed, front=False, atlas=False):
     """Fail before recording evidence if a renamed/stale binary reports the wrong policy."""
     folder = root / 'build'
     recipe = 'make -j2'
     policy = 'fixed' if fixed else 'ordinary'
-    if front and fixed:
+    if sum((fixed, front, atlas)) > 1:
         raise ValueError('select only one Make execution policy')
-    if front:
+    if atlas:
+        policy = 'stencil-atlas'
+        folder /= 'stencil-atlas'
+        recipe += ' research-atlas'
+    elif front:
         policy = 'impact-front'
         folder /= 'impact-front'
         recipe += ' research-front'
@@ -35,10 +39,12 @@ def select(root, name, fixed, front=False):
     if probe.returncode or probe.stdout.strip() != policy:
         raise ValueError(f'wrong or stale {name} for policy {policy}; rebuild with {recipe}')
     flags = '-Iinclude -Itests '
-    if fixed or front:
+    if fixed or front or atlas:
         flags += '-DVOXICS_PRP02_FIXED_WORK=1 '
-    if front:
+    if front or atlas:
         flags += '-DVOXICS_PRP03_IMPACT_FRONT=1 '
+    if atlas:
+        flags += '-DVOXICS_PRP03_STENCIL_ATLAS=1 '
     flags += '-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread'
     return binary, {
         'execution_policy': policy, 'build_flags': flags,
@@ -58,15 +64,19 @@ def check(manifest, summary, root):
 
     try:
         data = json.loads(Path(summary).read_text())
-        if manifest['execution_policy'] in ('fixed', 'impact-front'):
+        if manifest['execution_policy'] in ('fixed', 'impact-front', 'stencil-atlas'):
             policy_ok = data.get('research_fixed_work', {}).get('enabled') is True
         else:
             policy_ok = 'research_fixed_work' not in data
-        if manifest['execution_policy'] == 'impact-front':
+        if manifest['execution_policy'] in ('impact-front','stencil-atlas'):
             policy_ok = policy_ok and data.get('research_impact_front', {}).get('enabled') is True
         else:
             policy_ok = policy_ok and 'research_impact_front' not in data
-        policy_ok = policy_ok and manifest['execution_policy'] in ('ordinary','fixed','impact-front')
+        if manifest['execution_policy'] == 'stencil-atlas':
+            policy_ok = policy_ok and data.get('research_stencil_atlas', {}).get('enabled') is True
+        else:
+            policy_ok = policy_ok and 'research_stencil_atlas' not in data
+        policy_ok = policy_ok and manifest['execution_policy'] in ('ordinary','fixed','impact-front','stencil-atlas')
         policy_ok = policy_ok and isinstance(data, dict) and 'fixture' in data and 'completed_ticks' in data
     except (OSError, ValueError, AttributeError, TypeError):
         policy_ok = False

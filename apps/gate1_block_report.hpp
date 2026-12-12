@@ -47,7 +47,18 @@ inline void json(std::ostream& out,const ContactBlockMetrics& sum) {
 struct Work {
     const bool fixed=World::fixedWorkEnabled();
     const bool front=World::impactFrontEnabled();
-    const char* policy()const {return front?"impact-front":fixed?"fixed":"ordinary";}
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+    const bool atlas=CollisionShape::stencilAtlasAvailable();
+#else
+    static constexpr bool atlas=false;
+#endif
+    const char* policy()const {
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+        return atlas?"stencil-atlas":"stencil-atlas-unavailable";
+#else
+        return front?"impact-front":fixed?"fixed":"ordinary";
+#endif
+    }
     std::size_t history{},velocity{};
 
     void header(std::ostream& out)const {
@@ -60,6 +71,8 @@ struct Work {
         velocity=std::max(velocity,m.fixed_velocity_peak_bytes);
     }
     void json(std::ostream& out)const {
+        if(atlas)out<<",\n  \"research_stencil_atlas\": {\"enabled\": true,"
+            " \"scope\": \"Bank capacity and header included in memory_bytes. Temporary packets are on the stack.\"}";
         if(front)out<<",\n  \"research_impact_front\": {\"enabled\": true}";
         if(fixed)out<<",\n  \"research_fixed_work\": {\"enabled\": true,"
             " \"fixed_history_peak_bytes\": "<<history<<", \"fixed_velocity_peak_bytes\": "<<velocity

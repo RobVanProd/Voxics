@@ -16,7 +16,8 @@ from live_gate import guard, CONTROL
 
 ORDER=('RF','FR','FR','RF','FR','RF','RF','FR')
 POLICIES={'R':('fixed-work','fixed','--research-fixed-work'),
-          'F':('impact-front','impact-front','--research-impact-front')}
+          'F':('impact-front','impact-front','--research-impact-front'),
+          'G':('stencil-atlas','stencil-atlas','--research-stencil-atlas')}
 LOCK=Path('/tmp/voxics-prp03-cpu.lock')
 P0=load(HERE/'baseline-receipt.json')['inputs']['R9']
 MATRIX=load(ROOT/'reports/prp02/r9-matrix.json')
@@ -60,7 +61,8 @@ def validate(job,m,a):
             and c.seed==a['seed'] and a['sleep_enabled']==(c.series!='awake') and
             a.get('research_load_horizon',False)==c.horizon and
             ('research_contact_blocks' in a)==c.horizon and a['research_fixed_work']['enabled']
-            and ('research_impact_front' in a)==(job.arm=='F') and
+            and ('research_impact_front' in a)==(job.arm in ('F','G'))
+            and ('research_stencil_atlas' in a)==(job.arm=='G') and
             all(a[k]==v for k,v in CONTROL.items() if k not in ('seed','dynamic_voxels','sleep_enabled')) and
             abs(a['fixed_dt_s']-1/60)<1e-12, 'wrong physics, observer or policy')
     require(a['complete'] and not a['fault'] and a['completed_ticks']==360 and
@@ -71,6 +73,11 @@ def validate(job,m,a):
     if job.arm=='R':
         require(m['binary_sha256']==P0['binary_sha256'] and m['object_sha256']==P0['object_sha256'],
                 'not the original R9 build')
+    if job.arm in ('F','G'):
+        proof=(load(HERE/'a1-receipt.json')['inputs']['F'] if job.arm=='F' else
+               load(HERE/'atlas-ready.json')['build'])
+        require(all(m[k]==proof[k] for k in ('binary_sha256','object_sha256','build_flags')),
+                'not the frozen candidate '+job.name)
     require((m['cpu_affinity'],m['platform'],a['compiler'],a['cpu'])==
             (P0['cpu_affinity'],P0['platform'],P0['compiler'],P0['cpu']), 'host differs from P0')
 
@@ -86,7 +93,14 @@ def check_rows(job,rows):
         expected=MATRIX['trajectory']['block' if c.horizon else 'stock']['canonical_sha256']
     require(guard(rows) and len(rows)==360 and identity==expected,'physical mismatch '+job.name)
     if c.series=='pair' and c.n==8:
-        require([{k:v for k,v in r.items() if k not in CLOCKS} for r in rows]==read(HERE/'baseline-R9-work.csv'),
+        expected_rows=read(HERE/'baseline-R9-work.csv')
+        if job.arm=='G':
+            probes=[x for x in read(HERE/'atlas-work.csv') if x['arm']=='S']
+            for r,v in zip(expected_rows,probes,strict=True):
+                require(r['tick']==v['tick'], 'atlas clock order')
+                r.update(memory_bytes=str(int(r['memory_bytes'])+216*(32768+24)),sdf_queries=v['probes'],
+                         scalar_field_probes=v['scalar'],full_field_probes=v['full'])
+        require([{k:v for k,v in r.items() if k not in CLOCKS} for r in rows]==expected_rows,
                 'changed counts or memory')
     return identity
 

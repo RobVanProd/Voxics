@@ -94,6 +94,26 @@ build/impact-front/cycle5_column_check: reports/cycle5-column-check.cpp $(FRONT_
 
 -include $(FRONT_OBJ:.o=.d) build/impact-front/gate1_bench.d build/impact-front/cycle5_column_check.d
 
+# Additional shape cache changes layout. Never mix objects from other policies.
+ATLAS_OBJ := $(SRC:src/%.cpp=build/stencil-atlas/%.o)
+ATLAS_FLAGS := $(CPPFLAGS) -DVOXICS_PRP02_FIXED_WORK=1 -DVOXICS_PRP03_IMPACT_FRONT=1 -DVOXICS_PRP03_STENCIL_ATLAS=1 $(CXXFLAGS) $(THREADFLAGS)
+.PHONY: research-atlas
+research-atlas: build/stencil-atlas/gate1_bench build/stencil-atlas/cycle5_column_check
+
+build/stencil-atlas:
+	mkdir -p $@
+
+build/stencil-atlas/%.o: src/%.cpp | build/stencil-atlas
+	$(CXX) $(ATLAS_FLAGS) -MMD -MP -c $< -o $@
+
+build/stencil-atlas/gate1_bench: apps/gate1_bench.cpp $(ATLAS_OBJ) | build/stencil-atlas
+	$(CXX) $(ATLAS_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(ATLAS_OBJ) $(LDFLAGS) -o $@
+
+build/stencil-atlas/cycle5_column_check: reports/cycle5-column-check.cpp $(ATLAS_OBJ) | build/stencil-atlas
+	$(CXX) $(ATLAS_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(ATLAS_OBJ) $(LDFLAGS) -o $@
+
+-include $(ATLAS_OBJ:.o=.d) build/stencil-atlas/gate1_bench.d build/stencil-atlas/cycle5_column_check.d
+
 # A headless user-level check through World::scheduleCut; no change to gate1 assessment.
 .PHONY: support-check
 build/support_edit_check: apps/support_edit_check.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build

@@ -105,6 +105,9 @@ def receipt(folder, job, validator=manifest_check):
                             'reported_policy_matches')}
     run.update(files=cost['files'],user_s=cost['user_s'],sys_s=cost['sys_s'],
                engine={k:a[k] for k in CHECK})
+    if job.name.startswith('prp03-a2-'):
+        run['engine']['setup_ms']=a['setup_ms']
+        run['source_tree']=cost['tree']
     if 'peak_process_rss_bytes' in a:
         run['peak_process_rss_bytes']=a['peak_process_rss_bytes']
     # Preserve the invocation without machine-specific absolute paths.

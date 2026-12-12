@@ -37,11 +37,13 @@ def main():
     parser.add_argument('--research-floor-support', action='store_true')
     parser.add_argument('--research-impact-front', action='store_true',
                         help='select the isolated R9 + impact frontier build (make research-front)')
+    parser.add_argument('--research-stencil-atlas', action='store_true',
+                        help='select the isolated impact front + stencil atlas build (make research-atlas)')
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
         parser.error("label must contain lowercase letters, digits, hyphens or underscores")
     try:
-        binary, build = work_policy.select(ROOT, 'gate1_bench', args.research_fixed_work, args.research_impact_front)
+        binary, build = work_policy.select(ROOT, 'gate1_bench', args.research_fixed_work, args.research_impact_front, args.research_stencil_atlas)
     except ValueError as error:
         parser.error(str(error))
     output = ROOT / "reports" / args.label

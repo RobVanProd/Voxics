@@ -16,20 +16,22 @@ def require(condition, reason):
         raise RuntimeError(reason)
 
 
-def check_one(executable, fixed, front=False):
-    binary, build = select(ROOT, executable, fixed, front)
+def check_one(executable, fixed, front=False, atlas=False):
+    binary, build = select(ROOT, executable, fixed, front, atlas)
     command = [str(binary)]
     payload = dict(fixture='synthetic', completed_ticks=0)
-    if front:
+    if atlas:
+        payload['research_stencil_atlas']=dict(enabled=True)
+    if front or atlas:
         payload['research_impact_front']=dict(enabled=True)
-    if fixed or front:
+    if fixed or front or atlas:
         payload['research_fixed_work'] = dict(enabled=True)
     with TemporaryDirectory(dir=ROOT/'build') as location:
         fake = Path(location)
         summary = fake / 'input.json'
         summary.write_text(json.dumps(payload))
         require(check(dict(build, command=command), summary, ROOT), 'valid declaration rejected')
-        for label in ('ordinary', 'fixed', 'impact-front', 'unknown'):
+        for label in ('ordinary', 'fixed', 'impact-front', 'stencil-atlas', 'unknown'):
             if label == build['execution_policy']:
                 continue
             wrong = dict(build, command=command, execution_policy=label)
@@ -60,7 +62,7 @@ def check_one(executable, fixed, front=False):
         else:
             raise RuntimeError('renamed observer accepted')
         require(len(list(target.iterdir())) == len(OBJECTS)+1, 'unexpected output')
-    print(executable, build['execution_policy'], 'valid 1 negatives 15')
+    print(executable, build['execution_policy'], 'valid 1 negatives 16')
 
 
 if __name__ == '__main__':
@@ -76,3 +78,12 @@ if __name__ == '__main__':
                 pass
             else:
                 raise RuntimeError('ambiguous build options accepted')
+        if '--atlas' in sys.argv:
+            check_one(exe, False, False, True)
+            for flags in ((False,True,True),(True,False,True),(True,True,True)):
+                try:
+                    select(ROOT,exe,*flags)
+                except ValueError:
+                    pass
+                else:
+                    raise RuntimeError('ambiguous atlas options accepted')

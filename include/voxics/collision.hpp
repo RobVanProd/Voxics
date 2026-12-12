@@ -107,6 +107,9 @@ public:
         return {dimensions_.x*h_,dimensions_.y*h_,dimensions_.z*h_};
     }
     std::size_t memoryBytes() const;
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+    static bool stencilAtlasAvailable();
+#endif
     ProjectionCacheStats projectionCacheStats() const;
     std::size_t sdfBrickCount() const { return sdf_bricks_.size(); }
     const std::vector<SurfaceSample>& surfaceSamples() const { return samples_; }
@@ -179,6 +182,9 @@ private:
     std::vector<SurfaceSample> samples_;
     std::vector<SurfaceSampleGroup> groups_;
     std::vector<SurfacePatch> patches_;
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+    std::vector<std::uint64_t> bank_;
+#endif
     // Strict original order is (axis, plane, j, k), with u=(axis+1)%3 and
     // v=(axis+2)%3. Unavailable-sign entries preserve ordered query failures.
     std::array<std::vector<ProjectionTile>,3> projection_tiles_;

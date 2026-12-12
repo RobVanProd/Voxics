@@ -12,21 +12,21 @@ def distribution(values):
     return dict(low=min(values),high=max(values),median=median(values))
 
 
-def summary(archive,prefix='a1'):
+def summary(archive,prefix='a1',order=ORDER,comparator=compare):
     runs=verify(archive,prefix)
     rec=load(archive/(prefix+'-receipt.json'))
     ordered=rec['runs']
     clocks=read(archive/rec['clocks'])
-    require(''.join(r['tag'] for r in ordered)==''.join(ORDER) and
+    require(''.join(r['tag'] for r in ordered)==''.join(order) and
             all(prev['end_utc']<=now['start_utc'] for prev,now in zip(ordered,ordered[1:])),
             'wrong order, incomplete or concurrent')
-    obj=compare(runs)
+    obj=comparator(runs)
     obj.update(scope='Whole 216-body physics only, eight workers. Pooled nearest-rank tails; '
                      'paired ratios and per-process quantities are separate.',
-               order=ORDER,receipt=sha(archive/(prefix+'-receipt.json')),arms={})
-    for arm in 'RF':
+               order=order,receipt=sha(archive/(prefix+'-receipt.json')),arms={})
+    for arm in sorted(set(''.join(order))):
         idx=[i for i,v in enumerate(ordered) if v['tag']==arm]
-        require(len(idx)==8,'missing run')
+        require(len(idx)==len(order),'missing run')
         group=[ordered[i] for i in idx]
         times=[clocks[i*360:i*360+360] for i in idx]
         per=[runs[i] for i in idx]
@@ -35,6 +35,8 @@ def summary(archive,prefix='a1'):
               sys_s=sum(r['sys_s'] for r in group),peak_rss=distribution([r['peak_process_rss_bytes'] for r in group]),
               peak_engine=distribution([r['engine']['peak_engine_memory_bytes'] for r in group]),
               peak_caller_debt_ms=distribution([s['caller_debt']['peak_ms'] for s in per]))
+        if all('setup_ms' in r['engine'] for r in group):
+            result['setup_ms']=distribution([r['engine']['setup_ms'] for r in group])
         for tag,window in WINDOWS.items():
             pool=[r for run in times for r in run[window]]
             s=result[tag]={'observations':len(pool)}

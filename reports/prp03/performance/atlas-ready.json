@@ -1,0 +1,39 @@
+{
+  "adversarial": "samples 149760 accepted 63190 declined 86570 negative_values 35177 central_zero 12480 flat 12480 saturated 12480 searches 149760 solved 49053 fallback 100707 terminal 42546 limits 6507 negatives 112243 changes 66 scratch_bytes 6208 7744 832",
+  "build": {
+    "binary_sha256": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+    "build_flags": "-Iinclude -Itests -DVOXICS_PRP02_FIXED_WORK=1 -DVOXICS_PRP03_IMPACT_FRONT=1 -DVOXICS_PRP03_STENCIL_ATLAS=1 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread",
+    "build_flags_scope": "Expected default Make recipe; flags not recovered from object code.",
+    "execution_policy": "stencil-atlas",
+    "object_sha256": {
+      "build/stencil-atlas/brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+      "build/stencil-atlas/collision.o": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+      "build/stencil-atlas/manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+      "build/stencil-atlas/narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+      "build/stencil-atlas/plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+      "build/stencil-atlas/world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+    }
+  },
+  "challenge": "467a30e641d32d89988b232d05b0bd50e11e00d5e97f5293b8d0e7c4e4de7e94",
+  "challenge_source": "3985fe8f5613a4927a6af65784339d449f2a9c3c0e553aaba601251f360db354",
+  "end": "2026-12-12T13:54:37Z",
+  "logical_digest": "7df816c7283ae0a50584ffdf8b03387bee32ec050a2ed1300a88e74064ad63c2",
+  "pairs": "ccea6603432172e686eab0c4dcaa935ae45ab6137320498b0175711d1bcb44e4",
+  "policies": [
+    "gate1_bench ordinary valid 1 negatives 16",
+    "gate1_bench fixed valid 1 negatives 16",
+    "gate1_bench impact-front valid 1 negatives 16",
+    "gate1_bench stencil-atlas valid 1 negatives 16",
+    "cycle5_column_check ordinary valid 1 negatives 16",
+    "cycle5_column_check fixed valid 1 negatives 16",
+    "cycle5_column_check impact-front valid 1 negatives 16",
+    "cycle5_column_check stencil-atlas valid 1 negatives 16"
+  ],
+  "probes": 45606916,
+  "replay": "1df35ef417051641609b4f4b1a2d251336aca04dd6226547ee05b6d0fc373c27",
+  "start": "2026-12-12T13:54:17Z",
+  "tapes": {
+    "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+    "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+  }
+}

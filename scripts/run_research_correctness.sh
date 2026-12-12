@@ -10,6 +10,7 @@ ctest_bin="${CTEST:-ctest}"
 "$cmake_bin" -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
   -DVOXICS_LAB_REPLAY=ON -DVOXICS_LAB_GATE2_TOY=ON \
   -DVOXICS_PRP03_IMPACT_FRONT="${VOXICS_PRP03_IMPACT_FRONT:-OFF}" \
+  -DVOXICS_PRP03_STENCIL_ATLAS="${VOXICS_PRP03_STENCIL_ATLAS:-OFF}" \
   -DVOXICS_PRP02_FIXED_WORK="${VOXICS_PRP02_FIXED_WORK:-OFF}"
 "$cmake_bin" --build "$build" --config Release --parallel 2
 

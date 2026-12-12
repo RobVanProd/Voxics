@@ -1,3 +1,6 @@
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+#include "research/fixed/atlas_samples.hpp"
+#endif
 #include "research/fixed/exit_cell.hpp"
 #include "research/fixed/patch_field.hpp"
 #include <bit>
@@ -208,6 +211,9 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,Determ
     samples_.clear();
     groups_.clear();
     patches_.clear();
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+    bank_.clear();
+#endif
     for(auto& tiles:projection_tiles_)tiles.clear();
     for(auto& planes:projection_planes_)planes.clear();
     for(auto& rows:projection_rows_)rows.clear();
@@ -449,6 +455,10 @@ void CollisionShape::rebuild(const BrickMap& map,CollisionFieldBuild mode,Determ
     else if(mode==CollisionFieldBuild::ReuseCompletedHalos)fill.template operator()<true>();
     else fill.template operator()<false>();
     rebuildProjectionCache();
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+    atlas::rebuild(bank_,dimensions_,table_dimensions_,sdf_bricks_,sdf_table_,
+                  h_>=0x1p-16 && h_<=0x1p16 && nearest_binary64_field_ && atlas::supported());
+#endif
 }
 
 std::optional<std::int8_t> CollisionShape::fieldNode(IVec3 cell) const {
@@ -995,12 +1005,20 @@ SdfQuery CollisionShape::querySdf(Vec3 p) const {
     return projectInside(p,evaluateField(p));
 }
 
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+bool CollisionShape::stencilAtlasAvailable() { return atlas::supported() && boundedFieldArithmetic(); }
+#endif
+
 std::size_t CollisionShape::memoryBytes() const {
     return sizeof(*this)+sdf_table_.capacity()*sizeof(std::int32_t)
         +sdf_bricks_.capacity()*sizeof(SdfBrick)+samples_.capacity()*sizeof(SurfaceSample)
         +groups_.capacity()*sizeof(SurfaceSampleGroup)+occupancy_table_.capacity()*sizeof(std::int32_t)
         +occupancy_.capacity()*sizeof(std::array<std::uint64_t,8>)+patches_.capacity()*sizeof(SurfacePatch)
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+        +projectionCacheBytes()+bank_.capacity()*sizeof(std::uint64_t);
+#else
         +projectionCacheBytes();
+#endif
 }
 
 ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,double margin,
@@ -1139,6 +1157,42 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             candidates.push_back(contact);
         };
         fixed_work::SampleAliases aliases(source.shape->dimensions_);
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+        const auto dispatch_sample=[&](const SurfaceSample& sample,Vec3 p,const SdfQuery& value) {
+            const auto count=candidates.size(),recoveries=stats.compatible_exit_recoveries;
+            emit(sample,p,value);
+            if(fixed_work::enabled && candidates.size()!=count && stats.compatible_exit_recoveries==recoveries)
+                aliases.remember(sample,candidates.size());
+        };
+        const auto& grid_for_samples=*target.shape;
+        const bool can_sample=grid_for_samples.bank_.size()==4096 && boundedFieldArithmetic() && atlas::supported();
+        atlas::Samples sampled;
+        const auto flush_samples=[&] {
+            if(!sampled.size)return;
+            const auto active=atlas::sample(sampled,grid_for_samples.bank_,grid_for_samples.h_,grid_for_samples.field_spacing_);
+            stats.sdf_queries+=sampled.size;
+            stats.full_field_probes+=sampled.size;
+            for(unsigned j=0;j<sampled.size;++j) {
+                const auto p=sampled.at(j);
+                if(active&(1u<<j))dispatch_sample(*sampled.source[j],p,sampled.get(j));
+                else dispatch_sample(*sampled.source[j],p,query(p));
+            }
+            sampled.size=0;
+        };
+        for(const SurfaceSampleGroup& group:source.shape->surfaceGroups()) {
+            if(!group.bounds.overlaps(region)) continue;
+            for(std::size_t i=group.first;i<group.first+group.count;++i) {
+                const SurfaceSample& sample=samples[i];
+                const Vec3 target_point=relative.apply(sample.local_position);
+                if(!target_bounds.contains(target_point)) continue;
+                if(can_sample) {
+                    sampled.add(sample,target_point);
+                    if(sampled.size==8)flush_samples();
+                }else dispatch_sample(sample,target_point,query(target_point));
+            }
+        }
+        flush_samples();
+#else
         for(const SurfaceSampleGroup& group:source.shape->surfaceGroups()) {
             if(!group.bounds.overlaps(region)) continue;
             for(std::size_t i=group.first;i<group.first+group.count;++i) {
@@ -1151,6 +1205,7 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
                     aliases.remember(sample,candidates.size());
             }
         }
+#endif
         // Local projected descent over an exposed rectangle also searches its
         // boundary edges. Five deterministic seeds select the initial point.
         // This bounded local method does NOT certify a global minimum/CCD.
@@ -1166,6 +1221,13 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
         const fixed_work::PatchField field{grid.h_,grid.field_spacing_,grid.dimensions_,grid.table_dimensions_,
             grid.sdf_bricks_,grid.sdf_table_,fixed_work::enabled && boundedFieldArithmetic() && grid.h_>=0x1p-16 && grid.h_<=0x1p16 &&
             grid.dimensions_.x<=(1<<20) && grid.dimensions_.y<=(1<<20) && grid.dimensions_.z<=(1<<20)};
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+        const auto consume=[&](const SurfacePatch& patch,Vec3 origin,Vec3 edge_u,Vec3 edge_v,
+                               double best_u,double best_v) {
+            ++stats.optimized_patches;
+            if(best_u<0) {
+                best_u=.5;best_v=.5;
+#else
         for(const SurfacePatch& patch:source.shape->surfacePatches()) {
             const Aabb bounds{patch.origin,patch.origin+patch.edge_u+patch.edge_v};
             if(!bounds.overlaps(region)) continue;
@@ -1175,40 +1237,45 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             const Vec3 edge_u=rotated_axes[edge_axis(patch.edge_u)];
             const Vec3 edge_v=rotated_axes[edge_axis(patch.edge_v)];
             double best_u=0.5,best_v=0.5;
-            Vec3 best_point=origin+edge_u*best_u+edge_v*best_v;
-            auto seed=field.scalar(best_point,stats,scalar_query);
-            for(unsigned corner=0;corner<4;++corner) {
-                const double u=(corner&1)?1.0:0.0,v=(corner&2)?1.0:0.0;
-                const Vec3 point=origin+edge_u*u+edge_v*v;
-                const auto q=field.scalar(point,stats,scalar_query);
-                if(q.value<seed.value) {
-                    seed=q;best_u=u;best_v=v;best_point=point;
-                }
-            }
-            auto best=field.slope(best_point,seed,stats,query);
-            ++stats.optimized_patches;
-            bool terminated=false;
-            for(unsigned iteration=0;iteration<8;++iteration) {
-                if(best.status!=SdfStatus::Valid) { terminated=true;break; }
-                const double du=dot(best.field_gradient,edge_u),dv=dot(best.field_gradient,edge_v);
-                double alpha=inverse_h;
-                bool accepted=false;
-                for(unsigned backtrack=0;backtrack<8;++backtrack) {
-                    const double u=std::clamp(best_u-alpha*du,0.0,1.0);
-                    const double v=std::clamp(best_v-alpha*dv,0.0,1.0);
-                    const double delta_u=u-best_u,delta_v=v-best_v;
-                    if(delta_u*delta_u+delta_v*delta_v<1e-16) { terminated=true;break; }
+            {
+#endif
+                Vec3 best_point=origin+edge_u*best_u+edge_v*best_v;
+                auto seed=field.scalar(best_point,stats,scalar_query);
+                for(unsigned corner=0;corner<4;++corner) {
+                    const double u=(corner&1)?1.0:0.0,v=(corner&2)?1.0:0.0;
                     const Vec3 point=origin+edge_u*u+edge_v*v;
                     const auto q=field.scalar(point,stats,scalar_query);
-                    if(q.value<=best.field_value+1e-4*(du*delta_u+dv*delta_v)) {
-                        best=field.slope(point,q,stats,query);best_u=u;best_v=v;accepted=true;break;
+                    if(q.value<seed.value) {
+                        seed=q;best_u=u;best_v=v;best_point=point;
                     }
-                    alpha*=0.5;
                 }
-                if(terminated) break;
-                if(!accepted) { ++stats.patch_search_limit_hits;terminated=true;break; }
+                auto best=field.slope(best_point,seed,stats,query);
+#if !defined(VOXICS_PRP03_STENCIL_ATLAS) || !VOXICS_PRP03_STENCIL_ATLAS
+                ++stats.optimized_patches;
+#endif
+                bool terminated=false;
+                for(unsigned iteration=0;iteration<8;++iteration) {
+                    if(best.status!=SdfStatus::Valid) { terminated=true;break; }
+                    const double du=dot(best.field_gradient,edge_u),dv=dot(best.field_gradient,edge_v);
+                    double alpha=inverse_h;
+                    bool accepted=false;
+                    for(unsigned backtrack=0;backtrack<8;++backtrack) {
+                        const double u=std::clamp(best_u-alpha*du,0.0,1.0);
+                        const double v=std::clamp(best_v-alpha*dv,0.0,1.0);
+                        const double delta_u=u-best_u,delta_v=v-best_v;
+                        if(delta_u*delta_u+delta_v*delta_v<1e-16) { terminated=true;break; }
+                        const Vec3 point=origin+edge_u*u+edge_v*v;
+                        const auto q=field.scalar(point,stats,scalar_query);
+                        if(q.value<=best.field_value+1e-4*(du*delta_u+dv*delta_v)) {
+                            best=field.slope(point,q,stats,query);best_u=u;best_v=v;accepted=true;break;
+                        }
+                        alpha*=0.5;
+                    }
+                    if(terminated) break;
+                    if(!accepted) { ++stats.patch_search_limit_hits;terminated=true;break; }
+                }
+                if(!terminated) ++stats.patch_search_limit_hits;
             }
-            if(!terminated) ++stats.patch_search_limit_hits;
             const Vec3 position=patch.origin+patch.edge_u*best_u+patch.edge_v*best_v;
             // A patch identifies a stable feature family, not an exact sliding
             // witness. Warm-start matching separately guards both local anchors,
@@ -1224,12 +1291,47 @@ ContactManifold collide(const CollisionBodyView& a,const CollisionBodyView& b,do
             if(fixed_work::enabled && u_edge && v_edge) {
                 const auto du=aliases.stride[edge_axis(patch.edge_u)],dv=aliases.stride[edge_axis(patch.edge_v)];
                 const auto key=patch.feature_id+(best_u==1?du:-du)+(best_v==1?dv:-dv);
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+                if(aliases.copy(candidates,reverse,position,key,id,mask))return;
+            } else if(fixed_work::enabled && best_u==0.5 && best_v==0.5 &&
+                      aliases.copy(candidates,reverse,position,patch.feature_id,id,mask))return;
+#else
                 if(aliases.copy(candidates,reverse,position,key,id,mask))continue;
             } else if(fixed_work::enabled && best_u==0.5 && best_v==0.5 &&
                       aliases.copy(candidates,reverse,position,patch.feature_id,id,mask))continue;
+#endif
             const Vec3 target_point=relative.apply(position);
             emit({position,id,mask},target_point,query(target_point));
+#if defined(VOXICS_PRP03_STENCIL_ATLAS) && VOXICS_PRP03_STENCIL_ATLAS
+        };
+        const bool dense=field.eligible && grid.bank_.size()==4096 &&
+                         source_h>=0x1p-16 && source_h<=0x1p16 && atlas::supported();
+        atlas::Request work;
+        const auto flush=[&] {
+            if(!work.count)return;
+            atlas::solve(work,grid.bank_,grid.h_,grid.field_spacing_,inverse_h,stats);
+            for(unsigned slot=0;slot<work.count;++slot)
+                consume(*work.source[slot],work.at(0,slot),work.at(3,slot),work.at(6,slot),work.u[slot],work.v[slot]);
+            work.count=0;
+        };
+        for(const SurfacePatch& patch:source.shape->surfacePatches()) {
+            const Aabb bounds{patch.origin,patch.origin+patch.edge_u+patch.edge_v};
+            if(!bounds.overlaps(region)) continue;
+            const Vec3 origin=relative.apply(patch.origin);
+            // Reuse the same rotate expression on the same axis vector. The
+            // final source witness still uses its original quaternion path.
+            const Vec3 edge_u=rotated_axes[edge_axis(patch.edge_u)];
+            const Vec3 edge_v=rotated_axes[edge_axis(patch.edge_v)];
+
+            if(dense) {
+                work.push(patch,origin,edge_u,edge_v);
+                if(work.count==atlas::capacity)flush();
+            } else consume(patch,origin,edge_u,edge_v,-1,0);
         }
+        flush();
+#else
+        }
+#endif
     };
     directional(a,b,false);
     directional(b,a,true);
