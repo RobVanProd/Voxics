@@ -1,0 +1,16 @@
+# W1 — frozen detached staged-receiver study
+
+2026-12-12 UTC. Throughput ablation on the [W0 baseline](prp04-whole-groups.md), **not** a live attempt or proposed change to any engine branch. No new coverage rule; do not classify an empty manifold as safe. A2's inherited failures remain. W0 showed little room to skip whole empty groups. Can we instead eliminate repeated work *inside* nonempty groups in three stages?
+
+* **A**: unmodified A2 collision object.
+* **B**: precompute the geometry half of the exit proof for supported receivers at rebuild. Six bit flags in free bits of each 64-bit packed atlas word; identical node values, signs and boundary checks. Runtime point, ray and re-emission guards still required. Absent bit or unavailable bank: original geometry test. Preprocessing is not in the detached query clocks.
+* **C**: B + make proven sample aliases virtual. Only if the same admitted sample, exact coordinate and mask would have been copied by A2, and its smaller ID necessarily wins the exact-geometry tie. Count the alias and duplicate, reproduce the ordered row if asked, omit it from reducer scratch. Other rows fall through.
+* **D**: C + stage the surviving patch final projections in order into packets of eight. Apply A2's existing masked sampler to the actual transformed witness; scalar fallback at that same position, charging every second probe. Drain before alias output if needed. No queue across a direction, pair or substep.
+
+Before timing: require the pinned raw ordered tape and reduced replay with semantic counters, an intrusive independent work census on B/C/D, uninstrumented D without raw output, and byte equality on inherited and new rebuild/adversarial fixtures with raw requested and suppressed. Only D can change probe counts. Compare all four arms after these checks with *no observer counters* in the timed images.
+
+## Frozen design and decision
+
+Eight complete matched blocks of four fresh serial pair processes in order ABDC, BCAD, CDBA, DACB and reverse block order. Every arm occurs twice in each position; all distinct ordered within-block adjacencies occur twice. Exclusive shared-host lock per block. No discarded clocks. Keep every per-tick nanosecond sum, process and content digests, including plane control. Score aggregate dynamic pair time per matched run on ticks 36–65, tick 34 and full 1–360 separately. Report B/A, C/B, D/C, C/A and D/A ratios, median and wins. These sums exclude solver, integration, worker scheduling and everything outside the collision calls. No extrapolation to a live timing pass.
+
+Require at least 25% savings over A in **both** crowded and full sums together in at least six of eight matched blocks, and no tick-34 median regression, to pursue that staged variant further on this evidence. Even that does not qualify it for a live trial. The prior optimistic high-end callback bound needs at least 53% savings plus real headroom for all excluded costs. For a live proposal require evidence of at least 55% savings even at the crowded high end, a credible path through the other costs, all guards and shared attempt coordination first. Keep this separate from coverage. Failure rules out only the measured alternatives, not all more ambitious redesigns.

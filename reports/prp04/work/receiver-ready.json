@@ -1,0 +1,492 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "arms": {
+    "A": {
+      "adversary": {
+        "checks": {
+          "contacts": {
+            "binary": "338228f023a6a3f4fadb625c597f57d4d28544fe1a788c614e7ad38ed6577857",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "a2d16c37c98c02c06f680bc36ccc76d6d215a3c70b72cd305bc2a37040f6977c",
+            "output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+            "size": 44778446
+          },
+          "dense": {
+            "binary": "f66746c07ccffb5a4ff69befb5a269295c0fbf8085277fe0efc80461aee42102",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7b76b8095658837f4bbb041449a9db95f2ae1ead5c368a3f29833715c54ee357",
+            "output": "8804373abaf074ae7c2f62f12bdb2cbab666b2fe47367bcf93324004124152fc",
+            "size": 54890716
+          },
+          "hidden": {
+            "binary": "a08b26974b14047e9d31dc5b24f497ef9343c1608544c4e934b8a10700b2b22b",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7aea09ae2f8f24917d1dba2333102c4db8b1171832e1213a2ede1308e8c5c000",
+            "output": "54da7a6f22c5cf9bd7b9b0373a15fdeaf30923d5fb7b24d76d95827eb990e840",
+            "size": 26540956
+          },
+          "suppressed": {
+            "binary": "d67e3948c49558286e3cdbfd69bf7c12478cb8ce0be7b417b8179ab324cbb64b",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "0790e6a3e91dabb566cfe1efbf0adacf5aed8022c472598b0b6c7a07d960d25d",
+            "output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+            "size": 29479694
+          }
+        },
+        "end": "2026-12-12T14:49:00Z",
+        "image": {
+          "header": "894540b6c71943eb57458ef04ece3abaa59a9aa60cf253707b520227d73131a9",
+          "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+          "object": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+          "source": "e51af52ec809e1b25bc55ce1a24d4db41ca51c61f5763eea75028cb70de5caef",
+          "trace": null
+        },
+        "start": "2026-12-12T14:48:48Z"
+      },
+      "exact": {
+        "build": {
+          "header": "894540b6c71943eb57458ef04ece3abaa59a9aa60cf253707b520227d73131a9",
+          "image": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+          "object": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+          "source": "e51af52ec809e1b25bc55ce1a24d4db41ca51c61f5763eea75028cb70de5caef",
+          "trace": null
+        },
+        "counts": {
+          "crowded": {
+            "all_probes": 19569918,
+            "full": 10231578,
+            "kept": 103191,
+            "patches": 1612331,
+            "scalar": 9338340,
+            "sdf_raw": 2629554
+          },
+          "full": {
+            "all_probes": 45606916,
+            "full": 24037079,
+            "kept": 245488,
+            "patches": 3741438,
+            "scalar": 21569837,
+            "sdf_raw": 6157251
+          },
+          "tick34": {
+            "all_probes": 512431,
+            "full": 266806,
+            "kept": 2804,
+            "patches": 43128,
+            "scalar": 245625,
+            "sdf_raw": 65383
+          }
+        },
+        "runs": {
+          "bench": {
+            "binary": "cd4e58310ced80649ccdf82e542facfcaef81d2f9f3f23679b51fd4b48c1605a",
+            "cpu": 11.607427,
+            "end": "2026-12-12T14:47:52Z",
+            "log": "11d6880b76f5c13b5efa176c8c94a6b378154b9d1c1046967f87cda5939d6253",
+            "start": "2026-12-12T14:47:40Z"
+          }
+        },
+        "tapes": {
+          "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+          "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+        }
+      }
+    },
+    "B": {
+      "adversary": {
+        "checks": {
+          "contacts": {
+            "binary": "9354701604196f96e37338dfad2ec2a45faa5fdfe5a4be707ea99957d46982c9",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "a2d16c37c98c02c06f680bc36ccc76d6d215a3c70b72cd305bc2a37040f6977c",
+            "output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+            "size": 44778446
+          },
+          "dense": {
+            "binary": "f9af940af0d9c6e8dd48479fd475906a3cf5a929e465f29408cac4fb31b0886e",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7b76b8095658837f4bbb041449a9db95f2ae1ead5c368a3f29833715c54ee357",
+            "output": "8804373abaf074ae7c2f62f12bdb2cbab666b2fe47367bcf93324004124152fc",
+            "size": 54890716
+          },
+          "hidden": {
+            "binary": "1ce820a7eee1f5a87f6d1bffe2b7dcddfa008a07ea99657be5966668d2cd6744",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7aea09ae2f8f24917d1dba2333102c4db8b1171832e1213a2ede1308e8c5c000",
+            "output": "54da7a6f22c5cf9bd7b9b0373a15fdeaf30923d5fb7b24d76d95827eb990e840",
+            "size": 26540956
+          },
+          "suppressed": {
+            "binary": "db5cb0604f8f0b044c0de83397a67967939894da7a137bedc0008f84b27b5a8a",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "0790e6a3e91dabb566cfe1efbf0adacf5aed8022c472598b0b6c7a07d960d25d",
+            "output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+            "size": 29479694
+          }
+        },
+        "end": "2026-12-12T14:49:05Z",
+        "image": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "aeda9f4a9ee47d4081fad9736993354356771101edac8353c4bed7acfe9a7082",
+          "object": "9e41b5dc731bd994838a6b293abecefb4b49658c97d087cd3ebe45249b4f4851",
+          "source": "0d5486b9f2d91695470ef2c05b37e52ac3a7a414fecc5dd7cc45c7c5adb7554f",
+          "trace": "6e836c01bfb5284a308f166181009ee0d1a7535e7712667b0bea735f02543183"
+        },
+        "start": "2026-12-12T14:49:00Z"
+      },
+      "exact": {
+        "build": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "aeda9f4a9ee47d4081fad9736993354356771101edac8353c4bed7acfe9a7082",
+          "object": "9e41b5dc731bd994838a6b293abecefb4b49658c97d087cd3ebe45249b4f4851",
+          "source": "0d5486b9f2d91695470ef2c05b37e52ac3a7a414fecc5dd7cc45c7c5adb7554f",
+          "trace": "6e836c01bfb5284a308f166181009ee0d1a7535e7712667b0bea735f02543183"
+        },
+        "counts": {
+          "crowded": {
+            "all_probes": 19569918,
+            "full": 10231578,
+            "kept": 103191,
+            "patches": 1612331,
+            "scalar": 9338340,
+            "sdf_raw": 2629554
+          },
+          "full": {
+            "all_probes": 45606916,
+            "full": 24037079,
+            "kept": 245488,
+            "patches": 3741438,
+            "scalar": 21569837,
+            "sdf_raw": 6157251
+          },
+          "tick34": {
+            "all_probes": 512431,
+            "full": 266806,
+            "kept": 2804,
+            "patches": 43128,
+            "scalar": 245625,
+            "sdf_raw": 65383
+          }
+        },
+        "runs": {
+          "bench": {
+            "binary": "aeda9f4a9ee47d4081fad9736993354356771101edac8353c4bed7acfe9a7082",
+            "cpu": 10.775319999999999,
+            "end": "2026-12-12T14:48:02Z",
+            "log": "75b53d9386c11720a31401cecb89070680bb7e64321666915c1f79474817c9ae",
+            "start": "2026-12-12T14:47:52Z"
+          },
+          "measured": {
+            "binary": "6e836c01bfb5284a308f166181009ee0d1a7535e7712667b0bea735f02543183",
+            "counters": {
+              "accepted": 0,
+              "cells": 132048,
+              "declines": 0,
+              "finals": 0,
+              "hits": 2691973,
+              "maps": 216,
+              "packed": 0,
+              "shape_memory": 64734528,
+              "summed_scratch": 0,
+              "tests": 2691973,
+              "virtuals": 0
+            },
+            "cpu": 10.784315000000003,
+            "end": "2026-12-12T14:48:13Z",
+            "log": "5a3f0ec5a2d3c34eaab28edec040546b032a374fb98eab7cbec59923d015d1b9",
+            "start": "2026-12-12T14:48:02Z"
+          }
+        },
+        "tapes": {
+          "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+          "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+        }
+      }
+    },
+    "C": {
+      "adversary": {
+        "checks": {
+          "contacts": {
+            "binary": "654a9fb7c79b1f49b11a6c2ce55fa6bfbb1ee4ab1f24b2dac4138f36f0c17387",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "a2d16c37c98c02c06f680bc36ccc76d6d215a3c70b72cd305bc2a37040f6977c",
+            "output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+            "size": 44778446
+          },
+          "dense": {
+            "binary": "947e9aa65e546b98f4bd1be896e74f98d0c7988648b6cd945c960aaf604bcea0",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7b76b8095658837f4bbb041449a9db95f2ae1ead5c368a3f29833715c54ee357",
+            "output": "8804373abaf074ae7c2f62f12bdb2cbab666b2fe47367bcf93324004124152fc",
+            "size": 54890716
+          },
+          "hidden": {
+            "binary": "42554149c51462d1d9d793406985f389298f5d8c6e5129b32d63ef81a48804cf",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7aea09ae2f8f24917d1dba2333102c4db8b1171832e1213a2ede1308e8c5c000",
+            "output": "54da7a6f22c5cf9bd7b9b0373a15fdeaf30923d5fb7b24d76d95827eb990e840",
+            "size": 26540956
+          },
+          "suppressed": {
+            "binary": "ea455200fa5a431b3a674f38409726156bd06a9ec13ca088648b63604ca0ba4f",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "0790e6a3e91dabb566cfe1efbf0adacf5aed8022c472598b0b6c7a07d960d25d",
+            "output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+            "size": 29479694
+          }
+        },
+        "end": "2026-12-12T14:49:10Z",
+        "image": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "4497b6550121b0fd31779e0387bc4e6a24ef33cfd560178b8932da6c8c76fd81",
+          "object": "51abd615f93b6eb7559a0403a6b95733c0db5d372177b27c3215ba9097636942",
+          "source": "3992faf56c7d61654ab92a1a1b36de46d1ef6dad8cd6c9993e1a7e0a09afbfcb",
+          "trace": "5462a29516e2cb19adc23b793a0e41472991cb9858b1548e2fd80ae3cc408e8e"
+        },
+        "start": "2026-12-12T14:49:05Z"
+      },
+      "exact": {
+        "build": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "4497b6550121b0fd31779e0387bc4e6a24ef33cfd560178b8932da6c8c76fd81",
+          "object": "51abd615f93b6eb7559a0403a6b95733c0db5d372177b27c3215ba9097636942",
+          "source": "3992faf56c7d61654ab92a1a1b36de46d1ef6dad8cd6c9993e1a7e0a09afbfcb",
+          "trace": "5462a29516e2cb19adc23b793a0e41472991cb9858b1548e2fd80ae3cc408e8e"
+        },
+        "counts": {
+          "crowded": {
+            "all_probes": 19569918,
+            "full": 10231578,
+            "kept": 103191,
+            "patches": 1612331,
+            "scalar": 9338340,
+            "sdf_raw": 2629554
+          },
+          "full": {
+            "all_probes": 45606916,
+            "full": 24037079,
+            "kept": 245488,
+            "patches": 3741438,
+            "scalar": 21569837,
+            "sdf_raw": 6157251
+          },
+          "tick34": {
+            "all_probes": 512431,
+            "full": 266806,
+            "kept": 2804,
+            "patches": 43128,
+            "scalar": 245625,
+            "sdf_raw": 65383
+          }
+        },
+        "runs": {
+          "bench": {
+            "binary": "4497b6550121b0fd31779e0387bc4e6a24ef33cfd560178b8932da6c8c76fd81",
+            "cpu": 11.474924000000001,
+            "end": "2026-12-12T14:48:25Z",
+            "log": "f99923b4b2ceac2176c9ca082101cf1779464aca2cc40564673fb1dfdb09b54d",
+            "start": "2026-12-12T14:48:13Z"
+          },
+          "measured": {
+            "binary": "5462a29516e2cb19adc23b793a0e41472991cb9858b1548e2fd80ae3cc408e8e",
+            "counters": {
+              "accepted": 0,
+              "cells": 132048,
+              "declines": 0,
+              "finals": 1838408,
+              "hits": 2691973,
+              "maps": 216,
+              "packed": 0,
+              "shape_memory": 64734528,
+              "summed_scratch": 0,
+              "tests": 2691973,
+              "virtuals": 1903030
+            },
+            "cpu": 10.700929000000002,
+            "end": "2026-12-12T14:48:36Z",
+            "log": "5401df14c00ebc6b8e8398b92b01d57232e33559bcb41b237bcc6fb39c92fc4b",
+            "start": "2026-12-12T14:48:25Z"
+          }
+        },
+        "tapes": {
+          "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+          "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+        }
+      }
+    },
+    "D": {
+      "adversary": {
+        "checks": {
+          "contacts": {
+            "binary": "a1418a83d6ea3c7af7e5e5b3918766e97d4aca181b675b484f3081ed3fb0c8dc",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 380838 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "a2d16c37c98c02c06f680bc36ccc76d6d215a3c70b72cd305bc2a37040f6977c",
+            "output": "f1697289cca35fabc109d66d1dda78e95b124d1dc1c1f7fe909f20e08495b6c3",
+            "size": 44778446
+          },
+          "dense": {
+            "binary": "4f185a620010e557ef1aa4bae8ccf07ad83807b0f9e7fa37405d30375aa132b3",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 519626 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7b76b8095658837f4bbb041449a9db95f2ae1ead5c368a3f29833715c54ee357",
+            "output": "8804373abaf074ae7c2f62f12bdb2cbab666b2fe47367bcf93324004124152fc",
+            "size": 54890716
+          },
+          "hidden": {
+            "binary": "96f3a4ac02d5701d95eff8567fc137fe87597b880a6eaeea45ffce295e790e81",
+            "coverage": "extra 5760 miss 1114 penetration_rows 16340 separating_rows 1400 edits 20 ineligible 5 rounding_pairs 960 cap 38\npairs 0 fields 0 reductions 2201 raw 224316 retained 28150 overflows 99 invalid 410 large 200",
+            "driver": "7aea09ae2f8f24917d1dba2333102c4db8b1171832e1213a2ede1308e8c5c000",
+            "output": "54da7a6f22c5cf9bd7b9b0373a15fdeaf30923d5fb7b24d76d95827eb990e840",
+            "size": 26540956
+          },
+          "suppressed": {
+            "binary": "17ee204c709c47d75ff564699178edbed5d468f0cde43dfb6ecca77564c8929d",
+            "coverage": "pairs 960 fields 73728 reductions 2195 raw 221476 retained 14484 overflows 139 invalid 612 large 200",
+            "driver": "0790e6a3e91dabb566cfe1efbf0adacf5aed8022c472598b0b6c7a07d960d25d",
+            "output": "aff3fb1ac22bcc7699e69b66631fe4d5453c09972f0a1176266436443555f4cf",
+            "size": 29479694
+          }
+        },
+        "end": "2026-12-12T14:49:16Z",
+        "image": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "8cf76a0ff93c35923e9205cb4cc5a024fc453fdb80a51ae0fff38888eda1f408",
+          "object": "f4a59d1b7be6fc944ea5e725a5f7e2672af8342df0ff138c5397657c9d8c7412",
+          "source": "6e9db8f78e7ae65a6e9a29ca793dad57b20e46da465ef91cd5b820342efba335",
+          "trace": "abcdb21c8429f489ec1513a3ff0873a9fadc354d7b9a1577809164bdd49d6bef"
+        },
+        "start": "2026-12-12T14:49:10Z"
+      },
+      "exact": {
+        "build": {
+          "header": "033272e9a129b283d80e249c311549674a875d9ae7a6e00e717d818ef2f8bcc7",
+          "image": "8cf76a0ff93c35923e9205cb4cc5a024fc453fdb80a51ae0fff38888eda1f408",
+          "object": "f4a59d1b7be6fc944ea5e725a5f7e2672af8342df0ff138c5397657c9d8c7412",
+          "source": "6e9db8f78e7ae65a6e9a29ca793dad57b20e46da465ef91cd5b820342efba335",
+          "trace": "abcdb21c8429f489ec1513a3ff0873a9fadc354d7b9a1577809164bdd49d6bef"
+        },
+        "counts": {
+          "crowded": {
+            "all_probes": 19569938,
+            "full": 10231598,
+            "kept": 103191,
+            "patches": 1612331,
+            "scalar": 9338340,
+            "sdf_raw": 2629554
+          },
+          "full": {
+            "all_probes": 45606955,
+            "full": 24037118,
+            "kept": 245488,
+            "patches": 3741438,
+            "scalar": 21569837,
+            "sdf_raw": 6157251
+          },
+          "tick34": {
+            "all_probes": 512431,
+            "full": 266806,
+            "kept": 2804,
+            "patches": 43128,
+            "scalar": 245625,
+            "sdf_raw": 65383
+          }
+        },
+        "runs": {
+          "bench": {
+            "binary": "8cf76a0ff93c35923e9205cb4cc5a024fc453fdb80a51ae0fff38888eda1f408",
+            "cpu": 10.758706000000004,
+            "end": "2026-12-12T14:48:46Z",
+            "log": "280b4175b7bf2fadfad0b13808be652afaf45cf6afa65077e357789294b4a6cc",
+            "start": "2026-12-12T14:48:36Z"
+          },
+          "measured": {
+            "binary": "abcdb21c8429f489ec1513a3ff0873a9fadc354d7b9a1577809164bdd49d6bef",
+            "counters": {
+              "accepted": 1838369,
+              "cells": 132048,
+              "declines": 39,
+              "finals": 1838408,
+              "hits": 2691973,
+              "maps": 216,
+              "packed": 1838408,
+              "shape_memory": 64734528,
+              "summed_scratch": 118692864,
+              "tests": 2691973,
+              "virtuals": 1903030
+            },
+            "cpu": 10.519332999999989,
+            "end": "2026-12-12T14:48:57Z",
+            "log": "465bcd81f07e792923d62f79cf056362b7a05b478a0301c376f1ede1f19e0cf6",
+            "start": "2026-12-12T14:48:46Z"
+          },
+          "no_raw": {
+            "binary": "8cf76a0ff93c35923e9205cb4cc5a024fc453fdb80a51ae0fff38888eda1f408",
+            "cpu": 10.914746999999991,
+            "end": "2026-12-12T14:49:08Z",
+            "log": "cb084cec597c8c0f0c61580e125615ab712e1340df2fa55affa347dca66f12b6",
+            "start": "2026-12-12T14:48:57Z"
+          }
+        },
+        "tapes": {
+          "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+          "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+        }
+      }
+    }
+  },
+  "benchmark": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "end": "2026-12-12T14:52:55Z",
+  "flags": [
+    "-Iinclude",
+    "-Itests",
+    "-DVOXICS_PRP02_FIXED_WORK=1",
+    "-DVOXICS_PRP03_IMPACT_FRONT=1",
+    "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-pthread"
+  ],
+  "objects": {
+    "build/stencil-atlas/brickmap.o": "436938b889b0f436f98c76edb6be1424fab8f814edc45718444e69c7ea09e5c9",
+    "build/stencil-atlas/collision.o": "f96a96e45c3ca6b4f97f0feb8df92048c251c8c9394711672cf2605397164221",
+    "build/stencil-atlas/manifold.o": "3b8ea9f3bdf5e3c07ff0d296bd51ba62f490cde30728921d5a9a5384e2685f90",
+    "build/stencil-atlas/narrowphase_executor.o": "281e3d54608eb6d081dd39a06da9e2a9ab12088a6ab1d20b9b802c99cbe956f4",
+    "build/stencil-atlas/plane.o": "c54f97754f99f256fe0b8bdf4829c5267d8ab65c337a678fad929b29d4505d19",
+    "build/stencil-atlas/world.o": "8a724b5751cd0cff09be1b95ef2eb802cef332127f3dc5ae3f79511fa973daaf"
+  },
+  "orders": [
+    "ABDC",
+    "BCAD",
+    "CDBA",
+    "DACB",
+    "DACB",
+    "CDBA",
+    "BCAD",
+    "ABDC"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "recipes": {
+    "receiver.py": "47c556b16e7a0513d3b97159085679048fa74f4258d831fc76404f8c0a687ecc",
+    "receiver_checks.py": "d332ccab06dcc1674f0e551b94d3e0c97d745cbe83b118411fcf3dc8bca44fbf",
+    "receiver_clock.py": "032b192e251ddf9f0b964a7f7c92927ab34690fca824d786886851a2b2633ac3",
+    "receiver_falsify.py": "bc36a12eb91c09aaf74ef48e1f0d9c6fb8ed0d1e8610d48703d70dc6ac7c85b6"
+  },
+  "specification": "aaf7ad8e33647ad1a261628734dfa090faaedf90b4a8abb812b13eb052f45f9f",
+  "start": "2026-12-12T14:52:53Z"
+}
