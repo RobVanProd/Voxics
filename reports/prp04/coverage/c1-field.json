@@ -1,0 +1,28 @@
+{
+  "a": {
+    "angle_deg": 39.17757422682133,
+    "best_in_range_angle_deg": 5.298135522326824,
+    "cone_admissible": 0,
+    "dense_count": 256,
+    "edge_axis": 0,
+    "mask": 36,
+    "minimum_field_gap_m": 0.0007261054826468773,
+    "nearest_in_range_native_anchor_m": 6.952771858179108e-05,
+    "normal_in_true_cone_deg": 8.537736462515939e-07,
+    "public_at_crossing_m": 0.0005628951434635508,
+    "valid_in_range": 147
+  },
+  "b": {
+    "angle_deg": 37.89013346192589,
+    "best_in_range_angle_deg": 6.59599116153578,
+    "cone_admissible": 0,
+    "dense_count": 256,
+    "edge_axis": 2,
+    "mask": 10,
+    "minimum_field_gap_m": 0.0006155815407745689,
+    "nearest_in_range_native_anchor_m": 0.0014974533829568877,
+    "normal_in_true_cone_deg": 8.537736462515939e-07,
+    "public_at_crossing_m": 0.0005733554578845507,
+    "valid_in_range": 256
+  }
+}

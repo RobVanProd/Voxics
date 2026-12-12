@@ -44,3 +44,90 @@ This log distinguishes frozen-state replay from an actual gate attempt.
   reset/state parity, native 216 × 360 trials. Every full tick must be
   below 4.5 ms for a timing pass. Separate timed sessions from diagnostics.
   No claim about gameplay or dedicated hardware; no Gate 2 or promotion.
+
+## C1 · h6 loses the direction, not just the sample
+
+**No gate attempts.** Rebuilt the unchanged, opt-in A entry point
+(`--research-fixed-work --research-linked-rubble`, four workers) on
+[bbd9a4b](https://github.com/RobVanProd/Voxics/tree/bbd9a4b564411a27ddbd9866becf00058cd26f53).
+The executable SHA-256 starts `d26f34565369`, identical to A. Every one
+of 17 initial + 360 state sequences, native reset replay, peak, physical
+verdict and sleep count matched A (13/17 physical, no timing pass).
+A separate read-only build recorded the search and matched the
+same full trajectories for h6, h2, h3, i5, i1 and h7. No test probe
+returns any geometry, impulses or decisions to a running World.
+
+### Anatomical mismatch: h6 157/193
+
+We independently transformed all occupied cube centers, projected
+them on each local axis and all nine cross products, and maximized
+the minimum penetration over all pairs. Negative depth below means
+a separating gap. The substep number following the dot is zero-based.
+
+| Substep | Start → corrected, mm | Field queries | Rejected speculative / penetrating | Min projected cone error | Raw → kept |
+|---|---:|---:|---:|---:|---:|
+| 36.2 | −28.229 → −0.729 | 919 | 8 / 0 | 5.425° | 0 → 0 |
+| 36.3 | −0.729 → 26.754 | 894 | 59 / 0 | 5.298° | 0 → 0 |
+| 37.0 | 26.754 → 52.277 | 1,079 | 78 / 32 | 5.165° | 0 → 0 |
+| 37.1 | 52.277 → 79.755 | 2,063 | 59 / 82 | 5.795° | 0 → 0 |
+| 37.2 | 79.755 → 80.889 | 2,850 | 53 / 112 | 0° | 3 → 2 |
+| 37.3 | 80.889 → 76.423 | 2,911 | 72 / 125 | 0° | 6 → 4 |
+
+All 18 independent depths (before, integrated, corrected) match the
+prior probe to 1e−12 m. There is no invalid gradient, saturation or
+failed exit in the first four calls. The projected and, where relevant,
+original field directions fail the five-degree incident-cone test
+**before** reduction. The first kept rows at 37.2 forecast only 1.592 mm
+inward depth. An extra solver iteration cannot restore a missing row.
+
+At 36.3 two real **open edge interiors** provide a different direction.
+The active axis crosses local X on 157 cell (1,4,0) with local Z on 193
+cell (1,0,0). Exactly one of four quadrants is solid at each edge. The
+closest points are 21.423 and 20.967 mm from the nearest endpoint.
+Their common perpendicular lies in both outward cones; their world
+anchors differ by that normal times 0.729 mm to 5.2e−16 m. Relative
+closing speed is 6.593 m/s, forecasting 26.740 mm penetration in
+1/240 s. The first uncorrected observation is 26.743 mm.
+
+**Falsification:** The original in-range source witnesses come as close
+as 0.070 and 1.497 mm to those two points. Even *at* the independently
+recovered coordinates, the public interpolated field directions miss
+their source cones by **39.18° and 37.89°**. Densely checking 256
+open-segment midpoints each way gives 147 + 256 valid in-range
+queries, **zero** admitted. This rules out that sampling strategy, not
+every possible witness. Widening the cone is unjustified. Test a
+two-sided sharp edge witness on actual exposed geometry, including
+re-entrant and misaligned negatives, without consulting the validator.
+
+### Separate failure classes
+
+| 34.3 case | Raw / kept | Free forecast, raw / kept mm | Integrated → corrected mm |
+|---|---:|---:|---:|
+| h2 | 140 / 4 | 24.737 / 1.096 | 25.783 → 25.681 |
+| h3 | 128 / 4 | 25.913 / 1.422 | 25.357 → 25.326 |
+| i1 | 135 / 4 | 28.175 / 9.022 | 24.364 → 24.330 |
+| i5 | 134 / 4 | 24.402 / −0.287 | 25.031 → 24.989 |
+
+These four calls have witnesses. The maximum free forecast can
+understate or overstate actual penetration. Neither the h6 empty-pair
+hypothesis nor activating whenever one forecast crosses 25 mm explains
+this set. Keep i5 as a hard near-pass control.
+
+The fastest late bodies in h6 and h7 contact **only the floor** on
+301–360, not the h6 missed pair or a linked tower. Their velocity changes
+balance contact impulse plus gravity to 1e−8 N·s. Body 211 travels
+−274, −105, +52 mm, reaching 1.118 m/s at 339; body 216 travels
++110, −69, −47 mm, reaching 1.187 m/s at 304. These are real late
+motions. This is not proof early interactions had no influence on them.
+
+### Evidence
+
+[Native trials](../../reports/prp04/coverage/c1-base.json) ·
+[Pair and motion traces](../../reports/prp04/coverage/c1-probe.json) ·
+[Independent field resampling](../../reports/prp04/coverage/c1-field.json) ·
+[Reproduce](../../reports/gate1-columns/prp04_c1.sh) with
+`bash reports/gate1-columns/prp04_c1.sh` on this checkpoint. 14:35–14:42
+UTC, 12 Dec 2026. Native trials used 352.05 child CPU-s including
+replay, plus 88.30 CPU-s for six passive captures; no timing or
+unseen-layout claims. No human intervention. The local trial commit ID
+differs from the connector commit above; their tree hashes are identical.
