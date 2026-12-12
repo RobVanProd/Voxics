@@ -37,6 +37,9 @@ def check(folder,history,section,job):
     ref=read(old/(c.name+'.csv'))
     before=load(old/(c.name+'.json'))
     now=load(folder/(job.name+'.json'))
+    if job.arm=='G':
+        from atlas_controls import adjust
+        adjust(now,before,rows,ref)
     require(signature==digest(canonical(ref)) and nonclock(rows)==nonclock(ref)
             and all(r['files'][k]==files[k] for k in ('-peak-sat.json','-peak-floor.json'))
             and all(before[k]==now[k] for k in SAME)

@@ -81,8 +81,10 @@ def build(root,dest,arm):
     source=dest/'world.cpp'
     source.write_text(instrument(root))
     flags=[*FLAGS,'-Isrc','-Ireports/gate1-columns']
-    if arm=='F':
+    if arm in ('F','G'):
         flags+=['-DVOXICS_PRP03_IMPACT_FRONT=1']
+    if arm=='G':
+        flags+=['-DVOXICS_PRP03_STENCIL_ATLAS=1']
     obj=root/'build'/POLICIES[arm][0]
     others=[obj/(n+'.o') for n in ('brickmap','collision','manifold','plane','narrowphase_executor')]
     sp.run(['g++',*flags,'-c',source,'-o',dest/'world.o'],cwd=root,check=True)
@@ -132,12 +134,16 @@ def run(out,arm,n):
     a=load(d/'audit.json')
     require(a['complete'] and not a['fault'] and a['replay_bit_identical'] and a['reset_exact']
             and a['replay_compared_ticks']==360 and code==int(not a['pass']) and
-            a['research_load_horizon'] and ('research_impact_front' in a)==(arm=='F'),
+            a['research_load_horizon'] and ('research_impact_front' in a)==(arm in ('F','G')) and
+            ('research_stencil_atlas' in a)==(arm=='G'),
             'probe replay failed')
     rows=read(d/'audit.csv')
     ref=read(HERE/'baseline-R9-work.csv')
     require([r['state_hash'] for r in rows]==[r['state_hash'] for r in ref],'unexpected state')
     if n==8:
+        if arm=='G':
+            from atlas_controls import expect_primary
+            ref=expect_primary()
         require([{k:v for k,v in x.items() if k not in CLOCKS} for x in rows]==ref,
                 'probe changed work, state or observer')
     r.update(counts=golden(rows),replay=360,exact_state=360)

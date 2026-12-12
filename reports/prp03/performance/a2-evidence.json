@@ -1,0 +1,1589 @@
+{
+  "candidates": {
+    "F": {
+      "crowded": {
+        "all_late_inner_and_caller": 30,
+        "broad_narrow_ms": {
+          "maximum": 38.803822,
+          "mean": 10.7983957,
+          "median": 10.138607,
+          "p95": 13.532969,
+          "p99": 27.211178
+        },
+        "counterfactual_misses": {
+          "half_both": 360,
+          "n": 360,
+          "no_narrow": 25,
+          "no_solver": 360
+        },
+        "narrowphase_ms": {
+          "block": 0,
+          "ms": 38.43118,
+          "tick": 46
+        },
+        "pair_sum_ms_per_tick": 65.43698011666666,
+        "physics_ms": {
+          "block": 0,
+          "ms": 45.095088,
+          "tick": 46
+        },
+        "solver_ms": {
+          "block": 8,
+          "ms": 9.628183,
+          "tick": 56
+        },
+        "step_return_ms": {
+          "block": 0,
+          "ms": 45.143519,
+          "tick": 46
+        },
+        "work": {
+          "block_impact_trials": 0,
+          "block_linearizations": 9271,
+          "block_load_trials": 1814,
+          "contacts": 25931,
+          "full_field_probes": 8551329,
+          "narrowphase_pair_calls": 26493,
+          "narrowphase_plane_pair_calls": 4320,
+          "narrowphase_sdf_pair_calls": 22173,
+          "optimized_patches": 1612331,
+          "patch_search_limit_hits": 577776,
+          "projection_face_tests": 1678049,
+          "projection_probes": 1258400,
+          "raw_contacts": 2756112,
+          "scalar_field_probes": 15428117,
+          "sdf_queries": 23979446
+        }
+      },
+      "full": {
+        "all_late_inner_and_caller": 86,
+        "broad_narrow_ms": {
+          "maximum": 38.803822,
+          "mean": 2.3591786,
+          "median": 0.224832,
+          "p95": 10.330985,
+          "p99": 12.636134
+        },
+        "counterfactual_misses": {
+          "half_both": 731,
+          "n": 4320,
+          "no_narrow": 57,
+          "no_solver": 980
+        },
+        "narrowphase_ms": {
+          "block": 0,
+          "ms": 38.43118,
+          "tick": 46
+        },
+        "pair_sum_ms_per_tick": 12.759728148611112,
+        "physics_ms": {
+          "block": 9,
+          "ms": 46.229255,
+          "tick": 87
+        },
+        "solver_ms": {
+          "block": 3,
+          "ms": 26.247598,
+          "tick": 122
+        },
+        "step_return_ms": {
+          "block": 9,
+          "ms": 46.304908,
+          "tick": 87
+        },
+        "work": {
+          "block_impact_trials": 5,
+          "block_linearizations": 19517,
+          "block_load_trials": 5591,
+          "contacts": 58171,
+          "full_field_probes": 20071730,
+          "narrowphase_pair_calls": 63861,
+          "narrowphase_plane_pair_calls": 11524,
+          "narrowphase_sdf_pair_calls": 52337,
+          "optimized_patches": 3741438,
+          "patch_search_limit_hits": 1367726,
+          "projection_face_tests": 4015567,
+          "projection_probes": 2807996,
+          "raw_contacts": 6481615,
+          "scalar_field_probes": 35958446,
+          "sdf_queries": 56030176
+        }
+      },
+      "tick34": {
+        "all_late_inner_and_caller": 1,
+        "broad_narrow_ms": {
+          "maximum": 13.119386,
+          "mean": 8.5960418,
+          "median": 8.1963475,
+          "p95": 13.119386,
+          "p99": 13.119386
+        },
+        "counterfactual_misses": {
+          "half_both": 12,
+          "n": 12,
+          "no_narrow": 3,
+          "no_solver": 12
+        },
+        "narrowphase_ms": {
+          "block": 0,
+          "ms": 12.809979,
+          "tick": 34
+        },
+        "pair_sum_ms_per_tick": 45.490973499999996,
+        "physics_ms": {
+          "block": 0,
+          "ms": 17.162428,
+          "tick": 34
+        },
+        "solver_ms": {
+          "block": 10,
+          "ms": 4.565448,
+          "tick": 34
+        },
+        "step_return_ms": {
+          "block": 0,
+          "ms": 17.253272,
+          "tick": 34
+        },
+        "work": {
+          "block_impact_trials": 2,
+          "block_linearizations": 144,
+          "block_load_trials": 0,
+          "contacts": 718,
+          "full_field_probes": 213957,
+          "narrowphase_pair_calls": 733,
+          "narrowphase_plane_pair_calls": 144,
+          "narrowphase_sdf_pair_calls": 589,
+          "optimized_patches": 43128,
+          "patch_search_limit_hits": 13742,
+          "projection_face_tests": 29960,
+          "projection_probes": 25562,
+          "raw_contacts": 69157,
+          "scalar_field_probes": 398807,
+          "sdf_queries": 612764
+        }
+      }
+    },
+    "G": {
+      "crowded": {
+        "all_late_inner_and_caller": 30,
+        "broad_narrow_ms": {
+          "maximum": 29.924987,
+          "mean": 9.0108404,
+          "median": 8.532852,
+          "p95": 11.917459,
+          "p99": 19.037052
+        },
+        "counterfactual_misses": {
+          "half_both": 360,
+          "n": 360,
+          "no_narrow": 24,
+          "no_solver": 360
+        },
+        "narrowphase_ms": {
+          "block": 0,
+          "ms": 29.551475,
+          "tick": 65
+        },
+        "pair_sum_ms_per_tick": 52.56362755000001,
+        "physics_ms": {
+          "block": 0,
+          "ms": 33.455891,
+          "tick": 65
+        },
+        "solver_ms": {
+          "block": 6,
+          "ms": 14.31387,
+          "tick": 63
+        },
+        "step_return_ms": {
+          "block": 4,
+          "ms": 33.634366,
+          "tick": 43
+        },
+        "work": {
+          "block_impact_trials": 0,
+          "block_linearizations": 9271,
+          "block_load_trials": 1814,
+          "contacts": 25931,
+          "full_field_probes": 10231578,
+          "narrowphase_pair_calls": 26493,
+          "narrowphase_plane_pair_calls": 4320,
+          "narrowphase_sdf_pair_calls": 22173,
+          "optimized_patches": 1612331,
+          "patch_search_limit_hits": 577776,
+          "projection_face_tests": 1678049,
+          "projection_probes": 1258400,
+          "raw_contacts": 2756112,
+          "scalar_field_probes": 9338340,
+          "sdf_queries": 19569918
+        }
+      },
+      "full": {
+        "all_late_inner_and_caller": 80,
+        "broad_narrow_ms": {
+          "maximum": 29.924987,
+          "mean": 1.9911447,
+          "median": 0.221311,
+          "p95": 8.593328,
+          "p99": 10.760079
+        },
+        "counterfactual_misses": {
+          "half_both": 628,
+          "n": 4320,
+          "no_narrow": 58,
+          "no_solver": 859
+        },
+        "narrowphase_ms": {
+          "block": 0,
+          "ms": 29.551475,
+          "tick": 65
+        },
+        "pair_sum_ms_per_tick": 10.0845617375,
+        "physics_ms": {
+          "block": 6,
+          "ms": 91.932135,
+          "tick": 83
+        },
+        "solver_ms": {
+          "block": 6,
+          "ms": 74.679876,
+          "tick": 83
+        },
+        "step_return_ms": {
+          "block": 6,
+          "ms": 91.994547,
+          "tick": 83
+        },
+        "work": {
+          "block_impact_trials": 5,
+          "block_linearizations": 19517,
+          "block_load_trials": 5591,
+          "contacts": 58171,
+          "full_field_probes": 24037079,
+          "narrowphase_pair_calls": 63861,
+          "narrowphase_plane_pair_calls": 11524,
+          "narrowphase_sdf_pair_calls": 52337,
+          "optimized_patches": 3741438,
+          "patch_search_limit_hits": 1367726,
+          "projection_face_tests": 4015567,
+          "projection_probes": 2807996,
+          "raw_contacts": 6481615,
+          "scalar_field_probes": 21569837,
+          "sdf_queries": 45606916
+        }
+      },
+      "tick34": {
+        "all_late_inner_and_caller": 1,
+        "broad_narrow_ms": {
+          "maximum": 8.62128,
+          "mean": 7.150462,
+          "median": 7.176815,
+          "p95": 8.62128,
+          "p99": 8.62128
+        },
+        "counterfactual_misses": {
+          "half_both": 12,
+          "n": 12,
+          "no_narrow": 7,
+          "no_solver": 12
+        },
+        "narrowphase_ms": {
+          "block": 10,
+          "ms": 8.271563,
+          "tick": 34
+        },
+        "pair_sum_ms_per_tick": 36.8210975,
+        "physics_ms": {
+          "block": 10,
+          "ms": 12.907323,
+          "tick": 34
+        },
+        "solver_ms": {
+          "block": 9,
+          "ms": 4.44844,
+          "tick": 34
+        },
+        "step_return_ms": {
+          "block": 10,
+          "ms": 13.018147,
+          "tick": 34
+        },
+        "work": {
+          "block_impact_trials": 2,
+          "block_linearizations": 144,
+          "block_load_trials": 0,
+          "contacts": 718,
+          "full_field_probes": 266806,
+          "narrowphase_pair_calls": 733,
+          "narrowphase_plane_pair_calls": 144,
+          "narrowphase_sdf_pair_calls": 589,
+          "optimized_patches": 43128,
+          "patch_search_limit_hits": 13742,
+          "projection_face_tests": 29960,
+          "projection_probes": 25562,
+          "raw_contacts": 69157,
+          "scalar_field_probes": 245625,
+          "sdf_queries": 512431
+        }
+      }
+    },
+    "R": {
+      "crowded": {
+        "all_late_inner_and_caller": 30,
+        "broad_narrow_ms": {
+          "maximum": 35.007583,
+          "mean": 10.7745138,
+          "median": 9.919181,
+          "p95": 14.574741,
+          "p99": 26.857433
+        },
+        "counterfactual_misses": {
+          "half_both": 360,
+          "n": 360,
+          "no_narrow": 22,
+          "no_solver": 360
+        },
+        "narrowphase_ms": {
+          "block": 6,
+          "ms": 34.684416,
+          "tick": 43
+        },
+        "pair_sum_ms_per_tick": 64.45965626666666,
+        "physics_ms": {
+          "block": 9,
+          "ms": 39.565205,
+          "tick": 48
+        },
+        "solver_ms": {
+          "block": 9,
+          "ms": 6.708803,
+          "tick": 48
+        },
+        "step_return_ms": {
+          "block": 9,
+          "ms": 39.701558,
+          "tick": 48
+        },
+        "work": {
+          "block_impact_trials": 0,
+          "block_linearizations": 9271,
+          "block_load_trials": 1814,
+          "contacts": 25931,
+          "full_field_probes": 8551329,
+          "narrowphase_pair_calls": 26493,
+          "narrowphase_plane_pair_calls": 4320,
+          "narrowphase_sdf_pair_calls": 22173,
+          "optimized_patches": 1612331,
+          "patch_search_limit_hits": 577776,
+          "projection_face_tests": 1678049,
+          "projection_probes": 1258400,
+          "raw_contacts": 2756112,
+          "scalar_field_probes": 15428117,
+          "sdf_queries": 23979446
+        }
+      },
+      "full": {
+        "all_late_inner_and_caller": 86,
+        "broad_narrow_ms": {
+          "maximum": 35.007583,
+          "mean": 2.3512988,
+          "median": 0.211889,
+          "p95": 10.176903,
+          "p99": 13.622974
+        },
+        "counterfactual_misses": {
+          "half_both": 738,
+          "n": 4320,
+          "no_narrow": 69,
+          "no_solver": 971
+        },
+        "narrowphase_ms": {
+          "block": 6,
+          "ms": 34.684416,
+          "tick": 43
+        },
+        "pair_sum_ms_per_tick": 12.563484554166667,
+        "physics_ms": {
+          "block": 9,
+          "ms": 39.565205,
+          "tick": 48
+        },
+        "solver_ms": {
+          "block": 4,
+          "ms": 20.680619,
+          "tick": 102
+        },
+        "step_return_ms": {
+          "block": 9,
+          "ms": 39.701558,
+          "tick": 48
+        },
+        "work": {
+          "block_impact_trials": 5,
+          "block_linearizations": 19517,
+          "block_load_trials": 5591,
+          "contacts": 58171,
+          "full_field_probes": 20071730,
+          "narrowphase_pair_calls": 63861,
+          "narrowphase_plane_pair_calls": 11524,
+          "narrowphase_sdf_pair_calls": 52337,
+          "optimized_patches": 3741438,
+          "patch_search_limit_hits": 1367726,
+          "projection_face_tests": 4015567,
+          "projection_probes": 2807996,
+          "raw_contacts": 6481615,
+          "scalar_field_probes": 35958446,
+          "sdf_queries": 56030176
+        }
+      },
+      "tick34": {
+        "all_late_inner_and_caller": 1,
+        "broad_narrow_ms": {
+          "maximum": 15.750617,
+          "mean": 9.0569837,
+          "median": 8.180058,
+          "p95": 15.750617,
+          "p99": 15.750617
+        },
+        "counterfactual_misses": {
+          "half_both": 12,
+          "n": 12,
+          "no_narrow": 12,
+          "no_solver": 12
+        },
+        "narrowphase_ms": {
+          "block": 1,
+          "ms": 15.451013,
+          "tick": 34
+        },
+        "pair_sum_ms_per_tick": 44.716837999999996,
+        "physics_ms": {
+          "block": 1,
+          "ms": 30.424429,
+          "tick": 34
+        },
+        "solver_ms": {
+          "block": 1,
+          "ms": 14.559634,
+          "tick": 34
+        },
+        "step_return_ms": {
+          "block": 1,
+          "ms": 30.485369,
+          "tick": 34
+        },
+        "work": {
+          "block_impact_trials": 2,
+          "block_linearizations": 144,
+          "block_load_trials": 0,
+          "contacts": 718,
+          "full_field_probes": 213957,
+          "narrowphase_pair_calls": 733,
+          "narrowphase_plane_pair_calls": 144,
+          "narrowphase_sdf_pair_calls": 589,
+          "optimized_patches": 43128,
+          "patch_search_limit_hits": 13742,
+          "projection_face_tests": 29960,
+          "projection_probes": 25562,
+          "raw_contacts": 69157,
+          "scalar_field_probes": 398807,
+          "sdf_queries": 612764
+        }
+      }
+    }
+  },
+  "checks": {
+    "collision": true,
+    "solver": true,
+    "strict_clocks": false,
+    "sustained": true,
+    "tick34": true
+  },
+  "end": "2026-12-12T14:03:03Z",
+  "order": [
+    "RFG",
+    "FGR",
+    "GRF",
+    "RGF",
+    "GFR",
+    "FRG",
+    "GFR",
+    "RGF",
+    "FRG",
+    "GRF",
+    "RFG",
+    "FGR"
+  ],
+  "paired": {
+    "FR": {
+      "crowded_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -6.0688915000000065,
+          "ratio": 0.9796123349327768,
+          "wins": 7
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.2265260000000069,
+          "ratio": 1.0029469214316442,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -10.942954999999998,
+          "ratio": 0.9589761840976225,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -15.156752000000012,
+          "ratio": 0.9415322610602639,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.2265260000000069,
+          "ratio": 1.0029469214316442,
+          "wins": 3
+        }
+      },
+      "crowded_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.3965893500000002,
+          "ratio": 0.9635902798999623,
+          "wins": 7
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.2385786000000003,
+          "ratio": 0.9791838300396514,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.4229909999999997,
+          "ratio": 0.9583667124576254,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.5954932999999993,
+          "ratio": 0.9412794864149265,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.2385786000000003,
+          "ratio": 0.9791838300396514,
+          "wins": 3
+        }
+      },
+      "crowded_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.20229635000000012,
+          "ratio": 0.9859920631665324,
+          "wins": 7
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.007550850000000331,
+          "ratio": 1.001149908871972,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.3647651500000002,
+          "ratio": 0.9727618724959486,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.5052250000000003,
+          "ratio": 0.9615539043826438,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.007550850000000331,
+          "ratio": 1.001149908871972,
+          "wins": 3
+        }
+      },
+      "full_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -15.45447949999999,
+          "ratio": 0.9730323220440107,
+          "wins": 8
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": 11.816314500000004,
+          "ratio": 1.026614893510021,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -27.74721450000004,
+          "ratio": 0.9503886880416685,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -43.13307700000004,
+          "ratio": 0.9186410989737682,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -6.6640879999999925,
+          "ratio": 0.9887678966321438,
+          "wins": 4
+        }
+      },
+      "full_maximum": {
+        "all": {
+          "count": 12,
+          "difference": -5.5511775,
+          "ratio": 0.7962518556473223,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": 1.7992239999999988,
+          "ratio": 1.0169543563991905,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -8.5620965,
+          "ratio": 0.6705154364637371,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -4.778939999999999,
+          "ratio": 0.8226742503978859,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -7.725424499999999,
+          "ratio": 0.7561005951843054,
+          "wins": 4
+        }
+      },
+      "full_misses": {
+        "all": {
+          "count": 12,
+          "difference": 0.0,
+          "ratio": 0.9998126873126874,
+          "wins": 6
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.5,
+          "ratio": 0.9942585504383257,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": 0.0,
+          "ratio": 1.0000653082549635,
+          "wins": 3
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.5,
+          "ratio": 0.9947581154477707,
+          "wins": 3
+        },
+        "second": {
+          "count": 6,
+          "difference": 0.0,
+          "ratio": 0.9998126873126874,
+          "wins": 3
+        }
+      },
+      "full_p99": {
+        "all": {
+          "count": 12,
+          "difference": -1.2131305000000001,
+          "ratio": 0.9235466082829645,
+          "wins": 8
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.37784750000000056,
+          "ratio": 0.9751521686278041,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.7947349999999993,
+          "ratio": 0.8863831373263849,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -3.6901725,
+          "ratio": 0.8148759673118577,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.9332425000000004,
+          "ratio": 0.9413628575668322,
+          "wins": 4
+        }
+      },
+      "full_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.036644699999999863,
+          "ratio": 0.9883635613881621,
+          "wins": 8
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": 0.046961800000000054,
+          "ratio": 1.0157913014545945,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.07222885000000012,
+          "ratio": 0.9770220780517891,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.0893984000000001,
+          "ratio": 0.9717091052359045,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.013588349999999805,
+          "ratio": 0.9957593511197005,
+          "wins": 4
+        }
+      },
+      "tick34_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": 0.43758399999999975,
+          "ratio": 1.0578589257144202,
+          "wins": 5
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": 0.9834035000000001,
+          "ratio": 1.146504900735962,
+          "wins": 2
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": 0.12549099999999935,
+          "ratio": 1.016916976941498,
+          "wins": 3
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.666496,
+          "ratio": 0.9317381209124782,
+          "wins": 3
+        },
+        "second": {
+          "count": 6,
+          "difference": 0.43758399999999975,
+          "ratio": 1.0578589257144202,
+          "wins": 2
+        }
+      },
+      "tick34_solver_ms": {
+        "all": {
+          "count": 12,
+          "difference": -2.0713304999999997,
+          "ratio": 0.6303168809947923,
+          "wins": 12
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -2.0577915,
+          "ratio": 0.6402320809946549,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -2.225301,
+          "ratio": 0.597264568226353,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -2.3829095000000002,
+          "ratio": 0.6186394107205881,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.670373,
+          "ratio": 0.6795144299461795,
+          "wins": 6
+        }
+      },
+      "tick34_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.5038055000000004,
+          "ratio": 0.8881013860174084,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.2261224999999998,
+          "ratio": 0.9094078177127811,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.9241345,
+          "ratio": 0.8634565252180705,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -2.3884075000000005,
+          "ratio": 0.8265503112204984,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.4828745000000003,
+          "ratio": 0.8931977740149563,
+          "wins": 6
+        }
+      }
+    },
+    "GF": {
+      "crowded_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -55.2638365,
+          "ratio": 0.8052718146985289,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -64.79493349999997,
+          "ratio": 0.7949699793176728,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -34.58852599999999,
+          "ratio": 0.8702557144301348,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -55.2638365,
+          "ratio": 0.8103622291067145,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -55.91740449999999,
+          "ratio": 0.790106382215952,
+          "wins": 5
+        }
+      },
+      "crowded_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.70680925,
+          "ratio": 0.8370888971290683,
+          "wins": 12
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.8321475500000002,
+          "ratio": 0.8347908314943773,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.4543884999999994,
+          "ratio": 0.8578826755062677,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.70680925,
+          "ratio": 0.8432392171506802,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.7427932000000004,
+          "ratio": 0.8274677603488418,
+          "wins": 6
+        }
+      },
+      "crowded_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.8421279000000004,
+          "ratio": 0.8666568454099102,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -2.1598311,
+          "ratio": 0.858858642556368,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.1529508999999996,
+          "ratio": 0.9122260843396973,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.8421279000000004,
+          "ratio": 0.868880168832616,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.86391345,
+          "ratio": 0.8607504149813481,
+          "wins": 5
+        }
+      },
+      "full_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -128.9475035,
+          "ratio": 0.7686703761665074,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -134.20226700000003,
+          "ratio": 0.7686703761665074,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -105.1383865,
+          "ratio": 0.7994812413351441,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -115.54251899999997,
+          "ratio": 0.7963937828073513,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -128.9475035,
+          "ratio": 0.7686703761665074,
+          "wins": 5
+        }
+      },
+      "full_maximum": {
+        "all": {
+          "count": 12,
+          "difference": -6.198638999999999,
+          "ratio": 0.7428160317022245,
+          "wins": 8
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -6.198638999999999,
+          "ratio": 0.7428160317022245,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": 1.436116499999999,
+          "ratio": 1.156616062550297,
+          "wins": 3
+        },
+        "first": {
+          "count": 6,
+          "difference": -3.4834204999999994,
+          "ratio": 0.8636784714995314,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -7.631368,
+          "ratio": 0.6882290362573851,
+          "wins": 4
+        }
+      },
+      "full_misses": {
+        "all": {
+          "count": 12,
+          "difference": -1.5,
+          "ratio": 0.9831417624521073,
+          "wins": 7
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.0,
+          "ratio": 0.9888888888888889,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -2.0,
+          "ratio": 0.9772074190177639,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.5,
+          "ratio": 0.9830169185070385,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.0,
+          "ratio": 0.9888888888888889,
+          "wins": 3
+        }
+      },
+      "full_p99": {
+        "all": {
+          "count": 12,
+          "difference": -1.6283535000000002,
+          "ratio": 0.8878916697599974,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.3422169999999998,
+          "ratio": 0.9108323684724396,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.7155665000000004,
+          "ratio": 0.8806066648556112,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.6283535000000002,
+          "ratio": 0.8878916697599974,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.42943,
+          "ratio": 0.9035473635680535,
+          "wins": 4
+        }
+      },
+      "full_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.37417940000000005,
+          "ratio": 0.8816003594184195,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.3945805,
+          "ratio": 0.8816003594184195,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.3180529999999999,
+          "ratio": 0.898842787728368,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.3692784499999997,
+          "ratio": 0.8845942727110063,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.37417940000000005,
+          "ratio": 0.8816003594184195,
+          "wins": 5
+        }
+      },
+      "tick34_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.1193234999999997,
+          "ratio": 0.8531072895156288,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.9725339999999996,
+          "ratio": 0.8846580704443447,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.1193234999999997,
+          "ratio": 0.8531072895156288,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.507057,
+          "ratio": 0.8070954733058957,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.8803489999999998,
+          "ratio": 0.881943673162759,
+          "wins": 6
+        }
+      },
+      "tick34_solver_ms": {
+        "all": {
+          "count": 12,
+          "difference": 0.12196450000000025,
+          "ratio": 1.0304638741646155,
+          "wins": 5
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": 0.09643349999999984,
+          "ratio": 1.0264992742600507,
+          "wins": 3
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": 0.12196450000000025,
+          "ratio": 1.0304638741646155,
+          "wins": 2
+        },
+        "first": {
+          "count": 6,
+          "difference": 0.24839899999999981,
+          "ratio": 1.0640252830443062,
+          "wins": 2
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.06944099999999986,
+          "ratio": 0.9832055612997268,
+          "wins": 3
+        }
+      },
+      "tick34_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.9005014999999998,
+          "ratio": 0.9234715086007143,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.9005014999999998,
+          "ratio": 0.9278119623730059,
+          "wins": 4
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.9258510000000006,
+          "ratio": 0.9226387597523277,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.7965375000000003,
+          "ratio": 0.9318700708803465,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.9310074999999998,
+          "ratio": 0.9226387597523277,
+          "wins": 5
+        }
+      }
+    },
+    "GR": {
+      "crowded_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -42.78175900000001,
+          "ratio": 0.8305223307022502,
+          "wins": 10
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -40.238457499999996,
+          "ratio": 0.839089927326584,
+          "wins": 4
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -58.71940400000001,
+          "ratio": 0.7980852435525863,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -49.465425499999995,
+          "ratio": 0.8017125784950676,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -40.238457499999996,
+          "ratio": 0.839089927326584,
+          "wins": 5
+        }
+      },
+      "crowded_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.7183693500000006,
+          "ratio": 0.8276766346406386,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.5073895000000004,
+          "ratio": 0.8470294500821338,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -2.025553950000001,
+          "ratio": 0.8118810757711779,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.8772327000000004,
+          "ratio": 0.8102709188756445,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.6540926500000008,
+          "ratio": 0.834143538543141,
+          "wins": 6
+        }
+      },
+      "crowded_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.426058600000001,
+          "ratio": 0.8895915360951911,
+          "wins": 10
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.3412819000000002,
+          "ratio": 0.8955089091161881,
+          "wins": 4
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.95731345,
+          "ratio": 0.8623473106891641,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.6488475000000005,
+          "ratio": 0.8713679032163343,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.3412819000000002,
+          "ratio": 0.8955089091161881,
+          "wins": 5
+        }
+      },
+      "full_excess_ms": {
+        "all": {
+          "count": 12,
+          "difference": -107.86733450000003,
+          "ratio": 0.7835731327900808,
+          "wins": 10
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -120.04999000000001,
+          "ratio": 0.7616795362372097,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -107.86733450000003,
+          "ratio": 0.7942003163850527,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -122.3025175,
+          "ratio": 0.7553975091616512,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -103.8843555,
+          "ratio": 0.79393214738197,
+          "wins": 5
+        }
+      },
+      "full_maximum": {
+        "all": {
+          "count": 12,
+          "difference": -8.5602655,
+          "ratio": 0.6427934609822289,
+          "wins": 8
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -12.399629999999998,
+          "ratio": 0.5358351658441334,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": 0.8366530000000001,
+          "ratio": 1.018558099383065,
+          "wins": 3
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.7104624999999993,
+          "ratio": 0.9115998042449696,
+          "wins": 3
+        },
+        "second": {
+          "count": 6,
+          "difference": -9.8525145,
+          "ratio": 0.6427934609822289,
+          "wins": 5
+        }
+      },
+      "full_misses": {
+        "all": {
+          "count": 12,
+          "difference": -1.0,
+          "ratio": 0.9885042283298098,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.0,
+          "ratio": 0.9887002042900919,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -2.0,
+          "ratio": 0.9773321139273583,
+          "wins": 4
+        },
+        "first": {
+          "count": 6,
+          "difference": -3.5,
+          "ratio": 0.9611680454377084,
+          "wins": 4
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.0,
+          "ratio": 0.9887002042900919,
+          "wins": 5
+        }
+      },
+      "full_p99": {
+        "all": {
+          "count": 12,
+          "difference": -2.7690970000000004,
+          "ratio": 0.8201189817697425,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -2.3518565000000002,
+          "ratio": 0.850471355191632,
+          "wins": 4
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -3.0199810000000014,
+          "ratio": 0.8156507423389572,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -4.3302760000000005,
+          "ratio": 0.76823065245478,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.8850745,
+          "ratio": 0.8814028113543388,
+          "wins": 4
+        }
+      },
+      "full_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -0.31701219999999997,
+          "ratio": 0.8995960958557767,
+          "wins": 9
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.31682180000000004,
+          "ratio": 0.8946646791098345,
+          "wins": 4
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -0.31701219999999997,
+          "ratio": 0.8995960958557767,
+          "wins": 5
+        },
+        "first": {
+          "count": 6,
+          "difference": -0.33981709999999987,
+          "ratio": 0.8913150643107293,
+          "wins": 5
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.28023845000000014,
+          "ratio": 0.9086198191290082,
+          "wins": 4
+        }
+      },
+      "tick34_narrowphase_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.0045520000000003,
+          "ratio": 0.8643547215363104,
+          "wins": 11
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -0.7230645000000004,
+          "ratio": 0.8952138875444672,
+          "wins": 5
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.3837859999999997,
+          "ratio": 0.8291646338928591,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -1.4523195000000002,
+          "ratio": 0.8159865533410228,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -0.40245,
+          "ratio": 0.9393220323184891,
+          "wins": 5
+        }
+      },
+      "tick34_solver_ms": {
+        "all": {
+          "count": 12,
+          "difference": -1.7887234999999997,
+          "ratio": 0.6751375113311051,
+          "wins": 12
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -1.9318239999999998,
+          "ratio": 0.661043332645691,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -1.7463444999999997,
+          "ratio": 0.6871619506724249,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -2.332385,
+          "ratio": 0.6329595221821611,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -1.697435,
+          "ratio": 0.696525334433425,
+          "wins": 6
+        }
+      },
+      "tick34_step_return_ms": {
+        "all": {
+          "count": 12,
+          "difference": -2.887483500000001,
+          "ratio": 0.7950745803832737,
+          "wins": 12
+        },
+        "candidate_after": {
+          "count": 6,
+          "difference": -2.8835275000000005,
+          "ratio": 0.7956952800066854,
+          "wins": 6
+        },
+        "candidate_before": {
+          "count": 6,
+          "difference": -2.887483500000001,
+          "ratio": 0.7950745803832737,
+          "wins": 6
+        },
+        "first": {
+          "count": 6,
+          "difference": -3.3636384999999995,
+          "ratio": 0.7664423861316322,
+          "wins": 6
+        },
+        "second": {
+          "count": 6,
+          "difference": -2.4832045000000003,
+          "ratio": 0.8049660418532925,
+          "wins": 6
+        }
+      }
+    }
+  },
+  "start": "2026-12-12T13:56:22Z",
+  "trees": {
+    "F": "d38864206e1a728013e72bac5913cc26e2ef4aae",
+    "G": "51679c28d58a2300fbcbde48661d1535c8733b4c",
+    "R": "a2ec60998a00a6e177e6056c147eb70107961ffb"
+  },
+  "user_system_s": 688.175986
+}

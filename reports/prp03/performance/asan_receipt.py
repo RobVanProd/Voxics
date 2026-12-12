@@ -12,7 +12,8 @@ def check(build,log,prefix,out):
     a=load(p/'checked.json')
     b=load(prefix.with_suffix('.json'))
     policy=get('policy')
-    require(policy=='impact-front' and get('exit')=='1' and not get('checked.err')
+    expected='stencil-atlas' if 'research_stencil_atlas' in b else 'impact-front'
+    require(policy==expected and get('exit')=='1' and not get('checked.err')
             and get('exe.sha').split()[0]==sha(build/'gate1_bench'),'sanitizer result')
     require(not a['pass'] and not a['fault'] and not a['timing_pass'] and a['complete']
             and a['replay_compared_ticks']==360 and a['replay_bit_identical'] and a['reset_exact']
@@ -25,7 +26,9 @@ def check(build,log,prefix,out):
         require(receipts['checked'+suffix]==sha(prefix.with_name(prefix.name+suffix)),'peak mismatch')
     c=(build/'CMakeCache.txt').read_text().splitlines()
     flags=[r for r in c if r.startswith(('VOXICS_SANITIZERS:','VOXICS_PRP02_FIXED_WORK:','VOXICS_PRP03_IMPACT_FRONT:','CMAKE_CXX_FLAGS_RELEASE:','CMAKE_EXE_LINKER_FLAGS:'))]
-    require(len(flags)==5 and all(r.endswith('=ON') for r in flags if r.startswith('VOXICS')),'wrong flags')
+    if expected=='stencil-atlas':
+        flags.extend(r for r in c if r.startswith('VOXICS_PRP03_STENCIL_ATLAS:'))
+    require(len(flags)==(6 if expected=='stencil-atlas' else 5) and all(r.endswith('=ON') for r in flags if r.startswith('VOXICS')),'wrong flags')
     tests=re.findall(r'Test +#\d+: +(\w+) \.+ +Passed',log.read_text())
     require(len(set(tests))==len(tests)==12 and '100% tests passed' in log.read_text(),'tests incomplete')
     report=dict(policy=policy,cmake=flags,test_names=sorted(tests),full_start=get('start'),full_end=get('end'),

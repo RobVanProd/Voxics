@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import subprocess as sp
 import sys
-from clocks import ROOT,sha,load,read,git,require
+from clocks import HERE,ROOT,sha,load,read,git,require
 from jobs import FLAGS,utc,once
 from qualification import LOCK
 from reuse import PINS,digest as streamhash
@@ -19,6 +19,9 @@ from rubble_probe import PROBE
 TREE='d38864206e1a728013e72bac5913cc26e2ef4aae'
 PRE=load(ROOT/'reports/prp02/r9-prereq.json')
 COLS=Path('reports/gate1-columns')
+ATLAS=False
+TAG='prp03-a1'
+MODE='impact-front'
 FRONT=Path('build/impact-front')
 FLAGS=[*FLAGS,'-DVOXICS_PRP03_IMPACT_FRONT=1']
 OBJECTS=[FRONT/(k+'.o') for k in ('brickmap','collision','manifold','plane','world','narrowphase_executor')]
@@ -28,20 +31,24 @@ def check_columns(root,d,hist):
     (d/'column').mkdir()
     data={}
     for name in ('block','stock'):
-        tag='prp03-a1-column-'+name
-        cmd=[sys.executable,'scripts/run_cycle5_column.py','--label',tag,'--research-impact-front']
+        tag=TAG+'-column-'+name
+        cmd=[sys.executable,'scripts/run_cycle5_column.py','--label',tag,'--research-'+MODE]
         if name=='block':cmd+=['--research-load-horizon']
         with (d/(tag+'.out')).open('x') as f:
             sp.run(cmd,cwd=root,stdout=f,stderr=sp.STDOUT,check=True)
         for p in (root/'reports').glob(tag+'*'):
             p.rename(d/'column'/p.name)
-        current=column(d,'prp03-a1',name)
+        current=column(d,TAG,name)
         prefix=d/'column'/tag
         prior=hist/'r9/column'/('prp02-r9-fixed-column-'+name)
         def clean(k):
-            return [{a:b for a,b in t.items() if not a.endswith('_ms')} for t in read(Path(str(k)+'-ticks.csv'))]
+            rows=[{a:b for a,b in t.items() if not a.endswith('_ms')} for t in read(Path(str(k)+'-ticks.csv'))]
+            if k==prior and ATLAS:
+                for r in rows:
+                    r['memory_bytes']=str(int(r['memory_bytes'])+6*(32768+24))
+            return rows
         m=load(prefix.with_suffix('.manifest.json'))
-        require(m['execution_policy']=='impact-front' and m['reported_policy_matches'] and
+        require(m['execution_policy']==MODE and m['reported_policy_matches'] and
                 m['objects_unchanged_during_run'] and not git(root,'status','--porcelain'),'column policy')
         current['bodies']=sha(Path(str(prefix)+'-bodies.csv'))
         require(current['bodies']==PRE['columns'][name]['fixed']['bodies'] and
@@ -77,8 +84,12 @@ def pairs(root,d,hist):
     (d/'raw.txt').write_text(reply)
     rows=[line.split() for line in reply.splitlines() if line.startswith('F ')]
     ref=read(HERE/'baseline-R9-work.csv')
+    if ATLAS:
+        from atlas_controls import expect_primary
+        ref=expect_primary()
     require(len(rows)==len(ref)==360 and all(r[1]==s['tick'] and r[2]==s['narrowphase_sdf_pair_calls'] and
-            r[3]==s['narrowphase_plane_pair_calls'] and r[8]==s['sdf_queries'] for r,s in zip(rows,ref)),
+            r[3]==s['narrowphase_plane_pair_calls'] and
+            r[8:11]==[s[t] for t in ('sdf_queries','scalar_field_probes','full_field_probes')] for r,s in zip(rows,ref)),
             'pair coverage or work')
     return dict(tapes=PINS,executable=sha(exe),ticks=360,
                 **{k:sum(int(r[i]) for r in rows) for i,k in enumerate(
@@ -94,6 +105,8 @@ def repeated(root,d,hist):
     cfg.research_load_horizon=PRP_BLOCKS;
     check(World::fixedWorkEnabled() && World::impactFrontEnabled(),"wrong build");
     World w(cfg);''')
+    if ATLAS:
+        src=once(src,'World::impactFrontEnabled()', 'World::impactFrontEnabled() && CollisionShape::stencilAtlasAvailable()')
     marker='            result.old_poses.push_back(oldPoses());'
     (d/'case.cpp').write_text(once(src,marker,marker+PROBE))
     libs=[d/'regular'/('libvoxics'+k+'.a') for k in
@@ -123,7 +136,7 @@ def repeated(root,d,hist):
 def suites(root,d,hist):
     from control_corpus import ctest_pass
     env=dict(os.environ,VOXICS_PRP02_FIXED_WORK='ON',VOXICS_PRP03_IMPACT_FRONT='ON',
-             PYTHONPATH=str(root/COLS))
+             VOXICS_PRP03_STENCIL_ATLAS='ON' if ATLAS else 'OFF',PYTHONPATH=str(root/COLS))
     with (d/'regular.log').open('x') as f:
         sp.run(['bash','scripts/run_research_correctness.sh',d/'regular'],cwd=root,env=env,
                stdout=f,stderr=sp.STDOUT,check=True)
@@ -138,15 +151,18 @@ def suites(root,d,hist):
     src=src.replace('from preflight_native import WORLD',"WORLD='"+sha(root/'src/world.cpp')+"'")
     marker='!voxics::World::fixedWorkEnabled()) std::abort();'
     require(src.count(marker)==2,'wrong fixed policy checks')
-    copy.write_text(src.replace(marker,'!voxics::World::impactFrontEnabled() || '+marker))
+    more='!voxics::CollisionShape::stencilAtlasAvailable() || ' if ATLAS else ''
+    copy.write_text(src.replace(marker,more+'!voxics::World::impactFrontEnabled() || '+marker))
     raw=sp.check_output([sys.executable,copy,d/'forced','--fixed','--horizon','--run'],cwd=root,env=env)
     obj=json.loads(raw)
     old=load(hist/'r9/control.json')
     require(obj['complete'] and obj['ctest55'] and obj['python10'] and not obj['failures'] and
             obj['completed_steps']==old['completed_steps'],'forced corpus changed')
+    options=['PRP02_FIXED_WORK','PRP03_IMPACT_FRONT']
+    if ATLAS:options.append('PRP03_STENCIL_ATLAS')
     for build in (d/'regular',d/'forced/test'):
         cache=(build/'CMakeCache.txt').read_text()
-        require(all('VOXICS_'+k+':BOOL=ON' in cache for k in ('PRP02_FIXED_WORK','PRP03_IMPACT_FRONT')),
+        require(all('VOXICS_'+k+':BOOL=ON' in cache for k in options),
                 'wrong test policy')
     return dict(ordinary=sha(d/'regular.log'),forced=sha(d/'forced/correctness.log'),
                 forced_adapter=sha(copy),forced_ticks=obj['completed_steps'])
@@ -160,10 +176,20 @@ def main():
     todo={'columns':check_columns,'reduced':reduced,'pairs':pairs,'suites':suites,'repeated':repeated}
     p.add_argument('--run',choices=todo,nargs='+')
     p.add_argument('--publish',type=Path)
+    global ATLAS,TAG,MODE,FLAGS,TREE,OBJECTS
+    p.add_argument('--atlas',action='store_true')
     a=p.parse_args()
+    if a.atlas:
+        from atlas_controls import TREE as NEW_TREE
+        ATLAS=True
+        TREE=NEW_TREE
+        TAG='prp03-a2'
+        MODE='stencil-atlas'
+        FLAGS=[*FLAGS,'-DVOXICS_PRP03_STENCIL_ATLAS=1']
+        OBJECTS=[Path('build')/MODE/o.name for o in OBJECTS]
     root,d,hist=[x.resolve() for x in (a.root,a.out,a.history)]
     require(git(root,'rev-parse','HEAD^{tree}')==TREE and not git(root,'status','--porcelain'),
-            'wrong A1 tree')
+            'wrong '+TAG+' tree')
     d.mkdir(exist_ok=True,parents=True)
     with LOCK.open('a') as lock:
         for k in a.run or []:
