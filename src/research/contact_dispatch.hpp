@@ -3,6 +3,7 @@
 // Opt-in PRP-02 response. A job sees a complete component of retained
 // constraints, never fresh geometry. No warm impulse has been applied yet.
 #include "support_block.hpp"
+#include "linked_dispatch.hpp"
 #include "voxics/narrowphase_executor.hpp"
 #include "voxics/world.hpp"
 #include <array>
@@ -17,7 +18,7 @@ using Indices=std::span<const std::size_t>;
 
 struct Group {
     std::size_t count{},begin{},used{};
-    bool turnover{},closed{true};
+    bool turnover{},closed{true},alert{};
 };
 struct Job {
     Indices indices;
@@ -26,6 +27,9 @@ struct Job {
     cb::Result result{cb::Result::invalid};
     std::array<cb::Reaction,cb::max_points> proposals{};
     std::uint64_t solves{},trials{};
+    bool alert{};
+    std::vector<cb::Reaction> large{};
+    std::size_t heap{};
 };
 
 // A newly closing patch may replace every loaded witness even though the
@@ -96,6 +100,10 @@ unsigned chain(std::span<const Row> rows,Indices indices,Bodies bodies,
 template<class Row>
 void propose(Job& job,std::span<const Row> rows,Bodies bodies,std::span<const Mat3> inertia,
              const WorldConfig& cfg,double h) {
+    if(cfg.research_linked_rubble && !job.turnover && job.indices.size()>sb::max_points) {
+        linked_dispatch::propose(job,rows,bodies,inertia,cfg,h);
+        return;
+    }
     std::array<BodyId,cb::max_nodes> ids{};
     unsigned size=0;
     if(job.turnover) {
@@ -157,7 +165,8 @@ void propose(Job& job,std::span<const Row> rows,Bodies bodies,std::span<const Ma
 // guaranteed to converge. Only closed groups have four rows per
 // patch; propose() verifies the topology before using a load seed.
 inline bool eligible(const Group& g,const WorldConfig& cfg) {
-    return g.turnover || (g.closed && g.count>=8 && g.count<=sb::max_points &&
+    return g.turnover || (cfg.research_linked_rubble && g.count>sb::max_points &&
+                          g.count<=linked_support::max_rows) || (g.closed && g.count>=8 && g.count<=sb::max_points &&
                          (!cfg.research_load_horizon || g.count/4>cfg.velocity_iterations));
 }
 
@@ -190,6 +199,9 @@ public:
                 ++end;
             }
             g.count+=end-i;
+            if constexpr(requires {rows[i].coverage_turnover;}) {
+                if(cfg.research_linked_rubble && rows[i].coverage_turnover)g.alert=g.turnover=true;
+            }
             if(end-i!=4)g.closed=false;
             if(!g.turnover && !g.closed)g.turnover=arriving(rows.subspan(i,end-i),bodies,cache,h);
         }
@@ -205,7 +217,9 @@ public:
         }
     }
     Job job(const Group& g)const {
-        return Job{Indices{order_.data()+g.begin,g.count},g.turnover};
+        Job j{Indices{order_.data()+g.begin,g.count},g.turnover};
+        j.alert=g.alert;
+        return j;
     }
     std::size_t bytes()const {
         return uf_.parent.capacity()*sizeof(std::size_t)+groups.capacity()*sizeof(Group)
@@ -215,6 +229,17 @@ public:
 
 inline bool record(const Job& job,ContactBlockMetrics& stats) {
     if(!job.attempted)return false;
+    if(job.alert) {
+        ++stats.alert_trials;
+        stats.alert_accepts+=job.result==cb::Result::accepted;
+    }
+    if(!job.large.empty()) {
+        ++stats.linked_trials;
+        if(job.result==cb::Result::accepted) {
+            ++stats.linked_accepts;stats.linked_rows+=job.indices.size();
+        }
+        stats.largest_graph_heap=std::max(stats.largest_graph_heap,job.heap);
+    }
     if(job.turnover) {
         ++stats.impact_trials;stats.impact_stages+=job.trials;
     } else {
@@ -234,7 +259,7 @@ inline bool record(const Job& job,ContactBlockMetrics& stats) {
 
 template<class Row>
 void install(Row& row,const Job& job,std::size_t local) {
-    const auto& r=job.proposals[local];
+    const auto& r=job.large.empty()?job.proposals[local]:job.large[local];
     row.normal_impulse=r.normal;row.tangent=r.tangent;row.disk=job.turnover;
 }
 

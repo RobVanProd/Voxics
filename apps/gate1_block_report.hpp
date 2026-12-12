@@ -22,7 +22,25 @@ constexpr std::array counters{
     Counter{"load_lines",&ContactBlockMetrics::load_lines},
     Counter{"parallel_batches",&ContactBlockMetrics::parallel_batches}
 };
+constexpr std::array linked{
+    Counter{"alert_trials",&ContactBlockMetrics::alert_trials},
+    Counter{"alert_accepts",&ContactBlockMetrics::alert_accepts},
+    Counter{"linked_trials",&ContactBlockMetrics::linked_trials},
+    Counter{"linked_accepts",&ContactBlockMetrics::linked_accepts},
+    Counter{"linked_rows",&ContactBlockMetrics::linked_rows}
+};
+inline void linkedJson(std::ostream& out,const ContactBlockMetrics& sum) {
+    out<<",\n  \"research_linked_rubble\": {\"enabled\": true";
+    for(const auto& c:linked)out<<", \""<<c.name<<"\": "<<(sum.*(c.member));
+    out<<", \"largest_graph_heap\": "<<sum.largest_graph_heap
+       <<", \"largest_alert_heap\": "<<sum.largest_alert_heap
+       <<", \"scope\": \"Subsets of block totals. Largest extra heap per graph or pair; conservative "
+         "aggregate bounds included in dispatch_peak_bytes. Worker stacks excluded.\"}";
+}
 inline void add(ContactBlockMetrics& sum,const ContactBlockMetrics& row) {
+    for(const auto& c:linked)sum.*(c.member)+=row.*(c.member);
+    sum.largest_graph_heap=std::max(sum.largest_graph_heap,row.largest_graph_heap);
+    sum.largest_alert_heap=std::max(sum.largest_alert_heap,row.largest_alert_heap);
     for(const auto& c:counters)sum.*(c.member)+=row.*(c.member);
     sum.dispatch_peak_bytes=std::max(sum.dispatch_peak_bytes,row.dispatch_peak_bytes);
 }

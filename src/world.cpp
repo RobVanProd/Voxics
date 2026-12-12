@@ -239,6 +239,7 @@ World::World(WorldConfig config) : config_(config) {
         && std::isfinite(config_.sleep_quiet_time);
     if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
         || (config_.research_load_horizon && !config_.research_contact_blocks)
+        || (config_.research_linked_rubble && !config_.research_load_horizon)
         || config_.velocity_iterations == 0 || config_.position_iterations == 0
         || config_.narrowphase_threads == 0 || config_.narrowphase_threads > 64
         || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
@@ -462,7 +463,7 @@ StepMetrics World::step() {
         double slop{};
         double margin{};
         double separation_offset{};
-        bool matched{},disk{};
+        bool matched{},disk{},coverage_turnover{};
     };
     // This contains only the immediately preceding discovery/velocity-solve
     // cohort for active pairs, plus untouched sleeping contacts. An earlier
@@ -840,7 +841,7 @@ StepMetrics World::step() {
         metrics.broadphase_ms+=elapsed(broad_start);
 
         const auto narrow_start=Clock::now();
-        struct StagedPair { Link pair; ContactManifold manifold; };
+        struct StagedPair { Link pair; ContactManifold manifold; bool hidden{}; };
         struct PairResult {
             ContactManifold manifold;
             NarrowphaseStats stats{};
@@ -849,6 +850,8 @@ StepMetrics World::step() {
             bool floor_admitted{};
             bool floor_overflow{};
             unsigned floor_trials{};
+            bool hidden{};
+            std::size_t alert_heap{};
         };
         std::vector<StagedPair> staged;
         staged.reserve(pairs.size());
@@ -926,7 +929,18 @@ StepMetrics World::step() {
                         a.is_static?0:config_.max_motion_voxels_per_substep*a.map.voxelSize(),
                         b.is_static?0:config_.max_motion_voxels_per_substep*b.map.voxelSize(),stats,margin,nullptr,history_view);
                     analytic_pair=plane.has_value();
-                    manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,nullptr,history_view);
+                    // Only collect the same discovery's optional witnesses on a
+                    // previously seen, fast dynamic pair. This free speed screen
+                    // is an admission heuristic, not a bound on the next pose.
+                    const double quantum=CollisionShape::quantization_voxels*unit;
+                    const bool inspect=config_.research_linked_rubble && history_view && !plane &&
+                        !a.is_static && !b.is_static && h*(length(a.linear_velocity-b.linear_velocity)
+                        +radii[a.id]*length(a.angular_velocity)+radii[b.id]*length(b.angular_velocity))
+                        +margin>quantum;
+                    std::vector<Contact> raw;
+                    manifold=plane?*plane:collide(view_a,view_b,discovery_margin,stats,margin,inspect?&raw:nullptr,history_view);
+                    output.hidden=inspect && linked_dispatch::hidden(a,b,raw,manifold,h,margin,quantum);
+                    output.alert_heap=raw.capacity()*sizeof(Contact);
                 }
             } catch(const std::exception& error) {
                 throw std::runtime_error("NARROWPHASE_CONTACT_FAILURE: pair="+
@@ -960,7 +974,8 @@ StepMetrics World::step() {
             // Every retained row participates in the unchanged contact-based
             // wake closure. Static supports do not join unrelated islands.
             if(manifold.count && !a.is_static && !b.is_static)wake_uf.join(a.id,b.id);
-            staged.push_back({pair,manifold});
+            metrics.blocks.largest_alert_heap=std::max(metrics.blocks.largest_alert_heap,output.alert_heap);
+            staged.push_back({pair,manifold,output.hidden});
         };
         if(!narrowphase_executor_) {
             // Keep the one-thread path direct and in the original pair order.
@@ -1018,6 +1033,10 @@ StepMetrics World::step() {
             const auto previous=prior.previous(index,lower);
             const auto begin=result.size();
             hydrate(manifold,a,b,previous,pair_key,unit,margin,substep,result,true);
+            if(entry.hidden && linked_dispatch::exchanged(a,b,std::span<const Constraint>{result}.subspan(begin))) {
+                // Every retained point carries the flag through canonical sorting.
+                for(auto j=begin;j<result.size();++j)result[j].coverage_turnover=true;
+            }
             // Sorted, unique pair order is the first part of ContactKey.
             // No row can cross a pair boundary, even with several revisions.
             if constexpr(fixed_work::enabled)
@@ -1297,6 +1316,11 @@ StepMetrics World::step() {
     // concurrency bound instead, once. Other collision temporaries, OS thread
     // stacks and allocator overhead remain outside these named capacities.
     metrics.fixed_history_peak_bytes=tick_history.peakBytes();
+    // Aggregate conservative bounds: at most one active graph per seven
+    // distinct dynamics, at most one raw survey per discovery worker.
+    if(config_.research_linked_rubble)
+        metrics.blocks.dispatch_peak_bytes+=metrics.blocks.largest_graph_heap*(count/7)
+            +metrics.blocks.largest_alert_heap*config_.narrowphase_threads;
     metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes
         +metrics.narrowphase_task_slot_peak_bytes+metrics.narrowphase_history_workspace_bound_bytes
         +metrics.blocks.dispatch_peak_bytes+metrics.fixed_history_peak_bytes+metrics.fixed_velocity_peak_bytes;
@@ -1359,6 +1383,7 @@ std::uint64_t World::stateHash() const {
     hashDouble(hash, config_.max_motion_voxels_per_substep);
     if(config_.research_contact_blocks)hashWord(hash,0x5052503032523441ULL); // PRP02R4A
     if(config_.research_load_horizon)hashWord(hash,0x5052503032523442ULL); // PRP02R4B
+    if(config_.research_linked_rubble)hashWord(hash,0x5052503033503041ULL); // PRP03P0A
     for (const auto& b : bodies_) {
         hashWord(hash, b.id); hashWord(hash, b.map.stateHash()); hashWord(hash, b.map.revision());
         hashWord(hash, static_cast<std::uint64_t>(b.kind));

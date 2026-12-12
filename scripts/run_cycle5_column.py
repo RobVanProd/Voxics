@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--research-load-horizon', action='store_true')
     parser.add_argument('--research-fixed-work', action='store_true',
                         help='select the separately compiled make research-fixed executables')
+    parser.add_argument('--research-linked-rubble', action='store_true')
     args = parser.parse_args()
     if not re.fullmatch('[a-z0-9_-]+', args.label):
         parser.error('use a lowercase evidence label without path separators')
@@ -48,7 +49,9 @@ def main():
     source = {str(p.relative_to(ROOT)): sha(p) for p in source_paths}
     engine = {k: v for k, v in source.items() if k.startswith(('include/', 'src/'))}
     command = [str(binary), str(prefix)]
-    if args.research_load_horizon:
+    if args.research_linked_rubble:
+        command.append("--research-linked-rubble")
+    elif args.research_load_horizon:
         command.append("--research-load-horizon")
     elif args.research_contact_blocks:
         command.append('--research-contact-blocks')

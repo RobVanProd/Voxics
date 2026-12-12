@@ -122,6 +122,58 @@ void dispatch() {
     for(unsigned i=4;i<12;++i)check(broken.rows[i].normal_impulse==.01,"partial invalid write");
 }
 
+void linked() {
+    WorldConfig cfg;
+    check(!cfg.research_linked_rubble,"linked rubble default");
+    cfg.research_contact_blocks=cfg.research_linked_rubble=true;
+    bool invalid=false;
+    try {(void)World(cfg);}catch(const std::invalid_argument&){invalid=true;}
+    check(invalid,"orphaned linked-rubble policy");
+    cfg.research_load_horizon=true;
+    const auto active=World(cfg).stateHash();
+    cfg.research_linked_rubble=false;
+    check(active!=World(cfg).stateHash(),"missing linked-rubble hash");
+
+    Setup x;
+    x.rows.clear();x.cache.clear();
+    x.bodies[4].linear_velocity=x.cfg.gravity*x.h;
+    x.cfg.research_contact_blocks=x.cfg.research_load_horizon=true;
+    for(unsigned i=0;i<6;++i) {
+        const double load=(6-i)*9.81*x.h/4;
+        x.patch(i?i-1:6,i,-1,0,load);
+        x.patch(i?i+6:6,i+7,-1,0,load);
+    }
+    x.patch(5,12,1,.001,0);
+    for(unsigned i=48;i<52;++i)x.rows[i].contact.normal={1,0,0};
+    check(!x.run().linked_trials,"linked response enabled on old policy");
+    x.cfg.research_linked_rubble=true;
+    const auto answer=x.run();
+    check(answer.linked_trials==1 && answer.linked_accepts==1 && answer.linked_rows==52 &&
+          answer.largest_graph_heap && !answer.alert_trials,"whole graph with open side");
+    x.bodies[12].linear_velocity.x=1;
+    check(!x.run().linked_trials,"fast graph veto");
+
+    Body a,b;
+    a.angular_velocity={0,0,8};
+    ContactManifold visible;
+    visible.count=2;
+    visible.contacts[0]={{.1,0,0},{},{0,1,0},-.0001};
+    visible.contacts[1]={{-.1,0,0},{},{0,1,0},-.0001};
+    const std::array<Contact,1> raw{{{{-1,0,0},{},{0,1,0},-.0001}}};
+    check(linked_dispatch::hidden(a,b,raw,visible,x.h,.005,.025),"lost hidden alert");
+    std::array<Row,2> records{};
+    records[0].contact=visible.contacts[0];records[0].normal_impulse=.2;
+    records[1].contact=visible.contacts[1];
+    const std::span<const Row> patch=records;
+    check(linked_dispatch::exchanged(a,b,patch),"missed mixed turnover");
+    records[1].normal_impulse=.1;
+    check(!linked_dispatch::exchanged(a,b,patch),"no cold anchor");
+    visible.contacts[1]=raw[0];
+    check(!linked_dispatch::hidden(a,b,raw,visible,x.h,.005,.025),"visible alert");
+    visible.contacts[1].separation=.0001;
+    check(!linked_dispatch::hidden(a,b,raw,visible,x.h,.005,.025),"speculative alert");
+}
+
 void horizon() {
     WorldConfig off;
     check(!off.research_load_horizon,"horizon enabled by default");
@@ -194,7 +246,7 @@ std::vector<std::uint64_t> world_case(unsigned threads,bool enable,bool sleep) {
 } // namespace
 
 int main() try {
-    dispatch();
+    dispatch();linked();
     horizon();
     check(!WorldConfig{}.research_contact_blocks,"research mode enabled by default");
     const auto a=world_case(1,true,true);

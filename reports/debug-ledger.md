@@ -1285,3 +1285,39 @@ R4B; timing fails even after the fixed-work speedup. A [burst
 check](../docs/research/prp02-bursts.md) rejects single-spike-only
 explanations on these four passes. Fresh rebuild and full checked
 replay agree. No fourth candidate or promotion.
+
+## PRP-03 • Physics • A (1/3), frozen before live measurement
+
+Authorization: [separate Physics scope](../docs/research/prp03-physics.md),
+not an extension of the R9 performance attempts. [P0–P2 observations
+and discarded projections](../docs/research/prp03-physics-log.md).
+Baseline is the PRP-02 fixed-work horizon build. Neither that option
+nor the default changes physical rules. Gate 2/3 and production remain
+out of scope.
+
+* Failure: i1/113:149 at tick 34 reaches 25.217914 mm despite a
+  modest retained-contact depth estimate. A blind escalation also
+  breaks the i5 control. Earlier loading in i4 and i7 links several
+  stacks long before either misses 216 asleep by tick 300.
+* A hypothesis: escalate a fully closed patch only on a hidden free
+  witness **and** a warm-opening/cold-closing turnover. As a cheap
+  admission screen, require established pair history and free
+  center + angular reach over h plus the base margin above one field
+  quantum. Separately, seed the complete slow, multiply supported
+  component beyond the R4B chain capacity. Use the P2 graph predictor
+  including side rows, with prior reaction paths and the existing
+  energy screen. Retain all gaps, all subsequent sweeps, physical
+  guards, sleep tests, thresholds and wake links. No extra geometry
+  discovery. New mode only: `--research-linked-rubble`.
+* Vetoes: the mandatory pile or any of eight R6F layouts still miss
+  physical requirements, repeat hits fail, misses move, sleep hides
+  instability, perturbation is ignored, worker/reset diverges, or suite
+  regression. A smaller impulse residual cannot overrule geometry or
+  late motion. Timing is reported, not certified by this track.
+* Run: `make -j2 research-fixed`, `make -j2 && make test`,
+  `python3 scripts/run_cycle5_column.py --label prp03-a-column
+  --research-fixed-work --research-linked-rubble` and
+  `python3 reports/gate1-columns/prp03_live.py build/live-a
+  mandatory i1 i5 i4 i7 i0 i2 i3 i6 --workers 8`.
+  Run paired no-sleep checks and challenge a qualifying full candidate
+  on 1/2/4/8 and fresh held-outs. No criteria changed.

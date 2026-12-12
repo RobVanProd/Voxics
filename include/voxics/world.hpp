@@ -53,6 +53,9 @@ struct WorldConfig {
     // Within that experiment, seed long loads only. Impact handling
     // is unchanged. Invalid without research_contact_blocks.
     bool research_load_horizon{false};
+    // PRP-03 physics A; multiplane-root load graph and mixed witness turnover.
+    // Requires both PRP-02 options. Off by default, not a timing policy.
+    bool research_linked_rubble{false};
 };
 
 struct Body {
@@ -84,6 +87,8 @@ struct ContactBlockMetrics {
     std::uint64_t capacity{},invalid{},exhausted{},residual{};
     std::uint64_t seeded_rows{},seeded_matches{},linearizations{},impact_stages{},load_lines{};
     std::uint64_t parallel_batches{};
+    std::uint64_t alert_trials{},alert_accepts{},linked_trials{},linked_accepts{},linked_rows{};
+    std::size_t largest_graph_heap{},largest_alert_heap{};
     std::size_t dispatch_peak_bytes{}; // Heap slots only; excludes worker stacks.
 };
 
