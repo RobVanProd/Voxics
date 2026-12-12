@@ -1,0 +1,289 @@
+{
+  "corrupted_copies_rejected": [
+    "erase i5 failure",
+    "wrong panel",
+    "swap history",
+    "truncate replay",
+    "drop hash",
+    "shift peak",
+    "claim timing"
+  ],
+  "distinct_native_manifests": 400,
+  "no_sleep_diagnostic": {
+    "fresh": {
+      "all": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [],
+        "lost": []
+      },
+      "geometry": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [],
+        "lost": []
+      },
+      "motion": {
+        "A": 8,
+        "C01": 7,
+        "fail_both": [],
+        "gained": [],
+        "lost": [
+          "c6"
+        ]
+      }
+    },
+    "nine": {
+      "all": {
+        "A": 9,
+        "C01": 9,
+        "fail_both": [],
+        "gained": [],
+        "lost": []
+      },
+      "geometry": {
+        "A": 9,
+        "C01": 9,
+        "fail_both": [],
+        "gained": [],
+        "lost": []
+      },
+      "motion": {
+        "A": 9,
+        "C01": 9,
+        "fail_both": [],
+        "gained": [],
+        "lost": []
+      }
+    },
+    "transfer": {
+      "all": {
+        "A": 4,
+        "C01": 6,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [
+          "h2",
+          "h3"
+        ],
+        "lost": []
+      },
+      "geometry": {
+        "A": 5,
+        "C01": 8,
+        "fail_both": [],
+        "gained": [
+          "h2",
+          "h3",
+          "h6"
+        ],
+        "lost": []
+      },
+      "motion": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [],
+        "lost": []
+      }
+    },
+    "union": {
+      "all": {
+        "A": 19,
+        "C01": 21,
+        "fail_both": [
+          "c5",
+          "c6",
+          "h6",
+          "h7"
+        ],
+        "gained": [
+          "h2",
+          "h3"
+        ],
+        "lost": []
+      },
+      "geometry": {
+        "A": 20,
+        "C01": 23,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [
+          "h2",
+          "h3",
+          "h6"
+        ],
+        "lost": []
+      },
+      "motion": {
+        "A": 23,
+        "C01": 22,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [],
+        "lost": [
+          "c6"
+        ]
+      }
+    }
+  },
+  "ordinary_sleep": {
+    "fresh": {
+      "all": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [],
+        "lost": []
+      },
+      "geometry": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [],
+        "lost": []
+      },
+      "motion": {
+        "A": 8,
+        "C01": 7,
+        "fail_both": [],
+        "gained": [],
+        "lost": [
+          "c6"
+        ]
+      }
+    },
+    "nine": {
+      "all": {
+        "A": 9,
+        "C01": 8,
+        "fail_both": [],
+        "gained": [],
+        "lost": [
+          "i5"
+        ]
+      },
+      "geometry": {
+        "A": 9,
+        "C01": 9,
+        "fail_both": [],
+        "gained": [],
+        "lost": []
+      },
+      "motion": {
+        "A": 9,
+        "C01": 8,
+        "fail_both": [],
+        "gained": [],
+        "lost": [
+          "i5"
+        ]
+      }
+    },
+    "transfer": {
+      "all": {
+        "A": 4,
+        "C01": 6,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [
+          "h2",
+          "h3"
+        ],
+        "lost": []
+      },
+      "geometry": {
+        "A": 5,
+        "C01": 8,
+        "fail_both": [],
+        "gained": [
+          "h2",
+          "h3",
+          "h6"
+        ],
+        "lost": []
+      },
+      "motion": {
+        "A": 6,
+        "C01": 6,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [],
+        "lost": []
+      }
+    },
+    "union": {
+      "all": {
+        "A": 19,
+        "C01": 20,
+        "fail_both": [
+          "c5",
+          "c6",
+          "h6",
+          "h7"
+        ],
+        "gained": [
+          "h2",
+          "h3"
+        ],
+        "lost": [
+          "i5"
+        ]
+      },
+      "geometry": {
+        "A": 20,
+        "C01": 23,
+        "fail_both": [
+          "c5",
+          "c6"
+        ],
+        "gained": [
+          "h2",
+          "h3",
+          "h6"
+        ],
+        "lost": []
+      },
+      "motion": {
+        "A": 23,
+        "C01": 21,
+        "fail_both": [
+          "h6",
+          "h7"
+        ],
+        "gained": [],
+        "lost": [
+          "c6",
+          "i5"
+        ]
+      }
+    }
+  }
+}

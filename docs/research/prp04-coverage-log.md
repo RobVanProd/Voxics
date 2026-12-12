@@ -1020,3 +1020,73 @@ a sequence of responses, compliant contact, or torque-bearing
 material. Floor reactions at arbitrary material points, as opposed
 to the engine's corners, were **not** tested in the momentum bound.
 The diagnostic does not propose adding any of those effects.
+
+## C12 · no-sleep cross-check on c and final coverage decision
+
+**Hold C01 as a rejected opt-in, not a replacement for Physics A.**
+No other proposal was frozen on this track. The single proposal
+passed all 17 known depth tests but did not preserve every sleep
+control or improve the fresh pass count. Slots two and three remain
+unspent by coverage; no PRP-03 slot was consumed.
+
+| Group | Geometry A → C01 | Ordinary sleep A → C01 | Complete physical A → C01 | No-sleep diagnostic A → C01 |
+|---|---:|---:|---:|---:|
+| Mandatory + i | 9 → 9 | 9 → 8 | 9 → 8 | 9 → 9 |
+| h | 5 → 8 | 6 → 6 | 4 → 6 | 4 → 6 |
+| Reserved c | 6 → 6 | 8 → 7 | 6 → 6 | 6 → 6 |
+| Combined, not blind | 20 → 23 | 23 → 21 | 19 → 20 | 19 → 21 |
+
+No-sleep means **all 216 active, 360 ticks**. The last column requires
+all geometry, guard and interaction checks plus both speed maxima
+below 0.05 at 301–360, **not sleep**. It can never qualify a build.
+c5 reaches 0.02840 m/s and 0.02298 rad/s at most on both no-sleep
+arms, but still misses depth. c6 in A peaks at 0.00133 m/s and
+0.00068 rad/s with sleep disabled. On the same seed C01 reaches
+**1.088 m/s and 3.356 rad/s** with sleep disabled, **6.266 m/s and
+8.830 rad/s** ordinarily. These are separate trajectories. C01's
+first sleeping body appears at tick 70, contact counts are different
+at 71, and printed maximum linear speeds first differ at 97. The
+motion failure survives disabling sleep, but that does not prove how
+or why the ordinary trajectory changed. We did not use c to select
+or adjust a rule.
+
+**Scope.** 25 layouts × 2 modes × 2 sleep settings × 4 worker counts
+= **400 distinct primary processes**, each with 360 forward and 360
+reset ticks. That is 144,000 forward ticks plus 144,000 replayed,
+not 400 independent layouts. No timing passes. No duplicate counting
+of the first 17 trials. The dedicated 16 timing processes, passive
+captures and constructor checks are outside those totals.
+
+[Fresh A without sleep](../../reports/prp04/coverage/c01/rub-awake-fresh.json) ·
+[C01](../../reports/prp04/coverage/c01/cov-awake-fresh.json) ·
+[Paired changes](../../reports/prp04/coverage/c01/effect-awake-fresh.json) ·
+[All four-worker tails with both settings](../../reports/prp04/coverage/c01/motion.json) ·
+[Combined score packet](../../reports/prp04/coverage/c01/matrix.json).
+Run `python3 -S reports/gate1-columns/prp04_matrix_packet.py` from
+the repo root. It checks case seeds, modes, worker roster, 400 unique
+manifest digests, corner/peak links, motion records, scores, event
+cross-references and seven intentionally corrupted copies. This is
+a **summary** check; the native witness reader and all-tick comparisons
+remain required. For fresh no-sleep data after the ordinary fresh
+panel, run `prp04_qualify_next.sh` as above with `challenge`; suffix
+`-read` for independent rechecking. Those controls do not consume
+another live proposal. The final 64 paired challenge controls cost
+1,974.346 (A) and 1,995.008 (C01) child CPU seconds. Across the 400
+processes the total was 16,496.039 child CPU seconds, including reset
+and collection. This is not elapsed wall time. Receipt audit finished
+2026-12-12 16:26 UTC.
+
+**What would justify a new qualification?** The C6 finite-turn
+screen does not by itself warrant one. In i5 its bound restores five
+implicated bodies but still changes **25 other bodies** on tick 34.
+Changing how late floor contacts are solved cannot directly stop
+either recorded tip under the C11 assumptions. A stronger next
+discriminator is a **pre-impact component test on known layouts**:
+can a local prediction made *before* the first request isolate the
+subset that helps h2/h3/h6 without perturbing otherwise stable,
+linked components? Compare predicted risk against an independent
+occupied-corner check on fresh disposable states; include initial
+toppling versus continued support rather than scoring depth alone.
+Do not fit on c0–7 or retroactively treat them as blind. The eight
+additional seeds recorded in C6 remain unopened. No recommendation
+to combine branches, change the timer or advance Gate 2.

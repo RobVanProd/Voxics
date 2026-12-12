@@ -56,6 +56,7 @@ challenge-read)
         python3 "$tools/prp04_controls.py" "$d" fresh --mode "$mode" --awake >"$d/$mode-awake-fresh.json"
     done
     python3 "$tools/prp04_effect.py" "$d" --fresh --awake >"$d/effect-awake-fresh.json"
+    python3 "$tools/prp04_motion.py" "$d" >"$d/motion.json"
     ;;
 clocks)
     python3 "$tools/prp04_clocks.py" "$d" --run
