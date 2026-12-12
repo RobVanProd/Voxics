@@ -1,0 +1,189 @@
+{
+  "peak": {
+    "footprint": {
+      "area_cm2": 95.942825,
+      "allowed_loss_cm2": 30.321939,
+      "count": {
+        "1": 8,
+        "3": 13
+      }
+    },
+    "selector_indices": {
+      "stock": 0,
+      "nearest_1": 1,
+      "earliest_1": 1,
+      "violation_1": 1,
+      "effort_1": 2,
+      "two_body_1": 0,
+      "nearest_3": 3,
+      "earliest_3": 3,
+      "violation_3": 3,
+      "effort_3": 2,
+      "two_body_3": 0
+    },
+    "groups": [
+      {
+        "features": [
+          "474",
+          "4611686018427388006",
+          "13835058055282163728",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          95.942825,
+          95.787859
+        ],
+        "stable_order_mm": 26.870541,
+        "other_half_loaded": 20,
+        "pass_count": 19,
+        "interval_mm": [
+          7.845609,
+          26.870541
+        ]
+      },
+      {
+        "features": [
+          "4611686018427388006",
+          "9223372036854776292",
+          "13835058055282163728",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          95.22868,
+          95.27353
+        ],
+        "stable_order_mm": 7.845609,
+        "other_half_loaded": 18,
+        "pass_count": 18,
+        "interval_mm": [
+          7.845609,
+          27.898046
+        ]
+      },
+      {
+        "features": [
+          "474",
+          "4611686018427388006",
+          "13835058055282163838",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          87.660393,
+          87.521778
+        ],
+        "stable_order_mm": 26.819635,
+        "other_half_loaded": 21,
+        "pass_count": 20,
+        "interval_mm": [
+          7.845609,
+          26.819635
+        ]
+      },
+      {
+        "features": [
+          "4611686018427388006",
+          "9223372036854776292",
+          "13835058055282163838",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          87.647851,
+          87.685702
+        ],
+        "stable_order_mm": 7.845609,
+        "other_half_loaded": 18,
+        "pass_count": 19,
+        "interval_mm": [
+          7.845609,
+          27.892572
+        ]
+      }
+    ],
+    "stable_receipt": "17f78cdcdc4f6e18b441d640eb368a8312c9d9291bc7e6320c9b83fbf64d5170",
+    "order_receipt": "5535ecb3e4ea830e7ef4997d2087165fc728ec4cc88f6c7feed37cafc11dd80a"
+  },
+  "solo": {
+    "footprint": {
+      "area_cm2": 84.110735,
+      "allowed_loss_cm2": 30.242236,
+      "count": {
+        "1": 18,
+        "3": 33
+      }
+    },
+    "selector_indices": {
+      "stock": 0,
+      "nearest_1": 1,
+      "earliest_1": 1,
+      "violation_1": 1,
+      "effort_1": 1,
+      "two_body_1": 0,
+      "nearest_3": 1,
+      "earliest_3": 1,
+      "violation_3": 1,
+      "effort_3": 2,
+      "two_body_3": 0
+    },
+    "groups": [
+      {
+        "features": [
+          "4611686018427388006",
+          "9223372036854776292",
+          "13835058055282163838",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          84.110735,
+          84.1007
+        ],
+        "stable_order_mm": 22.103457,
+        "other_half_loaded": 9,
+        "pass_count": 21,
+        "interval_mm": [
+          6.692374,
+          25.389699
+        ]
+      },
+      {
+        "features": [
+          "4611686018427388006",
+          "9223372036854775932",
+          "9223372036854776292",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          67.553317,
+          67.542212
+        ],
+        "stable_order_mm": 22.103457,
+        "other_half_loaded": 11,
+        "pass_count": 21,
+        "interval_mm": [
+          3.270698,
+          25.444654
+        ]
+      },
+      {
+        "features": [
+          "4611686018427388006",
+          "9223372036854775932",
+          "9223372036854776172",
+          "13835058055282164076"
+        ],
+        "area_a_b_cm2": [
+          59.115095,
+          59.109149
+        ],
+        "stable_order_mm": 21.652132,
+        "other_half_loaded": 10,
+        "pass_count": 21,
+        "interval_mm": [
+          3.491711,
+          25.444654
+        ]
+      }
+    ],
+    "stable_receipt": "38757db65d56d2a435d30071db06c83d43c2876f383bc9d00f8dbe2dbb29f808",
+    "order_receipt": "b8480b9d7dd1fe3cb32496f98312f52c8ba92f24a317066d950d0888d2c68f06"
+  }
+}

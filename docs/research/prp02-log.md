@@ -173,3 +173,27 @@ separately. Require the two known 25 mm checks; an unexplained or
 fragile winner is not enough to select a live revision. Examine whether
 time/order rather than impulse geometry explains the result and seek
 an unrelated held-out challenge first. Expected cost seconds to minutes.
+
+### R2C outcome, ~04:07 UTC
+
+[Response order](prp02-order.md) defeats the wider interpretation of the
+single-point change: stock passes 19/24 permutations against the swap's
+18/24. No rule chosen. 4.05 wall seconds (3.82 user) for final comparison
+excluding build. No measured engine revision. Parent published R2B as
+d611d613d14911df0f00bacea53cf88ece48a6a7, independently reproduced the
+34.2 JSON from the same inputs and executables. No human interventions.
+
+## R2D: change the response question, ~04:07 UTC
+
+At 34.2 of both compact cases, hold *all* stock anchors fixed. Compare a
+simultaneous normal and sliding/sticking block on just this pair within
+the four nominal velocity rounds against complete frozen-island coupling
+as an offline accuracy reference. Feed only verified impulses, not hand
+picked velocities or contacts, to the ordinary positional algebra and
+next unmodified discovery. Can better actual normal/friction residuals
+deliver ≤25 mm in both? Require measured impulse-cone/terminal work,
+independent dynamic reconstruction, stock control and stable response to
+row permutation on the solved block (1e−8 m/s). Record failure of any
+convergence or conditioning check. If this fails, shift away from a
+last-instant tie-break to the change of active constraint set itself.
+Run a held-out test before spending an engine revision. Minutes forecast.
