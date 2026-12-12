@@ -1214,3 +1214,11 @@ R4A prerequisite update: [live results](../docs/research/prp02-live.md).
 All 54 research correctness tests plus 10 assessment tests pass. The
 regular six-cube prerequisite and the two original reduced reproductions
 now meet the small-case thresholds. Full-pile checks pending.
+
+R4A [full matrix](../docs/research/prp02-r4a.md): original pile
+correctness checks clear (sleep tick 140; SAT 22.510046 mm; all hashes
+across 1/2/4/8 workers per configuration). Gate 1 still fails on timing:
+8-thread median/P99/max 0.884/35.037/45.735 ms; active median 12.493 ms.
+Full warm falls to 89.78%, six additional incoming-envelope overruns,
+no hard motion violation. Next: cross-fixture controls and active-cost
+analysis. No promotion or later gate authorized.

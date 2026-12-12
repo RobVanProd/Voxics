@@ -617,3 +617,24 @@ same-configuration candidate hashes and start/finish markers, full
 independent SAT, motion and sleep record, percentiles and remaining
 failures. Gate exit 1 is expected if 4.5 ms fails, not a reason to drop
 a sample. No extra physical edits since freeze. Estimate minutes.
+
+**R4A matrix (05:07–05:11 UTC).** [Full report](prp02-r4a.md).
+First frozen physical candidate meets both primary physical targets at
+all four worker counts and all original public guards. 216/216 persistent
+from 140, SAT 22.510046 mm. Raw 360-tick sequence and non-timing physical
+counts match within mode. Independent parent confirmed from all raw
+datasets. End-to-end Gate 1 remains **failed** on timing at all workers.
+Full warm 89.78%, discovery-envelope diagnostic 797 vs 791. First-100
+8-worker solver cost grew 102.44 ms despite earlier sleep. Matrix
+179.77 s wall, 290.66 user; secondary observer 11.46 wall, 17.14 user.
+Receipt SHA256 b6750596524bc9f68e99e657775119c059d7e37c546939fd8e477495f33eac59.
+Local raw archive kept separately. No further physical experiment spent,
+no human intervention. Both editor and parent checked frozen data.
+
+Next: exercise the opt-in explicitly on existing slab (with and without
+the independent floor flag), connected building, wake, no-sleep and
+rubble controls; examine the extra discovery-envelope exceedances.
+Then profile the fixed R4A workload by active tick and phase using
+instrumentation and immutable traces, without polluting official timings.
+If new physical defects are found, prioritize those before performance.
+No changes to limits or defaults. Budget: two live candidates remain.
