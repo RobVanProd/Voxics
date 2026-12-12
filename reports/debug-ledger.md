@@ -1265,3 +1265,8 @@ the pre-native engine, not just the final score. Fresh paired timings
 test the primary cost hypothesis; expect a reduction but not a
 4.5 ms maximum. [Precommitted checks and vetoes](../docs/research/prp02-log.md).
 Do not use failed timing to justify a fourth repair or a later gate.
+
+R9 [preconditions](../docs/research/prp02-fixed-prereq.md) cleared.
+Both Make observer policies, all 55 CTests and ten assessments in
+each of three builds, six-cube and reduced controls, direct wake/
+miss and sanitizer checks passed. No 216-body timing claim yet.

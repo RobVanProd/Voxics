@@ -2608,3 +2608,27 @@ Anticipate tens of minutes for suites + several minutes per matrix,
 longer for transfer cases and sanitizer controls. Once judged,
 preserve evidence and root-cause options, no fourth revision or
 subsequent gate. Time cap still 2026-12-13 03:35 UTC.
+
+### R9 safety cross-check, 10:26 UTC
+
+The two 55-test suites, forced suite and 12 selected ASan/UBSan CTests
+cleared. Because default world switches in a stock test might leave
+parts of the fixed R4B enabled path untouched, additionally replay
+the peak, stack and peer reduced controls independently under
+ASan/UBSan and TSan, four workers, expecting byte-identical captures
+with no sanitizer report. Mapping/launch failures are not passes;
+a reproducible diagnostic or changed state vetoes the timing run.
+Estimate ~1–2 minutes. No timing in parallel.
+
+### R9 preconditions, 10:28 UTC
+
+[Qualification control report](prp02-fixed-prereq.md): all three
+55 + 10 suites and the focused 12 passed. All six reduced controls,
+direct repeat-hit collections, six-body stock vs R4B and additional
+four-worker sanitizer traces preserve their prior results. The legacy
+adapter exposed only four impact activations and no slow-load trial,
+so those tests alone are insufficient. Proceed to the frozen full
+matrix. No physical edits, candidate slots remaining after R9: zero.
+Freeze published as 6aa202c8777f2fedb564a7b5d3f332d547d679c2 after
+exact-tree fetch. Consolidated command set, CTest durations and SHA
+receipt linked above. No further human intervention.

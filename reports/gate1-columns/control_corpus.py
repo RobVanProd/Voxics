@@ -68,7 +68,7 @@ void record_completed_step(const voxics::WorldConfig& cfg, const voxics::StepMet
 """
 
 
-def prepare(folder, horizon=False):
+def prepare(folder, horizon=False, fixed=False):
     folder.mkdir(parents=True)
     src = folder/"copy"
     targets = ("CMakeLists.txt", "include", "src", "apps", "examples", "tests",
@@ -84,7 +84,12 @@ def prepare(folder, horizon=False):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT/path).read_bytes())
     world = src/"src/world.cpp"
-    require(sha256(world.read_bytes()).hexdigest() == (HORIZON_PIN if horizon else PIN), "wrong World source")
+    expected = HORIZON_PIN if horizon else PIN
+    if fixed:
+        from preflight_native import WORLD
+        require(horizon, "fixed control requires R4B physics")
+        expected = WORLD
+    require(sha256(world.read_bytes()).hexdigest() == expected, "wrong World source")
     cpp = world.read_text()
     substitutions = {
         "namespace voxics {": CPP+"\nnamespace voxics {",
@@ -99,6 +104,10 @@ def prepare(folder, horizon=False):
             '\n    if(std::getenv("PRP02_CONTROL")) config_.research_load_horizon=true;')
         substitutions['if (!cfg.research_contact_blocks) std::abort();'] = (
             'if (!cfg.research_contact_blocks || !cfg.research_load_horizon) std::abort();')
+    if fixed:
+        substitutions["if (!cfg.research_contact_blocks) std::abort();"] = (
+            "if (!cfg.research_contact_blocks || !cfg.research_load_horizon || "
+            "!voxics::World::fixedWorkEnabled()) std::abort();")
     for a, b in substitutions.items():
         require(cpp.count(a) == 1, "instrumentation anchor "+a)
         cpp = cpp.replace(a, b)
@@ -108,6 +117,7 @@ def prepare(folder, horizon=False):
     (folder/"test/counts").mkdir(parents=True)
     env = os.environ.copy()
     env.pop("PRP02_CONTROL", None)
+    env["VOXICS_PRP02_FIXED_WORK"] = "ON" if fixed else "OFF"
     with (folder/"correctness.log").open("w") as log:
         result = subprocess.run(["bash", "scripts/run_research_correctness.sh", str(folder/"test")],
                                 cwd=src, stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -115,13 +125,13 @@ def prepare(folder, horizon=False):
     (folder/"exit.txt").write_text(str(result.returncode))
 
 
-def ctest_pass(text):
+def ctest_pass(text, number=54):
     # CTest 4.5.1 omits the comma clause for a completely green run.
-    return any(line.strip() in {"100% tests passed out of 54", "100% tests passed, 0 tests failed out of 54"}
+    return any(line.strip() in {f"100% tests passed out of {number}", f"100% tests passed, 0 tests failed out of {number}"}
                for line in text.splitlines())
 
 
-def report(folder, horizon=False):
+def report(folder, horizon=False, fixed=False):
     records = {}
     for path in sorted((folder/"test/counts").glob("*.dat")):
         count = Counter()
@@ -132,12 +142,19 @@ def report(folder, horizon=False):
     wrapper = (folder/"copy/src/world.cpp").read_text()
     require(('if(std::getenv("PRP02_CONTROL")) config_.research_load_horizon=true;' in wrapper) == horizon,
             "wrong control mode")
+    number = 55 if fixed else 54
+    expected = HORIZON_PIN if horizon else PIN
+    if fixed:
+        from preflight_native import WORLD
+        require(horizon and "!voxics::World::fixedWorkEnabled()) std::abort();" in wrapper,
+                "wrong corpus execution policy")
+        expected = WORLD
     failures = [s.strip().split(" - ",1)[-1] for s in text.splitlines()
                 if "(Failed)" in s or "(Subprocess aborted)" in s]
     print(json.dumps(dict(complete=int((folder/"exit.txt").read_text()) == 0,
-                          world_sha256_before=HORIZON_PIN if horizon else PIN,
+                          world_sha256_before=expected,
                           world_sha256_instrumented=sha256((folder/"copy/src/world.cpp").read_bytes()).hexdigest(),
-                          ctest54=ctest_pass(text),
+                          **{f"ctest{number}": ctest_pass(text, number)},
                           python10="Ran 10 tests" in text and text.rstrip().endswith("OK"),
                           failures=failures, completed_steps=records),
                      sort_keys=True, indent=2))
@@ -152,8 +169,11 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("--run", action="store_true", help="prepare a new throwaway tree and run the suite")
     p.add_argument("--horizon", action="store_true")
+    p.add_argument("--fixed", action="store_true", help="force R9 fixed build and require --horizon")
     args = p.parse_args()
+    if args.fixed and not args.horizon:
+        p.error("--fixed requires --horizon")
     location = args.output.resolve()
     if args.run:
-        prepare(location, args.horizon)
-    report(location, args.horizon)
+        prepare(location, args.horizon, args.fixed)
+    report(location, args.horizon, args.fixed)
