@@ -2099,3 +2099,20 @@ known support, impossible torque, friction and deliberately wrong
 controls. If support feasible in some but not others, identify when
 loss is first observed, and do not equate the snapshot with a future
 trajectory. Expected minutes of CPU, no engine change or intervention.
+
+Select the whole current dynamic component containing 208 (i=4,
+most resets), 187 (i=7, greatest measured change), 212 (i=1, tip
+of the last chain to settle). If inactive report that, no substitute.
+
+### R6J outcome, 09:06 UTC
+
+[Closed contact certificates](prp02-load-cones.md). G possible
+55/56 (4), 39/56 (7) and 8/20 active phases (1). Removing side
+rows leaves 4 unchanged but eliminates **all** 39 supports for 7;
+its 343/360 samples fail even with them. One-step arrest impossible
+in both 4 and 7 at every probe, possible in 1 at 180/195. All claims
+have direct checked primal or separating certificates, not failed
+searches. 51.24 wall / 75.49 user seconds read-only capture; 9.48 /
+8.55 s certificate suite. Root independently reproduced and published
+R6I e058d6221716577b47ef9a9509c880c12a56a13d. No intervention, same
+two live revisions. Next: challenge the limits of the reduced set.
