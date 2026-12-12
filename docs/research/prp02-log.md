@@ -1547,3 +1547,19 @@ Require 3% median gain (5% for explicit ISA), 3/4 wins on both
 crowded and whole 8-worker replay windows, no semantic changes,
 no whole or crowded 1-worker median regression. Minutes, no live
 change, and revert to simplest path if timing cannot be repeated.
+
+**R5X and W2 preflights, 07:46 UTC.** Both queues matched the
+held-out sparse and all ordered full-tape controls including
+search-limit outcomes. 10,661,964 packed line trial probes,
+8,430,957 avoided second lookups. Build/check 32.819 wall /
+49.873 user s. Plain gather matched as well, 28.597 wall /
+26.251 user s with partial overlap. Root matched R5W.
+R5X interleaved serial timing then R5W2 dispatch next.
+
+**R5X decision, 07:49 UTC.** [Adaptive queue](prp02-queue.md).
+07:46:51–07:49:32 UTC (earlier launch entry rounded up),
+160.334 wall / 156.726 user s. Flag and wave pass vs R5L,
+but wave vs flag is 1.00609 with two wins. No attribution to
+scheduling or arithmetic alone. Include both in R5W2, together
+with the two buffering variants and R5L. Root matched R5W.
+Receipt e28ba8620588e79f86a888b5065a6a4b14d3eb810d6e0531a3eb03bb5a22eb78.
