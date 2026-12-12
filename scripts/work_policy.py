@@ -11,12 +11,18 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def select(root, name, fixed):
+def select(root, name, fixed, front=False):
     """Fail before recording evidence if a renamed/stale binary reports the wrong policy."""
     folder = root / 'build'
     recipe = 'make -j2'
     policy = 'fixed' if fixed else 'ordinary'
-    if fixed:
+    if front and fixed:
+        raise ValueError('select only one Make execution policy')
+    if front:
+        policy = 'impact-front'
+        folder /= 'impact-front'
+        recipe += ' research-front'
+    elif fixed:
         folder /= 'fixed-work'
         recipe += ' research-fixed'
     binary = folder / name
@@ -29,8 +35,10 @@ def select(root, name, fixed):
     if probe.returncode or probe.stdout.strip() != policy:
         raise ValueError(f'wrong or stale {name} for policy {policy}; rebuild with {recipe}')
     flags = '-Iinclude -Itests '
-    if fixed:
+    if fixed or front:
         flags += '-DVOXICS_PRP02_FIXED_WORK=1 '
+    if front:
+        flags += '-DVOXICS_PRP03_IMPACT_FRONT=1 '
     flags += '-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread'
     return binary, {
         'execution_policy': policy, 'build_flags': flags,
@@ -50,10 +58,15 @@ def check(manifest, summary, root):
 
     try:
         data = json.loads(Path(summary).read_text())
-        if manifest['execution_policy'] == 'fixed':
+        if manifest['execution_policy'] in ('fixed', 'impact-front'):
             policy_ok = data.get('research_fixed_work', {}).get('enabled') is True
         else:
             policy_ok = 'research_fixed_work' not in data
+        if manifest['execution_policy'] == 'impact-front':
+            policy_ok = policy_ok and data.get('research_impact_front', {}).get('enabled') is True
+        else:
+            policy_ok = policy_ok and 'research_impact_front' not in data
+        policy_ok = policy_ok and manifest['execution_policy'] in ('ordinary','fixed','impact-front')
         policy_ok = policy_ok and isinstance(data, dict) and 'fixture' in data and 'completed_ticks' in data
     except (OSError, ValueError, AttributeError, TypeError):
         policy_ok = False

@@ -279,7 +279,7 @@ int main(int argc,char** argv) {
     block_report::Work work;
     if((argc==2 || (argc==3 && std::string(argv[2])=="--check-only"))
        && std::string(argv[1])=="--execution-policy") {
-        std::cout<<(work.fixed?"fixed":"ordinary")<<'\n';
+        std::cout<<work.policy()<<'\n';
         return 0;
     }
     try {

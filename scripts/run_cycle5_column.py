@@ -30,6 +30,8 @@ def main():
     parser.add_argument('--research-load-horizon', action='store_true')
     parser.add_argument('--research-fixed-work', action='store_true',
                         help='select the separately compiled make research-fixed executables')
+    parser.add_argument('--research-impact-front', action='store_true',
+                        help='select the isolated R9 + impact frontier build (make research-front)')
     args = parser.parse_args()
     if not re.fullmatch('[a-z0-9_-]+', args.label):
         parser.error('use a lowercase evidence label without path separators')
@@ -39,7 +41,7 @@ def main():
     if any(path.exists() for path in paths):
         parser.error('evidence already exists; choose a new label')
     try:
-        binary, build = work_policy.select(ROOT, 'cycle5_column_check', args.research_fixed_work)
+        binary, build = work_policy.select(ROOT, 'cycle5_column_check', args.research_fixed_work, args.research_impact_front)
     except ValueError as error:
         parser.error(str(error))
     source_paths = [p for dirname in ('include', 'src', 'tests', 'apps', 'scripts')

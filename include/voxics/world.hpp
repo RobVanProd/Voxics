@@ -236,6 +236,7 @@ public:
     std::uint64_t tick() const { return tick_; }
     // Execution policy compiled into this library, not a physics flag.
     static bool fixedWorkEnabled();
+    static bool impactFrontEnabled();
     StepMetrics step();
 
     void applyImpulse(BodyId id, Vec3 impulse, Vec3 world_point);

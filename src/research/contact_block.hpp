@@ -2,6 +2,8 @@
 // Research-only small component preconditioner. No World, discovery,
 // position edits, timer changes, external dependency or retained state.
 #include "voxics/math.hpp"
+#include "fixed/selection.hpp"
+#include "fixed/impact_front.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -210,6 +212,10 @@ inline Result seed(Nodes nodes,Points rows,double mu,std::span<Reaction> out,Cou
     }
     // Seek x = P((I-rho W)x-rho g). Solve a proximal subproblem for y,
     // anchored to x, but only accept the original, unshifted equation.
+    // The policy only changes how known zero work is skipped. The dense
+    // path is retained for ordinary builds and unsupported numerical inputs.
+    const impact_front::Plan<max_points> plan(rows,nodes,q,mu,fixed_work::impact_front);
+    std::array<Mat3,max_points> derivatives;
     double sigma=1.;
     Vector y,z,rhs;
     for(unsigned stage=0;stage<max_stages;++stage) {
@@ -221,13 +227,15 @@ inline Result seed(Nodes nodes,Points rows,double mu,std::span<Reaction> out,Cou
             double error=0; gap=0;
             for(unsigned i=0;i<size;i+=3) {
                 Vec3 input;
-                for(unsigned k=0;k<3;++k) {
+                if(plan.active)input=plan.argument(q,y,offset,i);
+                else for(unsigned k=0;k<3;++k) {
                     double sum=0;
                     for(unsigned j=0;j<size;++j)sum+=q[i+k][j]*y[j];
                     input[k]=sum+offset[i+k];
                 }
                 Mat3 deriv{}; Vec3 p;
                 if(!project(input,mu,p,deriv))return Result::invalid;
+                if(plan.active)derivatives[i/3]=deriv;
                 for(unsigned k=0;k<3;++k) {
                     const auto a=i+k;
                     z[a]=p[k];
@@ -235,6 +243,7 @@ inline Result seed(Nodes nodes,Points rows,double mu,std::span<Reaction> out,Cou
                     if(!std::isfinite(rhs[a]))return Result::invalid;
                     gap=std::max(gap,std::abs(y[a]-z[a]));
                     error=std::max(error,std::abs(rhs[a]));
+                    if(plan.active)continue;
                     for(unsigned j=0;j<size;++j) {
                         const auto d=deriv(k,0)*q[i][j]+deriv(k,1)*q[i+1][j]+deriv(k,2)*q[i+2][j];
                         jac[a][j]=(a==j?1.+sigma:0.)-d;
@@ -244,7 +253,9 @@ inline Result seed(Nodes nodes,Points rows,double mu,std::span<Reaction> out,Cou
             if(error<(it==max_newton?1e-11:1e-12)) {converged=true;break;}
             if(it==max_newton)break;
             ++stats.linearizations;
-            if(!linear(jac,rhs,size))break;
+            if(plan.active) {
+                if(!plan.solve(jac,rhs,q,derivatives.data(),sigma,size))break;
+            } else if(!linear(jac,rhs,size))break;
             for(unsigned i=0;i<size;++i)y[i]-=rhs[i];
         }
         if(!converged) {sigma*=2;++stats.retries;continue;}

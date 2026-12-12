@@ -89,11 +89,11 @@ def describe(rows):
     return out
 
 
-def receipt(folder, job):
+def receipt(folder, job, validator=manifest_check):
     def path(ext):
         return folder / (job.name + ext)
     m, a, cost = (load(path(e)) for e in ('.manifest.json','.json','.cost.json'))
-    manifest_check(job,m,a)
+    validator(job,m,a)
     require(all(sha(path(e)) == digest for e,digest in cost['files'].items()), 'raw SHA')
     require(cost['git']==m['source_commit'] and cost['binary']==m['binary_sha256'] and
             cost['status']==m['exit_code'], 'cost/provenance mismatch')
@@ -105,17 +105,19 @@ def receipt(folder, job):
                             'reported_policy_matches')}
     run.update(files=cost['files'],user_s=cost['user_s'],sys_s=cost['sys_s'],
                engine={k:a[k] for k in CHECK})
+    if 'peak_process_rss_bytes' in a:
+        run['peak_process_rss_bytes']=a['peak_process_rss_bytes']
     # Preserve the invocation without machine-specific absolute paths.
     exe,flag,target,*args = m['command']
     run['command'] = [str(Path(exe).relative_to(Path(target).parents[1])),flag,'reports/'+job.name,*args]
     return identity, run, read(path('.csv'))
 
 
-def pack(folder, destination, prefix, jobs):
+def pack(folder, destination, prefix, jobs, validator=manifest_check):
     """Factor repeated data losslessly: clock columns per run, exact logical row per identical cohort."""
     identities, all_runs, clocks, layouts = {}, [], [], {}
     for tag, job in jobs:
-        identity, run, rows = receipt(folder,job)
+        identity, run, rows = receipt(folder,job,validator)
         require([int(r['tick']) for r in rows] == list(range(1,361)), 'tick sequence')
         require([r['state_hash'] for r in rows] == [r['state_hash'] for r in read(R9)], 'R9 mismatch')
         require(identities.setdefault(tag,identity)==identity, 'input drift '+tag)

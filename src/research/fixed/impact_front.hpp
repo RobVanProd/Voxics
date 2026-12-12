@@ -17,7 +17,8 @@ struct Plan {
     bool active{};
 
     template<class Points,class Nodes,class Matrix>
-    Plan(const Points& points,const Nodes& nodes,const Matrix& q,double mu) {
+    Plan(const Points& points,const Nodes& nodes,const Matrix& q,double mu,bool enabled=true) {
+        if(!enabled)return;
 #if !defined(__FAST_MATH__) && !defined(_M_FP_FAST)
         if(!std::numeric_limits<double>::is_iec559 || std::numeric_limits<double>::digits!=53 ||
            std::fegetround()!=FE_TONEAREST || mu>8)return;

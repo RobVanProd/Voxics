@@ -7,4 +7,10 @@ constexpr bool enabled=true;
 #else
 constexpr bool enabled=false;
 #endif
+#if defined(VOXICS_PRP03_IMPACT_FRONT) && VOXICS_PRP03_IMPACT_FRONT
+static_assert(enabled,"The impact front is an opt-in execution policy on top of R9.");
+constexpr bool impact_front=true;
+#else
+constexpr bool impact_front=false;
+#endif
 }

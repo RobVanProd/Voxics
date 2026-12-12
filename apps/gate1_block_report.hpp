@@ -46,6 +46,8 @@ inline void json(std::ostream& out,const ContactBlockMetrics& sum) {
 // whether a contact-block policy is enabled in the physical configuration.
 struct Work {
     const bool fixed=World::fixedWorkEnabled();
+    const bool front=World::impactFrontEnabled();
+    const char* policy()const {return front?"impact-front":fixed?"fixed":"ordinary";}
     std::size_t history{},velocity{};
 
     void header(std::ostream& out)const {
@@ -58,6 +60,7 @@ struct Work {
         velocity=std::max(velocity,m.fixed_velocity_peak_bytes);
     }
     void json(std::ostream& out)const {
+        if(front)out<<",\n  \"research_impact_front\": {\"enabled\": true}";
         if(fixed)out<<",\n  \"research_fixed_work\": {\"enabled\": true,"
             " \"fixed_history_peak_bytes\": "<<history<<", \"fixed_velocity_peak_bytes\": "<<velocity
             <<", \"capacity_scope\": \"Additional array maxima included in memory_bytes. History includes "

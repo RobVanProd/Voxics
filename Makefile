@@ -74,6 +74,26 @@ build/fixed-work/cycle5_column_check: reports/cycle5-column-check.cpp $(FIXED_OB
 
 -include $(FIXED_OBJ:.o=.d) build/fixed-work/gate1_bench.d build/fixed-work/cycle5_column_check.d
 
+# Isolated research execution policy. No changes to ordinary or R9 object folders.
+FRONT_OBJ := $(SRC:src/%.cpp=build/impact-front/%.o)
+FRONT_FLAGS := $(CPPFLAGS) -DVOXICS_PRP02_FIXED_WORK=1 -DVOXICS_PRP03_IMPACT_FRONT=1 $(CXXFLAGS) $(THREADFLAGS)
+.PHONY: research-front
+research-front: build/impact-front/gate1_bench build/impact-front/cycle5_column_check
+
+build/impact-front:
+	mkdir -p $@
+
+build/impact-front/%.o: src/%.cpp | build/impact-front
+	$(CXX) $(FRONT_FLAGS) -MMD -MP -c $< -o $@
+
+build/impact-front/gate1_bench: apps/gate1_bench.cpp $(FRONT_OBJ) | build/impact-front
+	$(CXX) $(FRONT_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(FRONT_OBJ) $(LDFLAGS) -o $@
+
+build/impact-front/cycle5_column_check: reports/cycle5-column-check.cpp $(FRONT_OBJ) | build/impact-front
+	$(CXX) $(FRONT_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(FRONT_OBJ) $(LDFLAGS) -o $@
+
+-include $(FRONT_OBJ:.o=.d) build/impact-front/gate1_bench.d build/impact-front/cycle5_column_check.d
+
 # A headless user-level check through World::scheduleCut; no change to gate1 assessment.
 .PHONY: support-check
 build/support_edit_check: apps/support_edit_check.cpp $(OBJ) $(wildcard include/voxics/*.hpp) | build

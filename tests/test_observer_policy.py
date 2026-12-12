@@ -16,18 +16,20 @@ def require(condition, reason):
         raise RuntimeError(reason)
 
 
-def check_one(executable, fixed):
-    binary, build = select(ROOT, executable, fixed)
+def check_one(executable, fixed, front=False):
+    binary, build = select(ROOT, executable, fixed, front)
     command = [str(binary)]
     payload = dict(fixture='synthetic', completed_ticks=0)
-    if fixed:
+    if front:
+        payload['research_impact_front']=dict(enabled=True)
+    if fixed or front:
         payload['research_fixed_work'] = dict(enabled=True)
     with TemporaryDirectory(dir=ROOT/'build') as location:
         fake = Path(location)
         summary = fake / 'input.json'
         summary.write_text(json.dumps(payload))
         require(check(dict(build, command=command), summary, ROOT), 'valid declaration rejected')
-        for label in ('ordinary', 'fixed'):
+        for label in ('ordinary', 'fixed', 'impact-front', 'unknown'):
             if label == build['execution_policy']:
                 continue
             wrong = dict(build, command=command, execution_policy=label)
@@ -58,10 +60,19 @@ def check_one(executable, fixed):
         else:
             raise RuntimeError('renamed observer accepted')
         require(len(list(target.iterdir())) == len(OBJECTS)+1, 'unexpected output')
-    print(executable, build['execution_policy'], 'valid 1 negatives 13')
+    print(executable, build['execution_policy'], 'valid 1 negatives 15')
 
 
 if __name__ == '__main__':
+    include_front = '--front' in sys.argv
     for exe in ('gate1_bench', 'cycle5_column_check'):
         for policy in (False, True):
             check_one(exe, policy)
+        if include_front:
+            check_one(exe, False, True)
+            try:
+                select(ROOT,exe,True,True)
+            except ValueError:
+                pass
+            else:
+                raise RuntimeError('ambiguous build options accepted')

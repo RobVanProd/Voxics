@@ -35,11 +35,13 @@ def main():
     parser.add_argument('--research-fixed-work', action='store_true',
                         help='select the separately compiled make research-fixed executables')
     parser.add_argument('--research-floor-support', action='store_true')
+    parser.add_argument('--research-impact-front', action='store_true',
+                        help='select the isolated R9 + impact frontier build (make research-front)')
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
         parser.error("label must contain lowercase letters, digits, hyphens or underscores")
     try:
-        binary, build = work_policy.select(ROOT, 'gate1_bench', args.research_fixed_work)
+        binary, build = work_policy.select(ROOT, 'gate1_bench', args.research_fixed_work, args.research_impact_front)
     except ValueError as error:
         parser.error(str(error))
     output = ROOT / "reports" / args.label

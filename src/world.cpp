@@ -91,6 +91,7 @@ std::pair<Vec3, Vec3> tangents(Vec3 n) {
 
 Transform Body::gridTransform() const { return {position - rotate(orientation, local_com), orientation}; }
 bool World::fixedWorkEnabled() {return fixed_work::enabled;}
+bool World::impactFrontEnabled() {return fixed_work::impact_front;}
 
 Mat3 Body::worldInverseInertia() const {
     if (is_static) return {};
