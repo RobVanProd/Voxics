@@ -1979,3 +1979,35 @@ Commands from checkout root:
 `python3 reports/gate1-columns/transfer_seeds.py run build/r6f`,
 then replace run with repeat and check. Interrupted work resumes
 only from intact manifests and never overwrites partial outputs.
+
+### R6F outcome, 08:47 UTC
+
+[R4B helps sleep, but not every pile](prp02-transfer-seeds.md).
+Preregistration time above rounded to the nearest minute: local
+227844a at 08:41:44 before first start at 08:41:49. Across eight
+new seeds R4B cleared 5/8 physical checks jointly vs 0/8 stock,
+6 vs 0 persistent sleep, **7 vs 7** penetration. All 18 runs
+including cross-worker repeats checked, 722 rejected bit errors.
+Separate selection by worst R4B SAT chooses 1. All 18 gate runners
+exit 1; no timing, transfer or official qualification. 259.4+36.4
+wall s, 756.3+78.9 user CPU s; 0 interventions, no new live
+revision. Preregistration published b21a5e3d5, R6E 3e4c307eb.
+
+## R6G question, 08:47 UTC
+
+Can R4B **see** the missed impact in time? Contrast holdout i=1
+(25.218 mm) with the closest below-limit control, i=5 (24.989),
+and the original stock failure on which R4B helped. Reproduce
+full first 34 ticks, matching all available hashes, physical
+counts, peak pairs and overlap. With the same generation order
+isolate each involved column and check exact pose equality
+before labeling the effect local. Compare 34.0–3 discovery
+geometry, warm/loaded/gap and closing criteria, candidate
+versus retained forecasts, accepted block dispatch and independent
+post-integration overlap. Reject a detector claim if any change
+to the replay precedes the evidence. Competing explanations:
+unchanged eligibility but failed solve; no eligible patch; or
+a new failure after an earlier accepted block. Earliest
+discriminating signal must use only current or historical inputs.
+At most a few CPU minutes. Read-only observer, no live revision.
+Then separate i=4,7 sleep causes, including late wake at 343.
