@@ -93,7 +93,7 @@ def collect(out, key, n, mode, awake, fixed, *, run):
     if run:
         file(".receipt.json").write_text(json.dumps(result,sort_keys=True,allow_nan=False)+"\n")
     else:
-        require(result==json.loads(file(".receipt.json").read_text()),"stale receipt")
+        require(json.loads(json.dumps(result,allow_nan=False))==json.loads(file(".receipt.json").read_text()),"stale receipt")
     return result,states
 
 
