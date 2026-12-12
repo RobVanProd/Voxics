@@ -952,3 +952,36 @@ individual approach that does not reduce detached SDF cost by at least
 3% in both directions, or any combination that does not beat its
 simpler tested alternatives on new comparisons. No new live attempt.
 Minutes. Next fallback if these fail: patch and reducer costs remain.
+
+**R5H initial, 06:32 UTC.** [Projection](prp02-projection.md) arithmetic
+saved work without changing any held output. All individual approaches
+missed the 3% two-direction threshold; the full combination saved 12.1%
+forward, 3.7% reverse. Two of the three leave-one-out controls were
+not in this screen: before selection compare all three pairs directly
+to the full combination and the reference in two new forward/reverse
+pairs. Require a lower median SDF time than every simpler paired
+alternative and a majority of individual wins against the control.
+Otherwise do not claim all three are needed. Preparation 45.08 wall /
+141.97 user s plus fresh suites 6.09 / 15.98. Timed 06:29:12–06:31:40
+148.77 / 145.81. e11c757afc410c60bcd828579ddf9644bdeb9992fb52bf7e80396ed9714fbc97.
+No live change or human intervention. Root reproduced R5G's receipt.
+
+**R5I preregistration.** Isolate the residual ~1 s of reduction. Reuse
+R5A's entire raw SDF witness tape without running even the field code.
+Test (i) reusing bucket assignments within history, (ii) locality-friendly
+group storage, (iii) fast but exact angular classification or a smaller
+coarse hash with unchanged geometry equality, (iv) avoiding repeated
+support-point transforms. Measure generator overhead separately; require
+all identities, words, history work counters and explicit failures on
+fresh transfer controls. Keep only combinations with ≥10% median paired
+reducer saving over R5C and no persistent whole-query loss on confirmation.
+Report any reversal. No response fed to World. Minutes.
+
+**R5H confirmation, 06:37 UTC.** All three won 4/4 vs control
+(5.003 → 4.481 s median), with a lower median than the three paired
+ablations (4.757 / 4.620 / 4.636 s). Retain combination for detached
+work. New variants also matched transfer and explicit-error controls.
+Preparation 28.84 wall / 49.00 user s; timed 06:32:44–06:36:50
+245.66 / 240.84. Receipt
+04ce5ca910b66289badd9859fb07601bba763be5825c20dffccf1f6cfe55f9f5.
+R5I in progress; no live change or human intervention.
