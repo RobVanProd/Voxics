@@ -1,0 +1,259 @@
+{
+  "counters": {
+    "degrees": [
+      2374121,
+      2210,
+      9886,
+      17817,
+      30292,
+      31422,
+      33038,
+      28148,
+      1214504
+    ],
+    "final": {
+      "negative": 1026331,
+      "nonvalid": 0,
+      "positive_too_far": 536537,
+      "queries": 1838408,
+      "scalar_above_margin": 539224,
+      "unsafe_scalar_rejection": 12075
+    },
+    "layout": {
+      "directions": 103032,
+      "max_patches": 44,
+      "max_samples": 74,
+      "patch_directions": 100381,
+      "search_limits": 1367726
+    },
+    "lock4": {
+      "final": 3872848,
+      "sample": 4174068,
+      "seeds": 23237088,
+      "slopes": 22497248,
+      "trials": 36896608
+    },
+    "lock8": {
+      "final": 4072992,
+      "sample": 4370624,
+      "seeds": 24437952,
+      "slopes": 29168240,
+      "trials": 55655280
+    },
+    "regroup4": {
+      "final": 1989424,
+      "sample": 4174068,
+      "seeds": 23237088,
+      "slopes": 11668804,
+      "trials": 21165476
+    },
+    "regroup8": {
+      "final": 2201336,
+      "sample": 4370624,
+      "seeds": 24437952,
+      "slopes": 13214384,
+      "trials": 31706136
+    },
+    "sample": {
+      "negative": 2308956,
+      "nonvalid": 0,
+      "positive_too_far": 704274,
+      "queries": 4026877,
+      "scalar_above_margin": 699034,
+      "unsafe_scalar_rejection": 12885
+    },
+    "seed_cells": {
+      "affine": 10639487,
+      "at_least_four_zeros": 11179015,
+      "axial": 10611863,
+      "fast_address": 18707190,
+      "negative": 6218894,
+      "queries": 18707190,
+      "zero_nodes": 54843975
+    },
+    "trial_cells": {
+      "affine": 6730455,
+      "at_least_four_zeros": 11514479,
+      "axial": 6730455,
+      "fast_address": 14443260,
+      "negative": 9023655,
+      "queries": 14443260,
+      "zero_nodes": 61235090
+    },
+    "trials": [
+      2373692,
+      1,
+      1,
+      2,
+      0,
+      2,
+      5,
+      5,
+      1126417,
+      14330,
+      6006,
+      6700,
+      6649,
+      6562,
+      7575,
+      8038,
+      8270,
+      7542,
+      7647,
+      9702,
+      9119,
+      12434,
+      9966,
+      10518,
+      10405,
+      10106,
+      9978,
+      9272,
+      9758,
+      10075,
+      8695,
+      8066,
+      6274,
+      5129,
+      4886,
+      4334,
+      3512,
+      1843,
+      2231,
+      1947,
+      1259,
+      560,
+      510,
+      410,
+      214,
+      128,
+      436,
+      87,
+      65,
+      34,
+      11,
+      8,
+      8,
+      6,
+      4,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "used": {
+      "final": 1838408,
+      "sample": 4026877,
+      "seeds": 22448628,
+      "slopes": 10465007,
+      "trials": 14443260
+    }
+  },
+  "one_lane_mutation_caught": true,
+  "scope": "R5L serial, modelled packet counts only. Nested exit clocks.",
+  "timers": {
+    "all": {
+      "binary_sha256": "f290270ae971d53e014691c386d3382eb9b31f8afa0d3d011bf42e0f652f9bac",
+      "samples": [
+        {
+          "plane_ns": 91058685,
+          "sdf_ns": 3776959621
+        },
+        {
+          "plane_ns": 83528032,
+          "sdf_ns": 3805150562
+        }
+      ]
+    },
+    "inside": {
+      "binary_sha256": "cf373e579fbfb502ef9ecc782ce3f18a068ed0fde840eb58d856267beb820d82",
+      "samples": [
+        {
+          "inside_calls": 3335287,
+          "inside_ns": 628815144,
+          "patch_ns": 1917916369,
+          "plane_ns": 87008306,
+          "reduce_ns": 795984161,
+          "sample_ns": 1212876922,
+          "sdf_ns": 3958026497
+        },
+        {
+          "inside_calls": 3335287,
+          "inside_ns": 618217855,
+          "patch_ns": 1872203971,
+          "plane_ns": 82916906,
+          "reduce_ns": 783120464,
+          "sample_ns": 1177140533,
+          "sdf_ns": 3862867608
+        }
+      ]
+    },
+    "sections": {
+      "binary_sha256": "07e654a70027466b95614f001ac42de355373724b3a1e23e61c5f21ad04f4c61",
+      "samples": [
+        {
+          "inside_calls": 0,
+          "inside_ns": 0,
+          "patch_ns": 1950407703,
+          "plane_ns": 87001663,
+          "reduce_ns": 827465279,
+          "sample_ns": 1186459414,
+          "sdf_ns": 3999556101
+        },
+        {
+          "inside_calls": 0,
+          "inside_ns": 0,
+          "patch_ns": 1946665329,
+          "plane_ns": 88255522,
+          "reduce_ns": 811659957,
+          "sample_ns": 1191978689,
+          "sdf_ns": 3984162348
+        }
+      ]
+    }
+  },
+  "utilization": {
+    "lock4": {
+      "descent": 0.419374,
+      "final": 0.474691,
+      "sample": 0.964737,
+      "search": 0.573113,
+      "seeds": 0.966069,
+      "slopes": 0.465168,
+      "trials": 0.391452
+    },
+    "lock8": {
+      "descent": 0.293648,
+      "final": 0.451365,
+      "sample": 0.921351,
+      "search": 0.433427,
+      "seeds": 0.918597,
+      "slopes": 0.358781,
+      "trials": 0.259513
+    },
+    "regroup4": {
+      "descent": 0.758606,
+      "final": 0.924091,
+      "sample": 0.964737,
+      "search": 0.844582,
+      "seeds": 0.966069,
+      "slopes": 0.896836,
+      "trials": 0.682397
+    },
+    "regroup8": {
+      "descent": 0.554496,
+      "final": 0.835133,
+      "sample": 0.921351,
+      "search": 0.682785,
+      "seeds": 0.918597,
+      "slopes": 0.791941,
+      "trials": 0.455535
+    }
+  }
+}

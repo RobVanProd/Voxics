@@ -1380,3 +1380,37 @@ exposure keeps ≥60% utilization at width 4, or if a measured
 regrouping raises utilization enough to justify the overhead.
 If not, pursue a different algorithmic reduction. One-worker
 offline only, no World feedback.
+
+**R5S preflight, 07:29 UTC.** In 103,032 directions, ordinary
+fixed samples offer 96.5% ideal contiguous occupancy at width four
+but divergent descent only 41.9%. Ordered per-stage regrouping
+could raise that to 75.9% before overhead. Raw scalar rejection
+would incorrectly discard 12,885 fixed and 12,075 final patch
+queries by the measured distance predicate; no claim that every
+one would become a retained row. The punctured count failed as
+expected; every recorded probe accounted for. Build plus three
+raw replays 41.157 wall/63.016 user s. Root matched R5R ratios.
+
+**R5T preregistration.** Test a fundamentally different lane
+layout: keep each dependent trajectory scalar but compute field
+value and the three directional derivatives side-by-side in
+one packet. Avoids inter-patch divergence, scatter and cyclic
+refill. Preserve exact z/y/x accumulation, no reassociation,
+no contractions, all central checks and masks; test arbitrary
+binary64 fractions including signed zero, quantized extremes,
+seams, held-out sparse and malformed outcomes. Compare AVX2-only
+build, explicit full witness packet, packet in iterative slope
+stage, both, versus generic R5L. Outside compiler/ISA support
+leave original code. Require ≥3% in both forward/reverse serial
+screen passes for follow-up, then ≥5% median over fresh 8-worker
+replay, ≥3/4 wins on both crowded and whole to carry an explicit
+ISA dependency. No changed World. If unsuccessful, test guarded
+multi-point batching on the stage occupancy evidence instead.
+
+**R5S decision, 07:30 UTC.** [Wave census](prp02-wave.md) and
+interleaved serial timing 07:29:15–07:30:25 UTC 70.449 wall /
+68.544 user s. Sectioned serial SDF 4.000/3.984 s, ~49% patch,
+30% ordinary and 20% reduction. Try within-probe lanes first; no
+unreviewed loss of normal or temporal coherence. Receipt
+8b9eef1d623b4308618e2fc977fb58dace38296369892067690a915528374c93.
+R5T setup started 07:30:49 UTC. No live change.
