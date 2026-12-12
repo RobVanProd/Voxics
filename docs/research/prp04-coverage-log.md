@@ -596,3 +596,54 @@ approved candidate, independently reserve d0…d7, big-endian first
 four bytes of SHA-256 of ASCII `Voxics/PRP-04/Collision/Verification/{i}`
 for decimal i=0 through 7. Check distinctness against all previous
 seeds. Do not observe d while qualifying C01.
+
+### C6 results · the small opening is real
+
+15:57 UTC. **No second live proposal.** All 17 passive A runs
+reproduced their 361 state hashes, and all 29 rolling-front onsets
+matched C5. The explicit rotation checks kept **all 29**, whether
+projecting on the original normal or requiring the same signed
+direction in both transported frames. All 116 witnesses lay inside
+the analytic displacement bounds. The implicated i5 witness opens
+**0.0218 mm** in the linear calculation and **0.2474 mm** after
+rigid rotation; the normal-transport alternatives give **0.2394**
+and **0.2639 mm**. The velocity sign was not spurious.
+
+The conservative first-order error certificate admits **23/29**.
+It omits 140/176 because 0.0218 mm is smaller than its **0.3094 mm**
+remainder bound. That is *not* evidence that 140/176 was actually
+closing. The test is potentially useful as a sensitivity filter, not
+as proof that C01 computed the wrong contact.
+
+Repeat all **26** C5 single-tick snapshots with at least one C01
+intervention. The other 31 had none, so a pure subset trigger cannot
+change their input histories or first decision. In particular the
+already over-limit start of h6 tick 37 **remains a failure**. No
+projected output is stepped again. Recheck the null and C01 arms
+against C5, disposing of every alternative.
+
+| Detached rule | Selected tick ends >25 mm | Pressure requests | Body-state changes vs A |
+|---|---:|---:|---:|
+| A | 4/26 | 0 | 0 |
+| C01 | 0/26 | 41 | 206 |
+| Finite-step sign | 0/26 | 41 | 206 |
+| Error-bound sign | 0/26 | 35 | 178 |
+
+All three alternatives also emit the same one sharp row. With the
+bound, the implicated five i5 bodies (32, 68, 104, 140, 176) return
+to their A poses and velocities at the end of 34. The h2/h3 and h6
+critical improvements remain intact, but h7's unrelated tick 34
+worsens **18.682 → 20.704 mm**. Neither these starts nor the error
+bound establishes a repair of the later live response. No adaptation
+to fresh results. Observer 256.155 CPU-seconds; detached projections
+227.391 child CPU-seconds excluding builds.
+
+[All witnesses and eight unused distinct verification seeds](../../reports/prp04/coverage/c6-turn.json) ·
+[Every projected event and changed set](../../reports/prp04/coverage/c6-projected.json).
+Run [prp04_finite_turn.sh](../../reports/gate1-columns/prp04_finite_turn.sh)
+with the known C01 data, using the same external diagnostic folder as
+before. The [disposable projections](../../reports/gate1-columns/prp04_turn_projection.sh)
+use the unchanged [C5 checkout](https://github.com/RobVanProd/Voxics/tree/a040a941b35c2d33d402d5860b2d30ed55281f2c)
+and C5 inputs instead: pass that run's `build/prp04-c1` as the first
+argument. This separation prevents any alternative from running inside
+a live step.
