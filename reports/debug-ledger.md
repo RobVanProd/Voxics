@@ -1246,3 +1246,10 @@ R4B [prerequisites](../docs/research/prp02-horizon.md) clear:
 both 54-test suites plus their 10 assessment checks; repeat rubble
 matches the original dynamic response and the long load controls
 still stabilize. Full 216-body check not inferred from these results.
+
+R4B [full matrix and falsification checks](../docs/research/prp02-r4b.md):
+first joint full-pile correctness and original transfer pass. Remains
+default-off. All 216 sleep from 140; 22.510046 mm, reset, 1/2/4/8 and
+no-sleep controls clear. Eight-worker P99 29.235 and max 35.708 ms
+FAIL timing; no qualification. Retain a single remaining slot for
+optimization only after detached attribution and exact comparison.

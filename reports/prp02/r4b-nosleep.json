@@ -1,0 +1,113 @@
+{
+  "modes": {
+    "block": {
+      "binary_sha256": "89028d83601ba5ae3f74a46446e1046abfcc7bca56a27152cc53cbceb088d4c4",
+      "csv_sha256": "7ba76d4ae437eec242c82c3e7875e7d5149df67734df1a05ead545f0b75ccd8d",
+      "final_sleeping": 0,
+      "impact_attempts": 0,
+      "load_accepts": 8622,
+      "load_attempts": 8622,
+      "max_floor": [
+        0.006022347430933501,
+        35
+      ],
+      "max_floor_body": 26,
+      "max_sat": [
+        0.022510046282712692,
+        34
+      ],
+      "max_sat_pair": [
+        156,
+        120
+      ],
+      "replay_ticks": 360,
+      "result_sha256": "d959c84ea5f9a058b911c143777fd3359deaff8942dbe4dd7307b4cfc761d23b",
+      "speed_controls": true,
+      "tail_peak_and_tick": {
+        "floor_intrusion_m": [
+          0.0015208495358124182,
+          356
+        ],
+        "max_angular_rad_s": [
+          0.01166389052676865,
+          301
+        ],
+        "max_linear_m_s": [
+          0.004969675086721017,
+          301
+        ],
+        "max_penetration_m": [
+          0.0015306842211726518,
+          302
+        ],
+        "max_position_angular_rate": [
+          0.0038498428093849896,
+          356
+        ],
+        "max_position_linear_rate": [
+          0.0007148425858075054,
+          360
+        ],
+        "oracle_max_overlap_m": [
+          0.0019601421056393287,
+          301
+        ]
+      }
+    },
+    "stock": {
+      "binary_sha256": "89028d83601ba5ae3f74a46446e1046abfcc7bca56a27152cc53cbceb088d4c4",
+      "csv_sha256": "225c2fae9f982425d36a4062efb243c233f899d102b5f3581488a7a25438132e",
+      "final_sleeping": 0,
+      "impact_attempts": 0,
+      "load_accepts": 0,
+      "load_attempts": 0,
+      "max_floor": [
+        0.006022347430933501,
+        35
+      ],
+      "max_floor_body": 26,
+      "max_sat": [
+        0.026870541008420568,
+        34
+      ],
+      "max_sat_pair": [
+        137,
+        173
+      ],
+      "replay_ticks": 360,
+      "result_sha256": "68167b5c888b4f3bbca88b57c60e081121fb1d0da1a477db0f0faf87b84b1a52",
+      "speed_controls": false,
+      "tail_peak_and_tick": {
+        "floor_intrusion_m": [
+          0.003282506901615607,
+          339
+        ],
+        "max_angular_rad_s": [
+          0.24750691154671034,
+          339
+        ],
+        "max_linear_m_s": [
+          0.2263336542938907,
+          323
+        ],
+        "max_penetration_m": [
+          0.0035426281340220156,
+          324
+        ],
+        "max_position_angular_rate": [
+          0.22008914127170198,
+          340
+        ],
+        "max_position_linear_rate": [
+          0.02024747980767575,
+          326
+        ],
+        "oracle_max_overlap_m": [
+          0.004404866494259571,
+          326
+        ]
+      }
+    }
+  },
+  "scope": "No sleeping, all 216 bodies, tail ticks 301 to 360. Timing intentionally excluded."
+}

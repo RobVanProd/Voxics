@@ -1,0 +1,724 @@
+{
+  "config": {
+    "bodies": 216,
+    "contact_margin_voxels": 0.05,
+    "dynamic_voxels": 23368,
+    "fixture": "infinite-plane-v2",
+    "fixture_revision": 2,
+    "friction": 0.7,
+    "max_motion_voxels_per_substep": 2,
+    "penetration_slop_m": 0.0015,
+    "position_correction_cap_m": 0.005,
+    "position_iterations": 2,
+    "position_relaxation": 0.25,
+    "position_surface_motion_cap_m": 0.005,
+    "restitution": 0,
+    "seed": 1448040521,
+    "sleep_enabled": true,
+    "substeps": 4,
+    "velocity_iterations": 4
+  },
+  "format": "PRP02-live-matrix-v1",
+  "modes": {
+    "block": {
+      "physics": {
+        "SAT_m": 0.022510046282712692,
+        "actual_voxels": 0.3638907557175758,
+        "anchor_m": 0.010687298348017361,
+        "anchor_tick": 34,
+        "at_300": 216,
+        "combined_predicted_and_actual_voxels": 0.36559400231653966,
+        "controls": {
+          "anchor": true,
+          "floor": true,
+          "guard": true,
+          "interaction": true,
+          "sat": true,
+          "sleep": true
+        },
+        "envelope_exceedances": 795,
+        "envelope_ratio": 4.588868923575718,
+        "envelope_ticks": 14,
+        "fallback_and_load": {
+          "capacity": 0,
+          "exhausted": 21,
+          "impact_accepts": 5,
+          "impact_stages": 78,
+          "impact_trials": 5,
+          "invalid": 0,
+          "linearizations": 19517,
+          "load_accepts": 5570,
+          "load_lines": 24210,
+          "load_trials": 5591,
+          "residual": 0,
+          "seeded_matches": 131684,
+          "seeded_rows": 133736
+        },
+        "first_sleep": 140,
+        "floor_m": 0.006022347430933501,
+        "floor_tick": 35,
+        "hit_rate": 0.8980077787381158,
+        "initial": "16498193450655852264",
+        "matching_replay": 360,
+        "observations_sha256": "3741cee068469a7d3dac8a6464ec2ad2981999ba7d8199382bba776cc0770879",
+        "pair": [
+          156,
+          120
+        ],
+        "peak_tick": 34,
+        "reset_exact": true,
+        "solver_rows": 231400,
+        "state_sequence_sha256": "5b0e188473a979aa124ff6d5927cb369924b80616fa363d73022052735ea22a9",
+        "strict_physics": true,
+        "terminal": 216,
+        "ticks": 360,
+        "warm_hits": 207799
+      },
+      "timing": {
+        "1": {
+          "active": {
+            "over_limit": 116,
+            "pairs": 63785,
+            "phases_ms": {
+              "broadphase": 47.563313,
+              "narrowphase": 7769.805982,
+              "solver": 465.948087
+            },
+            "ticks": 139,
+            "times_ms": {
+              "max": 232.565944,
+              "median": 54.32085,
+              "p50": 54.32085,
+              "p95": 119.923646,
+              "p99": 163.380125
+            },
+            "total_ms": 8305.792731
+          },
+          "all_ticks": {
+            "over_limit": 118,
+            "pairs": 63861,
+            "phases_ms": {
+              "broadphase": 92.063796,
+              "narrowphase": 7779.08462,
+              "solver": 557.361211
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 232.565944,
+              "median": 0.709341,
+              "p50": 0.708875,
+              "p95": 115.119282,
+              "p99": 135.771005
+            },
+            "total_ms": 8473.206166
+          },
+          "csv_sha256": "126fff4098077030f591be85e721154b762848423bfe43a8dbda14295f64ef02",
+          "json_sha256": "ddebcc48a656974622b62131744dd63bad0f87f39ad779f7aeb2b1e22dcb8fc5",
+          "manifest_sha256": "8eab2f972a4433e9cfb91f14fc6868bed2cf5201f64dad38058f8a8f385aa4e3",
+          "observer_separate_ms": 519.364101,
+          "peak_engine_bytes": 58951168,
+          "peak_rss": 61607936,
+          "reset_ms": 0.035191,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 56349,
+            "phases_ms": {
+              "broadphase": 33.976799,
+              "narrowphase": 6880.813104,
+              "solver": 411.920081
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 232.565944,
+              "median": 86.619622,
+              "p50": 85.663337,
+              "p95": 121.366304,
+              "p99": 163.380125
+            },
+            "total_ms": 7345.463015
+          },
+          "timing_pass": false,
+          "worst_tick": 53
+        },
+        "2": {
+          "active": {
+            "over_limit": 116,
+            "pairs": 63785,
+            "phases_ms": {
+              "broadphase": 43.835936,
+              "narrowphase": 3982.715807,
+              "solver": 404.369597
+            },
+            "ticks": 139,
+            "times_ms": {
+              "max": 75.472243,
+              "median": 33.421305,
+              "p50": 33.421305,
+              "p95": 64.915148,
+              "p99": 74.939657
+            },
+            "total_ms": 4452.033513
+          },
+          "all_ticks": {
+            "over_limit": 117,
+            "pairs": 63861,
+            "phases_ms": {
+              "broadphase": 86.080768,
+              "narrowphase": 3987.936379,
+              "solver": 498.145851
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 75.472243,
+              "median": 0.699472,
+              "p50": 0.699321,
+              "p95": 62.708415,
+              "p99": 70.43152
+            },
+            "total_ms": 4610.239869
+          },
+          "csv_sha256": "982b6d60fff4fae65c11863641554e023b43e1239e1f8c474992eb8cea1b5a45",
+          "json_sha256": "1537ad396911e01c00f26f22c1e339eb903fb98377dd9fe8c29f4b13b1b3a105",
+          "manifest_sha256": "5df721e6807c543e4079781a20c547ae8ef9400f870a96ef0ff5451eed7c6a6f",
+          "observer_separate_ms": 518.891809,
+          "peak_engine_bytes": 59223212,
+          "peak_rss": 61566976,
+          "reset_ms": 0.056163,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 56349,
+            "phases_ms": {
+              "broadphase": 31.521348,
+              "narrowphase": 3520.358639,
+              "solver": 341.647185
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 75.472243,
+              "median": 46.586044,
+              "p50": 46.400361,
+              "p95": 66.391955,
+              "p99": 74.939657
+            },
+            "total_ms": 3910.700344
+          },
+          "timing_pass": false,
+          "worst_tick": 48
+        },
+        "4": {
+          "active": {
+            "over_limit": 104,
+            "pairs": 63785,
+            "phases_ms": {
+              "broadphase": 43.054053,
+              "narrowphase": 2295.089255,
+              "solver": 411.91835
+            },
+            "ticks": 139,
+            "times_ms": {
+              "max": 44.279927,
+              "median": 17.474681,
+              "p50": 17.474681,
+              "p95": 40.925913,
+              "p99": 43.725399
+            },
+            "total_ms": 2771.104706
+          },
+          "all_ticks": {
+            "over_limit": 105,
+            "pairs": 63861,
+            "phases_ms": {
+              "broadphase": 91.445908,
+              "narrowphase": 2299.163111,
+              "solver": 506.339904
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 44.279927,
+              "median": 0.738008,
+              "p50": 0.737838,
+              "p95": 39.36135,
+              "p99": 42.157047
+            },
+            "total_ms": 2935.51673
+          },
+          "csv_sha256": "9c8b546a1c83d7fae08186d679778ab77c436697679b28423f07a7c4269aa702",
+          "json_sha256": "3fee2129d44a6d2352da4d2f4f39d1aa6d8aee318495bb1f84ad0488ab5eae19",
+          "manifest_sha256": "c65769ca8ef20546eb094e4c6053aa78939652b0000bd8dbd1ac0fc4e595b3bd",
+          "observer_separate_ms": 517.344204,
+          "peak_engine_bytes": 59256500,
+          "peak_rss": 61788160,
+          "reset_ms": 0.038326,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 56349,
+            "phases_ms": {
+              "broadphase": 30.826053,
+              "narrowphase": 2025.631823,
+              "solver": 350.22643
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 44.279927,
+              "median": 27.645037,
+              "p50": 27.031768,
+              "p95": 41.051928,
+              "p99": 43.725399
+            },
+            "total_ms": 2423.8029
+          },
+          "timing_pass": false,
+          "worst_tick": 38
+        },
+        "8": {
+          "active": {
+            "over_limit": 101,
+            "pairs": 63785,
+            "phases_ms": {
+              "broadphase": 42.703687,
+              "narrowphase": 1407.907277,
+              "solver": 442.777981
+            },
+            "ticks": 139,
+            "times_ms": {
+              "max": 35.707628,
+              "median": 14.091955,
+              "p50": 14.091955,
+              "p95": 26.262576,
+              "p99": 35.554191
+            },
+            "total_ms": 1915.571665
+          },
+          "all_ticks": {
+            "over_limit": 101,
+            "pairs": 63861,
+            "phases_ms": {
+              "broadphase": 84.262962,
+              "narrowphase": 1410.533423,
+              "solver": 535.839058
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 35.707628,
+              "median": 0.699638,
+              "p50": 0.698821,
+              "p95": 24.716527,
+              "p99": 29.23464
+            },
+            "total_ms": 2069.809366
+          },
+          "csv_sha256": "b0729df67a32baa0e3500c4bfb0768c0fe2fe505c73fd4b99ca093b7698211f0",
+          "json_sha256": "969d409a7d1525e7273c85bcb7ea8fcce9b9c8ce9b2eb5c8903175ce56764c73",
+          "manifest_sha256": "7747e8665271d44edc39c630a4175023ad224a58ae1a3e05ad2256b8c64177e5",
+          "observer_separate_ms": 516.908589,
+          "peak_engine_bytes": 59323076,
+          "peak_rss": 62234624,
+          "reset_ms": 0.035021,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 56349,
+            "phases_ms": {
+              "broadphase": 30.847756,
+              "narrowphase": 1223.4113,
+              "solver": 372.399811
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 35.707628,
+              "median": 19.307245,
+              "p50": 19.295585,
+              "p95": 26.983781,
+              "p99": 35.554191
+            },
+            "total_ms": 1644.732701
+          },
+          "timing_pass": false,
+          "worst_tick": 82
+        }
+      }
+    },
+    "stock": {
+      "physics": {
+        "SAT_m": 0.026870541008420568,
+        "actual_voxels": 0.3638907557175758,
+        "anchor_m": 0.010687298348017361,
+        "anchor_tick": 34,
+        "at_300": 210,
+        "combined_predicted_and_actual_voxels": 0.36559400231653966,
+        "controls": {
+          "anchor": true,
+          "floor": true,
+          "guard": true,
+          "interaction": true,
+          "sat": false,
+          "sleep": false
+        },
+        "envelope_exceedances": 791,
+        "envelope_ratio": 4.588868923575718,
+        "envelope_ticks": 13,
+        "fallback_and_load": {},
+        "first_sleep": -1,
+        "floor_m": 0.006022347430933501,
+        "floor_tick": 35,
+        "hit_rate": 0.9236645596220056,
+        "initial": "11370402964725632251",
+        "matching_replay": 360,
+        "observations_sha256": "670b338fb881538a1710ffb9c6b9a18ddc4a62f834b354acdc6bde61727860cf",
+        "pair": [
+          137,
+          173
+        ],
+        "peak_tick": 34,
+        "reset_exact": true,
+        "solver_rows": 471118,
+        "state_sequence_sha256": "c2a427ef0b3ed9023982c2867ce4142a34f6a9e64e81ac1c81c7d0d1b224468d",
+        "strict_physics": false,
+        "terminal": 210,
+        "ticks": 360,
+        "warm_hits": 435155
+      },
+      "timing": {
+        "1": {
+          "active": {
+            "over_limit": 288,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 128.258235,
+              "narrowphase": 17015.959762,
+              "solver": 597.774868
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 158.264434,
+              "median": 38.75248,
+              "p50": 38.675892,
+              "p95": 127.752911,
+              "p99": 138.011864
+            },
+            "total_ms": 17797.794336
+          },
+          "all_ticks": {
+            "over_limit": 288,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 128.258235,
+              "narrowphase": 17015.959762,
+              "solver": 597.774868
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 158.264434,
+              "median": 38.75248,
+              "p50": 38.675892,
+              "p95": 127.752911,
+              "p99": 138.011864
+            },
+            "total_ms": 17797.794336
+          },
+          "csv_sha256": "795641bd6ad6610f5459fcaf680ae4c4720a9f3e91366a4239462abcf856f4a2",
+          "json_sha256": "1a22fafed0c70c035150e73cb2c6ed1dc538ef65b41810e8409aecb23b8d78fa",
+          "manifest_sha256": "3a4fe7c89c216ea8bf6109aed145b274beb115bef856a729ae8408c9c51d15df",
+          "observer_separate_ms": 553.69772,
+          "peak_engine_bytes": 58909350,
+          "peak_rss": 61591552,
+          "reset_ms": 0.04025,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 64053,
+            "phases_ms": {
+              "broadphase": 36.324625,
+              "narrowphase": 8327.104153,
+              "solver": 252.191479
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 158.264434,
+              "median": 115.807776,
+              "p50": 115.772754,
+              "p95": 132.032672,
+              "p99": 152.017036
+            },
+            "total_ms": 8639.139006
+          },
+          "timing_pass": false,
+          "worst_tick": 79
+        },
+        "2": {
+          "active": {
+            "over_limit": 275,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 117.818669,
+              "narrowphase": 8607.598368,
+              "solver": 668.39851
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 86.376828,
+              "median": 18.58032,
+              "p50": 18.569599,
+              "p95": 66.654407,
+              "p99": 77.264476
+            },
+            "total_ms": 9444.451741
+          },
+          "all_ticks": {
+            "over_limit": 275,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 117.818669,
+              "narrowphase": 8607.598368,
+              "solver": 668.39851
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 86.376828,
+              "median": 18.58032,
+              "p50": 18.569599,
+              "p95": 66.654407,
+              "p99": 77.264476
+            },
+            "total_ms": 9444.451741
+          },
+          "csv_sha256": "3d0849623f1a7e18f79af29e2d6eefc848201c626a98288c3378e518649c5617",
+          "json_sha256": "a16ecd5f6f217328f581c24c7d0a9a36d76f5e6f4c6122758413f23b2763ab08",
+          "manifest_sha256": "0997bf5a5a7c474a828c3cacc38b9dac826c1d8d4998a03bd5f2ba692a183da2",
+          "observer_separate_ms": 556.638914,
+          "peak_engine_bytes": 59184760,
+          "peak_rss": 61607936,
+          "reset_ms": 0.043124,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 64053,
+            "phases_ms": {
+              "broadphase": 32.944638,
+              "narrowphase": 4182.408678,
+              "solver": 288.855871
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 86.376828,
+              "median": 59.693435,
+              "p50": 59.464237,
+              "p95": 74.683616,
+              "p99": 85.037022
+            },
+            "total_ms": 4525.920733
+          },
+          "timing_pass": false,
+          "worst_tick": 70
+        },
+        "4": {
+          "active": {
+            "over_limit": 276,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 116.289406,
+              "narrowphase": 4701.709134,
+              "solver": 664.082151
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 42.088082,
+              "median": 11.794085,
+              "p50": 11.775943,
+              "p95": 37.754623,
+              "p99": 41.035519
+            },
+            "total_ms": 5528.1208
+          },
+          "all_ticks": {
+            "over_limit": 276,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 116.289406,
+              "narrowphase": 4701.709134,
+              "solver": 664.082151
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 42.088082,
+              "median": 11.794085,
+              "p50": 11.775943,
+              "p95": 37.754623,
+              "p99": 41.035519
+            },
+            "total_ms": 5528.1208
+          },
+          "csv_sha256": "ce349e60450563e1dd67d1a472fd14c301b33dbd829b55948861c32fa12291c6",
+          "json_sha256": "7ee87d15ebc92874ea732b91b83c7ed59c0786c2e339547372f51029b72684db",
+          "manifest_sha256": "6a2c7b6afd12b2effc0609cf3c15fb9174ee5b7da4cd93651766ade27f846217",
+          "observer_separate_ms": 540.308311,
+          "peak_engine_bytes": 59217916,
+          "peak_rss": 61763584,
+          "reset_ms": 0.036604,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 64053,
+            "phases_ms": {
+              "broadphase": 31.239576,
+              "narrowphase": 2198.736384,
+              "solver": 281.497701
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 42.088082,
+              "median": 33.406445,
+              "p50": 33.400581,
+              "p95": 40.191705,
+              "p99": 41.861017
+            },
+            "total_ms": 2526.253068
+          },
+          "timing_pass": false,
+          "worst_tick": 77
+        },
+        "8": {
+          "active": {
+            "over_limit": 246,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 115.364481,
+              "narrowphase": 2988.239128,
+              "solver": 694.240028
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 66.559835,
+              "median": 8.693361,
+              "p50": 8.668319,
+              "p95": 24.35164,
+              "p99": 26.030115
+            },
+            "total_ms": 3856.181761
+          },
+          "all_ticks": {
+            "over_limit": 246,
+            "pairs": 129980,
+            "phases_ms": {
+              "broadphase": 115.364481,
+              "narrowphase": 2988.239128,
+              "solver": 694.240028
+            },
+            "ticks": 360,
+            "times_ms": {
+              "max": 66.559835,
+              "median": 8.693361,
+              "p50": 8.668319,
+              "p95": 24.35164,
+              "p99": 26.030115
+            },
+            "total_ms": 3856.181761
+          },
+          "csv_sha256": "510c71916ac9bc5f3f5bd2954b230a4781d9285a05fab1365085217b75a63bde",
+          "json_sha256": "300849d2ed07498a266f079743fba05a6d2dedcb36d57f7ec782958e0880a0a0",
+          "manifest_sha256": "fa834e18a38984908a0ae8765d3f9201ce3d6472fdd08950a151dae5d53d2e5f",
+          "observer_separate_ms": 535.348159,
+          "peak_engine_bytes": 59284228,
+          "peak_rss": 62087168,
+          "reset_ms": 0.038907,
+          "strict_pass": false,
+          "through_100": {
+            "over_limit": 77,
+            "pairs": 64053,
+            "phases_ms": {
+              "broadphase": 31.042005,
+              "narrowphase": 1313.931364,
+              "solver": 295.677054
+            },
+            "ticks": 100,
+            "times_ms": {
+              "max": 26.438507,
+              "median": 22.084808,
+              "p50": 22.040933,
+              "p95": 25.264146,
+              "p99": 26.030115
+            },
+            "total_ms": 1668.825289
+          },
+          "timing_pass": false,
+          "worst_tick": 228
+        }
+      }
+    }
+  },
+  "observer": {
+    "controls": {
+      "peak": {
+        "SHA256": "23d05e87f72f2ff6a745820942149e9cac6e33149e1a04a1e151db8711b8860f",
+        "ids": [
+          23,
+          29,
+          59,
+          65,
+          95,
+          101,
+          131,
+          137,
+          167,
+          173
+        ],
+        "ticks": 34
+      },
+      "peer": {
+        "SHA256": "5a5fdc058a26ea0d271fa46bc0c73f680fc6a29246bf525a6c0a17d72c9e3f2b",
+        "ids": [
+          3,
+          39,
+          75,
+          111,
+          147,
+          183
+        ],
+        "ticks": 360
+      },
+      "stack": {
+        "SHA256": "7c06930e37c14c44d5876aabeda1e13d8478a8bb597f6cc53ad6e80d40f39bfe",
+        "ids": [
+          25,
+          61,
+          97,
+          133,
+          169,
+          205
+        ],
+        "ticks": 360
+      }
+    },
+    "full_SHA256": "8aa827b713ea622254f4c0d346e5530d79700cc4c52a79e078e12e63d521f09f",
+    "impact_frames": {
+      "25": [
+        2,
+        2
+      ],
+      "31": [
+        1,
+        1
+      ],
+      "34": [
+        2,
+        2
+      ]
+    }
+  },
+  "scope": "One matched pair/worker. SAT sampled at tick boundaries; timing excludes oracle. Physical observations matched within mode, not between modes. The strict pass includes timing; strict_physics does not.",
+  "source": {
+    "binary_sha256": "89028d83601ba5ae3f74a46446e1046abfcc7bca56a27152cc53cbceb088d4c4",
+    "research_load_horizon": true,
+    "source_commit": "b51b7e196a314c8fb007cd186fdc7933d739af91",
+    "source_files_digest": "f8c1495cc686176c5d81ee4a73ffcf529ea69aa1acf66e1d023495b1594e0d56"
+  },
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ]
+}

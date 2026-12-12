@@ -2,7 +2,7 @@
 
 **The repeat-hit regression is gone in this candidate.** The original
 lower and upper pieces moved 55.404 and 564.359 mm after the second
-hit at tick 655 and resettled at 744. They needed to move at least
+hit at tick 655 and resettled at 744. They needed to move more than
 25 mm apiece. R4A moved the lower one just 17.398 mm. R4B and stock
 match **every logged body pose, velocity, sleep state and timer** over
 the full 1,000-tick one-worker hit-hit trial. The release, hit-miss,

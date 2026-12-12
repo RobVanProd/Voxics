@@ -1,0 +1,138 @@
+{
+  "block": {
+    "accepted_by_layout": {
+      "00": {},
+      "10": {},
+      "11": {}
+    },
+    "completed_1000_tick_runs": 12,
+    "direct_exit": 0,
+    "direct_sha256": "f6a041d2d5a0a3ccdfcbba7464f4c38c134d2253105cadbc6dfa51744c50567c",
+    "displacements": [
+      {
+        "first_impulse": "249",
+        "first_wake": "249",
+        "held_ticks": "312",
+        "hit_number": "1",
+        "layout": "11",
+        "lower_delta_m": "0.0600719451842",
+        "lower_wake": "249",
+        "max_floor_m": "0.00603622438595",
+        "max_sat_m": "0.00495331632575",
+        "rest_tick": "309",
+        "side_delta_m": "0",
+        "side_wake": "0",
+        "upper_delta_m": "0.0724514762119",
+        "upper_wake": "249"
+      },
+      {
+        "first_impulse": "655",
+        "first_wake": "655",
+        "held_ticks": "257",
+        "hit_number": "2",
+        "layout": "11",
+        "lower_delta_m": "0.0554040195976",
+        "lower_wake": "655",
+        "max_floor_m": "0.0106352543854",
+        "max_sat_m": "0.0133011380088",
+        "rest_tick": "744",
+        "side_delta_m": "0.00357232768093",
+        "side_wake": "664",
+        "upper_delta_m": "0.564358565779",
+        "upper_wake": "655"
+      }
+    ],
+    "failure": null,
+    "first_job": null,
+    "last_job": null,
+    "tapped_sha256": "f6a041d2d5a0a3ccdfcbba7464f4c38c134d2253105cadbc6dfa51744c50567c",
+    "two_hit_by_phase": {
+      "1:220": {},
+      "221:248": {},
+      "249:620": {},
+      "621:654": {},
+      "655:1000": {}
+    }
+  },
+  "different_by_release": {
+    "220": [],
+    "620": []
+  },
+  "first_pose_difference": null,
+  "pile": {
+    "accepted": {
+      "impact": 5,
+      "load_5": 4,
+      "load_6": 5566
+    },
+    "jobs_sha256": "5deeb1e648e65b7935852f8b53720cfd5a578f92bd19bac256c00c60dbe2ef70",
+    "short_by_root_and_tick": {},
+    "trace_sha256": "8aa827b713ea622254f4c0d346e5530d79700cc4c52a79e078e12e63d521f09f"
+  },
+  "scope": "Stock jobs are detached outputs, never committed. Block jobs are live. All counts by layout use the initial 1-worker trial.",
+  "stock": {
+    "accepted_by_layout": {
+      "00": {
+        "load_2": 117
+      },
+      "10": {
+        "load_2": 219
+      },
+      "11": {
+        "load_2": 219
+      }
+    },
+    "completed_1000_tick_runs": 12,
+    "direct_exit": 0,
+    "direct_sha256": "08a0c3abf0bc2777280b6f8e7a758ba073d6790a54b93f75565c7b056673096e",
+    "displacements": [
+      {
+        "first_impulse": "249",
+        "first_wake": "249",
+        "held_ticks": "312",
+        "hit_number": "1",
+        "layout": "11",
+        "lower_delta_m": "0.0600719451842",
+        "lower_wake": "249",
+        "max_floor_m": "0.00603622438595",
+        "max_sat_m": "0.00495331632575",
+        "rest_tick": "309",
+        "side_delta_m": "0",
+        "side_wake": "0",
+        "upper_delta_m": "0.0724514762119",
+        "upper_wake": "249"
+      },
+      {
+        "first_impulse": "655",
+        "first_wake": "655",
+        "held_ticks": "257",
+        "hit_number": "2",
+        "layout": "11",
+        "lower_delta_m": "0.0554040195976",
+        "lower_wake": "655",
+        "max_floor_m": "0.0106352543854",
+        "max_sat_m": "0.0133011380088",
+        "rest_tick": "744",
+        "side_delta_m": "0.00357232768093",
+        "side_wake": "664",
+        "upper_delta_m": "0.564358565779",
+        "upper_wake": "655"
+      }
+    ],
+    "failure": null,
+    "first_job": 67,
+    "last_job": 296,
+    "tapped_sha256": "120984586056e93bdb8f0a6bc03502bcada31c3abe4fab268ba15f5fa12f9c09",
+    "two_hit_by_phase": {
+      "1:220": {
+        "load_2": 117
+      },
+      "221:248": {},
+      "249:620": {
+        "load_2": 102
+      },
+      "621:654": {},
+      "655:1000": {}
+    }
+  }
+}

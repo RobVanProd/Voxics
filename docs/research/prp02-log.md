@@ -770,3 +770,32 @@ exact success strings changes no experimental inputs or outcomes.
 No human intervention or live change. Next: serial freshly paired
 1/2/4/8 full matrix in reverse worker order, same acceptance,
 then no-sleep and sweep challenge if promising.
+
+**R4B live, 05:42 UTC.** [Results and reproduction](prp02-r4b.md).
+All eight runs physically match within mode, all strict timing runs
+fail. Rejected the hypothesis that any short chain preconditioner is
+necessary for the original pile. Root independently read the unmodified
+R4B CSV hashes, onset, SAT and timing. Matrix 05:37:11–05:40:12,
+180.82 wall / 291.18 user s; second observer 11.93 / 17.82; job census
+17.48 / 24.24 (external timer absent on first invocation; repeated
+with shell timer). Pose audit 42.08 / 41.78; no-sleep pair 73.97 /
+206.14. Diagnostic runs overlapped one another, never the timed matrix.
+Receipts SHA256:
+matrix `a97277cd4a64f1a86f728fb271c5ccc6a28de0e42dd97b6fda99a16b2a1b9b3a`,
+motion `f315bc082a086b63624f560afd3ce7f686372e6a38a6dd00f77fcaf841c30ca3`,
+no-sleep `02a322c57fa4e400e994511634fa56127e45f89a2314d3bc4de9c9888f208b51`,
+census `821c1dcfbcf90b742420850d9216ef64c5f2711d66487f76906191b1d1beeb12`.
+
+**R5A preregistration.** One unspent candidate. First record the
+unmodified R4B discovery calls and split solver work on the same
+360-tick state sequence. Detached replay only: prove coverage and
+exact canonical contacts, field probe and per-tick work accounting;
+inject a corrupt witness that must fail. Discriminate (a) redundant
+inside projections, (b) scalar/gradient patch work, (c) reduction,
+(d) serial cache/solver or unavoidable connected coupling. Count
+repeated exact-coordinate final queries before considering reuse;
+avoid proposals dependent on body ID, tick or future states. Identify
+whether both phases have levers from observed work. A solver-only or
+narrowphase-only change cannot plausibly hit the measured maximum.
+Expected minutes. Hold all R4B physics and controls fixed. No revised
+output may drive a World before the third complete candidate is frozen.
