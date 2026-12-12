@@ -1090,3 +1090,46 @@ toppling versus continued support rather than scoring depth alone.
 Do not fit on c0–7 or retroactively treat them as blind. The eight
 additional seeds recorded in C6 remain unopened. No recommendation
 to combine branches, change the timer or advance Gate 2.
+
+## C13 preregistration: can an ordinary impulse preview isolate the dangerous front?
+
+2026-12-12 16:31 UTC. One bounded, detached screen, not another live
+proposal. The 57 C5 starts are fixed by SHA-256
+`f9fbb708678c00690e0a325ba7e5dc118cee9fc8fbf672ea40017f2744db17c3`.
+Use the 26 with an existing C01 intervention in disposable one-tick
+projections and account for all 31 nulls by subset induction. Only
+the already known original, i and h sets are eligible. Do not
+inspect either new seed family or optimize against an outcome.
+
+**Hypothesis.** A velocity preview on current contacts, before
+requesting a pressure seed, can tell an already safe loaded island
+from one about to penetrate. In a copy of each requesting substep,
+preserve A's previous impulse history and normal admissions, but
+omit the proposed pressure requests. Apply ordinary A's velocity
+solve with gravity exactly once. Group hydrated rows by connected
+dynamic bodies (static supports never connect components). Extrapolate
+the preview's current twists at h, 2h, 3h and 4h, one physical tick,
+using finite orientation updates and the current contact planes.
+Score the largest *predicted* penetration across current dynamic
+rows and available unreduced fast-pair witnesses on that component.
+Grant the original requests only when this exceeds 25 mm; keep
+the separate empty-manifold sharp feature unchanged. This is a
+heuristic, not a conservative bound. No oracle, names, clock phase,
+future discoveries, future solves or outcomes in the decision.
+Restore ordinary input velocities and solve the selected shadow
+from there. Compare against both A and C01, plus an unconditional
+preview-and-restore control that must match C01.
+
+Use the independent occupied-voxel oracle to score the end of each
+one-tick projection; record transient overlap too. Check whether
+any initially covered center of mass loses the support of its
+upward loaded contact footprint under the finite-turn preview, or
+remains covered, in each requesting component. This diagnostic is
+not an extra selector, a static equilibrium proof or a claim about
+later settling. Require all h2/h3/h6 fresh failures rescued, no
+new failing snapshot under the original checks, no changed bodies
+on otherwise passing known starts (especially i5), identical replay of
+the two previous reference arms and intact motion/impulse checks.
+Keep h6 tick 37's already failed input visible. Classify any miss
+or unrelated change as a failed discriminator. No tuning, second
+screen or live freeze on a failed result.
