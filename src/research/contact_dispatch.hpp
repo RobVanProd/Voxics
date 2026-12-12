@@ -152,79 +152,112 @@ void propose(Job& job,std::span<const Row> rows,Bodies bodies,std::span<const Ma
     }
 }
 
+// A signal cannot traverse a chain of L patches in both directions
+// with fewer than L ordered sweeps. Shorter chains are not thereby
+// guaranteed to converge. Only closed groups have four rows per
+// patch; propose() verifies the topology before using a load seed.
+inline bool eligible(const Group& g,const WorldConfig& cfg) {
+    return g.turnover || (g.closed && g.count>=8 && g.count<=sb::max_points &&
+                         (!cfg.research_load_horizon || g.count/4>cfg.velocity_iterations));
+}
+
+// Group only by dynamic connections. A shared static support never
+// joins two jobs. Every span preserves the complete input row order
+// restricted to its component. The ordinary dispatcher needs only
+// eligible groups; the fused build must solve all active rows.
+template<class Graph>
+class ComponentPlan {
+    Graph uf_;
+    std::vector<std::size_t> order_;
+public:
+    std::vector<Group> groups;
+    std::size_t jobs{};
+
+    template<class Row,class Cache>
+    ComponentPlan(std::span<const Row> rows,Bodies bodies,const Cache& cache,
+                  const WorldConfig& cfg,double h,bool keep_all):uf_(bodies.size()),groups(bodies.size()) {
+        for(const auto& c:rows) {
+            const auto& k=c.key;
+            if(!bodies[k.a].is_static && !bodies[k.b].is_static)uf_.join(k.a,k.b);
+        }
+        const auto root=[&](const auto& k){return uf_.root(bodies[k.a].is_static?k.b:k.a);};
+        for(std::size_t i=0,end;i<rows.size();i=end) {
+            const auto& key=rows[i].key;
+            auto& g=groups[root(key)];
+            end=i;
+            while(end<rows.size() && rows[end].key.a==key.a && rows[end].key.b==key.b) {
+                g.closed&=rows[end].contact.separation<=0 && rows[end].restitution_target==0;
+                ++end;
+            }
+            g.count+=end-i;
+            if(end-i!=4)g.closed=false;
+            if(!g.turnover && !g.closed)g.turnover=arriving(rows.subspan(i,end-i),bodies,cache,h);
+        }
+        std::size_t count=0;
+        for(auto& g:groups) {
+            if(!keep_all && !eligible(g,cfg))g.count=0;
+            if(g.count){g.begin=count;count+=g.count;++jobs;}
+        }
+        order_.resize(count);
+        if(count)for(std::size_t i=0;i<rows.size();++i) {
+            auto& g=groups[root(rows[i].key)];
+            if(g.count)order_[g.begin+g.used++]=i;
+        }
+    }
+    Job job(const Group& g)const {
+        return Job{Indices{order_.data()+g.begin,g.count},g.turnover};
+    }
+    std::size_t bytes()const {
+        return uf_.parent.capacity()*sizeof(std::size_t)+groups.capacity()*sizeof(Group)
+             +order_.capacity()*sizeof(std::size_t);
+    }
+};
+
+inline bool record(const Job& job,ContactBlockMetrics& stats) {
+    if(!job.attempted)return false;
+    if(job.turnover) {
+        ++stats.impact_trials;stats.impact_stages+=job.trials;
+    } else {
+        ++stats.load_trials;stats.load_lines+=job.trials;
+    }
+    stats.linearizations+=job.solves;
+    switch(job.result) {
+        case cb::Result::capacity:++stats.capacity;return false;
+        case cb::Result::invalid:++stats.invalid;return false;
+        case cb::Result::exhausted:++stats.exhausted;return false;
+        case cb::Result::residual:++stats.residual;return false;
+        case cb::Result::accepted:break;
+    }
+    if(job.turnover)++stats.impact_accepts;else ++stats.load_accepts;
+    return true;
+}
+
+template<class Row>
+void install(Row& row,const Job& job,std::size_t local) {
+    const auto& r=job.proposals[local];
+    row.normal_impulse=r.normal;row.tangent=r.tangent;row.disk=job.turnover;
+}
+
 template<class Graph,class Row,class Cache>
 void initialize(std::vector<Row>& constraints,Bodies bodies,std::span<const Mat3> inertia,
                 const Cache& cache,const WorldConfig& cfg,double h,DeterministicPairExecutor* executor,
                 ContactBlockMetrics& stats) {
     if(constraints.empty())return;
     const std::span<const Row> rows{constraints};
-    Graph uf(bodies.size());
-    for(const auto& c:rows) {
-        const auto& k=c.key;
-        if(!bodies[k.a].is_static && !bodies[k.b].is_static)uf.join(k.a,k.b);
-    }
-    const auto root=[&](const auto& k) {return uf.root(bodies[k.a].is_static?k.b:k.a);};
-    std::vector<Group> groups(bodies.size());
-    for(std::size_t i=0,end;i<rows.size();i=end) {
-        const auto& key=rows[i].key;
-        auto& g=groups[root(key)];
-        end=i;
-        while(end<rows.size() && rows[end].key.a==key.a && rows[end].key.b==key.b) {
-            g.closed&=rows[end].contact.separation<=0 && rows[end].restitution_target==0;
-            ++end;
-        }
-        g.count+=end-i;
-        if(end-i!=4)g.closed=false;
-        if(!g.turnover && !g.closed)g.turnover=arriving(rows.subspan(i,end-i),bodies,cache,h);
-    }
-    std::size_t count=0,njobs=0;
-    for(auto& g:groups) {
-        // A new signal cannot go from end patch to end patch and
-        // back in fewer than L ordered sweeps on an L-patch chain.
-        // This does NOT assert convergence for shorter chains. Closed
-        // groups have four rows per patch; propose verifies topology.
-        const bool eligible=!cfg.research_load_horizon || g.count/4>cfg.velocity_iterations;
-        if(!g.turnover && !(g.closed && eligible && g.count>=8 && g.count<=sb::max_points))g.count=0;
-        if(g.count) {g.begin=count;count+=g.count;++njobs;}
-    }
-    std::vector<std::size_t> order(count);
-    if(count)for(std::size_t i=0;i<rows.size();++i) {
-        auto& g=groups[root(rows[i].key)];
-        if(g.count)order[g.begin+g.used++]=i;
-    }
+    const ComponentPlan<Graph> plan(rows,bodies,cache,cfg,h,false);
     std::vector<Job> jobs;
-    jobs.reserve(njobs);
-    for(const auto& g:groups)if(g.count)
-        jobs.push_back(Job{Indices{order.data()+g.begin,g.count},g.turnover});
-    stats.dispatch_peak_bytes=std::max(stats.dispatch_peak_bytes,
-        uf.parent.capacity()*sizeof(std::size_t)+groups.capacity()*sizeof(Group)+
-        order.capacity()*sizeof(std::size_t)+jobs.capacity()*sizeof(Job));
+    jobs.reserve(plan.jobs);
+    for(const auto& g:plan.groups)if(g.count)jobs.push_back(plan.job(g));
+    stats.dispatch_peak_bytes=std::max(stats.dispatch_peak_bytes,plan.bytes()+jobs.capacity()*sizeof(Job));
     const auto task=[&](std::size_t i){propose(jobs[i],rows,bodies,inertia,cfg,h);};
     if(executor && jobs.size()>1) {
         ++stats.parallel_batches;executor->parallelFor(jobs.size(),task);
     } else for(std::size_t i=0;i<jobs.size();++i)task(i);
-    for(const auto& job:jobs) {
-        if(!job.attempted)continue;
-        if(job.turnover) {
-            ++stats.impact_trials;stats.impact_stages+=job.trials;
-        } else {
-            ++stats.load_trials;stats.load_lines+=job.trials;
-        }
-        stats.linearizations+=job.solves;
-        switch(job.result) {
-            case cb::Result::capacity:++stats.capacity;continue;
-            case cb::Result::invalid:++stats.invalid;continue;
-            case cb::Result::exhausted:++stats.exhausted;continue;
-            case cb::Result::residual:++stats.residual;continue;
-            case cb::Result::accepted:break;
-        }
-        if(job.turnover)++stats.impact_accepts;else ++stats.load_accepts;
-        unsigned k=0;
+    for(const auto& job:jobs)if(record(job,stats)) {
+        std::size_t k=0;
         for(auto i:job.indices) {
-            auto& c=constraints[i];const auto& r=job.proposals[k++];
-            ++stats.seeded_rows;stats.seeded_matches+=c.matched;
-            c.normal_impulse=r.normal;c.tangent=r.tangent;
-            c.disk=job.turnover;
+            ++stats.seeded_rows;stats.seeded_matches+=constraints[i].matched;
+            install(constraints[i],job,k++);
         }
     }
 }

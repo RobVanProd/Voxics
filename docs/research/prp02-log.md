@@ -2507,3 +2507,27 @@ and 2.34 / 5.16 / 9.31 user s concurrently. No changed World or
 intervention. Next share partition, eligibility and acceptance accounting
 across native serial and fused response, checking both against archived
 R4B behavior and R7G's ordered failure controls.
+
+## R8C: reuse proposal logic with disjoint velocity staging
+
+Parent repeated R8B Release and published 25a264f505ba0837d1e74b0c12ba838a7b49a245.
+Move component partition, eligibility, proposal result and accounting
+into shared native helpers. Keep the one-worker proposal and direct
+sweep path. With multiple workers stage motions, solve disjoint dynamic
+components and report the earliest canonical mass error before publishing
+motion. Validate standalone against an archived copy of the R4B dispatch
+and solver, not against the same refactor. Require the R7F and R7G
+results at 1/2/4/8 including concurrent callers, malformed and re-use
+probes, and fixed R4B 1,440 substeps/231,400 rows at all four counts.
+Every seed and solved impulse, endpoint state and physical counter must
+match. Check ordinary initializer too, perturb a reaction and velocity,
+verify capacity accounting and run separate checked and threaded builds.
+No timing, no changed World or trajectory, minutes of CPU forecast.
+
+**R8C result, 10:11 UTC.** [Native velocity](prp02-preflight-velocity.md).
+Release, ASan + UBSan and TSan agreed, 512 valid and 1,024 malformed
+plans, zero changed physical counters or words in 1,440 detached
+substeps per path and count. Both canonical error guards and executor
+reuse passed. Concurrent builds + tests 24.98 / 49.92 / 44.96 wall,
+23.70 / 56.02 / 53.86 user s. No World run, no human intervention.
+Next check native assembly in isolation before freezing the last slot.

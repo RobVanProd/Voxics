@@ -1,0 +1,39 @@
+{
+  "scope": "Native response preflight. No World tick or pose feedback.",
+  "controls": {
+    "world": "f578c352ff8abb42559fe89daa058f9651046581f615a6191e24f344093a8188",
+    "dispatch": "cd54bf55263785414f9cab449599057b35426d4aefc521fdcd3f892c3fd60552",
+    "tape": "0d7a44b96a7f86444ce733d2d5a09261dc80b8d72aaff719e7315d52a7e6c52f"
+  },
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "paths": [
+    "ordinary",
+    "fixed"
+  ],
+  "substeps": 1440,
+  "rows": 231400,
+  "mutations_per_path_and_worker": 1452,
+  "ownership": "plans 512 rows 62210 load 1556 impact 273 seeded 28868 capacity 68 mixed 256 corruptions 2048 guard_probes 16",
+  "guards": "plans 1024 late 904 singular 556 rows 21042 mismatches 0 0 0 0 reuses 34 34 34 34",
+  "stdout_sha256": {
+    "valid": "bb05538b27cd467bda777dd625302715da7ec0575c65487eeac9cd25d7bc8979",
+    "guards": "afabd6289585f3d261ec98e5b9e6104afdee868cadb79a87df5ba821c7b2e842",
+    "trace": "44fb4cc55bb8a793f80e98809180d2f953ef5881feabae927b380588bec9d861"
+  },
+  "binaries": {
+    "guards-checked": "7c1219bd7f3a7d13ae0517ce73dd3c139717522c47881483c582e8fe7117b0f8",
+    "guards-release": "fe8881ac214c150bf836243099cfc69a3d57c94b47786e9e89b024cba69c655c",
+    "guards-threads": "49d5f73b6f93f8cd9c3132d8d05bf95a3e78f6caa747b4fd3c83dd9d6fa7829f",
+    "trace-checked": "24b923412cd2e1112d42c4a19fd5b83d2fe4068a03e3051c951f8d8d3f8f175a",
+    "trace-release": "4f39bd0a42a211b80cccc9dd168105a4d491045ff217e5ebf4bb2b5b42a64ffe",
+    "trace-threads": "c30f4afdd01b0367dffae15e445246bfaf20b41a948f7bd3354de1b6f92c5390",
+    "valid-checked": "37422ce0ae877bf5b8283ca67f44bd511a98fc141d7dd505741e1a6c351b2eb1",
+    "valid-release": "fb35f78f7783129b5d71095e23382db0a785635d957355e27e2166e4bd1fa963",
+    "valid-threads": "71c69bb4426e314047cfed7700403f75f5b2317f5f778eecf38374f95e447d24"
+  }
+}
