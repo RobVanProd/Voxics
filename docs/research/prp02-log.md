@@ -2265,3 +2265,37 @@ matrix. Root reproduced and published R7A
 8875fb866b886174ed6a33afd8a6715cda3840aa. No live revision,
 threshold change or user intervention. Next: remove repeated
 cell-address work without changing the scalar or its gradient.
+
+## R7C: address the same stencil instead of the whole table
+
+R6B saw many consecutive trial probes in the same owner cell,
+despite almost no bitwise-identical repeated backtrack points.
+Test two new forms of address reuse without changing storage.
+(1) Retain one exact cell base per patch during the trial loop;
+reuse only when all scaled coordinates remain inside that cell.
+(2) Retain the physical 8³ brick base across directional lookups;
+still recompute individual integer coordinates, never read a
+neighbor's halo to stand in for an unallocated owner. Separately
+test replacing three conversions to integer and back by the low
+significand of a shifted nearest-even integer and comparison to
+correct floor. Restrict to preexisting eligible finite binary64
+range. Compare exact fractions including signed zeros, endpoint
+neighbors, near-duplicates and tiny negatives; test forced
+corruption, original/supporting sparse tapes and raw/semantic/
+work identity. Two opposed detached runs, >=3% reduction both
+directions on total and no crowded regression vs generic; then
+require both crowded and all eight-worker ratios <=.95 with
+3/4 wins each and no 1-worker median regression on all. If none,
+keep original. Minutes; still no World feedback.
+
+### R7C decision 09:33 UTC
+
+[Rejected all three alternatives](prp02-address.md). Signed-zero and
+stencil checks passed for all 800,000 per arm, as did the held-out
+controls and the original R4B query tape. Bias won one order and
+lost the reverse (.967/1.037); cell was near parity; brick lost.
+Build/check 85.36 wall / 79.22 user s, timing 92.00 / 89.90 s.
+Root reproduced R7B and published it at
+bb23d178a90c17dbe84d9f81a6ed88f978331e06. No live revision or
+human intervention. Keep R5L; next join the detached discovery and
+response paths, checking the actual handoff instead of adding clocks.
