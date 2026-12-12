@@ -1666,3 +1666,87 @@ Only retain the additional Y2 complexity if it wins at least
 three of four comparisons on each eight-worker window and
 both median paired ratios ≤.97 vs the simpler path; otherwise
 keep the simple path. Budget minutes. No new World step.
+
+**R5Z first pass and interruption (08:03–08:09 UTC).**
+Joined preflight 60.414 wall /93.769 user s; original
+measurement 08:04:26–08:07:32 UTC, 185.710 wall /318.802 user s.
+Whole/crowded 8-worker means, ms: Map 3.813/18.233, Ordered
+2.065/9.501, View 1.962/9.037. View won 3/4 in each window
+vs Ordered, ratios .9252/.9204. 70–74 misses in discovery
+alone. These are notes from terminal output, **not retained
+raw evidence**. Between 08:08:02 and 08:08:44 UTC, a newly
+empty cloud filesystem replaced the working tree before R5Z
+could be published. The first receipt's previously printed
+digest was d90b0f6d09c2767c76dd46624633e3acf70758a6f178f34add251bd3007aaf3f.
+No surviving artifact could be matched to it; rerun everything.
+
+**Recovery, 08:09 UTC.** Resume from verified R5Y2 remote
+078c0fa790f8531b9d01b08d2a6c8ad07cfe1ac6,
+tree f022bb20609311f4b69dee04f34921e3db80c408. Host class
+unchanged (9 logical CPUs, EPYC 9V74, GCC 14.2.0). Fresh
+`make -j2` 35.810 wall /58.009 user s, `make test` 13.282 /
+13.208, column .851/.823, unchanged controls. Six object
+hashes and both generated R5L object hashes matched the
+pre-interruption printout. Rebuilt R5A passive export and
+verified raw replay 53.344/50.868 and R5L lookup 45.569/41.901,
+concurrently, not performance measurements. Reconstruct joined
+harness from study notes, not claimed source-identical.
+Original R5Z criteria remain fixed; use a **fresh** repeat for
+the decision and never average across the two hosts. One live
+slot remains. No additional human intervention or reset of
+the study clock. The prior remote checkpoints and compact
+receipts survived; old uncommitted scratch and bulky local
+raw files did not. [Recovery commands](../../reports/gate1-columns/recover_join.sh).
+
+**Post-recovery controls.** 08:11:15–08:12:26 UTC. Replayed the
+frozen horizon mode via official `scripts/run_gate.py` on 1/2/4/8,
+70.709 wall /106.003 user s total. Every one returned 1 (timing
+criterion not met), but exact initial reset and 360/360 runtime replay
+checks held with all 216 asleep in the final state, independent
+SAT peak 22.5100462827 mm. Retained no timing comparison from
+recovery. Post and velocity tapes also restored byte-for-byte
+to their original pinned hashes, and the untouched R5P exporter
+verified its new observer trace against the 1-worker rerun.
+
+**R5Z repeated controls.** Joined builds 6.791 wall /18.628
+user s, R5L raw verification 12.857/12.223 and R5P capture
+34.109/31.153, concurrently before timings. All 12 discovery
+checks 08:13:17–08:14:16 UTC (58.670 wall /93.598 user s)
+matched again. Fresh isolated measurements started 08:14:24.
+
+## R6A: can prior support constrain the search? 08:15 UTC
+
+With R5Z isolated inputs, discovery alone remained materially larger
+than the whole live target in the first sample. Reset the question:
+do the 8 warm witnesses contain enough spatial information to avoid
+searching an entire contact band? Or is the important work the fresh
+discovery of remote active extrema? Use the original 52,337 R4B voxel
+pairs and their actual 6,157,251 raw witness records. Do not advance a
+World or use a pose shortcut as physical evidence.
+
+Test freshly evaluated results at the exact prior feature IDs, then in
+neighborhoods of the previous anchors (both bodies, including a source
+switch), measured from the feature's fixed local center, not the
+new optimized point. Use a Chebyshev radius of 0.5, 1, 1.5, 2, 3 or 5
+voxels. Cold pair: full discovery. As an adverse control drop one
+penetrating minimum where possible. As a noncausal control retain
+the **current** selected IDs: does finding the 4–8 final rows alone
+reproduce native selection after history and area tests? Check against
+the complete raw pool, original reducer and deterministic IDs.
+Require no ordered manifold mismatch and no loss of global or per-bucket
+penetrating depth before proposing a causal variant. For a useful
+search reduction require at least 70% fewer admitted raw rows in
+the crowded window, a proxy only (no claim about missed probes or speed).
+Otherwise measure how often an ideal prior-locality filter with
+an omniscient fallback could clear that work proxy. Use the result
+to decide between certified temporal reuse and fresh spatial indexing.
+Budget seconds to minutes, no changed live candidate, no deletion
+of raw features from the actual engine.
+
+**R5Z repeated result, 08:17 UTC.** [Fresh receipt](prp02-join.md)
+08:14:24–08:17:30 UTC, 185.819 wall /323.674 user s. View clears
+both predeclared 8-worker comparisons. Crowded mean Map/Ordered/
+View = 18.885/9.726/9.068 ms. The detached speedup is repeatable;
+the maximum tick is not controlled. 70–75 discovery-only misses at
+8 workers, View. Proceed with the earlier R6A plan. Receipt
+f6523444e6b07f2931e0f28faf8cfca030088fb98489cf7835fb453295db44a5.
