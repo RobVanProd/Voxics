@@ -647,3 +647,106 @@ use the unchanged [C5 checkout](https://github.com/RobVanProd/Voxics/tree/a040a9
 and C5 inputs instead: pass that run's `build/prp04-c1` as the first
 argument. This separation prevents any alternative from running inside
 a live step.
+
+## C7 · both late tips lack physical support at the deadline
+
+2026-12-12 16:03 UTC. **No new live proposal.** After the two
+pieces hit the floor the question changed. Were missing floor points
+depriving the solver of an otherwise real equilibrium? Or were the
+pieces still rolling through unsupported orientations? A sleep flag
+could hide either one. Inspect the last 24 nominal ticks up to tick
+300, all four substeps, and then the last second. These are discovery
+poses, not just end-of-tick summaries.
+
+**Observation.** In the C01 run without sleeping, both problematic
+tips are in motion at all 96 substeps from 277 through 300. Each
+has only floor rows or none. In a separate ordinary C01 replay,
+the grid transforms, centers, velocities and masses of each of these
+tips match its sleep-disabled capture exactly on all **640** recorded
+substeps from 201 to 360. The i5 comparator diverges already at the
+start of this window; we do *not* substitute that no-sleep history
+for its ordinary motion.
+
+**A missed side contact?** Independently visit all 215 other dynamic
+maps from the ordinary replay, without the engine's broadphase, SDF
+or contact filters. Project enclosing oriented grids onto separating
+axes, falling back to all occupied cube pairs for boxes not proven
+more than 5 mm apart. Across 336 substeps per tip (277–360), even
+the enclosing grids have clearance lower bounds of **313.876 mm**
+for h6 and **867.026 mm** for h7. These are conservative projected
+bounds, not center distances. No dynamic neighbor was near enough
+to provide the missing reaction in this interval.
+
+**Rows.** Rotate the impulse signs and lever arms to the moving
+body, reconstruct the post-gravity to post-velocity-solve momentum
+change, and compare with the actual output. Worst absolute component
+error on the four candidate runs is below 5e−13 (N·s or N·m·s).
+Separately ask whether *any* set of nonnegative loads in the friction
+disks on the available rows could balance gravity or cancel that
+body's post-gravity momentum in one substep. Even granting the
+speculative rows, neither is possible on **96/96** for either tip.
+A contact-free sample is also impossible, with no LP needed. It is
+not a claim that a correct solver ought to arrest a moving body in
+one step. The earlier [force-cone verifier](../../reports/gate1-columns/load_cone.py)
+rechecks feasible loads and strict separating directions against the
+circular cones, not just a polygonal solver status. On h2's control
+tip 184 both demands are feasible on closed rows in all 640 samples.
+
+**Geometry.** Challenge the conclusion without using the engine's
+selected rows. Clip *every occupied cube* against each test height.
+The retained corners and crossed edges give the vertices of the
+clipped cells. Grant vertical support and Coulomb friction (μ=0.7)
+anywhere on that material, even slightly above the floor. This is
+more generous than contact restricted to the floor. In static
+balance, the vertical-load-weighted horizontal point must reach the
+center-of-mass projection up to an allowance of
+`μ · (y_max − y_min) / 2`. Indeed, the horizontal reaction sum is
+zero, so subtracting the height midpoint leaves the same horizontal
+moment and bounds its magnitude by this allowance times the total
+vertical load. Verify each separating direction on *all* the clipped
+vertices and require clearance above this allowance plus 1 nm.
+A projection strictly inside the hull admits a vertical load
+distribution for this enlarged geometry, not a guarantee of rest.
+
+| Ordinary C01 tip | 277–300: no static support within 5 mm | 301–360: no static support within 5 mm | 277–300: no static support even within 25 mm |
+|---|---:|---:|---:|
+| h6, 211 | **96/96** | 240/240 | 76/96 |
+| h7, 216 | **96/96** | 222/240 | 66/96 |
+| i5, 213 | 0/96 | 0/240 | 0/96 |
+
+At actual floor height, 94/96 poses in each failing case have no
+material on or below the plane; the other two still cannot balance.
+At 1.5 mm both fail all 336. The 25 mm column deliberately grants a
+very large support region for sensitivity, **not** a new contact
+margin. It has 3 and 6 unresolved samples respectively in the first
+window, excluded from the impossibility counts. At 5 mm i5's
+projected center is strictly inside the support region for all 336.
+An expected contrast: the no-sleep **A** i5 run includes 672 further
+rows to 177 with no positive normal impulse in this window. It was
+caught by the non-floor check and is not interpreted as floor-only.
+
+**Verdict.** Adding another point to the late floor patch cannot make
+h6 or h7 statically stable during that final quiet window without
+inventing support. This is a local exclusion at the recorded poses,
+not proof that the preceding trajectory was correct, or that a
+different impact response could not change the later path. The idle
+threshold, contact reach and C01 acceptance verdict are untouched.
+
+[Force and torque results](../../reports/prp04/coverage/c01/tip.json) ·
+[Clipped material checks](../../reports/prp04/coverage/c01/floor.json) ·
+[Clearance audit](../../reports/prp04/coverage/c01/isolation.json) ·
+[Reproduction](../../reports/gate1-columns/prp04_late_support.sh).
+Use the external diagnostic folder and ordinary plus no-sleep native
+receipts at four workers. Every passive executable binds all 361
+states to its own native CLI run. No coverage request or diagnostic
+output was read back by the simulator. Passive world processes cost
+244.121, 195.280 and 64.558 child CPU-seconds respectively; analysis
+and compilation excluded.
+
+Codes in `tip.json`: F = sufficient closed retained rows; G =
+retained with speculative rows; R = sufficient closed raw + retained
+rows where retained alone is insufficient; S = wider set including
+speculative rows; X = impossible even granting the whole observed
+set, or no rows; ? = inconclusive. Other bodies are unconstrained
+for this single-body question. In `floor.json`, E = empty band,
+X = independently excluded, P = interior projection, ? = unresolved.
