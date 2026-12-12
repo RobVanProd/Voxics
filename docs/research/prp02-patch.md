@@ -90,3 +90,47 @@ python3 "$f/pair_transfer.py" "$d" $modes
 python3 "$f/pair_matrix.py" measure "$d" "$tape" $modes
 python3 "$f/pair_matrix.py" summary "$d" "$tape" $modes > "$d/results.json"
 ```
+
+## Interaction screen
+
+The confirmation repeats six interleaved processes per variant, in
+three forward/reverse pairs. Keep the prior generic and AVX2 binaries;
+add the explicit packet to both inlined builds. The extra ISA requirement
+is only justified by a 5% median paired speedup against the fastest
+generic option on at least five winning pairs out of six.
+
+[Interaction measurements](../../reports/prp02/r5j-confirmation.json)
+
+For a fresh reproduction run after the sequence above, in the same
+shell with the same `prepare` function:
+
+```bash
+d=build/r5j2
+for m in base inline combo packetfixed; do
+    mkdir -p "$d/$m"
+    cp build/r5j/"$m"/{run,collision.o,collision.cpp,manifold.o,manifold.cpp,raw.out} "$d/$m/"
+done
+prepare fourinline scalar slope packet
+prepare fourcombo hoist scalar slope packet
+modes='base inline combo packetfixed fourinline fourcombo'
+python3 "$f/pair_transfer.py" "$d" base fourinline fourcombo
+python3 "$f/pair_matrix.py" measure "$d" "$tape" $modes --repeat 6
+python3 "$f/pair_matrix.py" summary "$d" "$tape" $modes --repeat 6 > "$d/results.json"
+```
+
+| Variant | Median SDF s | Paired median ratio vs R5I | Wins vs R5I | Paired vs best generic | Wins vs best generic |
+|:--|--:|--:|--:|--:|--:|
+| R5I | 4.559 | 1 | — | 1.068 | 0/6 |
+| Inline both | 4.217 | .930 | 5/6 | 1.009 | 2/6 |
+| Hoist + inline both | 4.058 | .936 | 6/6 | 1 | — |
+| Packet alone | 4.190 | .934 | 6/6 | 1.014 | 2/6 |
+| Packet + inline both | 4.097 | .929 | 5/6 | .992 | 3/6 |
+| Packet + hoist + inline both | 3.894 | .873 | 5/6 | **.940** | **5/6** |
+
+Use the median of paired ratios, not the ratio of medians. The full
+combination clears the detached AVX2 screen by a narrow margin, but
+its slowest trial was 4.823 seconds, worse than **all** scalar
+controls. Generic hoist + inline also remains a candidate; retest both
+on parallel batches. A second caveat: the compiler flag applies to the
+whole collision translation unit, so this does not isolate the cost
+of the intrinsics. These are not CPU-portability or timing-tail passes.

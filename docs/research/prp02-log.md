@@ -1067,3 +1067,58 @@ Initial setup 33.86 wall / 158.57 user s; corrected primitive build
 06:44:18–06:47:23 185.09 / 181.13. Receipt
 7bedc58751c6572823d09ccdbb564b8d3f0274e01f584f30598a58def1d0e3de.
 No live change; interaction check next.
+
+**R5K preregistration.** Stop extrapolating serial fractions into a
+frame-rate claim. Replay the original 485 nonempty discovery batches
+using the actual pair executor on 1/2/4/8 workers. Compare stock,
+R5I and the winning R5J path with fresh, reversed processes and
+identical input order. Require every reduced witness and semantic
+counter at each worker count, no work drift within mode, and 8-worker
+crowded and full median savings vs stock before selecting the bundle.
+Measure wall, process CPU, summed pair clocks, p95/p99/max and
+offending ticks. Divide measured single-worker work by eight as a
+heuristic, not a bound. Distinguish work cost from load imbalance,
+scheduling and set-up. If the saturated discovery stage alone exceeds
+4.5 ms, further micro-optimization of velocity is not a solution;
+examine alternative algorithms and their exactness obligations.
+No World feedback. Budget minutes.
+
+**R5K statistic clarification, before execution.** The criterion
+above compares the median **over runs of the mean tick time** for
+each window, with paired ratios and wins shown. The median tick
+itself is zero for every variant over all 360 ticks because 220+
+ticks have no active calls. P95/P99 use nearest rank; the standalone
+maximum and miss count are always retained. The dispatch timer
+includes output vector initialization and executor start/join but
+excludes classifying/verifying/logging and destroying the vector.
+The per-pair timers are included in that time; they do not establish
+CPU cycles and overlap on multiple workers.
+
+**R5L preregistration.** R5G found >3.1 million negative queries
+with one reachable plane, but R5H still uses two ray traces and
+multiple trilinear probes per negative result. Test a more aggressive
+sufficient condition: a shallow, nearly axial hit, safely interior
+along the other axes, and the actual quantized tile nodes certify zero
+and outward sign along both traces including the actual emitted
+anchor. Reject ambiguous cells, non-owning halos, seams and missing
+signs; leave all older paths as fallback. First require a bitwise
+differential against the R5J winner, including off-tape and new
+pathological cases, explicit failures, all raw witnesses and
+admissibility counters, with an injected false certificate or output
+mutation detected. Require ≥30% measured fewer negative projection
+probes, and ≥3% median paired whole-query improvement in ≥5/6 runs
+before carrying the extra proof burden; a failed early screen can
+reject the idea. No live feedback. Minutes of detached work.
+
+**R5J confirmation, 06:57 UTC.** Explicit packet plus hoist +
+inlining cleared the fixed SDF screen: paired ratio .940 vs best
+generic / .873 vs R5I, 5/6 each, but **worst** single outlier.
+Prepare 24.98 wall/42.25 user s; measured 06:49:55–06:56:37 UTC,
+402.55 wall/392.47 user s. Receipt
+1589824ad043a53e918bc311a833f5662d7e52deeed8ee7d76514565488d0f41.
+Therefore add the generic hoist+inline to R5K alongside stock, R5I,
+and the packet winner; prefer generic if AVX2 does not improve the
+8-worker paired median of crowded and full mean by at least 5%
+with ≥3/4 wins on both. Do not deploy unsupported instructions.
+R5L tests use the measured packet winner as a detached control.
+Neither experiment has fed back to a World.
