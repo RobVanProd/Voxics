@@ -1,0 +1,25 @@
+{
+  "asan": false,
+  "binary": "a13886b3aa46d4faa25b13aff3a4fd365d192356c467532349278676cbfdbd5a",
+  "end": "2026-12-12T13:48:31Z",
+  "flags": [
+    "-Iinclude",
+    "-Itests",
+    "-Isrc",
+    "-Ireports/gate1-columns",
+    "-DVOXICS_PRP02_FIXED_WORK=1",
+    "-DVOXICS_PRP03_IMPACT_FRONT=1",
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-pthread",
+    "-fstack-usage"
+  ],
+  "result": "samples 149760 accepted 63190 declined 86570 negative_values 35177 central_zero 12480 flat 12480 saturated 12480 searches 149760 solved 49053 fallback 100707 terminal 42546 limits 6507 negatives 112243 changes 66 scratch_bytes 6208 7744 832",
+  "source": "3985fe8f5613a4927a6af65784339d449f2a9c3c0e553aaba601251f360db354",
+  "start": "2026-12-12T13:48:29Z"
+}
