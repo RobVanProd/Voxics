@@ -292,3 +292,54 @@ energy balances stayed negative, including potential (least loss:
 [Forced offset receipts](../../reports/prp04/coverage/c4-lead.json) ·
 [Paired cases](../../reports/prp04/coverage/c4-panel.json) ·
 [Commands](../../reports/gate1-columns/prp04_c4.sh).
+
+## C5 · the small patch can support a moment, but has no spare point
+
+2026-12-12 15:20 UTC. Physics A only. No live variants tested yet.
+The other h6 impact at 34.0 has 10 raw records but only three distinct
+retained locations, all closing from outside margin, with 9.428, 11.737
+and 21.449 mm gaps. Two carry the first impulse. An early component
+initialization on this pair alone reduces its final 28.211 mm to 1.416
+or 1.739 mm at 34.0 or 34.1. Waiting until 34.2 leaves 28.010 mm.
+
+Challenge C4 with a distinct *first-touch* request, eligible only
+without contact history. Require the entire reduced patch to be outside
+the base margin, within a quantum, and forecast to cross during this
+free substep. Require projected doubled triangle area greater than margin
+squared and fastest travel plus margin greater than one quantum.
+Compare the minimum spanning support (three, hence no redundant vertex)
+with accepting four as well. No constraints inserted by this request.
+
+Full passive A scan: 99 cold events (13 three-point) and 29 rocking
+events. Each observer reproduced A for 361 states including baseline.
+Project **every** implicated tick, all tick 34s and h6 tick 36. Prefix,
+null arm, previous C4 results, motion, and first request tuple(s)
+rechecked. Recomputing later substeps within a disposable tick may remove
+or create further requests; the full arm does not read the A event log.
+
+| Detached rule | Tick ends over 25 mm | Requests | Body-state differences vs A, summed over 57 trials |
+|---|---:|---:|---:|
+| A | 5 | 0 | 0 |
+| C4 | 2 | 29 | 141 |
+| C4 + cold three | 1 | 41 | 206 |
+| C4 + cold three or four | 1 | 127 | 605 |
+
+Both cold schemes reduce h6 tick 34 to 17.649 mm (111/147 now worst).
+All 56 starts within 25 mm ended within the limit in both schemes.
+The **57th is a failure**: h6 tick 37 already starts at 26.754 mm
+in A. Neither scheme can undo it. All reach 76.423 mm by the end.
+The hypothesis for the first live trial is prevention at 36.3, *not*
+recovery from a piece that has already passed through. One isolated
+tick cannot establish prevention, later dynamics or five-second rest.
+
+Choose the minimum spanning patch: the broader scheme changes almost
+three times as many body states for no extra passes. Both have one
+sharp insertion, all full-tick energy changes remain negative and
+motion stays at most 0.382 voxel. Observer CPU 237.331 s, projections
+472.386 s (separate from source builds and localization). No fresh
+c-family layout examined. Pass/fail here is solely end-of-tick SAT,
+not Gate 1. A full live falsification is now warranted.
+
+[Observer](../../reports/prp04/coverage/c5-patch.json) ·
+[Four arms, starting depths and local evidence](../../reports/prp04/coverage/c5-compare.json) ·
+[Reproduction](../../reports/gate1-columns/prp04_c5.sh).
