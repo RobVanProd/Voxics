@@ -1,0 +1,49 @@
+{
+  "binary": "01b6dcd0d6914ef9dbb2ab2adda47962a7ab236a431572a4a048a392d9bf885f",
+  "cmake": [
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O1 -DNDEBUG -g1 -D_GLIBCXX_ASSERTIONS -fno-sanitize-recover=all",
+    "CMAKE_EXE_LINKER_FLAGS:STRING=-no-pie",
+    "VOXICS_PRP02_FIXED_WORK:BOOL=ON",
+    "VOXICS_PRP03_IMPACT_FRONT:BOOL=ON",
+    "VOXICS_SANITIZERS:BOOL=ON"
+  ],
+  "compared": 360,
+  "exact_release": "prp03-a1-pair-h-4-0-f",
+  "exit": 1,
+  "files": {
+    "checked-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+    "checked-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+    "checked.csv": "4b5962cc155d0491f8f65ab4ccef96d6b9132cb21ce52776617ed183ed6740dc",
+    "checked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked.json": "a1af4ea35833c86b4f514499daac20027b25d8c07a309439b5bcf1c5aa1f4a40",
+    "checked.log": "34ac73f6da91b1c96a9e92bb3423dd294a7aaf979e3ce63758c71f1a540f8d99",
+    "end": "8e361f28a5449e98816f6e3ac071add6fe0033e63f8157902da7cbd03b4aad0a",
+    "exe.sha": "67d39df215327f48f929c4e11be6e4b1e6b3a73a4f482049e2e374ae174c77df",
+    "exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "policy": "55af4d96ef43761a452dc9fbc359592d3cafd3f4769e17cbe8451de71fa6d6ed",
+    "start": "19500be8329ba84c486ed591b552fc93eb62a3d6950aa6635eed73f95264575d"
+  },
+  "full_end": "Sat Dec 12 13:33:57 UTC 2026",
+  "full_start": "Sat Dec 12 13:31:46 UTC 2026",
+  "leak_sanitizer": false,
+  "nonclock_sha256": "1b73413ecadc5ebb42e4123d6e4740a352fee3410318b99a7af0fad8eb3eec47",
+  "policy": "impact-front",
+  "replay": 360,
+  "reset": true,
+  "test_log_sha256": "15b1772e777a32f89be42cb38a494547ebc05d47799ccd84e50ea53381d6c1ec",
+  "test_names": [
+    "candidate_pool",
+    "contact_blocks",
+    "cycle4_wake",
+    "cycle6_parallel",
+    "fixed_history",
+    "floor_support_edits",
+    "floor_support_impact",
+    "floor_support_native_debris",
+    "floor_support_overflow",
+    "floor_support_slabs",
+    "floor_support_translations",
+    "rubble_repeat"
+  ],
+  "validation_only": true
+}
