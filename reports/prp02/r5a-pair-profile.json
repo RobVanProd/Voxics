@@ -1,0 +1,313 @@
+{
+  "counts": {
+    "analytic_queries": 1790100,
+    "analytic_refresh_queries": 0,
+    "boundary_normal_queries": 0,
+    "duplicate_contacts": 1971430,
+    "full_field_probes": 21974760,
+    "narrowphase_plane_pair_calls": 11524,
+    "narrowphase_sdf_pair_calls": 52337,
+    "optimized_patches": 3741438,
+    "patch_search_limit_hits": 1367726,
+    "projection_face_tests": 16500112,
+    "projection_probes": 23530289,
+    "projection_pruned_planes": 21743244,
+    "projection_pruned_rows": 13239053,
+    "raw_plane": 324364,
+    "raw_sdf": 6157251,
+    "retained": 245488,
+    "scalar_field_probes": 56680739,
+    "sdf_queries": 78655499
+  },
+  "diagnostic_timings": {
+    "exits1": {
+      "inside": 4705599,
+      "patch_ns": 4169048781,
+      "plane_ns": 134968949,
+      "project_inside_ns": 2013494527,
+      "reduce_ns": 1374660979,
+      "sample_ns": 2013557758,
+      "sdf_ns": 7622486678
+    },
+    "exits2": {
+      "inside": 4705599,
+      "patch_ns": 4090291059,
+      "plane_ns": 127150610,
+      "project_inside_ns": 1976916614,
+      "reduce_ns": 1350757718,
+      "sample_ns": 1943237114,
+      "sdf_ns": 7449892242
+    },
+    "reference1": {
+      "inside": 0,
+      "patch_ns": 0,
+      "plane_ns": 133277862,
+      "project_inside_ns": 0,
+      "reduce_ns": 0,
+      "sample_ns": 0,
+      "sdf_ns": 7476236747
+    },
+    "reference2": {
+      "inside": 0,
+      "patch_ns": 0,
+      "plane_ns": 132053188,
+      "project_inside_ns": 0,
+      "reduce_ns": 0,
+      "sample_ns": 0,
+      "sdf_ns": 7384338968
+    },
+    "timed1": {
+      "inside": 0,
+      "patch_ns": 4087960889,
+      "plane_ns": 131267437,
+      "project_inside_ns": 0,
+      "reduce_ns": 1393124500,
+      "sample_ns": 1948278505,
+      "sdf_ns": 7496924483
+    },
+    "timed2": {
+      "inside": 0,
+      "patch_ns": 4060923113,
+      "plane_ns": 129099998,
+      "project_inside_ns": 0,
+      "reduce_ns": 1365032857,
+      "sample_ns": 1922388431,
+      "sdf_ns": 7414727375
+    }
+  },
+  "pins": {
+    "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+    "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+  },
+  "recovery_probe_remainder": 1917,
+  "repeated_points_by_direction": {
+    "center": {
+      "calls": 3741438,
+      "full_at_repeats": 0,
+      "full_probes": 0,
+      "inside": 1046273,
+      "prior_full": 114620,
+      "prior_satisfies_probe": 114620,
+      "prior_vertex": 114620,
+      "probes": 3741438,
+      "probes_at_repeats": 114620,
+      "probes_at_vertices": 114620
+    },
+    "corner": {
+      "calls": 14965752,
+      "full_at_repeats": 0,
+      "full_probes": 0,
+      "inside": 5172621,
+      "prior_full": 3390348,
+      "prior_satisfies_probe": 4609941,
+      "prior_vertex": 2924561,
+      "probes": 14965752,
+      "probes_at_repeats": 4609941,
+      "probes_at_vertices": 2924561
+    },
+    "descent": {
+      "calls": 10465007,
+      "full_at_repeats": 226712,
+      "full_probes": 10465007,
+      "inside": 8009782,
+      "prior_full": 226712,
+      "prior_satisfies_probe": 226712,
+      "prior_vertex": 0,
+      "probes": 10465007,
+      "probes_at_repeats": 226712,
+      "probes_at_vertices": 0
+    },
+    "final": {
+      "calls": 3741438,
+      "full_at_repeats": 2471492,
+      "full_probes": 3741438,
+      "inside": 2396643,
+      "prior_full": 2471492,
+      "prior_satisfies_probe": 2471492,
+      "prior_vertex": 2208785,
+      "probes": 3741438,
+      "probes_at_repeats": 2471492,
+      "probes_at_vertices": 2208785
+    },
+    "final_projection": {
+      "calls": 3741438,
+      "full_at_repeats": 0,
+      "full_probes": 0,
+      "inside": 2396643,
+      "prior_full": 3741438,
+      "prior_satisfies_probe": 2309661,
+      "prior_vertex": 2208785,
+      "probes": 11983372,
+      "probes_at_repeats": 7210057,
+      "probes_at_vertices": 6891587
+    },
+    "seed": {
+      "calls": 3741438,
+      "full_at_repeats": 1209666,
+      "full_probes": 3741438,
+      "inside": 2368621,
+      "prior_full": 1209666,
+      "prior_satisfies_probe": 1209666,
+      "prior_vertex": 1046013,
+      "probes": 3741438,
+      "probes_at_repeats": 1209666,
+      "probes_at_vertices": 1046013
+    },
+    "trial": {
+      "calls": 14443260,
+      "full_at_repeats": 0,
+      "full_probes": 0,
+      "inside": 9023655,
+      "prior_full": 381191,
+      "prior_satisfies_probe": 680051,
+      "prior_vertex": 30420,
+      "probes": 14443260,
+      "probes_at_repeats": 680051,
+      "probes_at_vertices": 30420
+    },
+    "vertex": {
+      "calls": 4026877,
+      "full_at_repeats": 0,
+      "full_probes": 4026877,
+      "inside": 2308956,
+      "prior_full": 0,
+      "prior_satisfies_probe": 0,
+      "prior_vertex": 0,
+      "probes": 4026877,
+      "probes_at_repeats": 0,
+      "probes_at_vertices": 0
+    },
+    "vertex_projection": {
+      "calls": 4026877,
+      "full_at_repeats": 0,
+      "full_probes": 0,
+      "inside": 2308956,
+      "prior_full": 4026877,
+      "prior_satisfies_probe": 0,
+      "prior_vertex": 4026877,
+      "probes": 11545000,
+      "probes_at_repeats": 0,
+      "probes_at_vertices": 0
+    }
+  },
+  "scope": "360 frozen R4B steps. Replay checks every dynamic raw witness on raw runs. Timers exclude shape/tape setup, validation and raw copying; clocks perturb work. Negative projection time is a subset of sample and patch time.",
+  "traces": {
+    "1": "e195e017baa0e0ce7a82b546bc328877d2689fac5adfaae6c726700de575de3b",
+    "8": "8aa827b713ea622254f4c0d346e5530d79700cc4c52a79e078e12e63d521f09f",
+    "export": "e195e017baa0e0ce7a82b546bc328877d2689fac5adfaae6c726700de575de3b"
+  },
+  "world_phases": {
+    "1": {
+      "mean_ms": {
+        "crowded": {
+          "broad": 0.542567,
+          "cache": 0.494738,
+          "finish": 0.298448,
+          "finite": 0.005614,
+          "groups": 0.015903,
+          "hydrate": 1.296215,
+          "integrate": 0.258256,
+          "position": 0.57412,
+          "queries": 115.90545,
+          "rowsort": 0.136404,
+          "seed": 3.259608,
+          "setup": 0.251067,
+          "total": 125.285251,
+          "velocity": 2.205304,
+          "velocity_setup": 0.041517
+        },
+        "first_100": {
+          "broad": 0.385354,
+          "cache": 0.323293,
+          "finish": 0.217062,
+          "finite": 0.005578,
+          "groups": 0.009305,
+          "hydrate": 0.692104,
+          "integrate": 0.173936,
+          "position": 0.356998,
+          "queries": 71.215379,
+          "rowsort": 0.084405,
+          "seed": 1.947835,
+          "setup": 0.132794,
+          "total": 76.862511,
+          "velocity": 1.280278,
+          "velocity_setup": 0.038155
+        },
+        "sleep": {
+          "broad": 0.208457,
+          "cache": 0.167257,
+          "finish": 0.102391,
+          "finite": 0.005718,
+          "groups": 0.002681,
+          "hydrate": 0.002044,
+          "integrate": 0.059598,
+          "position": 0.090485,
+          "queries": 0.000686,
+          "rowsort": 0.001091,
+          "seed": 0.000174,
+          "setup": 0.029429,
+          "total": 0.701823,
+          "velocity": 0.000223,
+          "velocity_setup": 0.03156
+        }
+      },
+      "raw_sha256": "3093f9931c5ec377735a150af6f71b18df05a43bcc3ae46349debea629034444"
+    },
+    "8": {
+      "mean_ms": {
+        "crowded": {
+          "broad": 0.451623,
+          "cache": 0.570465,
+          "finish": 0.315892,
+          "finite": 0.005842,
+          "groups": 0.014915,
+          "hydrate": 0.621613,
+          "integrate": 0.47991,
+          "position": 0.719479,
+          "queries": 18.778339,
+          "rowsort": 0.129542,
+          "seed": 1.529477,
+          "setup": 0.256581,
+          "total": 26.920675,
+          "velocity": 2.959593,
+          "velocity_setup": 0.087363
+        },
+        "first_100": {
+          "broad": 0.336836,
+          "cache": 0.379736,
+          "finish": 0.211234,
+          "finite": 0.005986,
+          "groups": 0.009919,
+          "hydrate": 0.356602,
+          "integrate": 0.327276,
+          "position": 0.431446,
+          "queries": 11.327824,
+          "rowsort": 0.080492,
+          "seed": 0.854561,
+          "setup": 0.120577,
+          "total": 16.034358,
+          "velocity": 1.525339,
+          "velocity_setup": 0.066488
+        },
+        "sleep": {
+          "broad": 0.237372,
+          "cache": 0.181859,
+          "finish": 0.114531,
+          "finite": 0.006032,
+          "groups": 0.002186,
+          "hydrate": 0.002276,
+          "integrate": 0.075082,
+          "position": 0.092597,
+          "queries": 0.001379,
+          "rowsort": 0.001261,
+          "seed": 0.000216,
+          "setup": 0.034065,
+          "total": 0.783829,
+          "velocity": 0.000253,
+          "velocity_setup": 0.034686
+        }
+      },
+      "raw_sha256": "9081a44dc7d732f5841d0388306bcb87fdf6cdadadfea1db0edc3b96b33020bd"
+    }
+  }
+}

@@ -36,8 +36,8 @@ body and cache projections. The tapped full run matches the direct run.
 | Warm fraction | 92.37% | **89.80%** |
 | Pair calls | 129,980 | 63,861 |
 
-The decline in warm reuse is real. The separate six-cube test, where the
->90% condition applies, achieved 90.983%. R4B seeded 133,736 retained
+The decline in warm reuse is real. The separate six-cube test, where
+the greater-than-90% condition applies, achieved 90.983%. R4B seeded 133,736 retained
 rows including 131,684 correspondences. Of 5,591 attempted slow solves,
 5,566 six-link and 4 five-link jobs succeeded; 21 exhausted the bounded
 solver, falling back without partially applying the seed. No shorter

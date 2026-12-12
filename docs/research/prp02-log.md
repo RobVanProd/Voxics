@@ -799,3 +799,31 @@ whether both phases have levers from observed work. A solver-only or
 narrowphase-only change cannot plausibly hit the measured maximum.
 Expected minutes. Hold all R4B physics and controls fixed. No revised
 output may drive a World before the third complete candidate is frozen.
+
+**R5A, 05:53 UTC.** [Frozen-pair check and clock split](prp02-cost.md).
+Every dynamic witness and every reduced contact matched on the same
+63,861 queries. Only 7.21M of 23.53M projection probes are repeats,
+and ~18% of detached SDF time goes to reduction. No single-phase fix
+is credible for 4.5 ms; prioritize exact composition. Receipt SHA256
+`10627a6694635c5162a082928ed9c02fad3a4d4116675608172c8adcfacd0134`.
+Export 32.45 wall / 29.29 user s; split timer 27.91 / 35.30;
+serial six-run diagnostic 05:48:21–05:49:53 UTC 91.67 / 89.90.
+R4B receipt checks independently repeated by root on the held artifacts.
+No live change, human intervention or proof of a speedup.
+
+**R5B preregistration.** Isolated directional kernels on this tape:
+test (i) exactly equal sample-to-patch reuse with checked source mask
+or re-evaluation of admission, (ii) less redundant interpolation, and
+(iii) order-preserving exact duplicate reduction. Challenge each with
+unaltered raw sequence, manifolds, semantic counters, mismatches of
+mask/position and irregular or sparse inputs before integration. Record
+actual work, never charge skipped probes. Expect (i) to remove at least
+10% of projection probes, not necessarily 10% wall time. Compare
+single changes and combinations vs ascending and reversed fresh controls.
+Choose only repeatable wins (target ≥3% net detached SDF improvement
+per substantial component; uncertain results need more than one pair).
+Separately capture and replay velocity rows with exact pre/post data,
+probe invariant reuse vs independent components, and preserve all seed,
+ordering, guard and conservation behavior. Budget tens of minutes to
+hours. No alternative output enters a live step before a single final
+freeze; do not count detached timing as qualification.
