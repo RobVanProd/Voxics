@@ -29,6 +29,7 @@ def main():
                         default="infinite-plane-v2")
     parser.add_argument("--no-sleep", action="store_true")
     parser.add_argument("--research-contact-blocks", action="store_true")
+    parser.add_argument("--research-load-horizon", action="store_true")
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
         parser.error("label must contain lowercase letters, digits, hyphens or underscores")
@@ -51,7 +52,9 @@ def main():
                "--fixture", args.fixture, "--substeps", str(args.substeps), "--threads", str(args.threads)]
     if args.no_sleep:
         command.append("--no-sleep")
-    if args.research_contact_blocks:
+    if args.research_load_horizon:
+        command.append("--research-load-horizon")
+    elif args.research_contact_blocks:
         command.append("--research-contact-blocks")
     manifest = {
         "label": args.label,

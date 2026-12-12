@@ -84,6 +84,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     p.add_argument("--run", type=Path, help="write traces to a new directory before checking")
+    p.add_argument("--horizon", action="store_true")
     args = p.parse_args()
     if args.run:
         args.directory.mkdir(parents=True)
@@ -92,7 +93,8 @@ def main():
         def capture(key):
             path = args.directory/(name+"-"+key+".trace")
             if args.run:
-                flags = ["1"] if key == "stock" else [key, "--research-contact-blocks"]
+                choice = "--research-load-horizon" if args.horizon else "--research-contact-blocks"
+                flags = ["1"] if key == "stock" else [key, choice]
                 path.write_bytes(subprocess.check_output([args.run, name, *flags]))
             return path.read_bytes()
         reports[name] = compare(capture("stock"), capture("1"), capture("4"), name)

@@ -122,6 +122,39 @@ void dispatch() {
     for(unsigned i=4;i<12;++i)check(broken.rows[i].normal_impulse==.01,"partial invalid write");
 }
 
+void horizon() {
+    WorldConfig off;
+    check(!off.research_load_horizon,"horizon enabled by default");
+    const auto stock=World(off).stateHash();
+    off.research_load_horizon=true;
+    bool rejected=false;
+    try { (void)World(off); } catch(const std::invalid_argument&) { rejected=true; }
+    check(rejected,"orphaned horizon flag");
+    off.research_contact_blocks=true;
+    const auto limited=World(off).stateHash();
+    off.research_load_horizon=false;
+    check(limited!=stock && limited!=World(off).stateHash(),"missing horizon hash");
+    DeterministicPairExecutor pool(4);
+    for(unsigned length=2;length<=6;++length) {
+        Setup x;
+        x.cfg.research_contact_blocks=x.cfg.research_load_horizon=true;
+        BodyId parent=1;
+        for(BodyId k=7;k<7+length-2;++k) {
+            x.patch(parent,k,-1,0,.01);
+            parent=k;
+        }
+        const auto old=x.rows;
+        const auto b=x.run(&pool);
+        const bool long_chain=length>x.cfg.velocity_iterations;
+        check(b.impact_trials==1 && b.impact_accepts==1,"horizon changed turnover");
+        check(b.load_trials==unsigned(long_chain) && b.load_accepts==unsigned(long_chain),
+              "wrong horizon boundary");
+        for(unsigned i=4;i<x.rows.size();++i)if(!long_chain || (12<=i && i<20))
+            check(old[i].normal_impulse==x.rows[i].normal_impulse && old[i].tangent==x.rows[i].tangent
+                   && !x.rows[i].disk,"short-chain warm start changed");
+    }
+}
+
 BrickMap cube() {
     BrickMap m({3,3,3},.1);
     for(int i=0;i<27;++i)m.setVoxel(i%3,i/3%3,i/9,1);
@@ -162,6 +195,7 @@ std::vector<std::uint64_t> world_case(unsigned threads,bool enable,bool sleep) {
 
 int main() try {
     dispatch();
+    horizon();
     check(!WorldConfig{}.research_contact_blocks,"research mode enabled by default");
     const auto a=world_case(1,true,true);
     check(a==world_case(4,true,true),"thread count changed the world");

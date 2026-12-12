@@ -226,6 +226,7 @@ World::World(WorldConfig config) : config_(config) {
         && std::isfinite(config_.sleep_linear_speed) && std::isfinite(config_.sleep_angular_speed)
         && std::isfinite(config_.sleep_quiet_time);
     if (!(config_.fixed_dt > 0) || !std::isfinite(config_.fixed_dt) || config_.substeps == 0
+        || (config_.research_load_horizon && !config_.research_contact_blocks)
         || config_.velocity_iterations == 0 || config_.position_iterations == 0
         || config_.narrowphase_threads == 0 || config_.narrowphase_threads > 64
         || !(config_.friction >= 0) || !(config_.restitution >= 0 && config_.restitution <= 1)
@@ -1344,6 +1345,7 @@ std::uint64_t World::stateHash() const {
     hashDouble(hash, config_.max_position_surface_motion_m);
     hashDouble(hash, config_.max_motion_voxels_per_substep);
     if(config_.research_contact_blocks)hashWord(hash,0x5052503032523441ULL); // PRP02R4A
+    if(config_.research_load_horizon)hashWord(hash,0x5052503032523442ULL); // PRP02R4B
     for (const auto& b : bodies_) {
         hashWord(hash, b.id); hashWord(hash, b.map.stateHash()); hashWord(hash, b.map.revision());
         hashWord(hash, static_cast<std::uint64_t>(b.kind));

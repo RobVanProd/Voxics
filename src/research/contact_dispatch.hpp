@@ -179,7 +179,12 @@ void initialize(std::vector<Row>& constraints,Bodies bodies,std::span<const Mat3
     }
     std::size_t count=0,njobs=0;
     for(auto& g:groups) {
-        if(!g.turnover && !(g.closed && g.count>=8 && g.count<=sb::max_points))g.count=0;
+        // A new signal cannot go from end patch to end patch and
+        // back in fewer than L ordered sweeps on an L-patch chain.
+        // This does NOT assert convergence for shorter chains. Closed
+        // groups have four rows per patch; propose verifies topology.
+        const bool eligible=!cfg.research_load_horizon || g.count/4>cfg.velocity_iterations;
+        if(!g.turnover && !(g.closed && eligible && g.count>=8 && g.count<=sb::max_points))g.count=0;
         if(g.count) {g.begin=count;count+=g.count;++njobs;}
     }
     std::vector<std::size_t> order(count);

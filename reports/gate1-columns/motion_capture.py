@@ -5,7 +5,7 @@ from hashlib import sha256
 import argparse
 import subprocess
 
-from control_corpus import PIN
+from control_corpus import HORIZON_PIN, PIN
 from verify import require
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,9 +32,9 @@ START = r'''
         sample_motion(0);'''
 
 
-def copy():
+def copy(horizon=False):
     world = ROOT/"src/world.cpp"
-    require(sha256(world.read_bytes()).hexdigest() == PIN, "unreviewed World")
+    require(sha256(world.read_bytes()).hexdigest() == (HORIZON_PIN if horizon else PIN), "unreviewed World")
     text = world.read_text()
     for line, hook in (("auto constraints=discover(substep);", START),
                        ("metrics.solver_ms+=elapsed(velocity_start);", "\n        sample_motion(1);"),
@@ -44,10 +44,11 @@ def copy():
     return "#include <iostream>\n"+text
 
 
-def run(folder):
+def run(folder, horizon=False):
     folder.mkdir(parents=True)
     world = folder/"motion.cpp"
-    world.write_text(copy())
+    world.write_text(copy(horizon))
+    choice = "--research-load-horizon" if horizon else "--research-contact-blocks"
     source = (HERE/"observe.cpp").read_text()
     needle = '{"full",0,0,6,360}'
     require(source.count(needle) == 1, "wrong full observer")
@@ -59,7 +60,7 @@ def run(folder):
     subprocess.run([*flags, observer, world, *objects, "-o", folder/"capture"], cwd=ROOT, check=True)
     for mode in ("stock", "block"):
         with (folder/(mode+".trace")).open("w") as h, (folder/(mode+".motion")).open("w") as poses:
-            subprocess.run([folder/"capture", "full", "4", *(["--research-contact-blocks"] if mode == "block" else [])],
+            subprocess.run([folder/"capture", "full", "4", *([choice] if mode == "block" else [])],
                            stdout=h, stderr=poses, check=True)
     subprocess.run([*flags, HERE/"motion_sat.cpp", *objects, "build/world.o", "-o", folder/"audit"],
                    cwd=ROOT, check=True)
@@ -71,4 +72,6 @@ def run(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    run(parser.parse_args().output.resolve())
+    parser.add_argument("--horizon", action="store_true")
+    args = parser.parse_args()
+    run(args.output.resolve(), args.horizon)

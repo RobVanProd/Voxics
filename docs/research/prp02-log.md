@@ -742,3 +742,14 @@ the frozen full 1/2/4/8 pair matrix and controls only if warranted.
 Several minutes, no latency improvement assumed. A transfer failure,
 new safety risk or missed physical threshold vetoes promotion regardless
 of timing. Preserve R4A opt-in and all original thresholds.
+
+**R4B freeze, 05:32 UTC.** Public flags default off, explicit
+`--research-load-horizon` selects both the original block experiment
+and restricted support eligibility; original block CLI stays available.
+Separate hash domain. World SHA256
+`f578c352ff8abb42559fe89daa058f9651046581f615a6191e24f344093a8188`;
+dispatcher `cd54bf55263785414f9cab449599057b35426d4aefc521fdcd3f892c3fd60552`.
+No R4B trial or benchmark before freeze. Observer adapters use
+`--horizon` with the same archival checks. The stock shadow in the
+rubble probe still records the discarded unrestricted proposal; direct
+stock never applies it.

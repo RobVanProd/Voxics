@@ -41,11 +41,12 @@ constexpr Selection cases[]={
     {"peak",23,29,5,34}, {"solo",29,0,5,34}, {"full",0,0,6,360}
 };
 
-void observe(const Selection& selection,unsigned threads,bool blocks=false) {
+void observe(const Selection& selection,unsigned threads,bool blocks=false,bool horizon=false) {
     WorldConfig config;
     config.friction=.7;
     config.narrowphase_threads=threads;
     config.research_contact_blocks=blocks;
+    config.research_load_horizon=horizon;
     World world(config);
     world.addStaticPlane();
     Rng rng{0x564f5849U};
@@ -102,14 +103,15 @@ void observe(const Selection& selection,unsigned threads,bool blocks=false) {
 
 int main(int argc,char** argv) try {
     std::ios::sync_with_stdio(false);
-    const bool blocks=argc==4 && std::string_view(argv[3])=="--research-contact-blocks";
+    const bool horizon=argc==4 && std::string_view(argv[3])=="--research-load-horizon";
+    const bool blocks=horizon || (argc==4 && std::string_view(argv[3])=="--research-contact-blocks");
     if((argc==3 || blocks) && (std::string_view(argv[2])=="1" || std::string_view(argv[2])=="4")) {
         for(const auto& test:cases)if(test.name==argv[1]) {
-            observe(test,argv[2][0]-'0',blocks);
+            observe(test,argv[2][0]-'0',blocks,horizon);
             return std::cout.flush()?0:1;
         }
     }
-    std::cerr<<"usage: observe stack|peer|five|base|peak|solo|full 1|4 [--research-contact-blocks]\n";
+    std::cerr<<"usage: observe stack|peer|five|base|peak|solo|full 1|4 [--research-contact-blocks|--research-load-horizon]\n";
     return 2;
 } catch(const std::exception& error) {
     std::cerr<<error.what()<<'\n';

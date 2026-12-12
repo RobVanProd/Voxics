@@ -50,6 +50,9 @@ struct WorldConfig {
     bool research_floor_support{false};
     // Experimental component impulses, disabled by default. No extra geometry.
     bool research_contact_blocks{false};
+    // Within that experiment, seed long loads only. Impact handling
+    // is unchanged. Invalid without research_contact_blocks.
+    bool research_load_horizon{false};
 };
 
 struct Body {

@@ -17,6 +17,7 @@ import sys
 from verify import require
 
 ROOT = Path(__file__).resolve().parents[2]
+HORIZON_PIN = "f578c352ff8abb42559fe89daa058f9651046581f615a6191e24f344093a8188"
 PIN = "fc58c8a3841114f3f57ef2ec0d4b728115a74836d91fb303b4ffe47d9219bb1e"
 FIELDS = "ticks floor_flag no_sleep impact_trials impact_accepts load_trials load_accepts seeded_rows".split()
 
@@ -67,7 +68,7 @@ void record_completed_step(const voxics::WorldConfig& cfg, const voxics::StepMet
 """
 
 
-def prepare(folder):
+def prepare(folder, horizon=False):
     folder.mkdir(parents=True)
     src = folder/"copy"
     targets = ("CMakeLists.txt", "include", "src", "apps", "examples", "tests",
@@ -83,7 +84,7 @@ def prepare(folder):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT/path).read_bytes())
     world = src/"src/world.cpp"
-    require(sha256(world.read_bytes()).hexdigest() == PIN, "wrong source; rerun on R4A")
+    require(sha256(world.read_bytes()).hexdigest() == (HORIZON_PIN if horizon else PIN), "wrong World source")
     cpp = world.read_text()
     substitutions = {
         "namespace voxics {": CPP+"\nnamespace voxics {",
@@ -93,6 +94,11 @@ def prepare(folder):
         "    metrics.tick_ms=elapsed(tick_start);":
             "    metrics.tick_ms=elapsed(tick_start);\n    record_completed_step(config_,metrics);",
     }
+    if horizon:
+        substitutions["World::World(WorldConfig config) : config_(config) {"] += (
+            '\n    if(std::getenv("PRP02_CONTROL")) config_.research_load_horizon=true;')
+        substitutions['if (!cfg.research_contact_blocks) std::abort();'] = (
+            'if (!cfg.research_contact_blocks || !cfg.research_load_horizon) std::abort();')
     for a, b in substitutions.items():
         require(cpp.count(a) == 1, "instrumentation anchor "+a)
         cpp = cpp.replace(a, b)
@@ -109,7 +115,7 @@ def prepare(folder):
     (folder/"exit.txt").write_text(str(result.returncode))
 
 
-def report(folder):
+def report(folder, horizon=False):
     records = {}
     for path in sorted((folder/"test/counts").glob("*.dat")):
         count = Counter()
@@ -117,10 +123,13 @@ def report(folder):
             count.update(dict(zip(FIELDS, map(int, row.split()), strict=True)))
         records[path.stem] = dict(count)
     text = (folder/"correctness.log").read_text()
+    wrapper = (folder/"copy/src/world.cpp").read_text()
+    require(('if(std::getenv("PRP02_CONTROL")) config_.research_load_horizon=true;' in wrapper) == horizon,
+            "wrong control mode")
     failures = [s.strip().split(" - ",1)[-1] for s in text.splitlines()
                 if "(Failed)" in s or "(Subprocess aborted)" in s]
     print(json.dumps(dict(complete=int((folder/"exit.txt").read_text()) == 0,
-                          world_sha256_before=PIN,
+                          world_sha256_before=HORIZON_PIN if horizon else PIN,
                           world_sha256_instrumented=sha256((folder/"copy/src/world.cpp").read_bytes()).hexdigest(),
                           ctest54="100% tests passed, 0 tests failed out of 54" in text,
                           python10="Ran 10 tests" in text and text.rstrip().endswith("OK"),
@@ -136,8 +145,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("--run", action="store_true", help="prepare a new throwaway tree and run the suite")
+    p.add_argument("--horizon", action="store_true")
     args = p.parse_args()
     location = args.output.resolve()
     if args.run:
-        prepare(location)
-    report(location)
+        prepare(location, args.horizon)
+    report(location, args.horizon)

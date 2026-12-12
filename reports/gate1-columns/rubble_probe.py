@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from control_corpus import PIN, ROOT
+from control_corpus import HORIZON_PIN, PIN, ROOT
 from verify import require
 
 PROBE = r'''
@@ -53,17 +53,20 @@ def replace(text, needle, new):
     return text.replace(needle, new)
 
 
-def generate(folder):
+def generate(folder, horizon=False):
     test = ROOT/"tests/test_rubble_repeat.cpp"
     dispatch = ROOT/"src/research/contact_dispatch.hpp"
     world = ROOT/"src/world.cpp"
     for path, expected in [
             (test, "d9106281d5e684f100266e3e8860002635ceae083ef6e5092e84b34c6c2e639e"),
-            (dispatch, "8fd830606ba8898a35641ff67370063d110d155eeac52eb5018bff1b39569c9f"),
-            (world, PIN)]:
+            (dispatch, "cd54bf55263785414f9cab449599057b35426d4aefc521fdcd3f892c3fd60552" if horizon else
+                       "8fd830606ba8898a35641ff67370063d110d155eeac52eb5018bff1b39569c9f"),
+            (world, HORIZON_PIN if horizon else PIN)]:
         require(sha256(path.read_bytes()).hexdigest() == expected, "unexpected source "+str(path))
     case = replace(test.read_text(), "    World w(cfg);",
                    "    cfg.research_contact_blocks=PRP_BLOCKS;\n    World w(cfg);")
+    if horizon:
+        case = replace(case, "    World w(cfg);", "    cfg.research_load_horizon=PRP_BLOCKS;\n    World w(cfg);")
     anchor = "            result.old_poses.push_back(oldPoses());"
     case = replace(case, anchor, anchor+PROBE)
     case = replace(case, "int main(){", "int main()try{")
@@ -77,9 +80,9 @@ def generate(folder):
     (folder/"tap.cpp").write_text(replace(src, anchor, SHADOW+anchor))
 
 
-def run(folder, build):
+def run(folder, build, horizon=False):
     folder.mkdir(parents=True)
-    generate(folder)
+    generate(folder, horizon)
     flags = ["c++", "-O3", "-DNDEBUG", "-ffp-contract=off", "-std=c++20", "-Iinclude", "-Itests",
              "-Isrc", "-Isrc/research", "-pthread"]
     libs = [build/("libvoxics"+k+".a") for k in ("_lab_support_graph", "_lab_live_split", "_lab_fragments",
@@ -98,13 +101,14 @@ def run(folder, build):
             require(r.returncode in (0, 1), "unexpected process termination")
             (folder/(key+".exit")).write_text(str(r.returncode))
 
-def pile_census(folder, build, full):
+def pile_census(folder, build, full, horizon=False):
     if build:
         subprocess.run(["c++", "-O3", "-DNDEBUG", "-std=c++20", "-ffp-contract=off", "-Iinclude", "-Itests",
                         "-pthread", ROOT/"reports/gate1-columns/observe.cpp", folder/"tap.o", build/"libvoxics.a",
                         "-o", folder/"pile"], cwd=ROOT, check=True)
         with (folder/"full.trace").open("w") as out, (folder/"full.jobs").open("w") as err:
-            subprocess.run([folder/"pile", "full", "4", "--research-contact-blocks"], stdout=out,
+            subprocess.run([folder/"pile", "full", "4",
+                            "--research-load-horizon" if horizon else "--research-contact-blocks"], stdout=out,
                            stderr=err, check=True)
     raw = full.read_bytes()
     require((folder/"full.trace").read_bytes() == raw, "tap changed pile")
@@ -202,17 +206,22 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     p.add_argument("--run", type=Path, help="path to a Release research correctness build")
-    p.add_argument("--full-trace", type=Path, help="R4A full-4.trace to compare to a tapped capture")
+    p.add_argument("--full-trace", type=Path, help="Selected full-4.trace to compare to a tapped capture")
+    p.add_argument("--horizon", action="store_true")
     args = p.parse_args()
     folder = args.directory.resolve()
     if args.run:
-        run(folder, args.run.resolve())
+        run(folder, args.run.resolve(), args.horizon)
     a, stock = parse(folder, "stock")
     b, block = parse(folder, "block")
     require(a.keys() == b.keys() and len(a) > 3000, "incomplete pose comparison")
-    first = min((t, i) for t, i in a if a[t, i] != b[t, i])
+    first = min(((t, i) for t, i in a if a[t, i] != b[t, i]), default=None)
+    if args.horizon:
+        require(first is None and stock["completed_1000_tick_runs"] == block["completed_1000_tick_runs"] == 12
+                and stock["direct_exit"] == block["direct_exit"] == 0 and block["first_job"] is None,
+                "rubble did not recover stock poses and all controls")
     at_release = {t: sorted(i for k, i in a if k == t and a[t, i] != b[t, i]) for t in (220, 620)}
-    pile = pile_census(folder, args.run.resolve() if args.run else None, args.full_trace) if args.full_trace else None
+    pile = pile_census(folder, args.run.resolve() if args.run else None, args.full_trace, args.horizon) if args.full_trace else None
     print(json.dumps(dict(stock=stock, block=block, first_pose_difference=first, different_by_release=at_release,
                           pile=pile,
                           scope="Stock jobs are detached outputs, never committed. Block jobs are live. "

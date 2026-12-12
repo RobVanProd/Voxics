@@ -12,12 +12,14 @@ FIELDS = ("max_linear_m_s", "max_angular_rad_s", "max_position_linear_rate", "ma
           "max_penetration_m", "oracle_max_overlap_m", "floor_intrusion_m")
 
 
-def summarize(prefix, mode):
+def summarize(prefix, mode, horizon=False):
     data = json.loads(prefix.with_suffix(".json").read_text())
     provenance = json.loads(prefix.with_suffix(".manifest.json").read_text())
     rows = provisional.read_rows(prefix.with_suffix(".csv"))
     require(all(data[k] == v for k, v in dict(CONTROL, sleep_enabled=False).items()) and
             data["threads"] == 4 and data.get("research_contact_blocks", {}).get("enabled", False) == (mode == "block")
+            and data.get("research_load_horizon", False) == (horizon and mode == "block")
+            and ("--research-load-horizon" in provenance["command"]) == (horizon and mode == "block")
             and not provenance["worktree_status"] and "--no-sleep" in provenance["command"],
             "wrong no-sleep configuration")
     require(data["complete"] and data["all_state_finite"] and not data["fault"] and data["reset_exact"]
@@ -43,8 +45,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--label", default="prp02-r4a-nosleep")
+    parser.add_argument("--horizon", action="store_true")
     args = parser.parse_args()
-    results = {mode: summarize(args.directory/(args.label+"-"+mode), mode) for mode in ("stock", "block")}
+    results = {mode: summarize(args.directory/(args.label+"-"+mode), mode, args.horizon) for mode in ("stock", "block")}
     require(results["block"]["binary_sha256"] == results["stock"]["binary_sha256"], "mixed binaries")
     print(json.dumps(dict(scope="No sleeping, all 216 bodies, tail ticks 301 to 360. Timing intentionally excluded.",
                           modes=results), indent=2, sort_keys=True, allow_nan=False))

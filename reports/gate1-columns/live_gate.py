@@ -111,7 +111,7 @@ def physical_records(rows):
 def close(a, b):
     return math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-12)
 
-def analyze(prefix, reference, mode, n):
+def analyze(prefix, reference, mode, n, horizon=False):
     data = json.loads(prefix.with_suffix(".json").read_text())
     manifest = json.loads(prefix.with_suffix(".manifest.json").read_text())
     config = data.get("research_contact_blocks", {})
@@ -119,6 +119,8 @@ def analyze(prefix, reference, mode, n):
     require(data["threads"] == n == manifest["threads_including_caller"] and
             all(data[k] == v for k, v in CONTROL.items()) and
             (config.get("enabled", False) == (mode == "block")) and
+            data.get("research_load_horizon", False) == (horizon and mode == "block") and
+            ("--research-load-horizon" in manifest["command"]) == (horizon and mode == "block") and
             manifest["worktree_status"] == "" and manifest["label"] == prefix.name,
             "configuration "+prefix.name)
     q = provisional.assess(prefix, reference)
@@ -197,6 +199,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--observations", type=Path, help="full-4 and reduced -1 traces")
+    parser.add_argument("--horizon", action="store_true")
     args = parser.parse_args()
     folder = args.directory
     stock = verify.references()
@@ -208,7 +211,7 @@ def main():
         info, first = {}, None
         for n in (1, 2, 4, 8):
             prefix = folder/f"{folder.name}-{mode}-{n}"
-            obs, timing, manifest, rows = analyze(prefix, reference, mode, n)
+            obs, timing, manifest, rows = analyze(prefix, reference, mode, n, args.horizon)
             actual = {k: manifest[k] for k in ("source_commit", "binary_sha256")}
             actual["source_files_digest"] = digest(manifest["source_sha256"])
             require(not source or source == actual, "mixed source or binary")
@@ -221,6 +224,8 @@ def main():
             first, info[str(n)] = obs, timing
         modes[mode] = dict(physics=first, timing=info)
     require(modes["stock"]["physics"]["initial"] != modes["block"]["physics"]["initial"], "opt-in hash domain")
+    if args.horizon:
+        source["research_load_horizon"] = True
     print(json.dumps(dict(format="PRP02-live-matrix-v1", source=source, config=CONTROL,
                           workers=[1, 2, 4, 8], modes=modes,
                           observer=observed(args.observations, folder) if args.observations else None,

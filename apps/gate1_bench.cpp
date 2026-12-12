@@ -148,6 +148,7 @@ struct Options {
     bool no_sleep=false;
     bool research_floor_support=false;
     bool research_contact_blocks=false;
+    bool research_load_horizon=false;
 };
 std::string escaped(const std::string& s) {
     std::string r;
@@ -315,6 +316,7 @@ int main(int argc,char** argv) {
             const std::string arg=argv[i];
             if(arg=="--research-floor-support")opt.research_floor_support=true;
             else if(arg=="--research-contact-blocks")opt.research_contact_blocks=true;
+            else if(arg=="--research-load-horizon")opt.research_load_horizon=opt.research_contact_blocks=true;
             else if(arg=="--no-sleep")opt.no_sleep=true;
             else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed"||arg=="--substeps"||arg=="--threads")&&i+1<argc) {
                 const std::string value=argv[++i];
@@ -325,7 +327,7 @@ int main(int argc,char** argv) {
                 else if(arg=="--substeps")opt.substeps=std::stoi(value);
                 else if(arg=="--threads")opt.threads=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support] [--research-contact-blocks]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support] [--research-contact-blocks|--research-load-horizon]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
         if(opt.threads<1||opt.threads>64)throw std::runtime_error("threads must be 1..64 including the caller");
@@ -355,6 +357,7 @@ int main(int argc,char** argv) {
         config.sleep_enabled=!opt.no_sleep;
         config.research_floor_support=opt.research_floor_support;
         config.research_contact_blocks=opt.research_contact_blocks;
+        config.research_load_horizon=opt.research_load_horizon;
         World world(config);
         const auto setup_start=Clock::now();
         BodyId floor_id;
@@ -763,6 +766,7 @@ int main(int argc,char** argv) {
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
         if(opt.research_contact_blocks)block_report::json(json,performance_totals.blocks);
+        if(opt.research_load_horizon)json<<",\n  \"research_load_horizon\": true";
         json<<",\n  \"performance_work\": ";performanceJson(json,performance_totals,total_narrowphase_ms);
         json<<",\n  \"manifold_persistence\": ";historyJson(json,history);
         json<<",\n  \"contact_coherence\": {\n    \"denominator\": \"all generated solver rows across all completed ticks/substeps, including new, cold, far-speculative and zero-impulse rows\""

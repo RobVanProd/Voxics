@@ -20,6 +20,7 @@ def digest(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("label", help="new lowercase label, for example prp02-r4a")
+    p.add_argument("--horizon", action="store_true")
     args = p.parse_args()
     require(re.fullmatch(r"[a-z][a-z0-9_-]{0,44}", args.label), "bad label")
     output = ROOT/"build"/args.label
@@ -36,7 +37,7 @@ def main():
                     "output exists: "+label)
             command = [sys.executable, "scripts/run_gate.py", "--label", label, "--threads", str(n)]
             if optin:
-                command.append("--research-contact-blocks")
+                command.append("--research-load-horizon" if args.horizon else "--research-contact-blocks")
             print(label, flush=True)
             result = subprocess.run(command, cwd=ROOT)
             require(result.returncode in (0, 1), "gate invocation")
@@ -46,6 +47,7 @@ def main():
             manifest = json.loads(paths[3].read_text())
             require(manifest["binary_sha256"] == binary == digest(bench) and
                     manifest["source_commit"] == source and data["threads"] == n and
+                    data.get("research_load_horizon", False) == (optin and args.horizon) and
                     ("research_contact_blocks" in data) == optin, "source/configuration drift")
             require(data["pass"] == (result.returncode == 0), "exit code vs gate")
             for path in paths:

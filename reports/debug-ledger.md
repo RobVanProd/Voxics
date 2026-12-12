@@ -1230,3 +1230,14 @@ The divergent support history begins at tick 67 on a two-link stack.
 [Travel audit](../docs/research/prp02-motion.md) found no unqueried
 overlap over the first 40 ticks of the independent 216-body check.
 R4B pre-registered in the research ledger; no live trial yet.
+
+## PRP-02 candidate 2/3, R4B (frozen before measurement)
+
+New explicit `--research-load-horizon` enables contact blocks with the
+slow preconditioner restricted to chains longer than the configured
+number of velocity sweeps. It is a second option, not a redefinition of
+the R4A switch. It leaves turnover and all physical limits alone.
+Test the dispatch cutoff on chain lengths 2–6 and an independent
+turnover before the ordinary and opt-in suites. Predict unchanged short
+rubble histories, sustained long-chain stabilization and retained
+impact benefit. [Plan and vetoes](../docs/research/prp02-log.md).
