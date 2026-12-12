@@ -41,4 +41,28 @@ inline void json(std::ostream& out,const ContactBlockMetrics& sum) {
        <<", \"warm_note\": \"warm_hits count cache correspondences; seeded_matches count those passed "
          "through a component solve before the one warm application; neither counts cold seeds as hits.\"}";
 }
+
+// Accompany the selected build in both observers, independently of
+// whether a contact-block policy is enabled in the physical configuration.
+struct Work {
+    const bool fixed=World::fixedWorkEnabled();
+    std::size_t history{},velocity{};
+
+    void header(std::ostream& out)const {
+        if(fixed)out<<",fixed_history_peak_bytes,fixed_velocity_peak_bytes";
+    }
+    void sample(std::ostream& out,const StepMetrics& m) {
+        if(!fixed)return;
+        out<<','<<m.fixed_history_peak_bytes<<','<<m.fixed_velocity_peak_bytes;
+        history=std::max(history,m.fixed_history_peak_bytes);
+        velocity=std::max(velocity,m.fixed_velocity_peak_bytes);
+    }
+    void json(std::ostream& out)const {
+        if(fixed)out<<",\n  \"research_fixed_work\": {\"enabled\": true,"
+            " \"fixed_history_peak_bytes\": "<<history<<", \"fixed_velocity_peak_bytes\": "<<velocity
+            <<", \"capacity_scope\": \"Additional array maxima included in memory_bytes. History includes "
+            "the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks "
+            "need not coincide and are not a bound on process RSS.\"}";
+    }
+};
 } // namespace voxics::block_report

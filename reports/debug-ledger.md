@@ -1253,3 +1253,15 @@ default-off. All 216 sleep from 140; 22.510046 mm, reset, 1/2/4/8 and
 no-sleep controls clear. Eight-worker P99 29.235 and max 35.708 ms
 FAIL timing; no qualification. Retain a single remaining slot for
 optimization only after detached attribution and exact comparison.
+
+## PRP-02 candidate 3/3, R9 (frozen before measurement)
+
+R4B clears the original 216-piece physical check but fails timing.
+[Opt-in execution switch](../docs/research/prp02-fixed-work.md)
+combines exact query reuse, ordered cache work and dynamic-component
+velocity ownership. Retain all original acceptance and repeat-hit
+controls and the R4B physics. Check every hash at 1/2/4/8 against
+the pre-native engine, not just the final score. Fresh paired timings
+test the primary cost hypothesis; expect a reduction but not a
+4.5 ms maximum. [Precommitted checks and vetoes](../docs/research/prp02-log.md).
+Do not use failed timing to justify a fourth repair or a later gate.

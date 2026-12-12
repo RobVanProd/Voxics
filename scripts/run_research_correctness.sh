@@ -8,7 +8,8 @@ cmake_bin="${CMAKE:-cmake}"
 ctest_bin="${CTEST:-ctest}"
 
 "$cmake_bin" -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
-  -DVOXICS_LAB_REPLAY=ON -DVOXICS_LAB_GATE2_TOY=ON
+  -DVOXICS_LAB_REPLAY=ON -DVOXICS_LAB_GATE2_TOY=ON \
+  -DVOXICS_PRP02_FIXED_WORK="${VOXICS_PRP02_FIXED_WORK:-OFF}"
 "$cmake_bin" --build "$build" --config Release --parallel 2
 
 # Fail if opt-in checks were accidentally omitted, or if the intentionally
@@ -20,7 +21,7 @@ import sys
 tests = json.load(sys.stdin)["tests"]
 names = {test["name"] for test in tests}
 required = {
-    "math", "brickmap", "world", "cycle6_parallel",
+    "math", "brickmap", "world", "cycle6_parallel", "contact_blocks", "fixed_history",
     "live_split", "staged_wall", "rubble_contact", "rubble_chain", "rubble_spread",
     "replay_cli", "gate2_gravity_toy", "gate2_bending_toy",
     "gate2_support_graph", "support_replay_cli", "gate2_support_cascade", "structural_debris",

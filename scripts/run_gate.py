@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 
+import work_policy
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -30,12 +32,16 @@ def main():
     parser.add_argument("--no-sleep", action="store_true")
     parser.add_argument("--research-contact-blocks", action="store_true")
     parser.add_argument("--research-load-horizon", action="store_true")
+    parser.add_argument('--research-fixed-work', action='store_true',
+                        help='select the separately compiled make research-fixed executables')
+    parser.add_argument('--research-floor-support', action='store_true')
     args = parser.parse_args()
     if not args.label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in args.label):
         parser.error("label must contain lowercase letters, digits, hyphens or underscores")
-    binary = ROOT / "build/gate1_bench"
-    if not binary.is_file():
-        parser.error("build/gate1_bench is missing; run make first")
+    try:
+        binary, build = work_policy.select(ROOT, 'gate1_bench', args.research_fixed_work)
+    except ValueError as error:
+        parser.error(str(error))
     output = ROOT / "reports" / args.label
     output.parent.mkdir(parents=True, exist_ok=True)
     evidence_paths = [output.with_suffix(suffix) for suffix in (".manifest.json", ".log", ".csv", ".json")]
@@ -50,6 +56,8 @@ def main():
     command = [str(binary), "--output", str(output), "--count", str(args.count),
                "--frames", str(args.frames), "--seed", str(args.seed),
                "--fixture", args.fixture, "--substeps", str(args.substeps), "--threads", str(args.threads)]
+    if args.research_floor_support:
+        command.append("--research-floor-support")
     if args.no_sleep:
         command.append("--no-sleep")
     if args.research_load_horizon:
@@ -64,13 +72,14 @@ def main():
         "source_commit": git("rev-parse", "HEAD"),
         "branch": git("branch", "--show-current"),
         "worktree_status": git("status", "--porcelain"),
-        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        **build,
         "source_sha256": source_hashes,
         "platform": platform.platform(),
         "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
         "reported_logical_cpus": os.cpu_count(),
         "command": command,
-        "build_flags": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -ffp-contract=off -pthread",
+        "observer_sha256": {f"scripts/{name}.py": work_policy.digest(ROOT / f"scripts/{name}.py")
+                            for name in ("run_gate", "work_policy")},
         "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     started = time.monotonic()
@@ -85,9 +94,18 @@ def main():
     manifest["exit_code"] = result
     manifest["wall_s"] = time.monotonic() - started
     manifest["end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    manifest["engine_source_unchanged_during_run"] = all(
+        work_policy.digest(ROOT / name) == h for name, h in source_hashes.items()
+        if name.startswith(("src/", "include/")))
+    manifest["output_sha256"] = {str(p.relative_to(ROOT)): work_policy.digest(p)
+                                 for p in evidence_paths if p.is_file() and not str(p).endswith(".manifest.json")}
+    verified = work_policy.check(manifest, output.with_suffix(".json"), ROOT)
     output.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     available = [str(path.relative_to(ROOT)) for path in sorted(evidence_paths) if path.exists()]
     print("Evidence: " + ", ".join(available), flush=True)
+    if not verified or not manifest["engine_source_unchanged_during_run"]:
+        print("ERROR: incomplete or inconsistent build evidence", file=sys.stderr)
+        return 2
     return result
 
 

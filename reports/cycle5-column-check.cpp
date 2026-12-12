@@ -276,6 +276,12 @@ double percentile(std::vector<double> v,double p) {
 }
 
 int main(int argc,char** argv) {
+    block_report::Work work;
+    if((argc==2 || (argc==3 && std::string(argv[2])=="--check-only"))
+       && std::string(argv[1])=="--execution-policy") {
+        std::cout<<(work.fixed?"fixed":"ordinary")<<'\n';
+        return 0;
+    }
     try {
         const bool horizon=argc==3 && std::string(argv[2])=="--research-load-horizon";
         const bool blocks=horizon || (argc==3 && std::string(argv[2])=="--research-contact-blocks");
@@ -286,7 +292,7 @@ int main(int argc,char** argv) {
         std::ofstream ticks(prefix+"-ticks.csv"),body_log(prefix+"-bodies.csv");
         require(bool(ticks)&&bool(body_log),"could not open column evidence files");
         ticks<<std::setprecision(17);body_log<<std::setprecision(17);
-        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(ticks);ticks<<'\n';
+        ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(ticks);work.header(ticks);ticks<<'\n';
         body_log<<"tick,id,x,y,z,qw,qx,qy,qz,vx,vy,vz,wx,wy,wz,mass,lowest_y,sleeping,sleep_timer\n";
         WorldConfig config;config.friction=.7;config.restitution=0;
         config.research_contact_blocks=blocks;config.research_load_horizon=horizon;configContract(config);
@@ -335,7 +341,7 @@ int main(int argc,char** argv) {
                      <<m.max_position_linear_rate<<','<<m.max_position_angular_rate<<','<<m.max_position_rotation_rad<<','
                      <<m.max_position_virtual_linear_rate<<','<<m.max_position_virtual_angular_rate<<','
                      <<m.max_position_virtual_surface_motion_m<<','<<m.position_workspace_peak_bytes;
-                historyCsvRow(ticks,m);ticks<<'\n';
+                historyCsvRow(ticks,m);work.sample(ticks,m);ticks<<'\n';
                 if(tick%60==0)std::cout<<"column tick="<<tick<<" sleep="<<m.sleeping_bodies
                     <<" sat_m="<<row.sat.max_overlap<<" floor_m="<<row.geometry.floor
                     <<" warm="<<m.warm_hits<<'/'<<m.total_contact_rows<<std::endl;
@@ -402,6 +408,7 @@ int main(int argc,char** argv) {
                <<"  \"completed_ticks\":"<<rows.size()<<",\n  \"requested_ticks\":360,\n  \"fault\":";
         quoted(summary,fault);
         if(blocks)block_report::json(summary,block_totals);
+        work.json(summary);
         if(horizon)summary<<",\n  \"research_load_horizon\": true";
         summary<<",\n  \"architecture_checks_pass\":"<<boolean(completed)
             <<",\n  \"limits\":{\"max_sat_m_strict\":0.015,\"max_floor_m_strict\":0.025,\"persistent_sleep_before_tick\":150,\"warm_all_rows_rate_strict\":0.9},\n"

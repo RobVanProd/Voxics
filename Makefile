@@ -5,7 +5,7 @@ LDFLAGS ?=
 THREADFLAGS := -pthread
 SRC := src/brickmap.cpp src/collision.cpp src/manifold.cpp src/plane.cpp src/world.cpp src/narrowphase_executor.cpp
 OBJ := $(SRC:src/%.cpp=build/%.o)
-TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/test_candidate_pool build/test_infinite_plane build/test_cycle4_solver build/test_projection_cache build/test_cycle4_wake build/repro_floor build/test_cycle5_normals build/test_cycle5_cache build/test_cycle5_position build/test_cycle5_persistence build/test_cycle6_queries build/test_cycle6_parallel build/test_contact_blocks
+TESTS := build/test_math build/test_brickmap build/test_collision build/test_world build/test_overlap build/test_cycle2_geometry build/test_manifold_priority build/test_plane build/test_cycle3_floor build/test_cycle3_cluster build/test_sdf_boundary build/test_cycle3_incoming build/test_candidate_pool build/test_infinite_plane build/test_cycle4_solver build/test_projection_cache build/test_cycle4_wake build/repro_floor build/test_cycle5_normals build/test_cycle5_cache build/test_cycle5_position build/test_cycle5_persistence build/test_cycle6_queries build/test_cycle6_parallel build/test_contact_blocks build/test_fixed_history
 
 .PHONY: all test gate1 repro clean sanitize
 all: $(TESTS) build/gate1_bench build/cycle5_column_check
@@ -52,6 +52,27 @@ clean:
 	rm -rf build
 
 -include $(OBJ:.o=.d)
+
+# Always use a separate object directory. The switch applies to all six
+# objects together; never mix fixed kernels with the ordinary library.
+FIXED_OBJ := $(SRC:src/%.cpp=build/fixed-work/%.o)
+FIXED_FLAGS := $(CPPFLAGS) -DVOXICS_PRP02_FIXED_WORK=1 $(CXXFLAGS) $(THREADFLAGS)
+.PHONY: research-fixed
+research-fixed: build/fixed-work/gate1_bench build/fixed-work/cycle5_column_check
+
+build/fixed-work:
+	mkdir -p $@
+
+build/fixed-work/%.o: src/%.cpp | build/fixed-work
+	$(CXX) $(FIXED_FLAGS) -MMD -MP -c $< -o $@
+
+build/fixed-work/gate1_bench: apps/gate1_bench.cpp $(FIXED_OBJ) | build/fixed-work
+	$(CXX) $(FIXED_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(FIXED_OBJ) $(LDFLAGS) -o $@
+
+build/fixed-work/cycle5_column_check: reports/cycle5-column-check.cpp $(FIXED_OBJ) | build/fixed-work
+	$(CXX) $(FIXED_FLAGS) -MMD -MP -MF $@.d -MT $@ $< $(FIXED_OBJ) $(LDFLAGS) -o $@
+
+-include $(FIXED_OBJ:.o=.d) build/fixed-work/gate1_bench.d build/fixed-work/cycle5_column_check.d
 
 # A headless user-level check through World::scheduleCut; no change to gate1 assessment.
 .PHONY: support-check
@@ -134,3 +155,7 @@ build/test_gate2_support_graph: tests/test_gate2_support_graph.cpp src/lab/suppo
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/support_graph.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 gate2-support-graph-check: build/test_gate2_support_graph
 	./build/test_gate2_support_graph
+
+.PHONY: research-policy-check
+research-policy-check: research-fixed build/gate1_bench build/cycle5_column_check
+	python3 tests/test_observer_policy.py

@@ -2552,3 +2552,59 @@ Concurrent map/fixed harness builds and controls 56.34 / 49.82 wall,
 71.96 / 56.19 user s plus separate warning builds. No live fixed
 run, no human intervention. Next expose a distinct opt-in build,
 report its extra capacities and verify provenance before freezing.
+
+## R9: final live candidate 3/3, frozen before execution, 10:21 UTC
+
+Parent reproduced R8D and published a63669862c1c42e58302f6779f3ab3560d7a9319.
+[Build and scope](prp02-fixed-work.md). Independent rebuild of the
+last pre-native checkout 530ae797 at matching Make flags reproduces
+the six original objects and both observer binaries (18.37 / 24.41
+wall / user s). R9 ordinary + fixed compile and policy probes only:
+27.33 / 47.67 s, then 9.69 / 16.59 s for observer rebuild. All
+four mode/observer probes and their 52 deliberate bad declarations
+passed, no simulation launched or thresholds changed. No user action.
+
+**Hypotheses.** Reuse of identical pair calculations and complete
+ordered ownership of the short-lived arrays should lower both
+query and solver cost without changing any R4B states. Alternatively,
+a stale hint, changed row order, response race, guard or numerical tie
+will manifest only on feedback, wake or across worker counts.
+Even if exact, expect the 4.5 ms ceiling to fail (R7H) rather than
+claiming that an all-tick average is the real-time bar.
+
+**Vetoes before the timing matrix.** Ordinary make test; CMake
+research suites on both builds with original fixture assertions and
+assessment tests, including the newly added history regression.
+Also force the unchanged R4B config on legacy controls in an
+instrumented copy and require the same suite. Preserve the direct
+repeat-hit and miss controls under both settings, connected building,
+floor epoch and wake tests. Verify reduced stock/R4B observer traces
+and six-cube prerequisite: original 15/25 mm strict SAT/floor,
+persistent sleep before tick 150, warm >90%, reset and replay.
+Require matching physical output across the builds, deliberately
+check wrong answers, inspect mass and thread guards and the tiny
+floor-trial sort warnings with sanitizer controls. Failed safety or
+semantic checks veto promotion; do not tune this frozen candidate.
+
+**Full check.** Same stock and R4B physical configs, strict 216/216
+by tick 300 sustained through 360, SAT/floor/solver <=25 mm,
+original guards, interactions, one geometry pass per substep, no
+refreshes, reset and 360 hashes exactly matching across builds and
+1/2/4/8 workers at fixed config. Reproduce any stock or R6F transfer
+failures rather than hiding them. Report warm, body travel, forecast
+overruns, memory, no-sleep control and any disagreements. Independent
+R4B observer and original eight transfer seeds if checks allow.
+Run the old 530ae797 baseline B vs fixed F serially, opposed fresh
+8-worker orders BF, FB, FB, BF, plus one pair per other worker count
+and ordinary-build overhead controls. Primary comparison: paired
+mean ratio F/B for whole and crowded (ticks 36–65); a clear measured
+benefit requires median ratio <=.80 and >=3/4 wins in both 8-worker
+windows and no 1-worker mean regression. Report active-only, P95,
+P99, max and all missed deadlines; **not** a replacement gate.
+Record historic engine and additional outer return clock on R9.
+Strict timing requires *all* relevant measured ticks <4.5 ms.
+No limit changes upon seeing noisy results; no parallel measurement.
+Anticipate tens of minutes for suites + several minutes per matrix,
+longer for transfer cases and sanitizer controls. Once judged,
+preserve evidence and root-cause options, no fourth revision or
+subsequent gate. Time cap still 2026-12-13 03:35 UTC.

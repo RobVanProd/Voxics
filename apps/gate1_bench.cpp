@@ -310,6 +310,12 @@ void savePeakSnapshot(const std::string& path,const std::string& snapshot,const 
 } // namespace
 
 int main(int argc,char** argv) {
+    block_report::Work work;
+    if((argc==2 || (argc==3 && std::string(argv[2])=="--check-only"))
+       && std::string(argv[1])=="--execution-policy") {
+        std::cout<<(work.fixed?"fixed":"ordinary")<<'\n';
+        return 0;
+    }
     Options opt;
     try {
         for(int i=1;i<argc;++i) {
@@ -346,6 +352,8 @@ int main(int argc,char** argv) {
         for(const auto& field:coherence_counters)csv<<','<<field.name;
         csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(csv);performanceCsvHeader(csv);
         if(opt.research_contact_blocks)block_report::header(csv);
+        work.header(csv);
+        if(opt.research_load_horizon)csv<<",step_return_ms";
         if(opt.research_floor_support)csv<<",floor_support_trials,floor_support_admissions,floor_support_exits,floor_support_overflow";
         csv<<'\n';
         csv<<std::setprecision(17);
@@ -401,6 +409,7 @@ int main(int argc,char** argv) {
         const double setup_ms=std::chrono::duration<double,std::milli>(Clock::now()-setup_start).count();
         std::vector<std::uint64_t> hashes;
         std::vector<double> times,active_times;
+        std::vector<double> return_times;
         std::string fault;
         int first_all_sleep_tick=-1,sleeping_at_300=-1;
         bool finite_state=true,tunneled=false,sleep_persisted=true,escaped_pad=false;
@@ -443,7 +452,10 @@ int main(int argc,char** argv) {
         std::size_t last_sleeping=0;
         for(int step=0;step<opt.frames;++step) {
             try {
+                const auto before_step=opt.research_load_horizon?Clock::now():Clock::time_point{};
                 const auto metrics=world.step();
+                if(opt.research_load_horizon)
+                    return_times.push_back(std::chrono::duration<double,std::milli>(Clock::now()-before_step).count());
                 const auto hash=world.stateHash();hashes.push_back(hash);
                 const auto oracle_start=Clock::now();
                 const auto overlap=validateDynamicOverlap(world);
@@ -606,6 +618,8 @@ int main(int argc,char** argv) {
                     block_report::csv(csv,metrics.blocks);
                     block_report::add(performance_totals.blocks,metrics.blocks);
                 }
+                work.sample(csv,metrics);
+                if(opt.research_load_horizon)csv<<','<<return_times.back();
                 if(opt.research_floor_support)csv<<','<<metrics.floor_support_trials<<','<<metrics.floor_support_admissions
                     <<','<<metrics.floor_support_exits<<','<<metrics.floor_support_overflow;
                 csv<<'\n';
@@ -766,6 +780,13 @@ int main(int argc,char** argv) {
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
         if(opt.research_contact_blocks)block_report::json(json,performance_totals.blocks);
+        work.json(json);
+        if(opt.research_floor_support)json<<",\n  \"research_floor_support\": true";
+        if(!return_times.empty())json<<",\n  \"step_return_ms\": {\"median\": "<<median(return_times)
+            <<", \"p95\": "<<percentile(return_times,.95)<<", \"p99\": "<<percentile(return_times,.99)
+            <<", \"max\": "<<*std::max_element(return_times.begin(),return_times.end())
+            <<", \"scope\": \"Wall time from caller through return, before state hash or observer. "
+              "Additive diagnostic, does not replace the historical physics_ms field.\"}";
         if(opt.research_load_horizon)json<<",\n  \"research_load_horizon\": true";
         json<<",\n  \"performance_work\": ";performanceJson(json,performance_totals,total_narrowphase_ms);
         json<<",\n  \"manifold_persistence\": ";historyJson(json,history);
