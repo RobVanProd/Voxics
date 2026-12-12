@@ -40,3 +40,46 @@ Cloud only, AMD EPYC 9V74 as exposed by the VM, affinity 0–8, GCC 14.2.0, exac
 ## Cross-build caveat
 
 The [separate checked builds](../../reports/prp04/work/receiver-checked.json) used ASan/UBSan, assertions, -O1 and no leak detection. Comparing the first checked **A baseline** directly to -O3 release failed on the new directed-rounding driver. Keeping those diagnostics, I then ran the full checked A and D matrix. They match **each other** on all four files with clean exits and no sanitizer diagnostics. Both differ identically from the release fixtures in the two added drivers. This is not a cross-build parity pass. Do not promote either the altered receiver or the assumption that changing build mode preserves non-default rounding behavior.
+
+## Reproduction
+
+Validate the archived comparison without the tape: `python3 reports/prp04/work/receiver_score.py verify`. This reconstructs the 32 complete machine-readable replay outputs and checks their digests including both clocks. The [per-tick work](../../reports/prp04/work/receiver-work.csv) is identical across A/B/C and kept once as A. D has its own rows.
+
+For a fresh run use the same Release GCC toolchain, a disposable checkout, and the [original pair tape](prp02-cost.md#reproduce) outside it. Set `TAPE` to its export directory; the two SHA-256s are checked before use. Local clock receipts have fresh timestamps and are not expected to match the archived times. Use an empty local destination. Do not overwrite the publication.
+
+~~~sh
+p=reports/prp04/work
+make -j3 research-atlas
+python3 "$p/receiver.py" build/w1 A B C D
+python3 "$p/receiver_checks.py" build/w1 "$TAPE" A B C D
+python3 "$p/receiver_falsify.py" build/w1 build/w1-challenge A B C D
+python3 "$p/receiver_clock.py" freeze build/w1 "$TAPE" build/w1-ready.json build/w1-challenge
+python3 "$p/receiver_clock.py" measure build/w1 "$TAPE" build/w1-ready.json build/w1-clocks
+python3 "$p/receiver_sanity.py" build/w1 build/w1-checked
+~~~
+
+To derive fresh scores with no writes to the archive, put a copy of the new receipt under a fresh summary directory:
+~~~sh
+mkdir -p build/w1-summary
+cp build/w1-ready.json build/w1-summary/receiver-ready.json
+PYTHONPATH="$p" python3 - <<'PY'
+from pathlib import Path
+from receiver_score import archive,validated,score
+summary=Path("build/w1-summary")
+archive(Path("build/w1"),Path("build/w1-clocks"),summary)
+print(score(validated(summary)))
+PY
+~~~
+
+## Follow-up controls
+
+**Constructor tax.** In a separate four-pair AD/DA/DA/AD series (2026-12-12 15:07:17–15:08:18 UTC, exclusive per pair), the median sum of 216 serial constructors was 7,490.45 ms for A and 7,664.48 ms for D. D minus A, matched: −144.64, +83.28, +529.11, +48.27 ms (median +65.78 ms). The spread is too large to claim an isolated certificate build cost. No saving credited here. Map generation and teardown are outside the constructor clocks. [Shape sizes and all 1,728 clocks](../../reports/prp04/work/receiver-shapes.json) show identical per-shape accounted bytes (64,734,528 total) and sample counts. A shape object is 584 bytes in both. In D a direction's extra staging array and packet occupy 320 + 832 bytes; the optional audit vector object is 24 bytes and a Contact is 96 bytes. Audit payload is allocated only when requested. Stack use after compiler optimization and total heap high water are not inferred from these object sizes.
+
+**Rounding crossover.** The [cross-link check](../../reports/prp04/work/receiver-round.json) isolates A's release/checked difference to the build of the kernel objects, **not** the choice of challenge driver. Label the driver and then the kernel R (release) or C (checked). On the two added tests RR=CR, RC=CC, and RR≠CC. The raw-enabled driver had 670 changed snapshots (312/540 downward, 358/420 upward, **0/4,800 nearest**). With raw off, 431 changed. Both had 425 cases with different retained rows and six with different retained counts. The history/tie suffix matched in each. These are the same inputs in two output modes, not 1,101 independent failures. This isolates a build-policy dependence, not a particular operation or compiler option: sanitizer instrumentation, optimization and assertions changed together. It predates the candidate in this comparison. Do not use a checked build as a release oracle for directed rounding. All paired A vs D comparisons within a given build policy passed.
+
+~~~sh
+python3 "$p/receiver_shapes.py" "$p"                  # archived constructor receipts
+python3 "$p/receiver_shapes.py" build/shape-test --build build/w1
+# A fresh sanitizer run from the commands above includes both the checked objects and the outputs.
+python3 "$p/receiver_round.py" build/w1-challenge build/w1-checked build/w1-checked build/round-cross
+~~~
