@@ -1270,3 +1270,10 @@ R9 [preconditions](../docs/research/prp02-fixed-prereq.md) cleared.
 Both Make observer policies, all 55 CTests and ten assessments in
 each of three builds, six-cube and reduced controls, direct wake/
 miss and sanitizer checks passed. No 216-body timing claim yet.
+
+R9 [serial timing and physical matrix](../docs/research/prp02-r9.md):
+the last revision preserves R4B and wins 4/4 eight-worker comparisons
+overall and on ticks 36–65. **No strict timing pass.** 120/120 crowded
+F observations miss, and even the solver at tick 34 alone exceeds the
+budget four times. Stop fixes at 3/3. Finish the planned falsification
+controls and document options, no next-gate work.

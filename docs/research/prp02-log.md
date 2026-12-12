@@ -2655,3 +2655,29 @@ selected index 1 at four) and the separate four-worker observer.
 Expect ~8–12 minutes for the primary matrix, then similar time
 or more for these challenges. They test the same frozen revision,
 not further repairs. All contract limits and vetoes still apply.
+
+### R9 primary result, 10:41 UTC
+
+The [frozen serial matrix](prp02-r9.md) completed 10:39:41 UTC;
+pre-registration published as acb1163bd1af3e74d8b4c7aa81b081969a56f970.
+All 30 forward and reset comparisons reproduced the expected physical
+trajectories, including the original stock failures. F/B paired mean
+ratios at eight workers were 0.644585 overall and 0.624426 crowded,
+both 4/4 wins. Single-worker 0.574250. The relative goal clears.
+**Strict timing 0/30**, including 120/120 crowded fixed observations
+missing the budget, even 86 tick indices missed in all four passes.
+The worst 8-worker F inner/caller clocks were 74.315/77.680 ms.
+Measured clock sensitivity identifies tick 34: even subtracting the
+whole narrowphase, that tick exceeds the deadline in all four F
+runs. No inference that the rest of the implementation can become free.
+
+Queue 575.035 wall, 929.608 user, 9.589 system seconds, including
+observation and replay; no competing planned benchmark. Full-receipt
+SHA-256 44362cd6b42e9e8a2e9845e53f5d3e368e3337341b58a1be69ed16d69f2c9415,
+primary sample dca757906c21e8c94fdc06899f3f502ef8d4896886e93a8077c4018bee25260a.
+No fourth repair: complete no-sleep, observer and transfer controls
+and record stop/options. In addition, challenge the saved peak pairs
+directly with independent corner interval projections on all occupied
+cells, not a new engine call. Negative controls: separated translation
+and lifted floor; include known containment and threshold tests.
+Check at 5e-12 m against the archive. No engine changes or intervention.
