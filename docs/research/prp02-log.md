@@ -2632,3 +2632,26 @@ matrix. No physical edits, candidate slots remaining after R9: zero.
 Freeze published as 6aa202c8777f2fedb564a7b5d3f332d547d679c2 after
 exact-tree fetch. Consolidated command set, CTest durations and SHA
 receipt linked above. No further human intervention.
+
+### R9 execution order, 10:30 UTC
+
+Committed runner [fixed_runs.py](../../reports/gate1-columns/fixed_runs.py)
+before the first full R9 measurement. No source or fixture changes.
+Preconditions published as cb01b59b0785a376fe57cb4f0940203c6d0da1ce.
+Fresh B = published 530ae797, O = today's ordinary R9 policy,
+F = today's fixed work. B/O/F run with R4B unless explicitly
+stock. Primary serial pairs at 8 then 4/2/1 as preregistered,
+then one O per count and all three stock builds at each count;
+30 fresh processes in all. Check clean source, exact config,
+unchanged binary and archived state digests before proceeding.
+The old binary has no policy probe or outer clock; the new driver
+records the output checksums and checks the old binary as well.
+Observer time and replay are excluded from per-tick physics but
+included in process cost. Save raw data only in the cloud build
+directory. If semantic parity holds, finish the precommitted
+four-worker no-sleep and R6F transfer challenges (all eight seeds
+on both physics configs at eight workers in O/F, plus the old
+selected index 1 at four) and the separate four-worker observer.
+Expect ~8–12 minutes for the primary matrix, then similar time
+or more for these challenges. They test the same frozen revision,
+not further repairs. All contract limits and vetoes still apply.
