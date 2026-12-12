@@ -22,3 +22,100 @@ All 540 ticks replayed byte-for-byte at one and four workers; the replay executa
 Build with the existing replay and toy-gate flags from [the two-story example](../toy-building.md). Run `python3 tests/test_toy_three_story.py build/checkpoint/voxics_replay examples` or launch the replay with any of the three `examples/toy-three-story*.voxreplay` inputs. The test pins this negative result, not the final acceptance target.
 
 The key gap is visible at scene level: the first edit releases one piece, not a cascade. Three player inputs can demonstrate native falls and interacting debris, but do not satisfy the one-edit result. Next, hook player input and a view up to a live fixed-step world, and exercise a procedurally connected fictional structure whose remaining support state actually changes as each simulated release propagates. Compare a matched trim and stronger hold under the same camera/input harness before using the full scene to prioritize timing work.
+
+## Whole-scene collision baseline
+
+The next scene is an original four-level, 4 × 2 bay fictional kit. Each of its
+124 intact members has a Voxics BrickMap (264,624 cells in total at 0.1 m).
+This is the branch's first full-size workload. The previous three-story
+control still passes, including its negative result. The 57 CMake checks on
+`c2af016` also passed locally.
+
+Two costing hypotheses were that loading the collision fields once would
+suffice, or that ongoing witness searches would dominate. Using the unmodified
+four-substep World and four total workers, cold map generation took 59–66 ms
+and reference field preparation took 35.0–36.9 s. With only one room's
+members dynamic, [eight steps](../../reports/prp05/stock-room.csv) cost
+5.36–11.37 ms each. With all original pieces dynamic, [five steps](../../reports/prp05/stock-assembly.csv)
+cost 141.96–213.70 ms each and narrowphase alone cost 136.62–204.67 ms.
+These short stationary-start workloads are diagnostics only. They do not
+trigger structural failure or measure a rendered frame.
+
+```sh
+cmake -S . -B build/checkpoint -DCMAKE_BUILD_TYPE=Release
+cmake --build build/checkpoint --target voxics --parallel 2
+c++ -Iinclude -std=c++20 -pthread -O3 -DNDEBUG -ffp-contract=off \
+    reports/prp05/stock_scene.cpp src/lab/collapse/building.cpp \
+    build/checkpoint/libvoxics.a -o build/stock_scene
+./build/stock_scene
+./build/stock_scene 5
+```
+
+The opt-in scene will exploit the exact tiling of its fixed fragment library.
+A transformed run represents only occupied cells. Multi-run members, including
+window reveals and fracture steps, retain their concavities. The existing
+general SDF engine and historical benchmark stay separate. In particular, a
+timing result for this restricted kit cannot qualify the 216-piece gate.
+
+## Native structural and collision checkpoint
+
+Run `make -j2 collapse-check` or configure CMake with
+`-DVOXICS_LAB_COLLAPSE=ON` to build the opt-in lab. The stock targets still
+use the same World. All original Make tests, 57 existing research CTests,
+the earlier three-story diagnostic and 10 Python assessment tests passed.
+
+The four stories share a grounded spring graph. Unit weights come from the
+intact Voxics brickmaps. Each link carries a signed reaction. An edit changes
+the matrix, overloaded links accumulate damage in proportion to excess
+load, and disconnected members enter rigid motion. There is no list of
+release times or destination poses. Opposite impulses on the two remnants
+of a crushed joint draw on the link's elastic energy. High-speed impacts
+can fracture loose or retained members. Cell counts include crushed
+material sent to visual debris. Those fine chips do not carry load.
+
+The first four-substep trial moved all floors but a single supporting edge
+swapped endpoints under load. Peak solver overlap was 55.58 mm and 169 of
+176 pieces were still awake after nine seconds. Increasing iterations or
+substeps alone gave 24.13–155.12 mm peaks or a motion-budget abort. Clipping
+the nearly parallel support faces, retaining more compound floor witnesses
+and solving coupled split displacements brought four front trials below the
+25 mm solver limit but left late rolling. A 20 mm rolling contact radius
+and six substeps gave 17.14 mm independently measured maximum moving overlap
+on the left pier, with sleep only at tick 534. Varying friction alone did
+not reliably fix both overlap and settling.
+
+The next experiment integrates free rotation at the midpoint and chooses
+4/6/8/10 substeps **from surface speed**, on fixed 60 Hz boundaries. The
+contact impulses rescale with substep duration. Each discovery uses exact
+oriented occupied runs, clips against real faces and retains at most eight
+witnesses per pair. The material has a 0.62 Coulomb coefficient, zero
+restitution and rolling resistance limited by normal impulse × 35 mm.
+Every loose member of a supported island must stay below 0.05 m/s and
+0.05 rad/s (including split correction rates), with at most 3 mm discovery
+overlap, for 24 ticks before the island sleeps. No air drag or forced rest.
+
+| One local input | Final loose | Last moving tick | Moving / retained / ground / solver peaks (mm) | First strike on earlier rubble |
+|---|---:|---:|---:|---:|
+| Pier | 175 | 432 | 9.523 / 0.900 / 15.986 / 24.200 | 74 |
+| Upper bay | 6 | 281 | 0.288 / 0.524 / 1.494 / 1.505 | none |
+| Corner | 170 | 398 | 16.344 / 0.094 / 9.999 / 22.943 | 52 |
+| Trim or no action | 0 | none | no loose pieces | none |
+
+Every 540-step trace above with loose parts matches after reset and at one
+and four workers. The independent test checks the occupied-cell partition,
+six-connectivity, finiteness, material accounting, floor corners and voxel
+SAT at moving tick boundaries. Static poses need no repeat SAT scan. The
+solver peak covers discovery at substeps. These samples are not a proof
+of continuous collision safety. The original assertion that the *first*
+cross-story contact must occur after step 1 was wrong for a direct cut
+through a deck with a member resting on it. The stronger check now counts
+only a subsequent strike between different stories with one member having
+touched ground, one still airborne, closing speed over 1.25 m/s and a
+normal impulse above 0.25 times the smaller mass.
+
+This is a scalar game load model on a modular kit, without arbitrary
+fracture surfaces or a full elastic continuum. The primary pier and corner
+run reached persistent sleep within 8 s. In a separate survey of all eight
+lowest pier choices only **two of eight** reached full sleep by 8 s, all by
+10.37 s. The whole-assembly result is sensitive to the edit, and this
+checkpoint does not qualify every possible input or the older 4.5 ms gate.

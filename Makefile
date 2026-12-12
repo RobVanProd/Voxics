@@ -159,3 +159,21 @@ gate2-support-graph-check: build/test_gate2_support_graph
 .PHONY: research-policy-check
 research-policy-check: research-fixed build/gate1_bench build/cycle5_column_check
 	python3 tests/test_observer_policy.py
+
+# The PRP-05 kit is opt-in. Stock World and Gate 1 targets stay unchanged.
+COLLAPSE_SRC := src/lab/collapse/building.cpp src/lab/collapse/contact.cpp src/lab/collapse/dynamics.cpp src/lab/collapse/simulation.cpp
+COLLAPSE_OBJ := $(COLLAPSE_SRC:src/lab/collapse/%.cpp=build/collapse/%.o)
+COLLAPSE_LIB := $(COLLAPSE_OBJ) build/brickmap.o build/narrowphase_executor.o
+
+build/collapse/%.o: src/lab/collapse/%.cpp | build
+	mkdir -p build/collapse
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
+
+build/test_collapse: tests/test_collapse.cpp tests/collapse_oracle.hpp tests/overlap_oracle.hpp include/voxics/lab/collapse/targets.hpp $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+
+.PHONY: collapse-check
+collapse-check: build/test_collapse
+	./build/test_collapse
+
+-include $(COLLAPSE_OBJ:.o=.d)

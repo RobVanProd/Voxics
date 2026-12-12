@@ -171,3 +171,18 @@ if(VOXICS_LAB_GATE2_TOY)
     target_link_libraries(test_toy_building PRIVATE voxics_lab_support_graph)
     add_test(NAME toy_building COMMAND test_toy_building)
 endif()
+
+option(VOXICS_LAB_COLLAPSE "Build the opt-in four-story game experiment" OFF)
+if(VOXICS_LAB_COLLAPSE)
+    add_library(voxics_lab_collapse STATIC src/lab/collapse/building.cpp
+        src/lab/collapse/contact.cpp src/lab/collapse/dynamics.cpp src/lab/collapse/simulation.cpp)
+    target_link_libraries(voxics_lab_collapse PUBLIC voxics)
+    add_executable(test_collapse tests/test_collapse.cpp)
+    target_link_libraries(test_collapse PRIVATE voxics_lab_collapse)
+    add_test(NAME collapse COMMAND test_collapse)
+    if(VOXICS_LAB_REPLAY AND VOXICS_LAB_GATE2_TOY)
+        add_test(NAME toy_three_story COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toy_three_story.py
+            "$<TARGET_FILE:voxics_replay>" ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+    endif()
+endif()
