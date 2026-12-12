@@ -1,5 +1,6 @@
 #include "collapse_oracle.hpp"
 #include "voxics/lab/collapse/targets.hpp"
+#include "../src/lab/collapse/dynamics.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -12,6 +13,18 @@ using namespace voxics;
 using namespace voxics::lab::collapse;
 namespace {
 void require(bool ok,const char* why) { if(!ok) throw std::runtime_error(why); }
+
+void checkRotation() {
+    auto q=axisAngle({1.,-.2,.5},.65);
+    auto axis=normalized(Vec3{-3,1,7});
+    for(int i=0;i<=10000;++i) {
+        auto angle=axis*(i/10001.);
+        auto a=detail::rotateStep(q,angle);
+        auto b=integrateRotation(q,angle);
+        require(std::max({std::abs(a.w-b.w),std::abs(a.x-b.x),std::abs(a.y-b.y),
+                          std::abs(a.z-b.z)})<2.e-15,"substep rotation error");
+    }
+}
 
 void checkKit(const Building& b) {
     // Prove each collider is an exact partition of its material, including
@@ -153,6 +166,7 @@ void check(const Building& b,Target input,std::string_view name,bool full) {
 
 int main() try {
     Building b;
+    checkRotation();
     checkKit(b);
     checkControls(b);
     check(b,Target::Pier,"pier",true);

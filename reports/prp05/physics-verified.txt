@@ -1,0 +1,4 @@
+pier  loose 172  released 124  fractured 48  cross-story impulse tick 24  moving through 466  rubble strikes 173 (first 91)  sleeping at 8s 172/172  height 1.56525  voxel/retained/floor/solver mm 12.5488/0.0236153/7.78672/13.0001  voxel tests 10005117
+bay  loose 6  released 5  fractured 1  cross-story impulse tick 1  moving through 183  rubble strikes 0 (first 0)  sleeping at 8s 6/6  height 8.12566  voxel/retained/floor/solver mm 1.5482/0.269149/0.00742749/1.54823  voxel tests 192622
+corner  loose 171  released 124  fractured 47  cross-story impulse tick 1  moving through 446  rubble strikes 184 (first 52)  sleeping at 8s 171/171  height 1.39012  voxel/retained/floor/solver mm 4.59973/0.1787/10.7445/18.5461  voxel tests 5664374
+PASS: four-story collapse, local controls, geometry, reset and 1/4-worker replay

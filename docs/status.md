@@ -1,4 +1,13 @@
-# Voxics research status | PRP-02
+# Voxics research status
+
+## PRP-05 interactive experiment
+
+The opt-in four-story Yard 04 game runs with `make -j2 play` on
+`research/prp05-multistory-playable`. It uses a dedicated modular collision
+path. [PRP-05 measurements, controls and limits](research/prp05-multistory.md)
+apply to this building only. Earlier World and Gate 1 results below stand.
+
+## PRP-02
 
 **Required pile physics passes with the research switches. Gate 1 still
 fails timing.** On `research/prp02-voxics-20261212`, the optional R4B

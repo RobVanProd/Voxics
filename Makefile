@@ -177,3 +177,36 @@ collapse-check: build/test_collapse
 	./build/test_collapse
 
 -include $(COLLAPSE_OBJ:.o=.d)
+
+YARD_SRC := apps/collapse/scene.cpp apps/collapse/render.cpp apps/collapse/hud.cpp apps/collapse/player.cpp
+YARD_OBJ := $(YARD_SRC:apps/collapse/%.cpp=build/yard/%.o)
+YARD_HEADERS := $(wildcard apps/collapse/*.hpp)
+SDL2_CONFIG ?= sdl2-config
+build/yard/%.o: apps/collapse/%.cpp | build
+	mkdir -p build/yard
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
+
+build/voxics_collapse: apps/collapse/main.cpp $(YARD_HEADERS) $(YARD_OBJ) $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -DVOXICS_DESKTOP $$($(SDL2_CONFIG) --cflags) $< $(YARD_OBJ) $(COLLAPSE_LIB) $(LDFLAGS) $$($(SDL2_CONFIG) --libs) -o $@
+
+build/collapse_bench: apps/collapse/main.cpp $(YARD_HEADERS) $(YARD_OBJ) $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(YARD_OBJ) $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+
+build/test_yard: tests/test_yard.cpp $(YARD_HEADERS) $(YARD_OBJ) $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) -Iapps/collapse $(CXXFLAGS) $(THREADFLAGS) $< $(YARD_OBJ) $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+
+.PHONY: play collapse-bench yard-check
+yard-check: build/test_yard
+	./build/test_yard
+play: build/voxics_collapse
+	./build/voxics_collapse $(ARGS)
+collapse-bench: build/collapse_bench
+	./build/collapse_bench --bench $(ARGS)
+
+-include $(YARD_OBJ:.o=.d)
+
+build/edit_survey: reports/prp05/edit_survey.cpp tests/collapse_oracle.hpp tests/overlap_oracle.hpp $(YARD_HEADERS) build/yard/scene.o $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) -Iapps/collapse $(CXXFLAGS) $(THREADFLAGS) $< build/yard/scene.o $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+.PHONY: collapse-survey
+collapse-survey: build/edit_survey
+	./build/edit_survey $(ARGS)

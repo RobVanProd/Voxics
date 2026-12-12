@@ -1,0 +1,582 @@
+#include "render.hpp"
+#include "hud.hpp"
+#ifndef __EMSCRIPTEN__
+#include "voxics/narrowphase_executor.hpp"
+#endif
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <limits>
+#include <optional>
+#include <stdexcept>
+
+namespace voxics::game {
+namespace {
+constexpr int tile=256, sun_size=768;
+constexpr float sun_scale=sun_size/43.f;
+const Vec3 sun=normalized(Vec3{-.75,.96,.67});
+const Vec3 light_x=normalized(cross(Y,sun));
+const Vec3 light_y=cross(sun,light_x);
+constexpr Vec3 origin{0,5.4,0};
+
+int byte(double x) { return int(std::clamp(x,0.,255.)); }
+Color color(double r,double g,double b) {
+    return (byte(r)<<16)|(byte(g)<<8)|byte(b);
+}
+Color modulate(Color c,double r,double g,double b) {
+    return color(((c>>16)&255)*r,((c>>8)&255)*g,(c&255)*b);
+}
+Color dim(Color c,unsigned k) {
+    return (((c&0xff00ffu)*k>>8)&0xff00ffu)|(((c&0xff00u)*k>>8)&0xff00u);
+}
+Color mix(Color a,Color b,double t) {
+    t=std::clamp(t,0.,1.);
+    return color(((a>>16)&255)*(1-t)+((b>>16)&255)*t,((a>>8)&255)*(1-t)+((b>>8)&255)*t,
+                 (a&255)*(1-t)+(b&255)*t);
+}
+
+unsigned hash(unsigned n) {
+    n^=n>>16; n*=0x7feb352d; n^=n>>15; n*=0x846ca68b; n^=n>>16;
+    return n;
+}
+double noise(int x,int y,unsigned mask=255) { return (hash((x&mask)+(y&mask)*291u)&65535)/65535.-.5; }
+double smooth(int x,int y,int span) {
+    int i=x/span,j=y/span;
+    unsigned mask=tile/span-1;
+    double a=(x%span)/double(span),b=(y%span)/double(span);
+    return (noise(i,j,mask)*(1-a)+noise(i+1,j,mask)*a)*(1-b)
+          +(noise(i,j+1,mask)*(1-a)+noise(i+1,j+1,mask)*a)*b;
+}
+
+struct Textures {
+    using Tile=std::array<unsigned char,tile*tile>;
+    std::array<Tile,11> light;
+    Tile clouds;
+    Textures() {
+        for(int y=0;y<tile;++y) for(int x=0;x<tile;++x) {
+            int i=y*tile+x;
+            int edge=std::min({x,y,tile-1-x,tile-1-y});
+            double n=noise(x,y),large=smooth(x,y,32),fine=smooth(x,y,8);
+            double stains=noise(x,0)*std::max(0.,(y-164.)/92);
+            double pits=n<-.475?-28:0;
+            double cement=218+12*n+25*large+14*fine+stains*33+pits;
+            auto set=[&](Finish k,double value){light[int(k)][i]=static_cast<unsigned char>(byte(value));};
+            set(Finish::Solid,226);
+            set(Finish::Stone,cement-(edge<3?14:0)-std::max(0,y-235)*1.2);
+            set(Finish::Metal,226+7*n+10*large+19*stains+(edge<2?-12:0));
+            set(Finish::Pane,145+y*.39+10*large+(((x+y/2)%182)<51?18:0)+(y<55?-19:0));
+            set(Finish::Louvers,144+(y%18)*5+9*n);
+            set(Finish::Hazard,((x+y)%130<58?215:43)+19*n);
+            set(Finish::Stripe,209+28*n+41*fine+pits);
+            set(Finish::Block,cement-((x%64<1||y%64<1)?30:0));
+            set(Finish::Ribbed,219+16*large+6*n-(x%26<8?43:0)+(x%26<3?63:0));
+            set(Finish::Asphalt,209+19*n+24*large+20*fine+11*smooth(x,y,64)+pits*.51-
+                    (edge==0?45:edge==1?7:0));
+            set(Finish::Broken,194+42*n+109*fine+74*large+pits*2.);
+            clouds[i]=static_cast<unsigned char>(byte(102+smooth(x,y,64)*190+smooth(x,y,32)*77+fine*26+5*n));
+        }
+    }
+};
+
+struct Vertex { float x,y,z,u,v; };
+struct Poly {
+    std::array<Vertex,6> p;
+    int count{},top{},bottom{};
+    Color color{};
+    const unsigned char* texture{};
+    bool casts{};
+};
+
+// Clip against the near plane before dividing. The object depth is
+// reciprocal camera depth. Sun depth is an orthographic projection.
+bool project(Poly& poly,const Face& f,const View& view,const Textures& maps,bool light) {
+    const Vec3 c=f.center;
+    const Vec3 normal=cross(f.u,f.v);
+    if(dot(normal,light?sun:view.eye-c)<=1e-12) return false;
+    const Vec3 n=normalized(normal);
+    double top=1e30,bottom=-1e30,left=1e30,right=-1e30;
+    double u=std::max(1.,length(f.u)*2./4),v=std::max(1.,length(f.v)*2./4);
+    if(f.finish==Finish::Hazard) {u=std::max(.8,length(f.u)*2.); v=std::max(.8,length(f.v)*2.);}
+    if(f.finish==Finish::Ribbed) {u=length(f.u);v=length(f.v);}
+    constexpr double near_z=.17;
+    int count=0;
+    auto vertex=[&](Vec3 p,double x,double y,double depth) {
+        double z=depth;
+        double sx,sy;
+        if(light) {
+            sx=sun_size*.5+dot(p,light_x)*sun_scale;
+            sy=sun_size*.5+dot(p,light_y)*sun_scale;
+        } else {
+            z=1/depth;
+            sx=view.hw+dot(view.right,p)*view.focal*z;
+            sy=view.hh-dot(view.up,p)*view.focal*z;
+        }
+        poly.p[count++]={float(sx),float(sy),float(z),float(x*u*255),float(y*v*255)};
+        top=std::min(top,sy);bottom=std::max(bottom,sy);
+        left=std::min(left,sx);right=std::max(right,sx);
+    };
+    Vec3 delta=c-(light?origin:view.eye);
+    Vec3 prev=delta-f.u+f.v;
+    Vec3 axis=light?sun:view.forward;
+    double d0=dot(prev,axis),x0=0,y0=1;
+    for(int k=0;k<4;++k) {
+        double x=(k==1 || k==2),y=k>=2;
+        Vec3 p=delta+f.u*(2*x-1)+f.v*(2*y-1);
+        double d=dot(p,axis);
+        if(!light && (d>near_z)!=(d0>near_z)) {
+            double t=(near_z-d0)/(d-d0);
+            vertex(prev+(p-prev)*t,x0+(x-x0)*t,y0+(y-y0)*t,near_z);
+        }
+        if(light || d>near_z) vertex(p,x,y,d);
+        prev=p; d0=d; x0=x; y0=y;
+    }
+    int w=light?sun_size:int(view.hw*2),h=light?sun_size:int(view.hh*2);
+    if(count<3 || bottom<.5 || top>=h || left>=w || right<.5) return false;
+    poly.count=count;
+    poly.top=std::max(0,int(std::ceil(top-.5)));
+    poly.bottom=std::min(h,int(std::ceil(bottom-.5)));
+    if(poly.bottom<=poly.top || light) return poly.bottom>poly.top;
+    double direct=std::max(0.,dot(n,sun)),sky=.52+.12*n.y;
+    double haze=std::clamp((dot(c-view.eye,view.forward)-42)/99.,0.,.88);
+    Color lit=modulate(f.color,(sky*.87+direct*.89)*1.17,(sky*.95+direct*.78)*1.17,(sky*1.13+direct*.59)*1.17);
+    if(f.finish==Finish::Pane) {
+        Vec3 dir=normalized(c-view.eye);
+        double reflection=std::clamp((dir.y-2*dot(n,dir)*n.y)*1.7+.36,0.,1.);
+        lit=mix(modulate(f.color,.62,.75,.91),0xb5d8ed,reflection*.83);
+        direct*=.52;
+    }
+    poly.color=mix(lit,0xb2cfde,haze);
+    poly.color|=unsigned(byte(255*direct*.76/(sky+direct*.76)))<<24;
+    poly.texture=maps.light[int(f.finish)].data();
+    return true;
+}
+
+// The rasterizer traverses convex spans. The texture coordinate is only a
+// decorative material sample. Geometry, visibility and shadows use true depth.
+template<bool Light>
+void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buffer) {
+    int begin=std::max(p.top,low),end=std::min(p.bottom,high);
+    if(begin>=end) return;
+    struct Edge { Vertex start,delta; int first,last; };
+    std::array<Edge,6> edges;
+    int n=0;
+    for(int k=0;k<p.count;++k) {
+        Vertex a=p.p[k],b=p.p[k+1==p.count?0:k+1];
+        if(a.y>b.y) std::swap(a,b);
+        if(b.y-a.y<1.e-6f) continue;
+        int first=std::max(begin,int(std::ceil(a.y-.5f)));
+        int last=std::min(end,int(std::ceil(b.y-.5f)));
+        if(last<=first) continue;
+        float r=1.f/(b.y-a.y);
+        edges[n++]={a,{(b.x-a.x)*r,0,(b.z-a.z)*r,(b.u-a.u)*r,(b.v-a.v)*r},first,last};
+    }
+    for(int y=begin;y<end;++y) {
+        Vertex span[2];
+        int size=0;
+        for(int e=0;e<n && size<2;++e) {
+            auto& a=edges[e];
+            if(y<a.first || y>=a.last) continue;
+            float t=y+.5f-a.start.y;
+            span[size++]={a.start.x+t*a.delta.x,0,a.start.z+t*a.delta.z,
+                          a.start.u+t*a.delta.u,a.start.v+t*a.delta.v};
+        }
+        if(size<2) continue;
+        auto& a=span[0];auto& b=span[1];
+        if(a.x>b.x) std::swap(a,b);
+        int from=std::max(0,int(std::ceil(a.x-.5f)));
+        int to=std::min(stride,int(std::ceil(b.x-.5f)));
+        if(from>=to || b.x<=a.x) continue;
+        float inv=1.f/(b.x-a.x);
+        float dz=(b.z-a.z)*inv;
+        float offset=from+.5f-a.x;
+        const int base=y*stride+from;
+        float value=a.z+offset*dz;
+        if constexpr(Light) {
+            for(int x=0;x<to-from;++x) z[base+x]=std::max(value+x*dz,z[base+x]);
+        } else {
+            constexpr float scale=4096;
+            float du=(b.u-a.u)*inv,dv=(b.v-a.v)*inv;
+            int u=int((a.u+du*offset)*scale),v=int((a.v+dv*offset)*scale);
+            int iu=to-from==1?0:int(du*scale),iv=to-from==1?0:int(dv*scale);
+            for(int x=0;x<to-from;++x) {
+                float depth=value+x*dz;
+                if(depth<=z[base+x]) continue;
+                z[base+x]=depth;
+                int ix=((u+x*iu)>>12)&255,iy=((v+x*iv)>>12)&255;
+                color_buffer[base+x]=dim(p.color,p.texture[256*iy+ix]) | (p.color&0xff000000u);
+            }
+        }
+    }
+}
+
+struct Buffer {
+    std::vector<float> z;
+    std::vector<Color> pixels;
+    Buffer(int w,int h):z(w*h),pixels(w*h) {}
+};
+
+struct Axis {
+    float x,y,z;
+    Axis(Vec3 v):x(float(dot(v,light_x)*sun_scale)),y(float(dot(v,light_y)*sun_scale)),
+                z(float(dot(v,sun))) {}
+};
+} // namespace
+
+struct Renderer::Impl {
+    const Scenery& scenery;
+    RenderTime times;
+    int w,h;
+    Buffer frame,bg;
+    std::optional<Camera> cached;
+    std::vector<float> shadow;
+    struct Span { int first,last; };
+    std::vector<Aabb> local;
+    std::vector<Span> lit_region,near_region;
+    Textures textures;
+    std::vector<Poly> draw_list,light_list;
+#ifndef __EMSCRIPTEN__
+    std::unique_ptr<DeterministicPairExecutor> pool;
+#endif
+
+    Impl(const Scenery& scene,int width,int height,unsigned workers):
+        scenery(scene),w(width),h(height),frame(w,h),bg(w,h),shadow(sun_size*sun_size),
+        lit_region(h),near_region(h) {
+#ifndef __EMSCRIPTEN__
+        if(workers>1) pool=std::make_unique<DeterministicPairExecutor>(workers);
+#else
+        (void)workers;
+#endif
+        draw_list.reserve(5000);light_list.reserve(3500);
+        for(const auto& mesh:scenery.skins) {
+            auto& b=local.emplace_back();
+            for(auto& f:mesh) {
+                Vec3 span=abs(f.u)+abs(f.v);
+                b.include(f.center-span);
+                b.include(f.center+span);
+            }
+        }
+    }
+    template<class Job> void bands(int height,Job job) {
+#ifndef __EMSCRIPTEN__
+        if(pool) {
+            size_t n=pool->threadCount()*5;
+            pool->parallelFor(n,[&](size_t k){job(int(k*height/n),int((k+1)*height/n));});
+            return;
+        }
+#endif
+        job(0,height);
+    }
+
+    void environment(const View& view,int lo,int hi) {
+        // This infinite ground is the same horizontal plane as the physics.
+        // The far quay and skyline are decoration outside the play area.
+        for(int y=lo;y<hi;++y) {
+            Vec3 dir=view.forward+view.up*((view.hh-y-.5)/view.focal);
+            int k=y*w;
+            if(dir.y>-.001) {
+                double tone=std::clamp(-dir.y*3.6+1.,0.,1.);
+                Color sky=mix(0x4581b3,0xd1e1e5,tone*tone);
+                int row=int((y+view.hh)*.51);
+                for(int x=0;x<w;++x) {
+                    int i=int((x+view.hw)*.119+view.forward.x*83);
+                    double cloud=std::max(0,int(textures.clouds[((row&255)<<8)+(i&255)])-87)/270.;
+                    Color color=mix(sky,0xfffcf0,cloud);
+                    double hill=(textures.clouds[(64<<8)+(i&255)]+textures.clouds[(87<<8)+((i*4)&255)]*.16)*.00045;
+                    if(dir.y<hill) color=mix(0x9dbacb,0xc7dde4,1.-dir.y/.09);
+                    bg.pixels[k+x]=color;
+                    bg.z[k+x]=0;
+                }
+                continue;
+            }
+            double depth=-view.eye.y/dir.y;
+            Vec3 start=view.eye+dir*depth;
+            Vec3 dx=view.right*(depth/view.focal);
+            double fog=std::clamp((depth-37.)/103.,0.,1.);
+            Color water=mix(0x316175,0xc4dae3,fog);
+            for(int x=0;x<w;++x) {
+                double wx=start.x+dx.x*(x+.5-view.hw),wz=start.z+dx.z*(x+.5-view.hw);
+                bg.z[k+x]=float(1/depth);
+                if(wz<-18.2 || std::abs(wx)>39 || wz>36) {
+                    double glint=noise(x/12,y)*.1+noise(x/5,y/2)*.082+noise(0,y)*.052;
+                    double line=std::max(0.,.16-std::abs(noise(x/24,y)))*.62;
+                    bg.pixels[k+x]=mix(water,0xe4f1f5,.12+(glint+line)*(1-fog));
+                    continue;
+                }
+                int u=int((wx+80)*52),v=int((wz+80)*52);
+                unsigned char light=textures.light[int(Finish::Asphalt)][(u&255)+((v&255)<<8)];
+                Color gravel=std::abs(wx)<10.2 && std::abs(wz)<6.15?0xb4aca0:0x999895;
+                if(std::abs(wz)>8.95 && std::abs(wz)<9.55) gravel=0xa7a19a;
+                bg.pixels[k+x]=dim(gravel,light)|0x95000000u;
+            }
+        }
+    }
+
+    void background(const View& view) {
+        draw_list.clear();
+        for(auto& f:scenery.yard) {
+            auto& poly=draw_list.emplace_back();
+            if(!project(poly,f,view,textures,false)) draw_list.pop_back();
+        }
+        bands(h,[&](int lo,int hi){
+            environment(view,lo,hi);
+            for(auto& p:draw_list) raster<false>(p,lo,hi,w,bg.z.data(),bg.pixels.data());
+        });
+    }
+
+    // Screen-space work bounds only. Every shadow caster is inside its mesh
+    // bounds and its shadow on a receiver above ground is inside the prism
+    // between those corners and their projections onto the yard.
+    void include(const View& view,const Transform& transform,const Aabb& box) {
+        Aabb area;
+        bool close=false;
+        auto accumulate=[&](Vec3 corner) {
+            auto screen=view.project(corner);
+            if(screen.z<=.18) close=true;
+            else area.include(screen);
+        };
+        auto add=[&](std::vector<Span>& spans,int pad) {
+            int from=close?0:std::max(0,int(area.min.y)-pad);
+            int to=close?h:std::min(h,int(area.max.y)+pad+1);
+            int x0=close?0:std::max(0,int(area.min.x)-pad);
+            int x1=close?w:std::min(w,int(area.max.x)+pad+1);
+            if(x0>=x1) return;
+            for(int y=from;y<to;++y) {
+                spans[y].first=std::min(spans[y].first,x0);
+                spans[y].last=std::max(spans[y].last,x1);
+            }
+        };
+        std::array<Vec3,8> corners;
+        for(int i=0;i<8;++i) {
+            corners[i]=transform.apply({i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,
+                                        i&4?box.max.z:box.min.z});
+            accumulate(corners[i]);
+        }
+        add(near_region,12);
+        for(auto p:corners) accumulate(p-sun*((p.y+.1)/sun.y));
+        add(lit_region,10);
+    }
+
+    void shadows(const View& view,int lo,int hi) {
+        Axis step(view.right/view.focal),eye(view.eye-origin);
+        for(int y=lo;y<hi;++y) {
+            int base=y*w;
+            Axis start(view.forward+view.up*((view.hh-y-.5)/view.focal)-view.right*((view.hw-.5)/view.focal));
+            for(int x=lit_region[y].first;x<lit_region[y].last;++x) {
+                Color& c=frame.pixels[base+x];
+                unsigned power=c>>24;
+                if(!power) continue;
+                float z=1/frame.z[base+x];
+                float u=sun_size*.5f-.5f+eye.x+(start.x+x*step.x)*z;
+                float v=sun_size*.5f-.5f+eye.y+(start.y+x*step.y)*z;
+                if(u<0 || v<0 || u>=sun_size-1 || v>=sun_size-1) continue;
+                int a=int(u),b=int(v);
+                float d=eye.z+(start.z+x*step.z)*z+.068f;
+                const float* p=shadow.data()+b*sun_size+a;
+                float fx=u-a,fy=v-b;
+                float occluded=((d<p[0])*(1-fx)+(d<p[1])*fx)*(1-fy)
+                              +((d<p[sun_size])*(1-fx)+(d<p[sun_size+1])*fx)*fy;
+                if(occluded>0) {
+                    unsigned factor=unsigned(power*occluded);
+                    c=dim(c,256-factor*23/25)+(factor/16)*0x010203u;
+                }
+            }
+        }
+    }
+
+    // Opposite depth taps largely cancel on slopes. Sample at half size and
+    // apply to the same surface only, avoiding halos on foreground edges.
+    void contactShade(int lo,int hi) {
+        const int r=std::clamp(h/90,4,16);
+        for(int y=2*std::max(lo,(r+1)/2);y<std::min(2*hi,h-r);y+=2) {
+            int end=std::min(w-r,near_region[y].last);
+            for(int x=(std::max(r,near_region[y].first)+1)&~1;x<end;x+=2) {
+                int i=y*w+x;
+                auto z=&frame.z[i];
+                float center=*z;
+                if(center<.013f) continue;
+                float unit=1.f/((center*center)*.25f);
+                auto sample=[&](int k){
+                    float d=(z[k]-center)*unit;
+                    return std::clamp(d,-1.f,1.f)*std::max(0.f,1.f-std::abs(d)*.115f);
+                };
+                auto pair=[&](int k){return std::max(0.f,sample(k)+sample(-k)-.035f);};
+                float amount=pair(r)+pair(r*w)+pair(2+2*w)+pair(2-2*w);
+                if(amount>.08f) {
+                    unsigned k=256-unsigned(22*amount);
+                    for(int offset:{0,1,w,w+1}) if(std::abs(z[offset]-center)*unit<1.7f)
+                        frame.pixels[i+offset]=dim(frame.pixels[i+offset],k);
+                }
+            }
+        }
+    }
+
+    struct Puff {
+        int x,y,r;
+        float depth,opacity;
+        Color color;
+        unsigned seed;
+    };
+    std::vector<Puff> dust;
+
+    void particles(const Effects& effects,const View& view) {
+        dust.clear();
+        auto grit=[&](Vec3 center,double size,Color col,unsigned seed,double age) {
+            Vec3 p=view.project(center);
+            if(!(p.z>.25 && p.z<100.)) return;
+            int r=std::clamp(int(.5+size*view.focal/(2*p.z)),1,14);
+            int cx=int(p.x),cy=int(p.y);
+            if(cx<=r*2 || cx>=w-r*2 || cy<=r*2 || cy>=h-r*2) return;
+            float z=1.f/float(p.z);
+            int skew=int(hash(seed+unsigned(age*17))%5)-2;
+            Color lit=dim(col,212+(seed&63)),shade=dim(col,104+(seed&63));
+            for(int j=-r;j<=r;++j) {
+                int start=cx+(j*skew)/3;
+                int low=start-r+std::abs(j)/2,high=start+r-std::abs(j)/3;
+                for(int i=low;i<high;++i) {
+                    int a=(j+cy)*w+i;
+                    if(frame.z[a]>=z) continue;
+                    frame.pixels[a]=j<=0 && (i<start || skew<0)?lit:shade;
+                    if(age==0 && j==r && frame.z[a+w]<=z*1.01f)
+                        frame.pixels[a+w]=dim(frame.pixels[a+w],152);
+                }
+            }
+        };
+        for(auto& p:effects.chips) grit(p.center,p.size,p.color,p.seed,0);
+        for(auto& p:effects.particles) {
+            if(!p.dust) { grit(p.center,p.size,p.color,p.seed,p.age); continue; }
+            Vec3 center=view.project(p.center);
+            if(center.z<.5) continue;
+            int r=std::min(w/3,int(view.focal*p.size/center.z));
+            if(r<2 || center.x+r<0 || center.y+r<0 || center.x-r>=w || center.y-r>=h) continue;
+            float weight=float(1-p.age/p.life);
+            float alpha=(.45f+.55f*weight)*weight*.58f;
+            dust.push_back({int(center.x),int(center.y),r,float(1/center.z),alpha,
+                            mix(p.color,0xd2c6af,.64),p.seed});
+        }
+    }
+
+    // Low frequency volumetric layer. Resolve dust on a quarter-width,
+    // quarter-height grid against the opaque depth buffer. Particles and
+    // the 3D simulation are unchanged when the render resolution changes.
+    std::vector<unsigned short> haze;
+    void smoke(int lo,int hi) {
+        constexpr int scale=4;
+        const int stride=(w+scale-1)/scale+1;
+        int from_row=lo/scale,to_row=(hi+scale-1)/scale;
+        for(auto p:dust) {
+            if(p.y+p.r<lo || p.y-p.r>=hi) continue;
+            int step=65536/p.r;
+            int from=std::max(0,(p.x-p.r+scale-1)/scale);
+            int to=std::min(w/scale,(p.x+p.r+scale-1)/scale);
+            for(int y=std::max(from_row,(p.y-p.r+scale-1)/scale);
+                y<std::min(to_row,(p.y+p.r+scale-1)/scale);++y) {
+                int v=(((y*scale-p.y)*step+65536)>>9);
+                unsigned oy=unsigned(v+(p.seed>>8))&255;
+                float att=1-((v-128)*(v-128))*(1.f/16384);
+                int base=w*y*scale;
+                for(int x=from;x<to;++x) {
+                    if(frame.z[base+x*scale]>p.depth*1.012f) continue;
+                    int u=(((x*scale-p.x)*step+65536)>>9);
+                    float cover=att-((u-128)*(u-128))*(1.f/16384);
+                    if(cover<=0) continue;
+                    unsigned grain=textures.clouds[oy*256+((u+p.seed)&255)];
+                    unsigned alpha=unsigned(cover*p.opacity*(grain+63));
+                    auto& a=haze[y*stride+x];
+                    a+=((256-a)*alpha)>>8;
+                }
+            }
+        }
+    }
+    void composite(int lo,int hi) {
+        const int stride=(w+3)/4+1;
+        for(int y=lo;y<hi;++y) {
+            const auto* a=haze.data()+(y/4)*stride;
+            const auto* b=a+stride;
+            int v=y&3;
+            int left=a[0]*(4-v)+b[0]*v;
+            for(int x=0;x<w;x+=4,++a,++b) {
+                int right=a[1]*(4-v)+b[1]*v;
+                if((left|right)>0) for(int i=0;i<4 && x+i<w;++i) {
+                    int alpha=(left*(4-i)+right*i)>>4;
+                    auto& c=frame.pixels[y*w+x+i];
+                    c=dim(c,256-alpha)+dim(0xc9b69b,alpha);
+                }
+                left=right;
+            }
+        }
+    }
+
+    void draw(const Snapshot& sim,const Camera& camera,const Hud& hud) {
+        using Clock=std::chrono::steady_clock;
+        auto stamp=Clock::now();
+        auto elapsed=[&]{
+            auto t=Clock::now();
+            double ms=std::chrono::duration<double,std::milli>(t-stamp).count();
+            stamp=t;
+            return ms;
+        };
+        View view(camera,w,h);
+        if(!cached || camera!=*cached) { background(view);cached=camera; }
+        draw_list.clear();
+        light_list.clear();
+        std::fill(lit_region.begin(),lit_region.end(),Span{w,0});
+        std::fill(near_region.begin(),near_region.end(),Span{w,0});
+        for(int id=0;id<int(scenery.skins.size());++id) {
+            const auto& pose=sim.poses[id];
+            if(!pose.visible()) continue;
+            include(view,pose.from_rest,local[id]);
+            const Mat3 rotation=rotationMatrix(pose.from_rest.rotation);
+            for(const auto& skin:scenery.skins[id]) {
+                if(skin.fragile && sim.effects.broken(id)) continue;
+                Face f=skin;
+                f.center=pose.from_rest.position+rotation*f.center;
+                f.u=rotation*f.u;f.v=rotation*f.v;
+                const int target=sim.targetOf(id,skin);
+                if(hud.stress && pose.phase==Phase::Fixed)
+                    f.color=mix(0x308695,0xf05121,sim.stress[target]);
+                if(target==hud.selected) f.color=mix(f.color,0xffb72e,.62);
+                if(f.casts) {
+                    auto& p=light_list.emplace_back();
+                    if(!project(p,f,view,textures,true)) light_list.pop_back();
+                }
+                auto& p=draw_list.emplace_back();
+                if(!project(p,f,view,textures,false)) draw_list.pop_back();
+            }
+        }
+        times.project=elapsed();
+        bands(sun_size,[&](int lo,int hi) {
+            std::fill(shadow.begin()+lo*sun_size,shadow.begin()+hi*sun_size,-1000.f);
+            for(auto& p:light_list) raster<true>(p,lo,hi,sun_size,shadow.data(),nullptr);
+        });
+        times.sun=elapsed();
+        bands(h,[&](int lo,int hi) {
+            int start=lo*w,end=hi*w;
+            std::copy(bg.z.begin()+start,bg.z.begin()+end,frame.z.begin()+start);
+            std::copy(bg.pixels.begin()+start,bg.pixels.begin()+end,frame.pixels.begin()+start);
+            for(auto& p:draw_list) raster<false>(p,lo,hi,w,frame.z.data(),frame.pixels.data());
+            shadows(view,lo,hi);
+        });
+        bands(h/2,[&](int lo,int hi){contactShade(lo,hi);});
+        times.paint=elapsed();
+        particles(sim.effects,view);
+        if(!dust.empty()) {
+            const int lines=(h+3)/4;
+            haze.assign((lines+1)*((w+3)/4+1),0);
+            bands(lines,[&](int lo,int hi){smoke(lo*4,hi*4);});
+            bands(h,[&](int lo,int hi){composite(lo,hi);});
+        }
+        overlay(frame.pixels,w,h,sim,hud);
+        times.effects=elapsed();
+    }
+};
+
+Renderer::Renderer(const Scenery& s,int w,int h,unsigned workers):impl_(std::make_unique<Impl>(s,w,h,workers)) {}
+Renderer::~Renderer()=default;
+RenderTime Renderer::timing() const {return impl_->times;}
+int Renderer::width() const {return impl_->w;}
+int Renderer::height() const {return impl_->h;}
+std::span<const Color> Renderer::pixels() const { return impl_->frame.pixels; }
+void Renderer::draw(const Snapshot& s,const Camera& c,const Hud& hud) { impl_->draw(s,c,hud); }
+} // namespace voxics::game

@@ -79,6 +79,17 @@ struct Row {
         inv12=-xy/det;
         inv22=xx/det;
     }
+    void normalSolve(State& a,State& b,double relaxation) {
+        Vec3 relative=b.speed.at(rb)-a.speed.at(ra);
+        double error=target-dot(normal,relative);
+        if(error<=0 && !split) return;
+        double next=std::max(0.,split+relaxation*mass*error);
+        Vec3 diff=normal*(next-split);
+        a.push(a.speed,ra,-diff);
+        b.push(b.speed,rb,diff);
+        lambda+=next-split;
+        split=next;
+    }
     void solve(State& a,State& b) {
         Vec3 relative=b.speed.at(rb)-a.speed.at(ra);
         double next=std::max(0.,lambda+mass*(target-dot(normal,relative)));
@@ -124,7 +135,8 @@ struct Islands {
 // kit via i-1, including dormant slots. The input order never names a thread.
 struct Dynamics::Solver {
     Simulation& sim;
-    int substeps{4},iterations{8};
+    int substeps{4};
+    static constexpr int iterations=8;
     double h{dt/4},warm_scale{1};
     const int count;
     std::vector<State> state;
@@ -298,6 +310,7 @@ struct Dynamics::Solver {
                 rest[i].overlap=std::max(rest[i].overlap,-hit.gap);
                 rest[j].overlap=std::max(rest[j].overlap,-hit.gap);
                 sim.stats_.peak_overlap=std::max(sim.stats_.peak_overlap,-hit.gap);
+                r.split=0;
                 r.closing=dot(normal,a.speed.at(r.ra)-b.speed.at(r.rb));
                 r.target=-std::max(0.,hit.gap)/h;
                 r.lambda=0;
@@ -325,6 +338,41 @@ struct Dynamics::Solver {
         sim.stats_.contacts+=int(rows.size());
     }
 
+    void rolling() {
+        constexpr double lever=.040,twist=.020;
+        for(auto [pair,start,size]:blocks) {
+            auto [i,j]=pair;
+            double impulse=0;
+            for(int t=0;t<size;++t) impulse+=rows[start+t].lambda;
+            if(impulse>0) {
+                // Rough faces resist rolling. Equal and opposite angular
+                // impulses are bounded by the current normal impulse
+                // times a 40 mm rolling or 20 mm twisting arm, and by
+                // the energy-minimising impulse along each direction.
+                // No torque without load, and no drag in free flight.
+                State& a=state[i]; State& b=state[j];
+                Vec3 relative=b.speed.w-a.speed.w;
+                Vec3 n=rows[start].normal;
+                Vec3 roll=relative-n*dot(relative,n);
+                if(lengthSquared(roll)>1e-20) {
+                    Vec3 axis=normalized(roll);
+                    Vec3 ia=a.inv*axis,ib=b.inv*axis;
+                    double k=dot(axis,ia+ib);
+                    double torque=std::min(impulse*lever,length(roll)/k);
+                    a.speed.w+=ia*torque;
+                    b.speed.w-=ib*torque;
+                }
+                double spin=dot(b.speed.w-a.speed.w,n);
+                if(std::abs(spin)>1.e-9) {
+                    Vec3 ia=a.inv*n,ib=b.inv*n;
+                    double torque=std::clamp(spin/dot(ia+ib,n),-twist*impulse,twist*impulse);
+                    a.speed.w+=ia*torque;
+                    b.speed.w-=ib*torque;
+                }
+            }
+        }
+    }
+
     void velocity() {
         for(auto block:blocks) {
             auto& a=state[block.pair.a];
@@ -338,11 +386,56 @@ struct Dynamics::Solver {
             }
         }
         for(int iter=0;iter<iterations;++iter) {
+            // A final unopposed torque can drive a corner straight through
+            // the floor. Resolve contact again on the SAME witnesses.
+            if(iter==iterations-2) rolling();
             for(auto block:blocks) {
                 auto& a=state[block.pair.a];
                 auto& b=state[block.pair.b];
                 for(int k=block.start;k<block.start+block.count;++k) rows[k].solve(a,b);
             }
+        }
+    }
+
+    std::vector<unsigned char> focus;
+    std::vector<Block> local;
+    void refine() {
+        // An impact can trap a light piece between two massive slabs.
+        // Flag a projected residual over 20 mm that is still growing.
+        // Keep the original witnesses and friction impulses. This extra
+        // nonnegative normal impulse can only enlarge the friction disk.
+        focus.assign(count,0);
+        bool needed=false;
+        for(auto [pair,begin,n]:blocks) {
+            auto& a=state[pair.a];
+            auto& b=state[pair.b];
+            for(int k=begin;k<begin+n;++k) {
+                const auto& r=rows[k];
+                double approach=h*dot(r.normal,a.speed.at(r.ra)-b.speed.at(r.rb));
+                if(approach-r.gap>.020 && approach>.0005) {
+                    needed=true;
+                    if(a.im) focus[pair.a]=1;
+                    if(b.im) focus[pair.b]=1;
+                    break;
+                }
+            }
+        }
+        if(!needed) return;
+        // Include one ring of dynamic neighbours. The ground must not
+        // link unrelated parts. No second collision search or time lost.
+        for(auto block:blocks) {
+            auto [a,b]=block.pair;
+            if(focus[a]==1 && !focus[b] && state[b].im) focus[b]=2;
+            if(focus[b]==1 && !focus[a] && state[a].im) focus[a]=2;
+        }
+        local.clear();
+        for(auto block:blocks)
+            if(focus[block.pair.a] || focus[block.pair.b]) local.push_back(block);
+        ++sim.stats_.refinements;
+        for(int iter=0;iter<32;++iter) for(auto [pair,begin,n]:local) {
+            auto& a=state[pair.a];
+            auto& b=state[pair.b];
+            for(int k=begin;k<begin+n;++k) rows[k].normalSolve(a,b,1.35);
         }
     }
 
@@ -367,22 +460,6 @@ struct Dynamics::Solver {
                 center+=point*r.lambda;
             }
             if(impulse>0) {
-                // Rough faces resist rolling. Equal and opposite angular
-                // impulses are bounded by normal pressure times a 35 mm
-                // contact radius, and by the energy-minimising impulse.
-                // No torque without load, and no drag in free flight.
-                State& a=state[i]; State& b=state[j];
-                Vec3 relative=b.speed.w-a.speed.w;
-                Vec3 n=rows[start].normal;
-                Vec3 roll=relative-n*dot(relative,n);
-                if(lengthSquared(roll)>1e-20) {
-                    Vec3 axis=normalized(roll);
-                    Vec3 ia=a.inv*axis,ib=b.inv*axis;
-                    double k=dot(axis,ia+ib);
-                    double torque=std::min(impulse*.035,length(roll)/k);
-                    a.speed.w+=ia*torque;
-                    b.speed.w-=ib*torque;
-                }
                 center/=impulse;
                 stats.peak_impulse=std::max(stats.peak_impulse,impulse);
                 if(i==0) body(j).touched_ground=true;
@@ -449,7 +526,7 @@ struct Dynamics::Solver {
             Vec3 shift=x.speed.v*h+x.correction.v;
             auto r=rotationMatrix(b.rotation);
             Vec3 angular_momentum=(r*p.mass.inertia*transpose(r))*x.speed.w;
-            Mat3 mid=rotationMatrix(integrateRotation(b.rotation,x.speed.w*(h*.5)));
+            Mat3 mid=rotationMatrix(detail::rotateStep(b.rotation,x.speed.w*(h*.5)));
             Vec3 turn=(mid*p.mass.inverse_inertia*transpose(mid)*angular_momentum)*h+x.correction.w;
             double travel=length(shift)+length(turn)*p.radius;
             sim.stats_.peak_motion=std::max(sim.stats_.peak_motion,travel);
@@ -457,7 +534,7 @@ struct Dynamics::Solver {
                 throw std::runtime_error("actual motion exceeds two cells, part "+std::to_string(i-1));
             b.position+=shift;
             b.velocity=x.speed.v;
-            b.rotation=integrateRotation(b.rotation,turn);
+            b.rotation=detail::rotateStep(b.rotation,turn);
             r=rotationMatrix(b.rotation);
             b.omega=(r*p.mass.inverse_inertia*transpose(r))*angular_momentum;
             if(!finite(b.position) || !finite(b.rotation) || !finite(b.velocity) || !finite(b.omega))
@@ -494,7 +571,6 @@ struct Dynamics::Solver {
         }
         if(speed<0) return;
         substeps=speed<8?4:speed<20?6:speed<36?8:10;
-        iterations=speed<1?6:8;
         warm_scale=(dt/substeps)/h;
         h=dt/substeps;
         std::fill(rest.begin(),rest.end(),Rest{});
@@ -506,6 +582,7 @@ struct Dynamics::Solver {
             prepare();
             warm_scale=1;
             velocity();
+            refine();
             report();
             correct();
             integrate();

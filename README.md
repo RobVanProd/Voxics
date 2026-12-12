@@ -1,10 +1,37 @@
 # Voxics
 
-Voxics is a headless C++20 voxel physics engine in development for a
-fictional game. This research branch records narrowly verified behavior,
-not a playable build or a production release.
+## Play Yard 04
 
-## Current Gate 1 experiment
+On `research/prp05-multistory-playable`, a connected four-story building
+responds to individual cuts. Try to lower its mass-weighted height by 75%
+while keeping 80% of the loose mass inside the yellow lines. The structure
+redistributes load, joints fail and falling pieces can fracture other parts.
+Motion is simulated live at 60 fixed ticks per second.
+
+With a C++20 compiler, GNU Make and the SDL2 development package
+(`libsdl2-dev` on Debian or Ubuntu), run
+
+    make -j2 play
+
+| Control | Action |
+|---|---|
+| Click a surface or striped plate | Cut that piece or joint |
+| Drag / wheel | Orbit / zoom |
+| 1 / 2 / 3 / 4 | Restart with one pier, upper bay, trim or corner edit |
+| Space / period / S | Pause, advance one tick, toggle quarter speed |
+| R / T | Reset or replay your actual input tape |
+| X / C / F | Joint load, closer camera or initial camera |
+| M / H / Escape | Mute, hide the overlay or exit |
+
+The **same scene** runs without SDL through `make -j2 collapse-bench`.
+Use `make -j2 collapse-check yard-check` for independent geometry,
+determinism, picking, mesh attachment and replay tests. In CMake, enable
+`VOXICS_LAB_COLLAPSE` for the optional targets. See the
+[PRP-05 ledger](docs/research/prp05-multistory.md) and
+[mesh attachment contract](include/voxics/lab/collapse/skin.hpp).
+The stock C++20 engine and its default builds remain separate.
+
+## Earlier Gate 1 experiment
 
 With the research options, **216/216 pieces settle** on the required
 pile and peak overlap falls from 26.871 to 22.510 mm. **Timing still

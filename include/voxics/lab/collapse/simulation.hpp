@@ -49,7 +49,7 @@ struct Config {
 struct Metrics {
     double structure_ms{},collision_ms{},solver_ms{};
     int links_failed{},releases{},fractures{},loose{},sleeping{},awake{};
-    int pairs{},contacts{},impulses{},cross_level_impulses{},rubble_impacts{},wakeups{};
+    int pairs{},contacts{},impulses{},cross_level_impulses{},rubble_impacts{},wakeups{},refinements{};
     double peak_impulse{},peak_overlap{},peak_motion{},peak_speed{};
 };
 

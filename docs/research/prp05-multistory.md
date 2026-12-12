@@ -119,3 +119,102 @@ run reached persistent sleep within 8 s. In a separate survey of all eight
 lowest pier choices only **two of eight** reached full sleep by 8 s, all by
 10.37 s. The whole-assembly result is sensitive to the edit, and this
 checkpoint does not qualify every possible input or the older 4.5 ms gate.
+
+## Playable Yard 04
+
+Run `make -j2 play` from the repository root with SDL2 development files.
+The Linux build uses `sdl2-config`. CMake can discover an installed
+`SDL2::SDL2` config target. The headless `make -j2 collapse-bench` needs
+only the C++20 toolchain. The desktop executable uses the same software
+renderer and presents its pixels to an SDL window. The main thread handles
+input and draws the previous complete snapshot while a simulation thread
+writes the next one. It joins once per produced frame. On slower machines
+the game retains its accumulated simulation debt and catches up in batches.
+
+The dockside scene is original. The linked reference was viewed to compare
+floor readability, partial versus total failure and rubble density. This
+experiment uses larger modular members and a separate layer for decorative
+shards. Each concrete member owns an authored rest-space mesh. Glass and
+lightweight infill break on impact. Dust, glass, aggregate and the synthesized
+sound are event driven. They carry no collision impulse. Exterior art can
+extend beyond solid cells and can visually intersect the ground or other
+skins. The harbor, barriers, distant cranes and water are scenery outside
+the playable target area. The physical floor is an infinite plane.
+
+A mouse ray intersects the current visible surface mesh. A painted access
+plate selects the corresponding fixed joint. The numbered keys reset and
+pass one existing member identifier through exactly the same input code.
+The recorded tape stores identifiers and tick boundaries. An edit during
+replay branches the tape. R clears the world, tape and particle state.
+The height score compares current and intact mass-weighted elevations of
+surviving solids. The zone score uses loose mass with centers in the
+10.1 × 6.0 m half-extents. Players may keep cutting after settlement.
+
+### Contact checks beyond the four shortcuts
+
+At the first native checkpoint, a quick pass over 124 individual cuts and
+40 multi-input sequences found two single and three repeated cases with
+discovery overlap over 25 mm. The worst was 47.615 mm. Adding friction
+iterations globally still reached 38.329 mm in the worst sequence. Extra
+normal iterations alone left 26–28 mm in two difficult cases. High rolling
+torques applied after all velocity constraints could reintroduce substantial
+closing velocity. The revised solver applies bounded rolling and spin
+resistance two iterations before the end of the eight velocity passes.
+The moment limits use the current normal impulse times 40 and 20 mm,
+respectively, plus an energy-minimizing bound. For a still-growing predicted
+overlap over 20 mm, a local refinement solves extra nonnegative normal
+impulses on the existing witnesses for the pair and one ring of neighbors.
+Only 25 substeps in the entire audited corpus needed refinement. No second
+geometry pass, change to the 25 mm check or early sleep.
+
+A one-ulp rotation library difference between native and Wasm changed
+the first browser pile from 172 to 170 bodies. The opt-in substep now
+evaluates the exponential map with a bounded polynomial in a fixed order.
+The component test compares 10,001 rotations with the original library.
+
+| Current preset | Released / fractures | Last moving tick | Asleep at 8 s | Independent moving / retained / floor, solver peak (mm) | First later rubble strike |
+|---|---:|---:|---:|---|---:|
+| Pier | 124 / 48 | 466 | 172/172 | 12.549 / 0.024 / 7.787, 13.000 | 91 |
+| Upper bay | 5 / 1 | 183 | 6/6 | 1.548 / 0.269 / 0.007, 1.548 | none |
+| Corner | 124 / 47 | 446 | 171/171 | 4.600 / 0.179 / 10.745, 18.546 | 52 |
+| Trim or none | 0 / 0 | none | no loose parts | no moving pairs | none |
+
+[Native results](../../reports/prp05/physics-verified.txt) include exact
+one/four-worker and reset replay. `make yard-check` also tests actual plate
+picking, all visible mesh transforms, branching input, odd screen dimensions,
+camera extremes and image equality with one and four render workers.
+A separate X11 test in Xvfb drove the SDL window with mouse and keyboard
+events, including the plate at (643, 541) at 1280 × 720. It checked the load
+view, partial failure, pause, reset, orbit, full failure, replay and quit.
+This verifies virtual window input and presentation, without a physical
+monitor, display scanout timing or a test on Rob's hardware.
+
+### Complete edit survey
+
+Build `make build/edit_survey`, then run
+
+```sh
+./build/edit_survey --geometry > survey.csv
+./build/edit_survey --geometry --range 290 291 --follow > follow.csv
+```
+
+The [18-second audit](../../reports/prp05/edit-survey.csv) covers all
+124 original members plus 40 deterministic tapes that choose live pieces
+over a four-second input window. Full motion, mass accounting and the
+independent voxel oracle were observed at moving tick boundaries.
+371,623,200 voxel tests yielded maxima of 19.005 mm moving, 4.141 mm
+retained and 20.909 mm floor. Peak substep discovery was 21.645 mm and
+maximum surface travel 0.1352 m. All 164 cases passed those geometry checks.
+Six individual and seven multi-edit cases still had motion eight seconds
+after the input window. An earlier quick survey stopped on apparent rest
+and missed late failures in two multi-edit cases.
+
+The strict 18-second all-asleep diagnostic **returns 1** for the complete
+survey. Case 290 had 149 of 150 asleep, with the final part quiet for
+14 of the required 24 ticks. The [60-second follow-up](../../reports/prp05/late-follow.csv)
+on this case recorded the last moving tick at 1,090. All 150 were then
+asleep through tick 3,600. Earlier in this same run, all 19 loose pieces
+were asleep at tick 300 while an overstressed joint continued accumulating
+damage. Its later release grew the pile to 150 bodies. The game now
+withholds the settled state until overloads are gone, and the test suite
+explicitly replays that quiet interval. No threshold was changed.
