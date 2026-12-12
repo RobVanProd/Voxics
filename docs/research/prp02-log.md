@@ -225,3 +225,25 @@ perturbations. Reject a predicted fix that newly crosses 25 mm, needs
 silent invalid reactions, or changes already accepted physics controls.
 Distinguish tiny isolated-event residual from later position work,
 settling, cost and qualification. Minutes of CPU forecast. No engine edits.
+
+### R2E census, ~04:16 UTC
+
+[Exposure on stock](prp02-turnover.md): 73 apparent cold impacts, 18
+with lost prior load, four also closing across the whole patch. Initial
+and all 360 states and observations match. Capture 14.07 wall/26.77 user
+s; six-case verifier 8.90/11.38 s; census 0.38/0.25 s. Parent published
+R2D as dcdff4dc926ed65514fd8ab4db4dee34e27eb34b, reproduced blocks.json.
+No physical revision or human intervention.
+
+### R2E transfer protocol, ~04:16 UTC
+
+Test **all 73** where possible, distinguish the 4 full and 14 partial
+turnovers from all others. Use stock 216-state snapshots; include every
+body connected to the target through the next recorded tick end, or
+next tick if the event is at .3. Require exact unmodified pose, feature,
+gap and impulse replay through the successor, not just a matching depth.
+Solve the impacted component jointly from frozen input, preserve disjoint
+responses. Use the scalar-disk seed control with four sweeps. Require
+terminal residual checks from R2D. Report any failed solve or independent
+new >25 mm overlap before considering a live attempt. These are not
+tests of new collisions outside a frozen projection. No timing claim.
