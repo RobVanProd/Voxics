@@ -325,3 +325,29 @@ opportunity and breadth. If this cannot reach the six before its original
 deadline, explore the low-dimensional warm-start subspace suggested by
 the tree rather than unrestricted new dense solves. Recheck exact stock
 trajectory and controls. Minutes of CPU expected, no live revision.
+
+### R3B outcome, ~04:36 UTC
+
+[Stock tree survey](prp02-balance.md). Four all-stick witnesses on the six,
+none in slop; its six in-slop opportunities all independently excluded by top
+torque. 28.56 wall / 39.86 user s capture+build, 8.05 / 7.12 s constructive
+and 7.17 / 6.35 s post-hoc top bound. Parent reproduced R3A and published
+d34cedcf8931aeea36a16de031547c2bee91d737. No World edit or human intervention.
+
+## R3C: is velocity bias better addressed by order or by load redistribution?
+
+At the 252 R3A inputs, compare four stock sweeps with (i) reversing the
+last two or alternating upward/downward row order, (ii) minimizing
+post-warm kinetic energy along a nonnegative whole-component or per-patch
+scale of existing reaction vectors, (iii) a patch coarse space carrying
+translations with load-weighted contact distribution and Coulomb bounds.
+No post-solve intervention. Test whether the coarse response addresses
+the low-frequency normal residual left by aged warm loads. Keep exact stock
+terminal impulses and pose projection as controls. Require ≥25% reduction
+in six-body absolute normal work A on 132–133 and 134 independently,
+no higher sum of positive D, no new tip speed breaches on the six or five
+and no positive total D on the problem window. Report broader performance,
+mechanical energy and any control regression. These are filters for the
+next diagnostic, not new physical acceptance thresholds. Minutes of CPU
+expected. If none passes, use the work decomposition to choose a distinct
+reduced response rather than tuning a threshold. No engine edits.
