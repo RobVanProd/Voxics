@@ -1,0 +1,960 @@
+{
+  "by_window": {
+    "crowded": {
+      "counts": {
+        "dir": {
+          "calls": 43872,
+          "emits": 2629554,
+          "empty": 882,
+          "empty_queries": 48332,
+          "inert": 855,
+          "inert_queries": 32903,
+          "items": 43872,
+          "negative": 1309870,
+          "positive": 1319684,
+          "queries": 19569918,
+          "rejects": 166710
+        },
+        "pair": {
+          "calls": 22173,
+          "emits": 2629554,
+          "empty": 667,
+          "empty_queries": 35800,
+          "inert": 662,
+          "inert_queries": 31131,
+          "items": 22173,
+          "negative": 1309870,
+          "positive": 1319684,
+          "queries": 19569918,
+          "rejects": 166710
+        },
+        "patch_finish": {
+          "calls": 43118,
+          "emits": 1301231,
+          "empty": 130,
+          "empty_queries": 16732,
+          "inert": 101,
+          "inert_queries": 12684,
+          "items": 1612331,
+          "negative": 412902,
+          "positive": 888329,
+          "queries": 1349187,
+          "rejects": 71378
+        },
+        "patch_packet": {
+          "calls": 43118,
+          "emits": 1301231,
+          "empty": 130,
+          "empty_queries": 49119,
+          "inert": 101,
+          "inert_queries": 32899,
+          "items": 1612331,
+          "negative": 412902,
+          "positive": 888329,
+          "queries": 17112186,
+          "rejects": 71378
+        },
+        "patch_solve": {
+          "calls": 43118,
+          "emits": 1301231,
+          "empty": 130,
+          "empty_queries": 49119,
+          "inert": 101,
+          "inert_queries": 32899,
+          "items": 1612331,
+          "negative": 412902,
+          "positive": 888329,
+          "queries": 17112186,
+          "rejects": 71378
+        },
+        "patches": {
+          "calls": 43872,
+          "emits": 1301231,
+          "empty": 884,
+          "empty_queries": 49119,
+          "inert": 855,
+          "inert_queries": 32899,
+          "items": 43872,
+          "negative": 412902,
+          "positive": 888329,
+          "queries": 17112186,
+          "rejects": 71378
+        },
+        "reduce": {
+          "calls": 21936,
+          "emits": 2629554,
+          "empty": 430,
+          "empty_queries": 0,
+          "inert": 430,
+          "inert_queries": 0,
+          "items": 2629554,
+          "negative": 0,
+          "positive": 2629554,
+          "queries": 0,
+          "rejects": 0
+        },
+        "sample_packet": {
+          "calls": 233858,
+          "emits": 1328323,
+          "empty": 5164,
+          "empty_queries": 10276,
+          "inert": 3621,
+          "inert_queries": 6245,
+          "items": 1718834,
+          "negative": 896968,
+          "positive": 431355,
+          "queries": 2457732,
+          "rejects": 95332
+        },
+        "samples": {
+          "calls": 43872,
+          "emits": 1328323,
+          "empty": 940,
+          "empty_queries": 420,
+          "inert": 872,
+          "inert_queries": 21,
+          "items": 43872,
+          "negative": 896968,
+          "positive": 431355,
+          "queries": 2457732,
+          "rejects": 95332
+        }
+      },
+      "median": {
+        "screen": {
+          "dir_empty": 0.0022754882664920545,
+          "dir_inert": 0.0018607509952783072,
+          "packet_empty": 0.0019356222975296258,
+          "packet_inert": 0.001252925726009638,
+          "pair_empty": 0.0023012652194972835,
+          "pair_inert": 0.0021660904174776313,
+          "union_upper_empty": 0.00649956721313452,
+          "union_upper_inert": 0.005279767138765577
+        },
+        "serial_ms": {
+          "dir": 985.1453005000001,
+          "pair": 1338.1423745,
+          "patch_finish": 223.2261115,
+          "patch_packet": 476.6777695,
+          "patch_solve": 252.31910950000002,
+          "patches": 533.163678,
+          "reduce": 343.7103075,
+          "sample_packet": 325.18023300000004,
+          "samples": 443.076869
+        },
+        "share": {
+          "all_packets": 0.601384524255121,
+          "dir": 0.7378044570001745,
+          "dispatch": 0.12906192064907937,
+          "other": 0.013465637346461667,
+          "pair": 1.0,
+          "patch_and_reduce": 0.6554252850806566,
+          "patch_finish": 0.16711210816296385,
+          "patch_packet": 0.35783351284910925,
+          "patch_solve": 0.18954321189141593,
+          "patches": 0.4013290897957491,
+          "reduce": 0.25520458893965314,
+          "sample_and_reduce": 0.5852052728577892,
+          "sample_packet": 0.24355101140601182,
+          "samples": 0.33097733040695354
+        }
+      },
+      "ordered": [
+        {
+          "screen": {
+            "dir_empty": 0.002235246200483436,
+            "dir_inert": 0.0018237569895665797,
+            "packet_empty": 0.001885146128177472,
+            "packet_inert": 0.0012282387817286447,
+            "pair_empty": 0.002229238679193255,
+            "pair_inert": 0.0020999104471800005,
+            "union_upper_empty": 0.006349631007854163,
+            "union_upper_inert": 0.005151906218475225
+          },
+          "serial_ms": {
+            "dir": 1059.956634,
+            "pair": 1423.21593,
+            "patch_finish": 238.237506,
+            "patch_packet": 512.654475,
+            "patch_solve": 273.235907,
+            "patches": 574.236474,
+            "reduce": 353.646846,
+            "sample_packet": 358.121244,
+            "samples": 476.915158
+          },
+          "share": {
+            "all_packets": 0.6118366866509146,
+            "dir": 0.7447616427396228,
+            "dispatch": 0.12673826170565694,
+            "other": 0.012940729239870108,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6519624327139172,
+            "patch_finish": 0.16739378823563336,
+            "patch_packet": 0.3602084997741699,
+            "patch_solve": 0.1919848571397033,
+            "patches": 0.4034781103103589,
+            "reduce": 0.24848432240355825,
+            "sample_and_reduce": 0.5835811604497709,
+            "sample_packet": 0.2516281868767447,
+            "samples": 0.3350968380462127
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.002315730332500673,
+            "dir_inert": 0.0018977450009900346,
+            "packet_empty": 0.0019604813261128924,
+            "packet_inert": 0.0012776126702906314,
+            "pair_empty": 0.0023732917598013117,
+            "pair_inert": 0.0022322703877752617,
+            "union_upper_empty": 0.006649503418414877,
+            "union_upper_inert": 0.005407628059055928
+          },
+          "serial_ms": {
+            "dir": 916.640368,
+            "pair": 1248.527067,
+            "patch_finish": 209.89312,
+            "patch_packet": 447.879828,
+            "patch_solve": 236.942992,
+            "patches": 501.494403,
+            "reduce": 323.436044,
+            "sample_packet": 299.762305,
+            "samples": 406.86875
+          },
+          "share": {
+            "all_packets": 0.5988193229934998,
+            "dir": 0.7341774097076904,
+            "dispatch": 0.1287285027678139,
+            "other": 0.013398083583557652,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6607229180719075,
+            "patch_finish": 0.16811259086624192,
+            "patch_packet": 0.35872656655828833,
+            "patch_solve": 0.18977801784412576,
+            "patches": 0.4016688274167788,
+            "reduce": 0.25905409065512874,
+            "sample_and_reduce": 0.5849330889996637,
+            "sample_packet": 0.2400927564352115,
+            "samples": 0.3258789983445349
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.0025820864327776084,
+            "dir_inert": 0.0022062021833791352,
+            "packet_empty": 0.0019940737222270883,
+            "packet_inert": 0.0013535766973896606,
+            "pair_empty": 0.00258167526863948,
+            "pair_inert": 0.002434246421508674,
+            "union_upper_empty": 0.007157835423644177,
+            "union_upper_inert": 0.00599402530227747
+          },
+          "serial_ms": {
+            "dir": 1035.065182,
+            "pair": 1396.036149,
+            "patch_finish": 232.867801,
+            "patch_packet": 498.301784,
+            "patch_solve": 264.281378,
+            "patches": 559.795631,
+            "reduce": 350.900788,
+            "sample_packet": 344.833865,
+            "samples": 466.446906
+          },
+          "share": {
+            "all_packets": 0.6039497255167423,
+            "dir": 0.7414315042926586,
+            "dispatch": 0.13116199614971435,
+            "other": 0.013533191109365683,
+            "pair": 1.0,
+            "patch_and_reduce": 0.652344439398897,
+            "patch_finish": 0.166806426299782,
+            "patch_packet": 0.35694045913993017,
+            "patch_solve": 0.1893084059387061,
+            "patches": 0.40098935217471937,
+            "reduce": 0.2513550872241776,
+            "sample_and_reduce": 0.5854774567159149,
+            "sample_packet": 0.24700926637681214,
+            "samples": 0.3341223694917373
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.002170967419921412,
+            "dir_inert": 0.0017694969555131714,
+            "packet_empty": 0.0019107632689463593,
+            "packet_inert": 0.0012243145589067622,
+            "pair_empty": 0.0021836040281551566,
+            "pair_inert": 0.001997419095010141,
+            "union_upper_empty": 0.006265334717022928,
+            "union_upper_inert": 0.004991230609430075
+          },
+          "serial_ms": {
+            "dir": 935.225419,
+            "pair": 1280.2486,
+            "patch_finish": 213.584422,
+            "patch_packet": 455.053755,
+            "patch_solve": 240.356841,
+            "patches": 506.531725,
+            "reduce": 336.519827,
+            "sample_packet": 305.526601,
+            "samples": 419.706832
+          },
+          "share": {
+            "all_packets": 0.5940880200923477,
+            "dir": 0.7305029812178666,
+            "dispatch": 0.12939533853034485,
+            "other": 0.013661577915414225,
+            "pair": 1.0,
+            "patch_and_reduce": 0.658506130762416,
+            "patch_finish": 0.16683042809029433,
+            "patch_packet": 0.3554417126486215,
+            "patch_solve": 0.1877423189527409,
+            "patches": 0.39565106730052274,
+            "reduce": 0.26285506346189325,
+            "sample_and_reduce": 0.590687354784063,
+            "sample_packet": 0.23864630744372617,
+            "samples": 0.3278322913221698
+          }
+        }
+      ]
+    },
+    "full": {
+      "counts": {
+        "dir": {
+          "calls": 103032,
+          "emits": 6157251,
+          "empty": 3105,
+          "empty_queries": 181746,
+          "inert": 3005,
+          "inert_queries": 126275,
+          "items": 103032,
+          "negative": 3307821,
+          "positive": 2849430,
+          "queries": 45606916,
+          "rejects": 370892
+        },
+        "pair": {
+          "calls": 52337,
+          "emits": 6157251,
+          "empty": 2337,
+          "empty_queries": 140481,
+          "inert": 2312,
+          "inert_queries": 116718,
+          "items": 52337,
+          "negative": 3307821,
+          "positive": 2849430,
+          "queries": 45606916,
+          "rejects": 370892
+        },
+        "patch_finish": {
+          "calls": 100381,
+          "emits": 3048607,
+          "empty": 456,
+          "empty_queries": 63391,
+          "inert": 354,
+          "inert_queries": 47851,
+          "items": 3741438,
+          "negative": 1011724,
+          "positive": 2036883,
+          "queries": 3054597,
+          "rejects": 156923
+        },
+        "patch_packet": {
+          "calls": 100381,
+          "emits": 3048607,
+          "empty": 456,
+          "empty_queries": 182156,
+          "inert": 354,
+          "inert_queries": 126240,
+          "items": 3741438,
+          "negative": 1011724,
+          "positive": 2036883,
+          "queries": 39889114,
+          "rejects": 156923
+        },
+        "patch_solve": {
+          "calls": 100381,
+          "emits": 3048607,
+          "empty": 456,
+          "empty_queries": 182156,
+          "inert": 354,
+          "inert_queries": 126240,
+          "items": 3741438,
+          "negative": 1011724,
+          "positive": 2036883,
+          "queries": 39889114,
+          "rejects": 156923
+        },
+        "patches": {
+          "calls": 103032,
+          "emits": 3048607,
+          "empty": 3107,
+          "empty_queries": 182156,
+          "inert": 3005,
+          "inert_queries": 126240,
+          "items": 103032,
+          "negative": 1011724,
+          "positive": 2036883,
+          "queries": 39889114,
+          "rejects": 156923
+        },
+        "reduce": {
+          "calls": 51516,
+          "emits": 6157251,
+          "empty": 1516,
+          "empty_queries": 0,
+          "inert": 1516,
+          "inert_queries": 0,
+          "items": 6157251,
+          "negative": 0,
+          "positive": 6157251,
+          "queries": 0,
+          "rejects": 0
+        },
+        "sample_packet": {
+          "calls": 546328,
+          "emits": 3108644,
+          "empty": 11371,
+          "empty_queries": 24734,
+          "inert": 8191,
+          "inert_queries": 14484,
+          "items": 4026877,
+          "negative": 2296097,
+          "positive": 812547,
+          "queries": 5717802,
+          "rejects": 213969
+        },
+        "samples": {
+          "calls": 103032,
+          "emits": 3108644,
+          "empty": 3183,
+          "empty_queries": 908,
+          "inert": 3064,
+          "inert_queries": 94,
+          "items": 103032,
+          "negative": 2296097,
+          "positive": 812547,
+          "queries": 5717802,
+          "rejects": 213969
+        }
+      },
+      "median": {
+        "screen": {
+          "dir_empty": 0.00391615871170118,
+          "dir_inert": 0.003203591313146251,
+          "packet_empty": 0.0028183376057781245,
+          "packet_inert": 0.001950873740645619,
+          "pair_empty": 0.003923124823082477,
+          "pair_inert": 0.0035098386125252843,
+          "union_upper_empty": 0.010657621140561784,
+          "union_upper_inert": 0.008664303666317154
+        },
+        "serial_ms": {
+          "dir": 2231.8534929999996,
+          "pair": 3051.5858200000002,
+          "patch_finish": 504.8093925,
+          "patch_packet": 1079.693685,
+          "patch_solve": 573.1659265000001,
+          "patches": 1206.657132,
+          "reduce": 801.8892169999999,
+          "sample_packet": 740.4499845,
+          "samples": 1004.430752
+        },
+        "share": {
+          "all_packets": 0.5964252979775015,
+          "dir": 0.7313337400710846,
+          "dispatch": 0.1286373956178962,
+          "other": 0.014079131262337952,
+          "pair": 1.0,
+          "patch_and_reduce": 0.6567121768703601,
+          "patch_finish": 0.16502860801541908,
+          "patch_packet": 0.35280282923341266,
+          "patch_solve": 0.18783380329173038,
+          "patches": 0.3938519747551692,
+          "reduce": 0.26132324911483096,
+          "sample_and_reduce": 0.592344541635213,
+          "sample_packet": 0.2426248639403477,
+          "samples": 0.3291354549858834
+        }
+      },
+      "ordered": [
+        {
+          "screen": {
+            "dir_empty": 0.003529830367380176,
+            "dir_inert": 0.002818895085075059,
+            "packet_empty": 0.002644519577585585,
+            "packet_inert": 0.0017933755743930464,
+            "pair_empty": 0.003408527004145389,
+            "pair_inert": 0.003127634768932597,
+            "union_upper_empty": 0.00958287694911115,
+            "union_upper_inert": 0.007739905428400702
+          },
+          "serial_ms": {
+            "dir": 2497.048046,
+            "pair": 3380.417402,
+            "patch_finish": 550.763015,
+            "patch_packet": 1191.377452,
+            "patch_solve": 637.889236,
+            "patches": 1331.028542,
+            "reduce": 860.094271,
+            "sample_packet": 850.181746,
+            "samples": 1145.194964
+          },
+          "share": {
+            "all_packets": 0.6039370158229945,
+            "dir": 0.7386803903336432,
+            "dispatch": 0.1285830287534414,
+            "other": 0.013045615305940839,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6481811422765833,
+            "patch_finish": 0.16292751737526406,
+            "patch_packet": 0.35243501329011323,
+            "patch_solve": 0.1887013229853205,
+            "patches": 0.39374680215896013,
+            "reduce": 0.25443434011762317,
+            "sample_and_reduce": 0.593207582535099,
+            "sample_packet": 0.2515020025328813,
+            "samples": 0.33877324241747586
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.0038071622998926665,
+            "dir_inert": 0.0031003685271649086,
+            "packet_empty": 0.002668919554800395,
+            "packet_inert": 0.0018100045137688665,
+            "pair_empty": 0.0038011261562582847,
+            "pair_inert": 0.0034510857528934954,
+            "union_upper_empty": 0.010277208010951347,
+            "union_upper_inert": 0.00836145879382727
+          },
+          "serial_ms": {
+            "dir": 2178.042091,
+            "pair": 2986.012443,
+            "patch_finish": 490.076028,
+            "patch_packet": 1054.571941,
+            "patch_solve": 562.014508,
+            "patches": 1176.360944,
+            "reduce": 785.447989,
+            "sample_packet": 721.776417,
+            "samples": 980.723132
+          },
+          "share": {
+            "all_packets": 0.594889804349017,
+            "dir": 0.7294149413562909,
+            "dispatch": 0.12750640704547123,
+            "other": 0.014561351913294773,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6569995840435954,
+            "patch_finish": 0.1641239068339676,
+            "patch_packet": 0.35317064517671204,
+            "patch_solve": 0.18821572874470435,
+            "patches": 0.39395714735137827,
+            "reduce": 0.2630424366922171,
+            "sample_and_reduce": 0.591481500735327,
+            "sample_packet": 0.2417191591723049,
+            "samples": 0.3284390640431099
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.00557558722593532,
+            "dir_inert": 0.004640469762956415,
+            "packet_empty": 0.0038302583363373855,
+            "packet_inert": 0.002785532740309381,
+            "pair_empty": 0.00541378188712381,
+            "pair_inert": 0.004791825202375122,
+            "union_upper_empty": 0.014819627449396515,
+            "union_upper_inert": 0.012217827705640918
+          },
+          "serial_ms": {
+            "dir": 2285.664895,
+            "pair": 3117.159197,
+            "patch_finish": 517.719646,
+            "patch_packet": 1104.815429,
+            "patch_solve": 584.317345,
+            "patches": 1236.95332,
+            "reduce": 809.227188,
+            "sample_packet": 759.123552,
+            "samples": 1028.138372
+          },
+          "share": {
+            "all_packets": 0.5979607916059861,
+            "dir": 0.7332525387858784,
+            "dispatch": 0.12869176248235098,
+            "other": 0.01374338437421807,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6564247696971249,
+            "patch_finish": 0.16608700848460387,
+            "patch_packet": 0.35443022289759557,
+            "patch_solve": 0.18745187783875641,
+            "patches": 0.3968207081596802,
+            "reduce": 0.2596040615374448,
+            "sample_and_reduce": 0.5894359074661017,
+            "sample_packet": 0.24353056870839054,
+            "samples": 0.32983184592865694
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.0040251551235096945,
+            "dir_inert": 0.0033068140991275937,
+            "packet_empty": 0.0029677556567558536,
+            "packet_inert": 0.0020917429675223714,
+            "pair_empty": 0.00404512348990667,
+            "pair_inert": 0.0035685914721570737,
+            "union_upper_empty": 0.011038034270172218,
+            "union_upper_inert": 0.008967148538807038
+          },
+          "serial_ms": {
+            "dir": 2148.866461,
+            "pair": 2964.438794,
+            "patch_finish": 491.899139,
+            "patch_packet": 1039.270529,
+            "patch_solve": 544.774439,
+            "patches": 1157.136957,
+            "reduce": 794.551246,
+            "sample_packet": 705.114516,
+            "samples": 970.018567
+          },
+          "share": {
+            "all_packets": 0.5884368564230846,
+            "dir": 0.7248813722682648,
+            "dispatch": 0.12912072253767698,
+            "other": 0.014414878150457833,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6583668406142171,
+            "patch_finish": 0.16593330919687055,
+            "patch_packet": 0.35057918250951076,
+            "patch_solve": 0.18376983869682822,
+            "patches": 0.3903392977254365,
+            "reduce": 0.2680275428887806,
+            "sample_and_reduce": 0.5952458241241056,
+            "sample_packet": 0.23785767391357382,
+            "samples": 0.3272182812353251
+          }
+        }
+      ]
+    },
+    "tick34": {
+      "counts": {
+        "dir": {
+          "calls": 1164,
+          "emits": 65383,
+          "empty": 42,
+          "empty_queries": 9680,
+          "inert": 34,
+          "inert_queries": 5703,
+          "items": 1164,
+          "negative": 20696,
+          "positive": 44687,
+          "queries": 512431,
+          "rejects": 9618
+        },
+        "pair": {
+          "calls": 589,
+          "emits": 65383,
+          "empty": 26,
+          "empty_queries": 7533,
+          "inert": 22,
+          "inert_queries": 3937,
+          "items": 589,
+          "negative": 20696,
+          "positive": 44687,
+          "queries": 512431,
+          "rejects": 9618
+        },
+        "patch_finish": {
+          "calls": 1142,
+          "emits": 32523,
+          "empty": 20,
+          "empty_queries": 3266,
+          "inert": 12,
+          "inert_queries": 2068,
+          "items": 43128,
+          "negative": 7332,
+          "positive": 25191,
+          "queries": 41581,
+          "rejects": 3587
+        },
+        "patch_packet": {
+          "calls": 1142,
+          "emits": 32523,
+          "empty": 20,
+          "empty_queries": 9642,
+          "inert": 12,
+          "inert_queries": 5701,
+          "items": 43128,
+          "negative": 7332,
+          "positive": 25191,
+          "queries": 453491,
+          "rejects": 3587
+        },
+        "patch_solve": {
+          "calls": 1142,
+          "emits": 32523,
+          "empty": 20,
+          "empty_queries": 9642,
+          "inert": 12,
+          "inert_queries": 5701,
+          "items": 43128,
+          "negative": 7332,
+          "positive": 25191,
+          "queries": 453491,
+          "rejects": 3587
+        },
+        "patches": {
+          "calls": 1164,
+          "emits": 32523,
+          "empty": 42,
+          "empty_queries": 9642,
+          "inert": 34,
+          "inert_queries": 5701,
+          "items": 1164,
+          "negative": 7332,
+          "positive": 25191,
+          "queries": 453491,
+          "rejects": 3587
+        },
+        "reduce": {
+          "calls": 582,
+          "emits": 65383,
+          "empty": 19,
+          "empty_queries": 0,
+          "inert": 19,
+          "inert_queries": 0,
+          "items": 65383,
+          "negative": 0,
+          "positive": 65383,
+          "queries": 0,
+          "rejects": 0
+        },
+        "sample_packet": {
+          "calls": 6165,
+          "emits": 32860,
+          "empty": 287,
+          "empty_queries": 1029,
+          "inert": 101,
+          "inert_queries": 173,
+          "items": 45338,
+          "negative": 13364,
+          "positive": 19496,
+          "queries": 58940,
+          "rejects": 6031
+        },
+        "samples": {
+          "calls": 1164,
+          "emits": 32860,
+          "empty": 46,
+          "empty_queries": 49,
+          "inert": 40,
+          "inert_queries": 9,
+          "items": 1164,
+          "negative": 13364,
+          "positive": 19496,
+          "queries": 58940,
+          "rejects": 6031
+        }
+      },
+      "median": {
+        "screen": {
+          "dir_empty": 0.015197336436398087,
+          "dir_inert": 0.009884495080982957,
+          "packet_empty": 0.014859547438569685,
+          "packet_inert": 0.008007337965445161,
+          "pair_empty": 0.012937871112989156,
+          "pair_inert": 0.007400540231164193,
+          "union_upper_empty": 0.04299475498795693,
+          "union_upper_inert": 0.02529237327759231
+        },
+        "serial_ms": {
+          "dir": 22.267073,
+          "pair": 28.8308175,
+          "patch_finish": 5.513574,
+          "patch_packet": 11.765823000000001,
+          "patch_solve": 6.224553,
+          "patches": 12.982523,
+          "reduce": 6.351739,
+          "sample_packet": 6.166266,
+          "samples": 9.047775
+        },
+        "share": {
+          "all_packets": 0.6226718394501762,
+          "dir": 0.7722778263502749,
+          "dispatch": 0.143297645691618,
+          "other": 0.015658767415442754,
+          "pair": 1.0,
+          "patch_and_reduce": 0.6705905517184069,
+          "patch_finish": 0.19039507175571402,
+          "patch_packet": 0.4062999275482412,
+          "patch_solve": 0.21536377408830143,
+          "patches": 0.45103072654976634,
+          "reduce": 0.22027299880473658,
+          "sample_and_reduce": 0.5339574442590402,
+          "sample_packet": 0.21445312349469053,
+          "samples": 0.3137506808661504
+        }
+      },
+      "ordered": [
+        {
+          "screen": {
+            "dir_empty": 0.012596072800648162,
+            "dir_inert": 0.007870362581791256,
+            "packet_empty": 0.0123041331510562,
+            "packet_inert": 0.0061929667748967625,
+            "pair_empty": 0.010544997899521803,
+            "pair_inert": 0.006046341693553519,
+            "union_upper_empty": 0.03544520385122617,
+            "union_upper_inert": 0.020109671050241536
+          },
+          "serial_ms": {
+            "dir": 25.768964,
+            "pair": 32.811576,
+            "patch_finish": 6.100323,
+            "patch_packet": 13.187249,
+            "patch_solve": 7.059328,
+            "patches": 14.786794,
+            "reduce": 6.776232,
+            "sample_packet": 7.53676,
+            "samples": 10.772126
+          },
+          "share": {
+            "all_packets": 0.631606631757036,
+            "dir": 0.7853619710311994,
+            "dispatch": 0.14735381805494502,
+            "other": 0.014519997454556899,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6571773937344552,
+            "patch_finish": 0.18591984121701438,
+            "patch_packet": 0.4019084301223446,
+            "patch_solve": 0.21514748331503492,
+            "patches": 0.45065784100099304,
+            "reduce": 0.20651955273346212,
+            "sample_and_reduce": 0.5348221615444501,
+            "sample_packet": 0.22969820163469137,
+            "samples": 0.32830260881098794
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.014915826656791229,
+            "dir_inert": 0.009575677564661137,
+            "packet_empty": 0.014587443137661554,
+            "packet_inert": 0.007710947241978088,
+            "pair_empty": 0.01263839764970062,
+            "pair_inert": 0.007438125436208964,
+            "union_upper_empty": 0.0421416674441534,
+            "union_upper_inert": 0.02472475024284819
+          },
+          "serial_ms": {
+            "dir": 21.71117,
+            "pair": 28.274866,
+            "patch_finish": 5.421343,
+            "patch_packet": 11.490599,
+            "patch_solve": 6.041785,
+            "patches": 12.795625,
+            "reduce": 6.352163,
+            "sample_packet": 6.040724,
+            "samples": 8.672732
+          },
+          "share": {
+            "all_packets": 0.6200320454215416,
+            "dir": 0.7678611102878437,
+            "dispatch": 0.13924147332829095,
+            "other": 0.01606890020274543,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6772017239621931,
+            "patch_finish": 0.1917371774635466,
+            "patch_packet": 0.40638915848442925,
+            "patch_solve": 0.21368041142971286,
+            "patches": 0.452544142914771,
+            "reduce": 0.22465758104742212,
+            "sample_and_reduce": 0.5313869568824835,
+            "sample_packet": 0.21364288693711228,
+            "samples": 0.30672937583506144
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.022316677049702836,
+            "dir_inert": 0.017197387298537918,
+            "packet_empty": 0.018868801211332976,
+            "packet_inert": 0.009844401941213535,
+            "pair_empty": 0.020124836777852095,
+            "pair_inert": 0.00920243806980951,
+            "union_upper_empty": 0.06131031503888791,
+            "union_upper_inert": 0.036244227309560964
+          },
+          "serial_ms": {
+            "dir": 22.72741,
+            "pair": 29.291368,
+            "patch_finish": 5.53762,
+            "patch_packet": 11.898467,
+            "patch_solve": 6.333042,
+            "patches": 13.158605,
+            "reduce": 6.346671,
+            "sample_packet": 6.225453,
+            "samples": 9.322882
+          },
+          "share": {
+            "all_packets": 0.6187461097754123,
+            "dir": 0.7759081105395965,
+            "dispatch": 0.1487662508627115,
+            "other": 0.015813873903055664,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6659052591876214,
+            "patch_finish": 0.1890529660478814,
+            "patch_packet": 0.40621069661205306,
+            "patch_solve": 0.21620847479708016,
+            "patches": 0.44923149372880095,
+            "reduce": 0.2166737654588205,
+            "sample_and_reduce": 0.5349546323681434,
+            "sample_packet": 0.21253541316335925,
+            "samples": 0.3182808669093229
+          }
+        },
+        {
+          "screen": {
+            "dir_empty": 0.015478846216004946,
+            "dir_inert": 0.010193312597304776,
+            "packet_empty": 0.015131651739477813,
+            "packet_inert": 0.008303728688912233,
+            "pair_empty": 0.013237344576277692,
+            "pair_inert": 0.007362955026119423,
+            "union_upper_empty": 0.04384784253176045,
+            "union_upper_inert": 0.02585999631233643
+          },
+          "serial_ms": {
+            "dir": 21.806736,
+            "pair": 28.370267,
+            "patch_finish": 5.489528,
+            "patch_packet": 11.633179,
+            "patch_solve": 6.116064,
+            "patches": 12.806441,
+            "reduce": 6.351315,
+            "sample_packet": 6.107079,
+            "samples": 8.772668
+          },
+          "share": {
+            "all_packets": 0.6253116334788108,
+            "dir": 0.7686475421609532,
+            "dispatch": 0.1353124734427068,
+            "other": 0.015503660927829843,
+            "pair": 1.0,
+            "patch_and_reduce": 0.6752758442491923,
+            "patch_finish": 0.19349581729350662,
+            "patch_packet": 0.41004827342654193,
+            "patch_solve": 0.21558006486156792,
+            "patches": 0.45140361209853963,
+            "reduce": 0.22387223215065266,
+            "sample_and_reduce": 0.5330927269736305,
+            "sample_packet": 0.21526336005226882,
+            "samples": 0.30922049482297786
+          }
+        }
+      ]
+    }
+  },
+  "receipt": "c4e9c9bc89ed6cdc453f39afdc680d02d75a36b8651bedecf33c659f86cac637",
+  "scope": "A2 profiling; serial elapsed fractions of dynamic calls; no live comparison."
+}

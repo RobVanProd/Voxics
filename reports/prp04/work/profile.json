@@ -1,0 +1,145 @@
+{
+  "flags": [
+    "-Iinclude",
+    "-Itests",
+    "-DVOXICS_PRP02_FIXED_WORK=1",
+    "-DVOXICS_PRP03_IMPACT_FRONT=1",
+    "-DVOXICS_PRP03_STENCIL_ATLAS=1",
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-pthread"
+  ],
+  "oracle": {
+    "binary": "9a6f3bd1224df3559fb6925579ca0a3c29e96b520e4644a6cda91f00f2f3afd4",
+    "cpu": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "end": "2026-12-12T14:38:18Z",
+    "log": "1e5c2a36495ad3cb732f80746838e892f1c34f65cfac031f8377b758ee3ef423",
+    "mode": "raw",
+    "rows_verified": 360,
+    "rss_kib": 403968,
+    "start": "2026-12-12T14:38:07Z",
+    "sys": 0.23580299999999998,
+    "user": 11.435633000000001,
+    "wall": 11.704252420000557
+  },
+  "probes": {
+    "driver.cpp": "11dfbe01cfd5d56b7197ec50eb6e8eb8955428c282fd9c958accf28181729247",
+    "observer.cpp": "0b705e454f03a61d5c5c3842c14445d7b753eee84f0abed170e700545e1d4fe0",
+    "observer.hpp": "738a35af714bba512f0db3371b97a349f79b9b47c5a0e7deb75a27eab7718120"
+  },
+  "profile": "a53732196d4352898cff7385433632abe7e602f21c5f61da91f3e99ee6d42c17",
+  "receipts": [
+    {
+      "binary": "9a6f3bd1224df3559fb6925579ca0a3c29e96b520e4644a6cda91f00f2f3afd4",
+      "cpu": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "end": "2026-12-12T14:39:34Z",
+      "log": "9dd999ebc3cc048d54cfce6308ba64ca2564143c5f9aa07c1c0f192bbebe55f4",
+      "mode": "timed",
+      "rows_verified": 360,
+      "rss_kib": 188900,
+      "start": "2026-12-12T14:39:22Z",
+      "sys": 0.535194,
+      "user": 10.658736,
+      "wall": 11.216725597998447
+    },
+    {
+      "binary": "9a6f3bd1224df3559fb6925579ca0a3c29e96b520e4644a6cda91f00f2f3afd4",
+      "cpu": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "end": "2026-12-12T14:39:44Z",
+      "log": "00590bf9b98cc9593ce966977be0157a94ecd28c36738c1f46a0371c916775b4",
+      "mode": "timed",
+      "rows_verified": 360,
+      "rss_kib": 189008,
+      "start": "2026-12-12T14:39:34Z",
+      "sys": 0.14679300000000006,
+      "user": 10.374419000000001,
+      "wall": 10.554732645003241
+    },
+    {
+      "binary": "9a6f3bd1224df3559fb6925579ca0a3c29e96b520e4644a6cda91f00f2f3afd4",
+      "cpu": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "end": "2026-12-12T14:39:55Z",
+      "log": "bc36b96400f4cbe6a9ed11208f1359ede5c47d589f488041b6e901b6f1978f19",
+      "mode": "timed",
+      "rows_verified": 360,
+      "rss_kib": 189008,
+      "start": "2026-12-12T14:39:44Z",
+      "sys": 0.12304399999999993,
+      "user": 10.536760000000001,
+      "wall": 10.698395589999564
+    },
+    {
+      "binary": "9a6f3bd1224df3559fb6925579ca0a3c29e96b520e4644a6cda91f00f2f3afd4",
+      "cpu": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "end": "2026-12-12T14:40:05Z",
+      "log": "2264b2b9566023a20742cf519753e8c322dec332c6293d499ac255483e6a74c7",
+      "mode": "timed",
+      "rows_verified": 360,
+      "rss_kib": 189008,
+      "start": "2026-12-12T14:39:55Z",
+      "sys": 0.14500400000000002,
+      "user": 10.254165,
+      "wall": 10.44729937199736
+    }
+  ],
+  "reference": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+  "tape": {
+    "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+    "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+  }
+}
