@@ -131,3 +131,60 @@ UTC, 12 Dec 2026. Native trials used 352.05 child CPU-s including
 replay, plus 88.30 CPU-s for six passive captures; no timing or
 unseen-layout claims. No human intervention. The local trial commit ID
 differs from the connector commit above; their tree hashes are identical.
+
+## C2 · search the actual exposed edges, not a smoothed field normal
+
+**Detached only.** No source/option change and no live attempt.
+14:43–14:54 UTC. 239.73 CPU-s across 17 passive captures; every
+initial and 360-tick state sequence matches A. Each census line is a
+dynamic pair at one substep, not a unique pair or a game frame.
+
+* 1,072,282 dynamic calls → 77,392 empty (zero raw **and** zero kept)
+  → 60,913 both awake → 1,366 with at least one normal rejected
+  → 681 with free reach above the base contact margin; 137 of those
+  above a distance-field quantum. Reach is the substep times relative
+  center speed plus both angular speeds times their radii. It bounds
+  instantaneous normal closing travel before other impulses or
+  acceleration, **not** displacement after a solve. Another 9,182
+  high-reach rejected-normal calls are **not empty**: excluded here.
+* One implementation enumerates exposed edges with exactly one occupied
+  quadrant. Another uses unique face/edge incidence masks from the
+  existing surface patches. A segment must have two genuine outward
+  normals, the opposing edge nonparallel, and both closest points more
+  than a margin from either endpoint. Require positive or zero gap
+  within the margin, the perpendicular strictly inside both support
+  cones, and approach fast enough to traverse the gap. No SAT feedback,
+  no extra queries or widened cones. Oversized geometry (>512 faces per
+  shape) is unsupported, never partially scanned.
+* Across 681 captures the second implementation screened 6,852,715
+  segment pairs; 2,366 passed direction and gap checks, 38 had an
+  interior witness, 16 approached, **five** predicted a crossing.
+  Counts and the five witnesses agreed with independent occupied
+  geometry (largest absolute coordinate/normal/speed/time difference
+  2.67e−15 in native units). All five matched when bodies swapped and
+  after common translation. Each rejected equal velocity, separation,
+  tangent-only motion, insufficient approach and too-small margin.
+  All 15 nonempty 2×2 sections passed seam/convexity checks, including
+  both diagonal conventions and all re-entrant orientations. A 600-face
+  shape returned unsupported without emitting a point.
+
+| Case / event | Pair | Gap, mm | Forecast inward, mm | Corrected inward in A, mm |
+|---|---|---:|---:|---:|
+| h0 45.3 | 123/129 | 0.529 | 3.518 | 3.600 |
+| h3 49.2 | 202/203 | 0.452 | 1.205 | 1.307 |
+| h6 36.3 | 157/193 | 0.729 | 26.740 | 26.754 |
+| i1 48.0 | 206/212 | 0.745 | 2.141 | 2.160 |
+| i5 136.2 | 140/141 | 1.609 | 0.480 | 0.572 |
+
+Only h6 crosses a quantum (0.25 × smaller voxel size) on this
+screen. Test a conservative fallback for a single unambiguous sharp
+crossing on an empty pair at that scale. This is a decision to narrow
+exposure, **not** a general no-tunneling proof. The screen is blind to
+deep existing penetration, closed/skewed endpoints, slow and sleeping
+pairs, and lost witnesses in nonempty manifolds. Test those latter
+losses separately. Do not infer actual contact response or speed from
+this screen.
+
+[Events, corpus receipts and observed corrected depths](../../reports/prp04/coverage/c2-cases.json) ·
+[Independent agreement](../../reports/prp04/coverage/c2-mask.json) ·
+[Reproduce after C1](../../reports/gate1-columns/prp04_c2.sh).

@@ -1,0 +1,302 @@
+{
+  "binary": "ffa83cf287a6a7770808b71e22c5c472e7888993a983118347de37d4c35d4ec5",
+  "cases": {
+    "h0": {
+      "certified": [],
+      "counts": [
+        530020,
+        226,
+        7,
+        2,
+        1
+      ],
+      "examined": 54,
+      "max_abs": 1.1102230246251565e-16,
+      "negative_sets": 1,
+      "receipt": "76fc27af618b847d8dfde8ac5e99c72d72a35b83d28fa03a6a859a127384ab05"
+    },
+    "h1": {
+      "certified": [],
+      "counts": [
+        339228,
+        148,
+        0,
+        0,
+        0
+      ],
+      "examined": 34,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "19d17d587bd3b493a16afed0c5d93e4166afdb376bac6b3ae7f3ad2965380071"
+    },
+    "h2": {
+      "certified": [],
+      "counts": [
+        295410,
+        59,
+        0,
+        0,
+        0
+      ],
+      "examined": 29,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "e5e020d49fb9ab6ea8411962d1d71954c9f74ef69e44a02abb817cc12e24ff01"
+    },
+    "h3": {
+      "certified": [],
+      "counts": [
+        426014,
+        108,
+        3,
+        3,
+        1
+      ],
+      "examined": 43,
+      "max_abs": 2.7755575615628914e-17,
+      "negative_sets": 1,
+      "receipt": "7a7408805000e2196b51fdec20163704e72eab4ab261933b63cb438cf7404aad"
+    },
+    "h4": {
+      "certified": [],
+      "counts": [
+        239644,
+        48,
+        0,
+        0,
+        0
+      ],
+      "examined": 24,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "1262ab2b76ddf0a16f859e56f568463af9f2ce62c5491834f34b7dc6e501a640"
+    },
+    "h5": {
+      "certified": [],
+      "counts": [
+        323920,
+        56,
+        0,
+        0,
+        0
+      ],
+      "examined": 32,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "f0ac1f9556dd2e0b036675e1871550163ecfd7fd9cb72dd4dff32db7f37c6400"
+    },
+    "h6": {
+      "certified": [
+        [
+          36,
+          3,
+          157,
+          193
+        ]
+      ],
+      "counts": [
+        438770,
+        210,
+        1,
+        1,
+        1
+      ],
+      "examined": 44,
+      "max_abs": 2.6645352591003757e-15,
+      "negative_sets": 1,
+      "receipt": "6b52518dc0f82549bad4ee04348b8305a8938cccf006ab44e1f44ab43bf27bb8"
+    },
+    "h7": {
+      "certified": [],
+      "counts": [
+        327810,
+        106,
+        0,
+        0,
+        0
+      ],
+      "examined": 32,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "c940d216939d4f42ee011f587ddad5c5f8eeb8a66512b47eb792884bf3160ebb"
+    },
+    "i0": {
+      "certified": [],
+      "counts": [
+        499906,
+        199,
+        7,
+        0,
+        0
+      ],
+      "examined": 49,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "72d490b9232037a13615624594a592b77dd643b43a80cba01d48e66c01e0c7ac"
+    },
+    "i1": {
+      "certified": [],
+      "counts": [
+        352863,
+        162,
+        2,
+        2,
+        1
+      ],
+      "examined": 34,
+      "max_abs": 1.1102230246251565e-16,
+      "negative_sets": 1,
+      "receipt": "18f480b35594d92856e4770058260d8d5b561b179f3db77cd419375551de8756"
+    },
+    "i2": {
+      "certified": [],
+      "counts": [
+        358098,
+        105,
+        0,
+        0,
+        0
+      ],
+      "examined": 35,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "57c8aa8c9637daefcffc87ddeaab015474ef1a94c2ff9b02c7e823d95fca9aa6"
+    },
+    "i3": {
+      "certified": [],
+      "counts": [
+        294851,
+        73,
+        0,
+        0,
+        0
+      ],
+      "examined": 30,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "de6929fcb4f3f03c53e0a29a17c86aa473eb448e0cc8cedcd2b7d12038d8bfbe"
+    },
+    "i4": {
+      "certified": [],
+      "counts": [
+        458997,
+        150,
+        0,
+        0,
+        0
+      ],
+      "examined": 47,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "b7701b9683d5adfdf9e4f2c044078505d898f0667493afb203f1bed9ab7dc58a"
+    },
+    "i5": {
+      "certified": [],
+      "counts": [
+        1035667,
+        431,
+        18,
+        8,
+        1
+      ],
+      "examined": 102,
+      "max_abs": 3.3306690738754696e-16,
+      "negative_sets": 1,
+      "receipt": "e0e11eccb171483dd7401b27d9ff5872c5d4a66c4adcb3243b0c596e60fd1fda"
+    },
+    "i6": {
+      "certified": [],
+      "counts": [
+        395885,
+        129,
+        0,
+        0,
+        0
+      ],
+      "examined": 39,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "d092ed592d5466923039d5f3efd653103cf2c86f84ad2f93145598d6f1a285c7"
+    },
+    "i7": {
+      "certified": [],
+      "counts": [
+        304141,
+        97,
+        0,
+        0,
+        0
+      ],
+      "examined": 30,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "540fe3cf352c54df3ac8282895bb327c4e26a802d083f430d05eb12823265689"
+    },
+    "mandatory": {
+      "certified": [],
+      "counts": [
+        231491,
+        59,
+        0,
+        0,
+        0
+      ],
+      "examined": 23,
+      "max_abs": 0.0,
+      "negative_sets": 0,
+      "receipt": "70c7fff5d499d86337813a633e286df26eb072e666dbfa181c2cfd7ee4ef088e"
+    }
+  },
+  "checked_occupancy": [
+    [
+      "h6",
+      157
+    ],
+    [
+      "h6",
+      193
+    ],
+    [
+      "h2",
+      112
+    ],
+    [
+      "h2",
+      148
+    ],
+    [
+      "h3",
+      120
+    ],
+    [
+      "h3",
+      156
+    ],
+    [
+      "i5",
+      137
+    ],
+    [
+      "i5",
+      173
+    ],
+    [
+      "i1",
+      113
+    ],
+    [
+      "i1",
+      149
+    ],
+    [
+      "h7",
+      83
+    ],
+    [
+      "h7",
+      119
+    ]
+  ],
+  "input": "870f2239281ac10499e524f85d76c67e9a11c060e6e4cd152157e853b4f5f287",
+  "synthetic_cross_sections": 15
+}
