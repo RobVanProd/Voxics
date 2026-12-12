@@ -32,9 +32,16 @@ def batch(work, span):
     summed=sum(lanes.values())
     lower=max((summed+7)//8,longest)
     require(0<=lower<=busy<=span, 'bad bound')
-    return dict(n=len(work),work=summed,largest=longest,lane=busy,lower=lower,
+    out=dict(n=len(work),work=summed,largest=longest,lane=busy,lower=lower,
                 skew=busy-lower,other=span-busy,first=min((j['begin'] for j in work),default=0),
                 tail=span-max(previous.values(),default=0))
+    if work and 'cpu' in work[0]:
+        cpu=sum(j['cpu'] for j in work)
+        clarge=max(j['cpu'] for j in work)
+        out.update(cpuwork=cpu,cpularge=clarge,cpulower=max(clarge,(cpu+7)//8),
+                   gap=max(0,max(duration(j)-j['cpu'] for j in work)),
+                   over=max(0,max(j['cpu']-duration(j) for j in work)))
+    return out
 
 
 def analyze(folder,sample):
@@ -42,7 +49,7 @@ def analyze(folder,sample):
     selected=[]
     for j in tab(folder/'jobs.tsv'):
         groups[j['tick'],j['sub'],j['batch']].append(j)
-        if j['tick']==34 or j['kind']=='I':
+        if j['tick']==34 or j['kind']=='I' or ('cpu' in j and j['tick']==83):
             selected.append(dict(sample=sample,**j))
     receipt=load(folder/'receipt.json')
     require(all(sha(folder/k)==h for k,h in receipt['raw'].items()), 'trace changed')
@@ -62,10 +69,15 @@ def analyze(folder,sample):
                 summary=batch(jobs,b[stage])
                 t.update({role+'_'+k:v for k,v in summary.items()})
                 t[role+'_maxjob']=max(t[role+'_maxjob'],summary['largest'])
+                if 'cpuwork' in summary:
+                    t[role+'_maxcpu']=max(t[role+'_maxcpu'],summary['cpularge'])
+                    t[role+'_maxgap']=max(t[role+'_maxgap'],summary['gap'])
+                    t[role+'_maxover']=max(t[role+'_maxover'],summary['over'])
                 for j in jobs:
                     kind=j['kind']
                     t[kind+'_jobs']+=1
                     t[kind+'_duration']+=duration(j)
+                    if 'cpu' in j:t[kind+'_cpu']+=j['cpu']
                     if role=='V':
                         t['rows']+=j['rows']
                         t['solves']+=j['work']
@@ -111,16 +123,17 @@ if __name__=='__main__':
     from pathlib import Path
     p.add_argument('folder',type=Path)
     p.add_argument('--archive',type=Path,default=HERE)
+    p.add_argument('--prefix',choices=['p0','a2'],default='p0')
     args=p.parse_args()
     receipts, trials, selected=zip(*(analyze(args.folder/str(i),i) for i in range(4)))
     data=[x for t in trials for x in t]
     fields=['sample','tick',*sorted(set().union(*(x.keys() for x in data))-{'sample','tick'})]
     raw=[x for group in selected for x in group]
-    files={'p0-job-totals.csv':encode([{k:t[k] for k in fields} for t in data],fields),
-           'p0-critical-jobs.csv':encode(raw,list(raw[0]))}
+    files={(args.prefix+'-job-totals.csv'):encode([{k:t[k] for k in fields} for t in data],fields),
+           (args.prefix+'-critical-jobs.csv'):encode(raw,list(raw[0]))}
     for k,b in files.items():
         (args.archive/k).write_bytes(b)
     summary=summarize(trials)
     report=dict(receipts=receipts,archive={k:sha(args.archive/k) for k in files},summary=summary)
-    (args.archive/'p0-jobs.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+    (args.archive/(args.prefix+'-jobs.json')).write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
     print(json.dumps(summary,indent=2))

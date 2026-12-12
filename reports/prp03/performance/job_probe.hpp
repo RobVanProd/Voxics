@@ -9,12 +9,32 @@
 #include <chrono>
 #include <stdexcept>
 #include <vector>
+#if defined(PRP03_THREAD_CPU)
+#include <time.h>
+#include <limits>
+#endif
 namespace prp03 {
 using Ns=std::int64_t;
 inline Ns now() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
+#if defined(PRP03_THREAD_CPU)
+// Enclose both CPU reads in the corresponding elapsed interval. This is an
+// intrusively measured callback cost, not the process or scene CPU time.
+inline Ns charge() {
+    ::timespec value{};
+    if(::clock_gettime(CLOCK_THREAD_CPUTIME_ID,&value)!=0)
+        throw std::runtime_error("thread CPU clock unavailable");
+    return Ns{1000000000}*value.tv_sec+value.tv_nsec;
+}
+inline std::uint32_t charged(Ns begin) {
+    const Ns n=charge()-begin;
+    if(n<0 || n>std::numeric_limits<std::uint32_t>::max())
+        throw std::runtime_error("thread CPU clock invalid");
+    return static_cast<std::uint32_t>(n);
+}
+#endif
 inline std::atomic<unsigned> next{};
 inline unsigned thread() {
     static thread_local unsigned id=next.fetch_add(1,std::memory_order_relaxed);
@@ -24,6 +44,9 @@ struct alignas(64) Job {
     Ns begin{},prepared{},end{};
     unsigned lane{},a{},b{},rows{},work{},passes{},raw{},tests{};
     char kind{};
+#if defined(PRP03_THREAD_CPU)
+    std::uint32_t charge_ns{};
+#endif
 };
 struct Batch {
     Ns start{},finish{};
@@ -55,7 +78,11 @@ inline void emit(unsigned tick) {
     if(!batches || !jobs)throw std::runtime_error("probe output opening failed");
     if(tick==1) {
         std::fprintf(batches,"tick\tsub\tbroad\tnarrow\tmerge\tvelocity\tadvance\tpositions\tfinalize\tcollision\tresponse\n");
-        std::fprintf(jobs,"tick\tsub\tbatch\tindex\tlane\tbegin\tprepare\tend\tkind\ta\tb\trows\twork\tpasses\traw\ttests\n");
+        std::fprintf(jobs,"tick\tsub\tbatch\tindex\tlane\tbegin\tprepare\tend\tkind\ta\tb\trows\twork\tpasses\traw\ttests");
+#if defined(PRP03_THREAD_CPU)
+        std::fprintf(jobs,"\tcpu");
+#endif
+        std::fputc('\n',jobs);
     }
     unsigned sub=0;
     for(const auto& p:trace) {
@@ -69,10 +96,14 @@ inline void emit(unsigned tick) {
             for(const auto& x:b->jobs) {
                 if(!(b->start<=x.begin && x.begin<=x.prepared && x.prepared<=x.end && x.end<=b->finish))
                     throw std::runtime_error("job crossed batch boundary");
-                std::fprintf(jobs,"%u\t%u\t%c\t%u\t%u\t%lld\t%lld\t%lld\t%c\t%u\t%u\t%u\t%u\t%u\t%u\t%u\n",
+                std::fprintf(jobs,"%u\t%u\t%c\t%u\t%u\t%lld\t%lld\t%lld\t%c\t%u\t%u\t%u\t%u\t%u\t%u\t%u",
                     tick,sub,b==&p.collide?'C':'V',index++,x.lane,
                     static_cast<long long>(x.begin-b->start),static_cast<long long>(x.prepared-x.begin),
                     static_cast<long long>(x.end-b->start),x.kind,x.a,x.b,x.rows,x.work,x.passes,x.raw,x.tests);
+#if defined(PRP03_THREAD_CPU)
+                std::fprintf(jobs,"\t%u",x.charge_ns);
+#endif
+                std::fputc('\n',jobs);
             }
         }
         ++sub;
