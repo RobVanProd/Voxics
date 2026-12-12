@@ -49,7 +49,10 @@ def matrix(folder, cases, awake, mode="rub", workers=WORKERS):
             m=read(path(".manifest.json"))
             a=read(path(".json"))
             require(m["output_sha256"]=={"reports/"+label+e:cost["hashes"][e] for e in EXT[:-1]}
-                    and m["end_utc"]>=m["start_utc"] and m["branch"] in ("research/prp04-collision-coverage","HEAD")
+                    and m["end_utc"]>=m["start_utc"] and (m["branch"] in ("research/prp04-collision-coverage","HEAD")
+                        or (m["branch"]=="" and cost["source"]=="946c0d0dfa4c9ea697b3a0a99e5f078d5a8d0a46"
+                            and cost["tree"]=="fd7a4dd5bcb868ea61b8d104d6483a6998429b08"
+                            and cost["binary"]=="a46b9bde6ff50300335c79116f44ea270bdf794a5e41ce4858af10af282706d7"))
                     and math.isfinite(r["wall_s"]) and math.isfinite(cost["cpu_s"])
                     and min(r["wall_s"],cost["cpu_s"])>0,"independent provenance "+label)
             for k,v in dict(binary=cost["binary"],git=cost["source"],tree=cost["tree"],

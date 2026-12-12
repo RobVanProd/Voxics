@@ -750,3 +750,128 @@ speculative rows; X = impossible even granting the whole observed
 set, or no rows; ? = inconclusive. Other bodies are unconstrained
 for this single-body question. In `floor.json`, E = empty band,
 X = independently excluded, P = interior projection, ? = unresolved.
+
+## C8 · no-sleep cross-check, all known layouts
+
+Native C01 and A, **sleeping disabled**, each known layout once per
+1/2/4/8 worker count: 136 fresh native processes, 48,960 forward
+ticks plus full reset replays. All 216 bodies remained active on
+every tick, and every ordinary sleeping-gate result is ineligible
+here. Reparsed all receipts, hashes, independent peak-corner inputs
+and full state/physical sequences. Every worker replay matches the
+other three for its own layout and arm. Opt-out A also agrees with
+all **nine** available PRP-03 no-sleep histories, not just their
+classifications. The other eight A runs are new paired controls.
+
+| Late-motion diagnostic only | A | C01 |
+|---|---:|---:|
+| Geometry, interaction, guards and both late speed limits | 13/17 | 15/17 |
+| Geometry, interaction and guards alone | 14/17 | 17/17 |
+| Child CPU seconds for 68 processes | 4,077.543 | 4,063.791 |
+
+At 301–360 both h6 and h7 still move, with identical maximum linear
+speeds between arms (1.1182 and 1.1868 m/s). Their maximum angular
+speeds are 3.2235 and 3.7248 rad/s. C01 i5 peaks at 0.002353 m/s
+and 0.001121 rad/s over those ticks. **The ordinary i5 regression
+remains**; these results are corroboration of motion, never a
+replacement verdict. They are not timing benchmarks.
+
+[Mandatory plus original eight, C01](../../reports/prp04/coverage/c01/cov-awake-nine.json) ·
+[A](../../reports/prp04/coverage/c01/rub-awake-nine.json) ·
+[Prior eight, C01](../../reports/prp04/coverage/c01/cov-awake-transfer.json) ·
+[A](../../reports/prp04/coverage/c01/rub-awake-transfer.json) ·
+[First interventions and divergence](../../reports/prp04/coverage/c01/effect-awake.json).
+
+Provenance note: 18 of the 136 processes ran on an identical clean
+detached copy. The original independent reader allowed the literal
+branch name HEAD, but the native CLI uses `git branch --show-current`,
+which reports the **empty string** when detached. Its first read
+stopped on this. The post-freeze reader accepts that representation
+only for the pinned local object, tree **and** binary hashes. There
+were no native reruns, edited manifests, changed qualification rules
+or omitted rows. A second queue reaching an already active n=1
+process stopped on the existing-output guard before launching
+another copy; the first owner completed it normally.
+
+## C9 · isolated A/C01 clocks, 8 mandatory pairs
+
+One fresh process per arm and pair from the same executable, plus an exact reset
+inside each. This is the **fixed-work research** binary shared by
+both configurations, not the independent throughput build. No
+observer executable, no overlap with our correctness or throughput
+jobs. Dot Cloud shared AMD EPYC 9V74 guest, CPUs 0–8 visible to this
+process, eight workers including caller. This does not reserve the
+host. Mandatory seed 1448040521, 216 pieces, four substeps, 360
+ticks, AB then BA alternately. 16 processes, 5,760 raw forward
+samples. After every clock pass the state hash sequence and physical
+records must match that arm's earlier matrix. They do. Neither arm
+earns a timing pass. The coded threshold applies to a complete tick,
+not to each phase. Nearest-rank percentiles, midpoint median. No
+clipping of spikes. At tick 34 there are only eight samples per arm,
+so p95 and p99 are both the observed maximum.
+
+| Arm | Ticks | Measurement, ms | Mean | Median | p95 | p99 | Max | ≥4.5 ms |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| rub | all | step_return_ms | 3.207 | 0.526 | 13.016 | 17.041 | 38.282 | 712/2880 |
+| rub | crowded | step_return_ms | 13.642 | 12.682 | 18.060 | 29.261 | 38.282 | 240/240 |
+| rub | tick34 | step_return_ms | 14.965 | 14.356 | 19.848 | 19.848 | 19.848 | 8/8 |
+| rub | tick34 | solver_ms | 5.703 | 5.589 | 7.055 | 7.055 | 7.055 | 8/8 |
+| rub | tick34 | narrowphase_ms | 8.803 | 8.499 | 12.362 | 12.362 | 12.362 | 8/8 |
+| cov | all | step_return_ms | 3.313 | 0.526 | 12.785 | 16.014 | 56.391 | 741/2880 |
+| cov | crowded | step_return_ms | 13.249 | 12.504 | 16.200 | 36.025 | 56.391 | 240/240 |
+| cov | tick34 | step_return_ms | 14.521 | 14.748 | 16.611 | 16.611 | 16.611 | 8/8 |
+| cov | tick34 | solver_ms | 5.538 | 5.405 | 6.489 | 6.489 | 6.489 | 8/8 |
+| cov | tick34 | narrowphase_ms | 8.465 | 8.947 | 9.699 | 9.699 | 9.699 | 8/8 |
+
+`rub` is A, `cov` is C01. The caller clock surrounds the entire
+`World::step()` return, before the separate hash and independent
+oracle. Crowded is ticks 36–65 inclusive. All samples include the
+idle tail **in the all row only**; the low median does not represent
+an impact. Phases are not individually gated and their separate
+medians need not add to the total. The native internal physics clock
+missed 712 and 740 calls. In pair 8 at tick 136 C01 additionally
+took 4.500857 ms through return versus 4.494057 ms internally.
+
+**No speed result.** Tick 34 paired C01−A caller differences have
+median −0.262 ms, 5/8 negative; that is not the difference of the
+two individual medians. Solver paired median +0.075 ms, only 3/8
+negative. Crowded window paired differences in mean caller cost
+are −0.966 ms median (6/8 negative) but span −3.288…+3.737 ms;
+the 360-tick mean is higher, not lower. Worst calls occurred at
+tick 59 in **different** runs: A pair 2 (26.795 ms narrow, 10.885
+ms solver), C01 pair 5 (44.298 ms narrow, 11.449 ms solver).
+The same tick's median caller is 12.737 and 12.124 ms. Keep both
+spikes. The source of the variation is not isolated.
+
+| Work per trajectory or peak over 8 | A | C01 |
+|---|---:|---:|
+| Collapse tick 34: pair calls / field queries / contact rows | 733 / 612,764 / 2,804 | 733 / 612,718 / 2,804 |
+| Entire run: pair calls / field queries / contact rows | 63,861 / 56,030,176 / 231,400 | 64,922 / 57,015,853 / 240,999 |
+| Tracked engine peak, bytes | 60,085,196 | 60,906,300 |
+| Peak process RSS, bytes | 62,955,520 | 63,348,736 |
+| All eight processes incl. reset, child CPU seconds | 158.099 | 157.692 |
+
+The active tail differs: A sleeps at 140 and C01 at 148. Stage
+timings confound amount of work and response. Engine bytes include
+tracked persistent and staged capacities, **not** all temporary
+allocations or the entire process. RSS was added by rereading the
+same native JSON; every previous summary field compared exactly.
+This measures only C01 alone against its opt-out. No A2 integration,
+game, dedicated machine, or target-hardware claims.
+
+[Raw paired CSVs](../../reports/prp04/coverage/c01/clock/) ·
+[Per-run, file digests and order](../../reports/prp04/coverage/c01/clock/clocks.json) ·
+[All clocks and workload](../../reports/prp04/coverage/c01/clock/summary.json).
+Run `python3 reports/gate1-columns/prp04_table.py` here for a
+stdlib-only check of all eight committed CSVs, quantiles, counts and
+paired contrasts. Full native reproduction on the frozen C01 tree:
+after the earlier qualification scripts, copy the latest
+[prp04_controls.py](../../reports/gate1-columns/prp04_controls.py)
+and the other post-freeze diagnostics together as above. Run
+[prp04_qualify_next.sh](../../reports/gate1-columns/prp04_qualify_next.sh)
+with the original results directory and `controls` then `clocks`;
+use a quiet window for the latter. Suffix either with `-read`
+to re-read without launching any world. The local live run started
+16:06:35 UTC on 2026-12-12 and the native audit finished at 16:09:36.
+All 136 no-sleep process checks and 16 timed receipts were verified
+before the first new c run at 16:09:40 UTC.
