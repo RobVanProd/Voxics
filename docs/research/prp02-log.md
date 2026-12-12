@@ -427,3 +427,82 @@ timing implications and all previous R3C filters. Compare 1/n⁴, the
 bending scale and a second solve anchored to the first result. Do not
 change physical constraints. Challenge successful responses with new
 windows outside 116–136. Seconds to minutes CPU, no live revision.
+
+### R3F result, ~04:43 UTC
+
+[Guarded dual Newton](../../reports/prp02/trusted.json). All three
+guards avoided the R3E spike by falling back to stock on **every**
+132–134 six-piece input; none is useful there. Bending: 22/84 solves
+in that column; 24 stalls and 38 work limits. 8.77 wall / 8.29 user s.
+
+## R3G: change the variable and distinguish associated from physical slip
+
+The old-load dual system has large redundant directions; a better
+line search did not help. Test **body velocities as algebraic unknowns**
+(36 rather than 72), applying no direct velocity edits. Solve a strongly
+convex, regularized maximum-dissipation problem over full reaction cones
+by primal Newton descent. Project onto the *joint* Euclidean cone:
+this associated law can separate while carrying load, so it is **not**
+the physical slip law. Use only as a candidate seed for the four stock
+sweeps. Compare shift 1/n⁴ vs predicted bending and, separately, restore
+unilateral/nonassociated projection by a shifted primal root search from
+the associated solution. Use 16 steps/12 backtracks per solve; require
+body-wise stationarity within 1e−9 N·s or N·m·s or switch to stock.
+Analytical, derivative, cone and projection-work controls required. Same
+filters as R3C. Reject a useful-looking average hiding speed regressions.
+Challenge a passing method on withheld earlier windows. Seconds to
+minutes of CPU, no World changes.
+
+### R3G result, ~04:45 UTC
+
+[Primal comparison](../../reports/prp02/primal.json). All three pass
+the R3C filters. Both associated variants converge on all 252, with no
+new tip-speed crossing. 1/n⁴ cuts six 132–133 A from 2.877 to 0.635 J
+and whole work from +1.750 to −0.554 J. One new individual whole-step
+gain still occurs elsewhere (position correction). The extra nonassociated
+correction stalls on peer 136.1. 6.84 wall / 6.39 user s. No engine edits.
+The initial preferred method is the simpler 1/n⁴ trial because its A is
+lower, it needs only layer count, and it converges throughout.
+
+## R3H: wider challenge before a live version
+
+Audit all eligible **earlier** substeps in 34–115, for the three R3A
+columns. Keep every closed, zero-target, four-point-per-link input, not
+the successful ones. Repeat all three variants, hold out from variant
+choice and compare against exact stock. Report A, D (and positive D),
+whole energy and position gain, SAT, every new tip-speed crossing and
+every failure. Require ≥25% A reduction in each column, no higher sum
+of positive D and no new tip-speed crossing on six or five; require
+stock fallback on non-convergence and no travel or 25 mm breach. A fourth
+control will test new untouched inputs on the full stack before promoting
+a candidate. The protocol never calls an individual substep off-speed a
+sleep failure. Keep original 216-body gate as the ultimate check.
+
+### R3H result, ~04:48 UTC
+
+[Bounded scope](prp02-primal.md). R3H rejects broad activation: four
+stock motion envelope warnings in the three columns, one remains on
+each alternative at peer 37.2. All three introduce two tip-speed
+crossings on the peer. No hard CCD or 25 mm breach. Initial early stop
+7.37 wall / 7.02 user s; switched to *record all* violations, keeping
+failed bounds in verdict; 19.05 / 18.33 s. No live revision.
+
+## R3I: native slow-load test and independent full-pile holdout
+
+A slow support is not defined by sleep or body identity. Test a complete
+rooted chain with 4 closed/zero-target points per link, prior positive
+normal load somewhere in each patch, and **each** dynamic body's
+incoming kinetic energy no greater than the potential change in dropping
+through one penetration slop. Use all linear and angular energy before
+gravity. Bound the workspace at 24 contacts. Validate the simpler 1/k⁴
+associated seed in C++, preserving exact stock on every failure; no
+body writes, no target, timer or friction edits. Verify against Python
+on all original eligible cases and earlier windows, record previous
+failures and new numerical limits. Build an untouched stock holdout from
+all available full-pile columns rather than just isolated stacks. Report
+count, convergence, transfer by component, changed motion, D and whole
+energy, all travel/SAT failures and speed changes including the peer.
+Preserve all original criteria, require no new geometric breach and
+positive D sum no higher with ≥25% lower A on aggregated eligible
+support states. Estimate minutes of CPU. Next action: build native
+bounded Newton preconditioner and independent trace comparison.

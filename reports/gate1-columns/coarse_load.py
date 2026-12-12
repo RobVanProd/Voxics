@@ -124,7 +124,7 @@ def finalize(bodies, rows, mode, schedule="++++"):
     return v, {k: score[k] for k in ("tip_speed", "tip_spin", "D", "abs_residual", "cone_error")}
 
 
-def project_poses(name, cases, answer, modes, pose):
+def project_poses(name, cases, answer, modes, pose, *, record_violations=False):
     root, n, _ = rest.FILES[name]
     packets = [f"{root} {n} {len(cases)}"]
     for key, d in cases.items():
@@ -136,8 +136,9 @@ def project_poses(name, cases, answer, modes, pose):
         for mode in modes:
             r = answer[key][mode]
             result = rest.pose_output(next(lines), r["D"])
-            require(result["ratio"] <= 1 and max(result["SAT_m"], result["floor_m"]) <= .025,
-                    "travel or overlap")
+            if not record_violations:
+                require(result["ratio"] <= 1 and max(result["SAT_m"], result["floor_m"]) <= .025,
+                        "travel or overlap: "+str((name, key, mode, result)))
             require("pose" not in r or r["pose"] == result, "stock pose repeat")
             r["pose"] = result
     require(next(lines, None) is None, "trailing record")
