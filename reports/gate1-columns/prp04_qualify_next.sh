@@ -41,6 +41,22 @@ fresh-read)
     done
     python3 "$tools/prp04_effect.py" "$d" --fresh >"$d/effect-fresh.json"
     ;;
+challenge)
+    test -s "$d/effect-fresh.json" || exit 1
+    for n in 4 2 1 8;do
+        for k in c6 c5 c0 c7 c1 c2 c3 c4;do
+            for mode in cov rub;do
+                python3 "$f/prp04_live.py" "$d" "$k" --mode "$mode" --workers "$n" --awake
+            done
+        done
+    done
+    ;&
+challenge-read)
+    for mode in cov rub;do
+        python3 "$tools/prp04_controls.py" "$d" fresh --mode "$mode" --awake >"$d/$mode-awake-fresh.json"
+    done
+    python3 "$tools/prp04_effect.py" "$d" --fresh --awake >"$d/effect-awake-fresh.json"
+    ;;
 clocks)
     python3 "$tools/prp04_clocks.py" "$d" --run
     ;&
@@ -48,5 +64,5 @@ clocks-read)
     python3 "$tools/prp04_clocks.py" "$d"
     python3 "$tools/prp04_clock_audit.py" "$d" >"$d/clock/summary.json"
     ;;
-*) echo 'choose controls, fresh, clocks, or suffix -read' >&2;exit 1;;
+*) echo 'choose controls, fresh, challenge, clocks, or suffix -read' >&2;exit 1;;
 esac

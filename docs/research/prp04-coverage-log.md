@@ -875,3 +875,60 @@ to re-read without launching any world. The local live run started
 16:06:35 UTC on 2026-12-12 and the native audit finished at 16:09:36.
 All 136 no-sleep process checks and 16 timed receipts were verified
 before the first new c run at 16:09:40 UTC.
+
+## C10 · reserved c layouts, both arms
+
+Unsealed **16:09:40 UTC** after the original and h panels,
+no-sleep controls, wake, hit/miss and raw clock checks. All 64
+fresh native processes complete and rechecked at 16:15:37 UTC.
+The c seeds were [reserved before any implementation](https://github.com/RobVanProd/Voxics/tree/bbd9a4b564411a27ddbd9866becf00058cd26f53).
+No new live proposal, no tuning from these outcomes. Below, peak
+depth is the independent occupied-voxel overlap at **tick ends**,
+not a substep maximum. All arrows are A → C01.
+
+| Case | Seed | Peak, mm | First all-asleep tick | Asleep at 300 / 360, C01 | Physical outcome |
+|---|---:|---:|---|---|---|
+| c0 | 1856838004 | 24.005 → 21.975 | 265 → 231 | 216 / 216 | both pass |
+| c1 | 829102950 | 24.521 → 24.521 | 203 → 203 | 216 / 216 | both pass |
+| c2 | 1597953943 | 21.069 → 21.069 | 191 → 191 | 216 / 216 | both pass |
+| c3 | 2292125899 | 22.313 → 22.313 | 203 → 203 | 216 / 216 | both pass |
+| c4 | 1960096618 | 21.338 → 20.613 | 156 → 156 | 216 / 216 | both pass |
+| c5 | 2115537753 | 25.660 → 25.660 | 291 → 291 | 216 / 216 | both fail depth |
+| c6 | 1304131911 | 25.801 → 25.627 | 165 → none through 360 | **204 / 205** | both fail depth; **new sleep failure** |
+| c7 | 3527487966 | 23.704 → 23.704 | 141 → 187 | 216 / 216 | both pass |
+
+**Both 6/8.** No pass became a failure in this set, but that aggregate
+hides the new sleep regression. c6 still reaches **6.266 m/s** at
+336 and **8.830 rad/s** at 338 under C01. A has zero late motion
+after sleep. Both arms exceed 25 mm at tick 34 in c5 (112/148)
+and c6 (110/146). Their peak captures and floors were independently
+reconstructed. All floor, solver-depth, motion-guard and interaction
+checks pass on all eight in both arms. Neither arm has a timing pass.
+
+On every new layout, the first different state after the administrative
+hash tag coincides with a reported front request. All earlier retained
+common physical fields match. The first c6 request is 47/83 at 28.2,
+**not** the later peak pair. Across the eight forward C01 histories at
+one worker count there are **21 pressure requests**, **74 secondary
+searches** (755,085 tested segment pairs), and **no sharp fallback row**.
+The h6 sharp-row rescue has not independently recurred. This separates
+which mechanism can explain divergent histories; it does not identify
+a single early impulse as the cause of c6's later motion.
+
+Native 1/2/4/8-worker physical records and 361-state lists (including
+setup) agree exactly within each configuration. All 23,040 forward
+ticks repeated exactly after reset. 714.378 and 727.164 child CPU
+seconds for A and C01 respectively. These shared correctness runs do
+not supersede the isolated clocks. Combined with **known** layouts,
+geometry is 20/25 → 23/25, sleep 23/25 → 21/25, complete physical
+19/25 → **20/25**, strict timing 0/25 either arm. That combined score
+is **not** a blind estimate. **Do not qualify C01.** No threshold,
+quiet clock or default changed. The two layouts with sleep regressions
+are i5 and c6. The latter also fails the depth requirement in both arms.
+Additional no-sleep controls on c are separate, not a regrade.
+
+[A, all workers](../../reports/prp04/coverage/c01/rub-fresh.json) ·
+[C01, all workers](../../reports/prp04/coverage/c01/cov-fresh.json) ·
+[Events and first changes](../../reports/prp04/coverage/c01/effect-fresh.json).
+Run `prp04_qualify_next.sh` with the original output directory and
+`fresh`, after the known controls; `fresh-read` rechecks existing inputs.
