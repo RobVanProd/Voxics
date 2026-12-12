@@ -1185,3 +1185,36 @@ original calls. A raw request still emits the original sequence.
 Do not use a tolerance, change selection policy or lose logical
 candidate, duplicate or cold/warm counts. Reject explicit error
 changes. Separately test body of input, not just time in the reducer.
+
+**R5N interaction control.** Average physical vector occupancy is near
+the 64-element reserve. Compare materialization with 64 or 128
+reserved contacts, suppression alone, and their combination to
+separate allocation savings from alias work. The extra reserve costs
+64*sizeof(Contact) per active call; prefer the smaller path if
+within 2%. If a cheaper reserve alone wins it is not evidence for
+an algorithmic alias speedup. Use fresh forward/reverse processes as
+in R5J; compare paired medians, wins and individual outliers.
+
+**R5L result, 07:06 UTC.** [Certified exits](prp02-exit.md):
+on the selected generic path the cached proof won 6/6 with a
+median .911 ratio for the full recorded SDF time. Rejected the
+standalone direct owner test in favor of lookup. Generic setup and
+two independent differential controls 53.08 wall / 67.85 user s,
+timing 07:02:53–07:06:23 UTC 210.06 / 205.36. Receipt
+0288e053be4c2b74736da341ed5782e5448336ad532f71c9dfd73f3d288ff355.
+Root separately confirmed R5K. Keep the search/verification fallback.
+R5N setup started against lookup. No live change.
+
+**R5O preregistration.** Test a guarded structural shortcut, not a
+new descent rule. When an exact initial corner wins and the signed
+projected derivative has a strict outward bound, a valid slope would
+clamp back to the same vertex and a degenerate slope would stop too.
+A narrow interval certificate on the actual eight quantized nodes
+might skip that slope and its central derivative altogether. Compare
+an axial-affine check with full per-axis difference intervals; record
+predicate coverage, fallback cases, exact full and sparse outputs,
+near-boundary and injected sign mistakes. Do not count a change in
+field-probe dispatch as a timer win. Require ≥3% paired improvement
+and 5/6 wins or reject. If this is not material, pivot to vectorized
+whole batches or the cost outside discovery rather than more small
+changes. No World feedback.
