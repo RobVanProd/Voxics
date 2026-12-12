@@ -506,3 +506,60 @@ Preserve all original criteria, require no new geometric breach and
 positive D sum no higher with ≥25% lower A on aggregated eligible
 support states. Estimate minutes of CPU. Next action: build native
 bounded Newton preconditioner and independent trace comparison.
+
+### R3I observer preflight (04:53 UTC)
+
+Remote R3C–E c572759cdae4e02ce96dd02b416b0c0fedbf9e7b and R3F–H
+f366148e53ecde7019882e27b29a317e84a97f8a verified by parent including
+one detached rerun per checkpoint. The frozen tree mask admits 12,564
+stock components (12,563 size-six, one size-three) across all 36 roots.
+Use every one, grouping the two roots studied in isolation separately
+from 34 held-out roots. Peak exposure 30 per substep is potentially
+expensive. Restore exact 360-tick trace, validate inputs and compare
+against independent Python primal equations and pose projection before
+a live candidate. LeakSanitizer cannot run under ptrace: for this test
+use ASan/UBSan with leak scanning explicitly disabled. Native analytic,
+fault and admission controls passed on Release and sanitized executables.
+
+Isolated stock: 875/1,123 admitted, 869 seeds accepted. All eligible
+aggregates pass A and positive D and all geometric guards. Two peer
+linear-speed crossings remain, plus 3/9 tip angular-speed crossings
+in six/five. Recheck **every** eligible support including 34 held-out
+roots; report independent per-root misses as well as the aggregate.
+Original projection checks: 1e-9 generalized residual, <1e-6 impulse
+difference on mutual successes, <1e-5 on reconstruction after converting
+to world-space impulses and back via full mass/velocity response.
+Stock trace and mask digests recorded in slow_holdout.py. This projection
+will not observe interactions outside the current component. Expected
+~2 CPU minutes, then evaluate a cheaper sparse schedule if warranted.
+
+**R3I outcome, 04:58 UTC.** [Load transfer](prp02-load.md) admitted
+12,564/19,550 components; C++ accepted 12,498. Held-out A 4,476.70 →
+932.57 J, positive D 486.65 → 26.52 J. All 37 shape groups individually
+met the projection criteria. 27 new tip excursions, six at final substeps,
+and peak isolated SAT 4.512 → 5.046 mm. No new guard crossing. 80 cases
+differ between Python/native convergence decisions; mutual success max
+error 1.14e-9 N·s. Isolated 11.69 wall / 11.20 user s. Capture build
+12.11 / 11.04 s; capture 20.63 / 34.59 s; full projections 146.96 /
+143.36 s. Detached kernel tails and exposure warrant attention.
+No live attempt consumed, no additional human intervention.
+
+## R4: first live candidate, to be frozen before execution
+
+Test a single explicit opt-in configuration combining **disjoint**
+classes: the R2F simultaneous response on turnover and R3I load seed on
+closed slow supports. Never replace or evict rows. Maintain one warm
+application, four velocity and two position sweeps, current discovery
+and response targets/limits. No state beyond what the stock engine
+already snapshots. Report triggers, fallbacks, exact replay, worker
+agreement, overhead and failures separately. Hypothesis: catching the
+arrival will reduce 34.3 penetration and preconditioning slow components
+will make the six settle without exciting other stacks. Alternative:
+nonlinear feedback may reorder contacts or cause new limit cycles and
+may make real-time worse. Discriminator: unchanged six-cube check,
+existing components, isolated stack/control/peak traces then unchanged
+216-body run only if prerequisites hold; full strict limits, not the
+relaxed Cycle 6 floor. Retain no-sleep, wake and trajectory controls.
+Budget estimate: minutes for build and checks, several CPU minutes for
+one complete worker matrix. Next: integrate bounded helpers on research
+mode only, verify the frozen source by hash and coordinate fresh timing.

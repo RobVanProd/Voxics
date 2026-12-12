@@ -1,0 +1,2297 @@
+{
+  "table": "d4e14d6dbcf49fc52a7942054d6dffa3ac7f45a739d3a438b6698a534d6cf050",
+  "groups": {
+    "prior": {
+      "count": {
+        "accepted": 1965,
+        "exhausted": 9
+      },
+      "n": 1974,
+      "python": {
+        "ok": 1964,
+        "budget": 4,
+        "stalled": 6
+      },
+      "compared": 1959,
+      "steps": 7.208142493638677,
+      "peak_steps": 16,
+      "peak_trials": 45,
+      "max_defect": 9.745391160720374e-10,
+      "max_reference_error": 9.075391098345431e-10,
+      "max_reconstructed_error": 1.3269063441345708e-06,
+      "stock": {
+        "A": 764.1272374430249,
+        "D": -179.65839002062452,
+        "positive_D": 109.87526987943146,
+        "whole": -42.636842908665145,
+        "positive_whole": 179.00700108184105,
+        "lift": 137.02154042305182,
+        "over": 947,
+        "new_over": 0,
+        "max_speed": 0.1719979826698202,
+        "max_spin": 0.47994201879998,
+        "max_floor_mm": 1.9101319062438757,
+        "max_SAT_mm": 2.3203996076148896,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 170.44202125841684,
+        "D": -265.4255446744575,
+        "positive_D": 5.234312610162358,
+        "whole": -136.6983269959832,
+        "positive_whole": 25.758160873542987,
+        "lift": 128.72721383754364,
+        "over": 739,
+        "new_over": 5,
+        "max_speed": 0.16886962647100218,
+        "max_spin": 0.5032688833797163,
+        "max_floor_mm": 1.890858428295062,
+        "max_SAT_mm": 2.318521271032381,
+        "max_cone": 2.2839369284710642e-14,
+        "violations": {
+          "new_speed": 5,
+          "new_spin": 8
+        }
+      },
+      "fail": []
+    },
+    "withheld": {
+      "count": {
+        "accepted": 10533,
+        "exhausted": 57
+      },
+      "n": 10590,
+      "python": {
+        "ok": 10532,
+        "stalled": 36,
+        "budget": 22
+      },
+      "compared": 10498,
+      "steps": 7.195196050507928,
+      "peak_steps": 16,
+      "peak_trials": 56,
+      "max_defect": 9.98338300917112e-10,
+      "max_reference_error": 1.1375782399403178e-09,
+      "max_reconstructed_error": 1.3937400011876377e-06,
+      "stock": {
+        "A": 4476.700551301574,
+        "D": -1394.7018842532148,
+        "positive_D": 486.64910530064685,
+        "whole": -553.0997872121969,
+        "positive_whole": 793.8203038274929,
+        "lift": 841.6021433266175,
+        "over": 4980,
+        "new_over": 0,
+        "max_speed": 0.40968794928586566,
+        "max_spin": 0.6986251782064984,
+        "max_floor_mm": 3.0882031663260383,
+        "max_SAT_mm": 4.512333163380802,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {
+          "margin": 1
+        }
+      },
+      "native": {
+        "A": 932.5717936616425,
+        "D": -1687.1285900185812,
+        "positive_D": 26.52249318449107,
+        "whole": -880.7560622085498,
+        "positive_whole": 247.67740684658372,
+        "lift": 806.3725731175774,
+        "over": 4092,
+        "new_over": 20,
+        "max_speed": 0.18095748752342775,
+        "max_spin": 0.7074944130911428,
+        "max_floor_mm": 3.41605409341081,
+        "max_SAT_mm": 5.046370635288399,
+        "max_cone": 3.144706717250756e-14,
+        "violations": {
+          "new_spin": 92,
+          "new_speed": 20
+        }
+      },
+      "fail": []
+    },
+    "all": {
+      "count": {
+        "accepted": 12498,
+        "exhausted": 66
+      },
+      "n": 12564,
+      "python": {
+        "ok": 12496,
+        "stalled": 42,
+        "budget": 26
+      },
+      "compared": 12457,
+      "steps": 7.197231557049128,
+      "peak_steps": 16,
+      "peak_trials": 56,
+      "max_defect": 9.98338300917112e-10,
+      "max_reference_error": 1.1375782399403178e-09,
+      "max_reconstructed_error": 1.3937400011876377e-06,
+      "stock": {
+        "A": 5240.827788744599,
+        "D": -1574.3602742738392,
+        "positive_D": 596.5243751800783,
+        "whole": -595.7366301208621,
+        "positive_whole": 972.827304909334,
+        "lift": 978.6236837496692,
+        "over": 5927,
+        "new_over": 0,
+        "max_speed": 0.40968794928586566,
+        "max_spin": 0.6986251782064984,
+        "max_floor_mm": 3.0882031663260383,
+        "max_SAT_mm": 4.512333163380802,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {
+          "margin": 1
+        }
+      },
+      "native": {
+        "A": 1103.0138149200593,
+        "D": -1952.5541346930388,
+        "positive_D": 31.756805794653427,
+        "whole": -1017.454389204533,
+        "positive_whole": 273.4355677201267,
+        "lift": 935.0997869551211,
+        "over": 4831,
+        "new_over": 25,
+        "max_speed": 0.18095748752342775,
+        "max_spin": 0.7074944130911428,
+        "max_floor_mm": 3.41605409341081,
+        "max_SAT_mm": 5.046370635288399,
+        "max_cone": 3.144706717250756e-14,
+        "violations": {
+          "new_spin": 100,
+          "new_speed": 25
+        }
+      },
+      "fail": []
+    }
+  },
+  "columns": {
+    "1-6": {
+      "receipt": {
+        "input": "f71b06c9c65ccb4680bceca674dae9fb2e367da8c7a5d187dce03200ee5b5e7c",
+        "output": "62df907ae9d70c4506d0357358f79c5d9a503a062b9a5f7adde0e914d1ae13a3",
+        "pose": "672b5b02925cc817c204bacada56291755c45140c87dbf7fe91a3bb807e4aa69"
+      },
+      "count": {
+        "accepted": 159
+      },
+      "n": 159,
+      "python": {
+        "ok": 159
+      },
+      "compared": 159,
+      "steps": 6.081761006289308,
+      "peak_steps": 16,
+      "peak_trials": 42,
+      "max_defect": 9.777907372665595e-10,
+      "max_reference_error": 3.273625814870229e-11,
+      "max_reconstructed_error": 9.016991554533504e-07,
+      "stock": {
+        "A": 81.2658583257618,
+        "D": -42.64588920658755,
+        "positive_D": 6.386538990970206,
+        "whole": -37.277659156746516,
+        "positive_whole": 7.427379843321381,
+        "lift": 5.368230102031187,
+        "over": 25,
+        "new_over": 0,
+        "max_speed": 0.1775731593319022,
+        "max_spin": 0.489186633281351,
+        "max_floor_mm": 1.6537010595510082,
+        "max_SAT_mm": 1.8655902732067768,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 9.06000363589076,
+        "D": -27.747520894352483,
+        "positive_D": 0.007026033994632097,
+        "whole": -22.954332850387676,
+        "positive_whole": 0.9360805754605416,
+        "lift": 4.793188025633027,
+        "over": 8,
+        "new_over": 0,
+        "max_speed": 0.18095748752342775,
+        "max_spin": 0.4591667238650479,
+        "max_floor_mm": 1.6659771637176326,
+        "max_SAT_mm": 1.8711876555699973,
+        "max_cone": 1.9970136655445003e-14,
+        "violations": {
+          "new_spin": 1
+        }
+      },
+      "fail": []
+    },
+    "2-6": {
+      "receipt": {
+        "input": "35755205b381f5f939d1bc31c5e643dc412f4fa494844faabc63130e4fe2681b",
+        "output": "217c2d2134a62a928c27bebcb8cae7f54165cb69c3a8c4a4fd046475f9dc70e3",
+        "pose": "176a5dd1a8a3e1e546931190b23f374e65aa4c65b93cbb028e8d70046be90bac"
+      },
+      "count": {
+        "accepted": 398,
+        "exhausted": 1
+      },
+      "n": 399,
+      "python": {
+        "ok": 398,
+        "stalled": 1
+      },
+      "compared": 397,
+      "steps": 7.49748743718593,
+      "peak_steps": 16,
+      "peak_trials": 40,
+      "max_defect": 9.022045333040296e-10,
+      "max_reference_error": 2.0718704529798515e-12,
+      "max_reconstructed_error": 1.0678606052749728e-06,
+      "stock": {
+        "A": 149.99802547290955,
+        "D": -38.180986866012454,
+        "positive_D": 15.462876180117705,
+        "whole": -36.92877594350922,
+        "positive_whole": 15.79538754367158,
+        "lift": 1.2522109399598333,
+        "over": 197,
+        "new_over": 0,
+        "max_speed": 0.1713380471944227,
+        "max_spin": 0.12703870827919875,
+        "max_floor_mm": 1.549784002143045,
+        "max_SAT_mm": 1.6159692903756073,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 32.496934319450666,
+        "D": -51.520204667382394,
+        "positive_D": 0.0,
+        "whole": -50.673251831957195,
+        "positive_whole": 0.0,
+        "lift": 0.8469527581496309,
+        "over": 161,
+        "new_over": 1,
+        "max_speed": 0.17314088836893624,
+        "max_spin": 0.10908836589553357,
+        "max_floor_mm": 1.5404976748419927,
+        "max_SAT_mm": 1.6078141036676845,
+        "max_cone": 2.951111577331744e-14,
+        "violations": {
+          "new_speed": 1,
+          "new_spin": 2
+        }
+      },
+      "fail": []
+    },
+    "3-6": {
+      "receipt": {
+        "input": "30f2b5a892dfd3f76c001d151f677031975896e1b1969031162539658a73f7e9",
+        "output": "f247008f135edf449ba321a3335d1dcdd12ddd8ca7cdf0b49d76fa1879ad6eea",
+        "pose": "303f97185da37061372ca40bb9b366c9751f89f002c2b5f09b9225d7321060f5"
+      },
+      "count": {
+        "accepted": 789,
+        "exhausted": 6
+      },
+      "n": 795,
+      "python": {
+        "ok": 790,
+        "budget": 4,
+        "stalled": 1
+      },
+      "compared": 788,
+      "steps": 6.766793409378961,
+      "peak_steps": 16,
+      "peak_trials": 44,
+      "max_defect": 9.731591088524283e-10,
+      "max_reference_error": 9.075391098345431e-10,
+      "max_reconstructed_error": 1.169648801035983e-06,
+      "stock": {
+        "A": 303.73622783956887,
+        "D": -81.30754995680604,
+        "positive_D": 36.40899497827494,
+        "whole": -43.56560337163336,
+        "positive_whole": 51.95562945966079,
+        "lift": 37.74194669394526,
+        "over": 249,
+        "new_over": 0,
+        "max_speed": 0.15761206209259174,
+        "max_spin": 0.47994201879998,
+        "max_floor_mm": 1.857670133476335,
+        "max_SAT_mm": 2.2059050268064957,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 63.744921450806935,
+        "D": -96.1486842225277,
+        "positive_D": 5.222333922901846,
+        "whole": -60.721658009624456,
+        "positive_whole": 9.22199329471458,
+        "lift": 35.42702592578808,
+        "over": 119,
+        "new_over": 2,
+        "max_speed": 0.14907314462204044,
+        "max_spin": 0.5032688833797163,
+        "max_floor_mm": 1.8614211402603886,
+        "max_SAT_mm": 2.20694354040131,
+        "max_cone": 2.1448121056977243e-14,
+        "violations": {
+          "new_speed": 2
+        }
+      },
+      "fail": []
+    },
+    "4-6": {
+      "receipt": {
+        "input": "8e587ef768383f6b550d4ebbb9afc1d84eaa4f82af464caf5d21267d8ed5ce40",
+        "output": "f75cf03811d8063ce6ff4dc4e2edb23f632b376a487d261db26ecc46e4634244",
+        "pose": "ffb50eafefb65f14961715f0c31fdcca108d1c867f47f76504784e24137d5c5f"
+      },
+      "count": {
+        "accepted": 209
+      },
+      "n": 209,
+      "python": {
+        "ok": 207,
+        "stalled": 2
+      },
+      "compared": 207,
+      "steps": 7.043062200956938,
+      "peak_steps": 14,
+      "peak_trials": 37,
+      "max_defect": 9.443194559644041e-10,
+      "max_reference_error": 2.3131496718065137e-12,
+      "max_reconstructed_error": 9.955241704329154e-07,
+      "stock": {
+        "A": 67.34531136587742,
+        "D": -12.319853414747714,
+        "positive_D": 6.721283737298585,
+        "whole": -12.199460828751265,
+        "positive_whole": 6.766880382390944,
+        "lift": 0.12039258640651422,
+        "over": 69,
+        "new_over": 0,
+        "max_speed": 0.16738727129003608,
+        "max_spin": 0.09980351428870399,
+        "max_floor_mm": 1.5127113999327935,
+        "max_SAT_mm": 1.5574304468889273,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 15.034356845452656,
+        "D": -22.667271041527865,
+        "positive_D": 0.0,
+        "whole": -22.587615930247804,
+        "positive_whole": 0.0,
+        "lift": 0.07965511154057191,
+        "over": 51,
+        "new_over": 0,
+        "max_speed": 0.15681540649549602,
+        "max_spin": 0.10089314423531782,
+        "max_floor_mm": 1.5081320491438124,
+        "max_SAT_mm": 1.557409964082865,
+        "max_cone": 1.821199441254251e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "5-6": {
+      "receipt": {
+        "input": "f2c825384ac7ae262f9a51fc80feeab79784e808430292b36fa115c1705ec18d",
+        "output": "5437f37b3267d954572dac3170c0040d6477a37ba6fde3af719a27d7424ca4fd",
+        "pose": "da6328d564a49d31026f7bc7c9953135b091d230e98638c45f4e34c7af36168f"
+      },
+      "count": {
+        "accepted": 225,
+        "exhausted": 1
+      },
+      "n": 226,
+      "python": {
+        "ok": 226
+      },
+      "compared": 225,
+      "steps": 6.4222222222222225,
+      "peak_steps": 11,
+      "peak_trials": 34,
+      "max_defect": 9.965935299227624e-10,
+      "max_reference_error": 2.022326750505954e-12,
+      "max_reconstructed_error": 1.140827843609804e-06,
+      "stock": {
+        "A": 69.1270980571915,
+        "D": -14.10278334647247,
+        "positive_D": 8.131030228722173,
+        "whole": -12.111922228757491,
+        "positive_whole": 8.613810936663869,
+        "lift": 1.9908614355731178,
+        "over": 91,
+        "new_over": 0,
+        "max_speed": 0.15734386802169226,
+        "max_spin": 0.090362906387346,
+        "max_floor_mm": 1.674391624963522,
+        "max_SAT_mm": 1.8693320859595048,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 11.941444918684674,
+        "D": -20.39766117261379,
+        "positive_D": 0.2587181253126054,
+        "whole": -18.49325325135211,
+        "positive_whole": 0.3532879185396699,
+        "lift": 1.9044081513885045,
+        "over": 83,
+        "new_over": 0,
+        "max_speed": 0.15551897422338923,
+        "max_spin": 0.08104635531820463,
+        "max_floor_mm": 1.655586297076527,
+        "max_SAT_mm": 1.85358650465009,
+        "max_cone": 1.9494822423027358e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "6-6": {
+      "receipt": {
+        "input": "993673b57055a630461574c66c19feae71dc2e5d1aae451439b1eabd7de84333",
+        "output": "aa02c799d78d2bc5a70cf504d6d1f0edfe65f5f6284b620ff6bf5fa981137a20",
+        "pose": "71e6cd30f4a667393755740241d7c436e4afdd754c64409a661c36a62df12287"
+      },
+      "count": {
+        "accepted": 678,
+        "exhausted": 6
+      },
+      "n": 684,
+      "python": {
+        "ok": 676,
+        "budget": 2,
+        "stalled": 6
+      },
+      "compared": 673,
+      "steps": 7.169616519174041,
+      "peak_steps": 16,
+      "peak_trials": 49,
+      "max_defect": 9.68495061925978e-10,
+      "max_reference_error": 3.6745673170912596e-10,
+      "max_reconstructed_error": 1.1930277432625758e-06,
+      "stock": {
+        "A": 183.32097669888134,
+        "D": -16.496420895171973,
+        "positive_D": 29.296547556292534,
+        "whole": -16.14822915884654,
+        "positive_whole": 29.40151004055733,
+        "lift": 0.348190239738882,
+        "over": 306,
+        "new_over": 0,
+        "max_speed": 0.17094086139292283,
+        "max_spin": 0.2892074804240794,
+        "max_floor_mm": 1.5922282402633476,
+        "max_SAT_mm": 2.0438496216727,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 51.49236897902591,
+        "D": -63.86551452506803,
+        "positive_D": 0.5843964695805852,
+        "whole": -63.591714298963936,
+        "positive_whole": 0.6205739528060396,
+        "lift": 0.2737991387692281,
+        "over": 244,
+        "new_over": 1,
+        "max_speed": 0.1731573710368772,
+        "max_spin": 0.28767891653586736,
+        "max_floor_mm": 1.581582136851752,
+        "max_SAT_mm": 2.0438496216727,
+        "max_cone": 2.465138282305851e-14,
+        "violations": {
+          "new_spin": 3,
+          "new_speed": 1
+        }
+      },
+      "fail": []
+    },
+    "7-6": {
+      "receipt": {
+        "input": "1f15dbb651d0dddeed520a7545929a704ca2748bef92b8417f14b2338b43674b",
+        "output": "02ad55002bc7839241f5a29ef2a2ce93eb40b5f54e61947bba77e6c518649e76",
+        "pose": "ca5715b71e3d9b6f019949306439ba7f19370792d3147a448c424707939e9fb7"
+      },
+      "count": {
+        "accepted": 118,
+        "exhausted": 2
+      },
+      "n": 120,
+      "python": {
+        "ok": 119,
+        "budget": 1
+      },
+      "compared": 118,
+      "steps": 7.677966101694915,
+      "peak_steps": 16,
+      "peak_trials": 28,
+      "max_defect": 7.243680655300011e-10,
+      "max_reference_error": 1.1038947533847931e-12,
+      "max_reconstructed_error": 7.428719241975301e-07,
+      "stock": {
+        "A": 72.34530194228982,
+        "D": -37.904224549773176,
+        "positive_D": 3.965719544766728,
+        "whole": -25.38858949240929,
+        "positive_whole": 7.426095890533253,
+        "lift": 12.515633844292807,
+        "over": 71,
+        "new_over": 0,
+        "max_speed": 0.162946067438654,
+        "max_spin": 0.3134084917410646,
+        "max_floor_mm": 1.7917446789193758,
+        "max_SAT_mm": 2.0057742005995802,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 13.208835017601603,
+        "D": -29.786881688974848,
+        "positive_D": 0.2544985014164395,
+        "whole": -18.54090681173607,
+        "positive_whole": 1.610811242057778,
+        "lift": 11.245974029633707,
+        "over": 65,
+        "new_over": 0,
+        "max_speed": 0.1624962127872223,
+        "max_spin": 0.32267585596968745,
+        "max_floor_mm": 1.7605031675981286,
+        "max_SAT_mm": 1.9916651617752634,
+        "max_cone": 1.9483113039564515e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "8-6": {
+      "receipt": {
+        "input": "b030b141818c267f02a34300972d5dfee2fa979f624ec6f17c02df809224829a",
+        "output": "97d35902f3128dbf6864dbfcfdb216492ccca59c924595d57688250a37b3a549",
+        "pose": "74a73f001a9a9b1f2565103d39c594c393419e8a0e464cf80b2d6c4f20ebd933"
+      },
+      "count": {
+        "accepted": 764,
+        "exhausted": 6
+      },
+      "n": 770,
+      "python": {
+        "ok": 766,
+        "stalled": 2,
+        "budget": 2
+      },
+      "compared": 762,
+      "steps": 8.531413612565444,
+      "peak_steps": 16,
+      "peak_trials": 54,
+      "max_defect": 9.957759061762772e-10,
+      "max_reference_error": 6.739275804079625e-11,
+      "max_reconstructed_error": 1.1702310369621216e-06,
+      "stock": {
+        "A": 404.1141961375883,
+        "D": -221.00522977759465,
+        "positive_D": 13.700732817460997,
+        "whole": -0.4067401149756312,
+        "positive_whole": 83.1995361082932,
+        "lift": 220.59848990430118,
+        "over": 497,
+        "new_over": 0,
+        "max_speed": 0.15171053259665418,
+        "max_spin": 0.3120710273027133,
+        "max_floor_mm": 2.5029029300018024,
+        "max_SAT_mm": 3.172808603646285,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 99.34264275737009,
+        "D": -188.5244430464034,
+        "positive_D": 0.19167916333036994,
+        "whole": 25.53720198600298,
+        "positive_whole": 65.80328220627977,
+        "lift": 214.06164173216015,
+        "over": 409,
+        "new_over": 1,
+        "max_speed": 0.13661844069615905,
+        "max_spin": 0.3197140699602325,
+        "max_floor_mm": 2.4554286385711372,
+        "max_SAT_mm": 3.1432624449937303,
+        "max_cone": 3.041837615125331e-14,
+        "violations": {
+          "new_spin": 2,
+          "new_speed": 1
+        }
+      },
+      "fail": []
+    },
+    "9-6": {
+      "receipt": {
+        "input": "c0978d09a765d652749bfa721841abeaa6283ecb842fcdd49f1408e7baef5180",
+        "output": "47a51baf8062e1bd28eb3d15047995ee1128831813b25ac9f50942acb0a6cada",
+        "pose": "14852cfd980d65c5208383d262236596d7ef46a674217f287ad71931213b8724"
+      },
+      "count": {
+        "accepted": 250,
+        "exhausted": 1
+      },
+      "n": 251,
+      "python": {
+        "ok": 250,
+        "stalled": 1
+      },
+      "compared": 249,
+      "steps": 6.412,
+      "peak_steps": 12,
+      "peak_trials": 27,
+      "max_defect": 9.817027191161287e-10,
+      "max_reference_error": 3.799618397692939e-10,
+      "max_reconstructed_error": 1.0550371232209699e-06,
+      "stock": {
+        "A": 82.64145752129583,
+        "D": -21.70875423517888,
+        "positive_D": 6.611915611141888,
+        "whole": -20.39343045236662,
+        "positive_whole": 6.914890067299829,
+        "lift": 1.3153239927953855,
+        "over": 91,
+        "new_over": 0,
+        "max_speed": 0.17080117088372757,
+        "max_spin": 0.21323052031062417,
+        "max_floor_mm": 1.734735896215438,
+        "max_SAT_mm": 1.925069554579259,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 17.730035772045074,
+        "D": -29.883026758847816,
+        "positive_D": 0.20324233497003116,
+        "whole": -28.630126755176335,
+        "positive_whole": 0.20324233581387943,
+        "lift": 1.252900004796272,
+        "over": 87,
+        "new_over": 0,
+        "max_speed": 0.16976738343768835,
+        "max_spin": 0.1903817624527077,
+        "max_floor_mm": 1.7222176775660465,
+        "max_SAT_mm": 1.8868205385584451,
+        "max_cone": 2.2462934290423675e-14,
+        "violations": {
+          "new_spin": 1
+        }
+      },
+      "fail": []
+    },
+    "10-6": {
+      "receipt": {
+        "input": "1d73c1ca9b683f150307895433b0e41df543a79de14b3d26e0ebc058d0455097",
+        "output": "ded40e306c513069d5d127ee476c9acde6d7f594afaf48564509946bc8d4bf56",
+        "pose": "b6a47853ee6da9e678c8dc20986854fa547e4876c7814b9b7ec905b470d594ea"
+      },
+      "count": {
+        "accepted": 17
+      },
+      "n": 17,
+      "python": {
+        "ok": 17
+      },
+      "compared": 17,
+      "steps": 11.176470588235293,
+      "peak_steps": 14,
+      "peak_trials": 29,
+      "max_defect": 7.528910828114022e-11,
+      "max_reference_error": 2.0450099946778266e-12,
+      "max_reconstructed_error": 6.86868730781498e-08,
+      "stock": {
+        "A": 19.491906871281728,
+        "D": -4.075994183436938,
+        "positive_D": 1.8638835587301348,
+        "whole": -0.46860794242838394,
+        "positive_whole": 3.1115031704940272,
+        "lift": 3.607386277638984,
+        "over": 17,
+        "new_over": 0,
+        "max_speed": 0.17246636321798336,
+        "max_spin": 0.24414282539342216,
+        "max_floor_mm": 2.1135450322974654,
+        "max_SAT_mm": 2.3884343332501308,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 2.317283811376626,
+        "D": -9.317120198841357,
+        "positive_D": 0.0,
+        "whole": -5.977801730269732,
+        "positive_whole": 0.0,
+        "lift": 3.3393185125821385,
+        "over": 17,
+        "new_over": 0,
+        "max_speed": 0.1676798355276163,
+        "max_spin": 0.20665514959860176,
+        "max_floor_mm": 2.0582704272363577,
+        "max_SAT_mm": 2.3519865827122817,
+        "max_cone": 1.9538190509926778e-14,
+        "violations": {
+          "new_spin": 5
+        }
+      },
+      "fail": []
+    },
+    "11-6": {
+      "receipt": {
+        "input": "5f299d032f84c91daa91b66b59d949d8ddb4d6bc870a455ac944ac085fb3ab6c",
+        "output": "26286335f3963a33aa26268fbd6fd46954f46bdf5636e07ab20eda34912170e6",
+        "pose": "9aae255e67c6bb22ead94b6cfc57596dc55063f114e33b095265ccc602d20299"
+      },
+      "count": {
+        "accepted": 70,
+        "exhausted": 1
+      },
+      "n": 71,
+      "python": {
+        "ok": 70,
+        "stalled": 1
+      },
+      "compared": 69,
+      "steps": 8.071428571428571,
+      "peak_steps": 13,
+      "peak_trials": 27,
+      "max_defect": 8.588721400748511e-10,
+      "max_reference_error": 1.3490319972220277e-12,
+      "max_reconstructed_error": 1.1718209866340423e-06,
+      "stock": {
+        "A": 52.915184198901926,
+        "D": -22.563872157002063,
+        "positive_D": 2.102993604676834,
+        "whole": -16.59240490858064,
+        "positive_whole": 3.42413591059187,
+        "lift": 5.971469486180773,
+        "over": 71,
+        "new_over": 0,
+        "max_speed": 0.16109054704675344,
+        "max_spin": 0.13956156491557023,
+        "max_floor_mm": 1.9188650101533473,
+        "max_SAT_mm": 2.145213209388694,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 7.7731188342929585,
+        "D": -21.45903854986842,
+        "positive_D": 0.13672538219352046,
+        "whole": -15.830335486732798,
+        "positive_whole": 0.2257712620669471,
+        "lift": 5.628703336496306,
+        "over": 71,
+        "new_over": 0,
+        "max_speed": 0.15132618414480598,
+        "max_spin": 0.13471231910841877,
+        "max_floor_mm": 1.8443496967570583,
+        "max_SAT_mm": 2.1201100285791057,
+        "max_cone": 2.0457593952194486e-14,
+        "violations": {
+          "new_spin": 3
+        }
+      },
+      "fail": []
+    },
+    "12-6": {
+      "receipt": {
+        "input": "8fc22aaa528ca41e4354b0df927f12eb3eb70c620f2c6e8849249ad8a87552e4",
+        "output": "5021db91abfabfe04a493957a427114884c980a95e46a8503fca3de8d06a268b",
+        "pose": "df7c90a5cf988495a887042c03d11a02b1c7b06798b1e31bf1beb81b52ad0ea5"
+      },
+      "count": {
+        "accepted": 226,
+        "exhausted": 2
+      },
+      "n": 228,
+      "python": {
+        "ok": 227,
+        "budget": 1
+      },
+      "compared": 226,
+      "steps": 6.778761061946903,
+      "peak_steps": 16,
+      "peak_trials": 33,
+      "max_defect": 9.59458734683949e-10,
+      "max_reference_error": 9.652723065300961e-12,
+      "max_reconstructed_error": 1.059988122165123e-06,
+      "stock": {
+        "A": 99.25753228893504,
+        "D": -36.2945443960474,
+        "positive_D": 10.451443783228182,
+        "whole": -33.17313796983259,
+        "positive_whole": 11.44396133854315,
+        "lift": 3.121406436493272,
+        "over": 88,
+        "new_over": 0,
+        "max_speed": 0.1415700559347664,
+        "max_spin": 0.36257913764656746,
+        "max_floor_mm": 1.7198681682143993,
+        "max_SAT_mm": 2.5406901354604603,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 20.629049116115077,
+        "D": -45.403967529655006,
+        "positive_D": 0.8693912177883977,
+        "whole": -42.65030737775671,
+        "positive_whole": 0.9571252287493948,
+        "lift": 2.753660281032261,
+        "over": 65,
+        "new_over": 0,
+        "max_speed": 0.1531923989876127,
+        "max_spin": 0.3986296162694645,
+        "max_floor_mm": 1.6683290174021583,
+        "max_SAT_mm": 2.5457309111046045,
+        "max_cone": 2.0518309273853674e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "13-6": {
+      "receipt": {
+        "input": "78cf0ae0020dbf96584615704722f804b1ccebeae5a7db783274745cca5a7632",
+        "output": "f32910ae0a4bbe36a65f6aebd94e841fd6c4401d362ee7e0b0bf3d53cebad9ea",
+        "pose": "ad18bbe5ec45c16c732d54cea5c4bbce7997171afe398feb70f03a818796c7c5"
+      },
+      "count": {
+        "accepted": 380,
+        "exhausted": 3
+      },
+      "n": 383,
+      "python": {
+        "ok": 379,
+        "stalled": 4
+      },
+      "compared": 376,
+      "steps": 6.994736842105263,
+      "peak_steps": 12,
+      "peak_trials": 48,
+      "max_defect": 9.98338300917112e-10,
+      "max_reference_error": 3.611710930329082e-11,
+      "max_reconstructed_error": 1.1141167469697066e-06,
+      "stock": {
+        "A": 118.31467372007721,
+        "D": -6.848078484633655,
+        "positive_D": 17.268236269964927,
+        "whole": -5.682719013834492,
+        "positive_whole": 18.05492296775614,
+        "lift": 1.1653589217852685,
+        "over": 227,
+        "new_over": 0,
+        "max_speed": 0.14755445836089465,
+        "max_spin": 0.0899849632685138,
+        "max_floor_mm": 1.5577471844706599,
+        "max_SAT_mm": 1.729853740736892,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 26.66868298086461,
+        "D": -35.10825593373178,
+        "positive_D": 0.277215544844419,
+        "whole": -34.24318755635563,
+        "positive_whole": 0.27721554484490424,
+        "lift": 0.8650680862634156,
+        "over": 205,
+        "new_over": 0,
+        "max_speed": 0.14155895528485468,
+        "max_spin": 0.11283396406428389,
+        "max_floor_mm": 1.5495412712809493,
+        "max_SAT_mm": 1.72624398722529,
+        "max_cone": 1.7488181042191187e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "14-6": {
+      "receipt": {
+        "input": "91855d9e3899e6995d2c9811f9f21fe8647c6374b6a018f7e40d0426c472e1cb",
+        "output": "e92c9337f68d03e402a773aec9a15a3d4b63c93b7049abc560645018a6a91779",
+        "pose": "3888ba1b39ce39def8fb1b6c5b26c763a391f6a5e86139130082a7d78b1a1e89"
+      },
+      "count": {
+        "accepted": 314
+      },
+      "n": 314,
+      "python": {
+        "ok": 314
+      },
+      "compared": 314,
+      "steps": 8.598726114649681,
+      "peak_steps": 15,
+      "peak_trials": 36,
+      "max_defect": 9.554703694902855e-10,
+      "max_reference_error": 2.09161576947281e-10,
+      "max_reconstructed_error": 1.0666406939918716e-06,
+      "stock": {
+        "A": 178.32455306367692,
+        "D": -100.4426352630208,
+        "positive_D": 2.5083318967530834,
+        "whole": -20.91325073500235,
+        "positive_whole": 28.03184471920044,
+        "lift": 79.52938228917677,
+        "over": 205,
+        "new_over": 0,
+        "max_speed": 0.16785668672162518,
+        "max_spin": 0.2611108614796013,
+        "max_floor_mm": 2.340660909977305,
+        "max_SAT_mm": 2.539631435182779,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 46.32186255088305,
+        "D": -88.41736717465452,
+        "positive_D": 0.030149486575241143,
+        "whole": -12.409823445126847,
+        "positive_whole": 18.876300453625404,
+        "lift": 76.00754168726799,
+        "over": 175,
+        "new_over": 0,
+        "max_speed": 0.15799781193721246,
+        "max_spin": 0.26494029639469835,
+        "max_floor_mm": 2.310656410828416,
+        "max_SAT_mm": 2.510624372818432,
+        "max_cone": 2.2056141635307114e-14,
+        "violations": {
+          "new_spin": 2
+        }
+      },
+      "fail": []
+    },
+    "15-6": {
+      "receipt": {
+        "input": "87969075e92410d0afe2f9ef239c55771240b8d0dd2249cd09103644e49554a7",
+        "output": "ea824d553dfaca9996a2f95af7ca3db7bfcf88aaadf8e061ce593c793f9e2f7e",
+        "pose": "8f6f30ae0661debf91d2fcbddb8c7613cfcf15ac602f98a3649cb2e2566fae62"
+      },
+      "count": {
+        "accepted": 153,
+        "exhausted": 2
+      },
+      "n": 155,
+      "python": {
+        "ok": 154,
+        "stalled": 1
+      },
+      "compared": 152,
+      "steps": 7.0588235294117645,
+      "peak_steps": 14,
+      "peak_trials": 56,
+      "max_defect": 9.854757010430149e-10,
+      "max_reference_error": 2.62279087337447e-12,
+      "max_reconstructed_error": 1.3937400011876377e-06,
+      "stock": {
+        "A": 73.9226194682758,
+        "D": -32.50736264369197,
+        "positive_D": 4.199262193934498,
+        "whole": -27.771980942088117,
+        "positive_whole": 4.873962723221607,
+        "lift": 4.735379600805307,
+        "over": 50,
+        "new_over": 0,
+        "max_speed": 0.15862630418732138,
+        "max_spin": 0.35942322781580827,
+        "max_floor_mm": 1.79388456603671,
+        "max_SAT_mm": 2.231677206799343,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 15.541639933596619,
+        "D": -36.535136729236534,
+        "positive_D": 0.0,
+        "whole": -32.3463211915653,
+        "positive_whole": 0.0,
+        "lift": 4.1888165585160495,
+        "over": 36,
+        "new_over": 0,
+        "max_speed": 0.15661598494339476,
+        "max_spin": 0.3271385958831446,
+        "max_floor_mm": 1.7653813124480764,
+        "max_SAT_mm": 2.2385075729068338,
+        "max_cone": 2.4730217873525362e-14,
+        "violations": {
+          "new_spin": 2
+        }
+      },
+      "fail": []
+    },
+    "16-6": {
+      "receipt": {
+        "input": "3b0d9d6d0e35e1e88d6edc7aa4938ddb0245c633ea9e4f32a87b79bf1cb8d212",
+        "output": "2a57fdb4e21f9e580280a93b1d17c0fe0d2ac4a19a080ad64113f6f152f04dcf",
+        "pose": "556e612d0ecf733745c1193948309a5a0b4875573b05b1cc3940550c5648ccf4"
+      },
+      "count": {
+        "accepted": 514
+      },
+      "n": 514,
+      "python": {
+        "ok": 514
+      },
+      "compared": 514,
+      "steps": 7.042801556420233,
+      "peak_steps": 16,
+      "peak_trials": 42,
+      "max_defect": 9.5839557123778e-10,
+      "max_reference_error": 1.418811734765768e-10,
+      "max_reconstructed_error": 1.0688209863829456e-06,
+      "stock": {
+        "A": 223.30450295576054,
+        "D": -73.10837889703882,
+        "positive_D": 24.74079011956665,
+        "whole": -46.32291743978338,
+        "positive_whole": 37.03015766727506,
+        "lift": 26.78545948416973,
+        "over": 194,
+        "new_over": 0,
+        "max_speed": 0.14042873392423685,
+        "max_spin": 0.3459797507573366,
+        "max_floor_mm": 1.863987301721617,
+        "max_SAT_mm": 2.533507148475139,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 45.975680843477996,
+        "D": -101.02338388842621,
+        "positive_D": 0.002220932410516925,
+        "whole": -75.66586126953752,
+        "positive_whole": 1.9531056416313826,
+        "lift": 25.357521030878797,
+        "over": 133,
+        "new_over": 1,
+        "max_speed": 0.1389256565157517,
+        "max_spin": 0.36701798844018224,
+        "max_floor_mm": 1.8391408946185035,
+        "max_SAT_mm": 2.5330143521776622,
+        "max_cone": 2.6824029109029368e-14,
+        "violations": {
+          "new_speed": 1
+        }
+      },
+      "fail": []
+    },
+    "17-6": {
+      "receipt": {
+        "input": "b4e2c543ed851bb67265b41e48635f50a7044dfe767a4cb591741efb14a87bc4",
+        "output": "93ebe5ffc2af0c0b4da6370ac7556935adbb0c876472aca57eb0fc87d474e5cd",
+        "pose": "c2bd9ea59252ff451428237a6370468109f5dce978c9f3736974801f180e3491"
+      },
+      "count": {
+        "exhausted": 3,
+        "accepted": 55
+      },
+      "n": 58,
+      "python": {
+        "budget": 3,
+        "ok": 55
+      },
+      "compared": 55,
+      "steps": 9.054545454545455,
+      "peak_steps": 16,
+      "peak_trials": 53,
+      "max_defect": 8.724186928432687e-10,
+      "max_reference_error": 2.1604940059205546e-12,
+      "max_reconstructed_error": 7.978678482345458e-07,
+      "stock": {
+        "A": 66.37488645317528,
+        "D": -26.766197591356203,
+        "positive_D": 10.07621405613934,
+        "whole": -26.16267536722247,
+        "positive_whole": 10.208410328094002,
+        "lift": 0.603522274410467,
+        "over": 48,
+        "new_over": 0,
+        "max_speed": 0.17398148761129018,
+        "max_spin": 0.3786486199080602,
+        "max_floor_mm": 1.5734325497926251,
+        "max_SAT_mm": 1.5615599566954352,
+        "max_cone": 4.440892098500626e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 15.429233161020623,
+        "D": -24.678527609401442,
+        "positive_D": 7.677272017921352,
+        "whole": -24.26317200309291,
+        "positive_whole": 7.677272017936606,
+        "lift": 0.41535562955145205,
+        "over": 48,
+        "new_over": 0,
+        "max_speed": 0.17244779160520504,
+        "max_spin": 0.44021558878181777,
+        "max_floor_mm": 1.5528128327559971,
+        "max_SAT_mm": 1.5509098665846959,
+        "max_cone": 1.8465264040035123e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "18-6": {
+      "receipt": {
+        "input": "50c91dd7b1948e652d2deb282b0f60b8b18a02bb45909871c011182089f61d3e",
+        "output": "f62489ba439c62de406ba48779a3288283be3210c52609bc81bd5fb599402ae4",
+        "pose": "bd38724d1920a72814324ada209617be14e6edc53e0eab202b2ae05f6404db98"
+      },
+      "count": {
+        "accepted": 302,
+        "exhausted": 2
+      },
+      "n": 304,
+      "python": {
+        "ok": 299,
+        "budget": 2,
+        "stalled": 3
+      },
+      "compared": 299,
+      "steps": 7.072847682119205,
+      "peak_steps": 16,
+      "peak_trials": 40,
+      "max_defect": 9.715797055775965e-10,
+      "max_reference_error": 2.036815160977312e-12,
+      "max_reconstructed_error": 8.709550298746649e-07,
+      "stock": {
+        "A": 115.52565343289201,
+        "D": -43.63353706275757,
+        "positive_D": 11.97946885678458,
+        "whole": -9.13122710314171,
+        "positive_whole": 29.06108137465922,
+        "lift": 34.502314204838946,
+        "over": 112,
+        "new_over": 0,
+        "max_speed": 0.13865873095886208,
+        "max_spin": 0.5688434102244261,
+        "max_floor_mm": 2.008579948237989,
+        "max_SAT_mm": 2.2313107358407356,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 29.46766679753557,
+        "D": -50.623664891639386,
+        "positive_D": 1.5359535257614103,
+        "whole": -18.096727351298714,
+        "positive_whole": 10.124317932519306,
+        "lift": 32.526939827928196,
+        "over": 80,
+        "new_over": 0,
+        "max_speed": 0.13535687286757958,
+        "max_spin": 0.6161303693838633,
+        "max_floor_mm": 2.007895844319812,
+        "max_SAT_mm": 2.2141354315660804,
+        "max_cone": 1.854853076688201e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "19-6": {
+      "receipt": {
+        "input": "d50ab283230b109306e7f69e7301b96c4a10935a65b2da1e53021f4eae67c75c",
+        "output": "5c1a0ef2eba9e58e3cb34ba6efc20fd69b64994dca48ba3e825b0859145d412b",
+        "pose": "9ab6cfe135b1b3540a4bc471072f44f41f8fddfb1226ff0c8e3c51d4024a6fd2"
+      },
+      "count": {
+        "accepted": 300,
+        "exhausted": 5
+      },
+      "n": 305,
+      "python": {
+        "ok": 302,
+        "budget": 3
+      },
+      "compared": 300,
+      "steps": 6.9366666666666665,
+      "peak_steps": 16,
+      "peak_trials": 44,
+      "max_defect": 9.719614002534627e-10,
+      "max_reference_error": 2.1955770534987096e-12,
+      "max_reconstructed_error": 1.059015767412852e-06,
+      "stock": {
+        "A": 127.59661405966445,
+        "D": -13.920193413584986,
+        "positive_D": 27.656212096197038,
+        "whole": -13.102182770515842,
+        "positive_whole": 27.754943219155294,
+        "lift": 0.8180089335094719,
+        "over": 125,
+        "new_over": 0,
+        "max_speed": 0.17507893853237197,
+        "max_spin": 0.6098590361569718,
+        "max_floor_mm": 1.56500172285641,
+        "max_SAT_mm": 4.512333163380802,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 28.128509411312713,
+        "D": -34.552307675918414,
+        "positive_D": 4.820469653453258,
+        "whole": -33.98498549358926,
+        "positive_whole": 4.820469653575967,
+        "lift": 0.5673210042129989,
+        "over": 103,
+        "new_over": 0,
+        "max_speed": 0.1751920740225608,
+        "max_spin": 0.6098590361569718,
+        "max_floor_mm": 1.5323201997258853,
+        "max_SAT_mm": 4.5183009110671275,
+        "max_cone": 2.598615767013257e-14,
+        "violations": {
+          "new_spin": 1
+        }
+      },
+      "fail": []
+    },
+    "20-6": {
+      "receipt": {
+        "input": "7dcc2db7f1ee95ba9b2b1df3c7cc1bd84be15ffc04343299a977276c1532457d",
+        "output": "08e7400f7760aa3bf9c4fe88318c30ad6b656f71447ac6d15d48d5ef4e73e0b8",
+        "pose": "d38fe437793bdd684277c6c1ac34b2711480c17f3deffcfbfbde37170184a3f2"
+      },
+      "count": {
+        "accepted": 710,
+        "exhausted": 1
+      },
+      "n": 711,
+      "python": {
+        "ok": 711
+      },
+      "compared": 710,
+      "steps": 7.292957746478873,
+      "peak_steps": 15,
+      "peak_trials": 36,
+      "max_defect": 9.925669175459007e-10,
+      "max_reference_error": 1.4339196496848672e-11,
+      "max_reconstructed_error": 1.2305698938730458e-06,
+      "stock": {
+        "A": 224.37539181161543,
+        "D": -24.568012919468952,
+        "positive_D": 31.86062601375111,
+        "whole": -19.24790266957309,
+        "positive_whole": 34.183877564530945,
+        "lift": 5.320110248364795,
+        "over": 359,
+        "new_over": 0,
+        "max_speed": 0.15078413638139623,
+        "max_spin": 0.1591610210739346,
+        "max_floor_mm": 1.6195763914759729,
+        "max_SAT_mm": 1.730499267082783,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 48.50957722952803,
+        "D": -69.80996186621446,
+        "positive_D": 0.0403405666330196,
+        "whole": -65.1840306906503,
+        "positive_whole": 0.09110585397856893,
+        "lift": 4.625931293704903,
+        "over": 289,
+        "new_over": 1,
+        "max_speed": 0.13559873888690527,
+        "max_spin": 0.12519615652136384,
+        "max_floor_mm": 1.6079029615400346,
+        "max_SAT_mm": 1.726524790320455,
+        "max_cone": 2.082145220128062e-14,
+        "violations": {
+          "new_speed": 1
+        }
+      },
+      "fail": []
+    },
+    "21-6": {
+      "receipt": {
+        "input": "a40bb80b1d284f3ac1d5d4a9f7599021c6dbbb1b7cf8bc0c6928e68f55dc5f42",
+        "output": "06c89b87f269fe4d8a363393eaf4dd759fad6d5c605b3b001d67fe21e606ab59",
+        "pose": "3bd19e35067f0611ed552d6351b6d6387ccd6a04d5c97c2e42ee2f6a2f92b023"
+      },
+      "count": {
+        "accepted": 213
+      },
+      "n": 213,
+      "python": {
+        "ok": 212,
+        "stalled": 1
+      },
+      "compared": 212,
+      "steps": 5.845070422535211,
+      "peak_steps": 16,
+      "peak_trials": 36,
+      "max_defect": 9.818612589640452e-10,
+      "max_reference_error": 1.269837568429466e-10,
+      "max_reconstructed_error": 8.968255318930751e-07,
+      "stock": {
+        "A": 83.4380804228767,
+        "D": -35.269929374075346,
+        "positive_D": 4.5590362379703535,
+        "whole": -35.16603146414133,
+        "positive_whole": 4.559036238249655,
+        "lift": 0.10389724602257663,
+        "over": 73,
+        "new_over": 0,
+        "max_speed": 0.10828676072445849,
+        "max_spin": 0.6986251782064984,
+        "max_floor_mm": 1.5747287386726891,
+        "max_SAT_mm": 1.272478493196949,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 13.160410070671867,
+        "D": -35.55181625624112,
+        "positive_D": 0.0,
+        "whole": -35.530151208933326,
+        "positive_whole": 0.0,
+        "lift": 0.02166501426999392,
+        "over": 62,
+        "new_over": 0,
+        "max_speed": 0.08243165456434996,
+        "max_spin": 0.7074944130911428,
+        "max_floor_mm": 1.5226943821246886,
+        "max_SAT_mm": 1.2700682612098724,
+        "max_cone": 3.144706717250756e-14,
+        "violations": {
+          "new_spin": 2
+        }
+      },
+      "fail": []
+    },
+    "22-6": {
+      "receipt": {
+        "input": "ed4373a9e96fe2c388377e42a92e3e35de0d190eda5609d70ab45071e51655c2",
+        "output": "424eaf8248fbfbd244a5ccb0e13b19b30941ae69d7fa116314f4dd52ea1a00ab",
+        "pose": "3f8905de1f480c179ca49fdf3d9c977cc54b1d35a9a99700178614519cdc14e3"
+      },
+      "count": {
+        "accepted": 704,
+        "exhausted": 4
+      },
+      "n": 708,
+      "python": {
+        "ok": 705,
+        "budget": 2,
+        "stalled": 1
+      },
+      "compared": 703,
+      "steps": 7.2102272727272725,
+      "peak_steps": 16,
+      "peak_trials": 48,
+      "max_defect": 9.783391874407243e-10,
+      "max_reference_error": 8.492047065544739e-10,
+      "max_reconstructed_error": 1.265707337438915e-06,
+      "stock": {
+        "A": 264.71703560391484,
+        "D": -91.35193304895611,
+        "positive_D": 19.114861477447963,
+        "whole": 16.351996767393203,
+        "positive_whole": 63.068043868724914,
+        "lift": 107.70393175694011,
+        "over": 298,
+        "new_over": 0,
+        "max_speed": 0.1741220441881831,
+        "max_spin": 0.13031358519783143,
+        "max_floor_mm": 3.0882031663260383,
+        "max_SAT_mm": 3.6519685019364423,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 66.8786898984225,
+        "D": -109.2418230152215,
+        "positive_D": 0.02824999122117976,
+        "whole": -4.74124250657232,
+        "positive_whole": 30.54400911183174,
+        "lift": 104.50058153232187,
+        "over": 231,
+        "new_over": 2,
+        "max_speed": 0.17078569273528243,
+        "max_spin": 0.1322017949526186,
+        "max_floor_mm": 3.0387955614584095,
+        "max_SAT_mm": 3.6223386677365355,
+        "max_cone": 2.1132401384349464e-14,
+        "violations": {
+          "new_speed": 2,
+          "new_spin": 6
+        }
+      },
+      "fail": []
+    },
+    "23-6": {
+      "receipt": {
+        "input": "7017534e60ad1dae5593c7bdcc580dd1e63448fbfc46fe92149efe35fb91a6e0",
+        "output": "7b90105de4dae0a72923a3f186a5b077ae53ee7d3796ece92cfe5235e8586056",
+        "pose": "04e9a0f76cacb074de88e7858c11581905d069b90e53b181d6604396f5cd77aa"
+      },
+      "count": {
+        "accepted": 96,
+        "exhausted": 1
+      },
+      "n": 97,
+      "python": {
+        "ok": 97
+      },
+      "compared": 96,
+      "steps": 6.635416666666667,
+      "peak_steps": 10,
+      "peak_trials": 23,
+      "max_defect": 9.954788937616144e-10,
+      "max_reference_error": 2.917471819685602e-12,
+      "max_reconstructed_error": 1.1093859296762432e-06,
+      "stock": {
+        "A": 37.95398646575518,
+        "D": -13.861948678673022,
+        "positive_D": 2.365523134837719,
+        "whole": -13.766186463971254,
+        "positive_whole": 2.365523125438978,
+        "lift": 0.09576242866218707,
+        "over": 77,
+        "new_over": 0,
+        "max_speed": 0.17416643931342715,
+        "max_spin": 0.10428535827528114,
+        "max_floor_mm": 1.5247206874882184,
+        "max_SAT_mm": 1.7504087038332088,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 4.355261310252772,
+        "D": -9.327011550391287,
+        "positive_D": 0.14637297408092126,
+        "whole": -9.269510370911913,
+        "positive_whole": 0.1463729740794888,
+        "lift": 0.05750152243983234,
+        "over": 74,
+        "new_over": 0,
+        "max_speed": 0.17102341360840814,
+        "max_spin": 0.09854705478694029,
+        "max_floor_mm": 1.5157733144559562,
+        "max_SAT_mm": 1.7386710529394278,
+        "max_cone": 1.3083826556903322e-14,
+        "violations": {
+          "new_spin": 8
+        }
+      },
+      "fail": []
+    },
+    "24-6": {
+      "receipt": {
+        "input": "4740bf2adea5eb6508b2a9497082d4f8ec800b400bb3a938d9c78d5a960cf439",
+        "output": "6af55ad64ddf53298fdfdc9766b15de557890b7ca4098901f7e315618cd5b911",
+        "pose": "c36ac3b81218a4be747270f56061d1a8644d155fa38b5974a4a5cc2c5d163239"
+      },
+      "count": {
+        "accepted": 522
+      },
+      "n": 522,
+      "python": {
+        "ok": 520,
+        "stalled": 2
+      },
+      "compared": 520,
+      "steps": 6.590038314176245,
+      "peak_steps": 13,
+      "peak_trials": 28,
+      "max_defect": 9.943268430845364e-10,
+      "max_reference_error": 3.4419435357424533e-10,
+      "max_reconstructed_error": 1.2021014905716498e-06,
+      "stock": {
+        "A": 234.79102907647984,
+        "D": -104.95288408458595,
+        "positive_D": 18.549555177549568,
+        "whole": -11.798819957437534,
+        "positive_whole": 53.40086063541575,
+        "lift": 93.15406293266315,
+        "over": 211,
+        "new_over": 0,
+        "max_speed": 0.1741644741239197,
+        "max_spin": 0.10074158354157273,
+        "max_floor_mm": 2.2833311868429638,
+        "max_SAT_mm": 3.122692544638178,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 40.83339002968965,
+        "D": -79.65847451685714,
+        "positive_D": 0.0,
+        "whole": 9.07276754864748,
+        "positive_whole": 28.74099919149588,
+        "lift": 88.73124192473227,
+        "over": 156,
+        "new_over": 2,
+        "max_speed": 0.16628589549698422,
+        "max_spin": 0.08601491176632789,
+        "max_floor_mm": 2.270496490998646,
+        "max_SAT_mm": 3.110419564483782,
+        "max_cone": 2.171169060510847e-14,
+        "violations": {
+          "new_spin": 16,
+          "new_speed": 2
+        }
+      },
+      "fail": []
+    },
+    "25-6": {
+      "receipt": {
+        "input": "0ffbc82fad333a537162f43c4ea748c2cdb1b299886e2c9f7f9aa526cb33086c",
+        "output": "414e5352246c91a6c830754d05e3f137fc0aed00265d82f68998e0737961dc53",
+        "pose": "f64cbe546bb87d30f38f0e645ebeb4d906a42a86de9f09b3b399ad39df4016da"
+      },
+      "count": {
+        "accepted": 1176,
+        "exhausted": 3
+      },
+      "n": 1179,
+      "python": {
+        "ok": 1174,
+        "stalled": 5
+      },
+      "compared": 1171,
+      "steps": 7.504251700680272,
+      "peak_steps": 16,
+      "peak_trials": 45,
+      "max_defect": 9.745391160720374e-10,
+      "max_reference_error": 4.2664782817780633e-10,
+      "max_reconstructed_error": 1.3269063441345708e-06,
+      "stock": {
+        "A": 460.39100960345604,
+        "D": -98.3508400638185,
+        "positive_D": 73.46627490115652,
+        "whole": 0.928760462968212,
+        "positive_whole": 127.05137162218027,
+        "lift": 99.27959372910655,
+        "over": 698,
+        "new_over": 0,
+        "max_speed": 0.1719979826698202,
+        "max_spin": 0.10148832002244963,
+        "max_floor_mm": 1.9101319062438757,
+        "max_SAT_mm": 2.3203996076148896,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 106.69709980760992,
+        "D": -169.27686045192982,
+        "positive_D": 0.011978687260511663,
+        "whole": -75.97666898635873,
+        "positive_whole": 16.536167578828408,
+        "lift": 93.30018791175557,
+        "over": 620,
+        "new_over": 3,
+        "max_speed": 0.16886962647100218,
+        "max_spin": 0.08789916609679477,
+        "max_floor_mm": 1.890858428295062,
+        "max_SAT_mm": 2.318521271032381,
+        "max_cone": 2.2839369284710642e-14,
+        "violations": {
+          "new_spin": 8,
+          "new_speed": 3
+        }
+      },
+      "fail": []
+    },
+    "26-6": {
+      "receipt": {
+        "input": "38d0a0b4ba7715389591a2a7431a1b32ee7f7214af2be1604bebc8184654393f",
+        "output": "f71a6bf375b1e96106da37ed9899c77bd0db61ba8f03390821b76dc21543661a",
+        "pose": "7c26466f1afdbbc49a16c1fae7ea468abb91b29e7ef3b008fea97bce90e05d67"
+      },
+      "count": {
+        "accepted": 364
+      },
+      "n": 364,
+      "python": {
+        "ok": 363,
+        "stalled": 1
+      },
+      "compared": 363,
+      "steps": 8.153846153846153,
+      "peak_steps": 15,
+      "peak_trials": 34,
+      "max_defect": 9.075823426130114e-10,
+      "max_reference_error": 2.51909604287448e-12,
+      "max_reconstructed_error": 1.0720841792100089e-06,
+      "stock": {
+        "A": 205.94128228252455,
+        "D": -81.88837221645055,
+        "positive_D": 16.0478653526999,
+        "whole": 14.928938965727564,
+        "positive_whole": 55.43717875549665,
+        "lift": 96.81730869519676,
+        "over": 195,
+        "new_over": 0,
+        "max_speed": 0.17091533619031118,
+        "max_spin": 0.5049444541839356,
+        "max_floor_mm": 2.219774563050202,
+        "max_SAT_mm": 2.9918027025055554,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 40.55619255092529,
+        "D": -83.75270340270133,
+        "positive_D": 0.0,
+        "whole": 9.255529310493518,
+        "positive_whole": 25.25461036882995,
+        "lift": 93.0082337472468,
+        "over": 150,
+        "new_over": 0,
+        "max_speed": 0.15499297068493056,
+        "max_spin": 0.4554168998263313,
+        "max_floor_mm": 2.1639718310750085,
+        "max_SAT_mm": 2.9719311893268707,
+        "max_cone": 2.510578550607434e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "27-6": {
+      "receipt": {
+        "input": "99ebac01b2dd045e6b73901bf46644b3f2776c8e89ab466a37a03b561346fb5b",
+        "output": "375ac17a17f3899a242b9eb09e02a415d1e30ace9ba25cc1054e729b24ff4f6e",
+        "pose": "3a3fde1d82a8ae969cbce1d629bedf0f93da97b33beb8506b24f8bc342e05996"
+      },
+      "count": {
+        "accepted": 324,
+        "exhausted": 1
+      },
+      "n": 325,
+      "python": {
+        "ok": 323,
+        "stalled": 2
+      },
+      "compared": 322,
+      "steps": 7.478395061728395,
+      "peak_steps": 16,
+      "peak_trials": 39,
+      "max_defect": 9.792275879050294e-10,
+      "max_reference_error": 1.2596124143726684e-10,
+      "max_reconstructed_error": 1.1926752185864586e-06,
+      "stock": {
+        "A": 154.9347561836175,
+        "D": -49.27138632151476,
+        "positive_D": 13.574220403837986,
+        "whole": -11.055738471201945,
+        "positive_whole": 31.15065027779613,
+        "lift": 38.215650753856984,
+        "over": 197,
+        "new_over": 0,
+        "max_speed": 0.17151021124796198,
+        "max_spin": 0.3467367933326438,
+        "max_floor_mm": 2.1015004448869212,
+        "max_SAT_mm": 2.4499081316693845,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 28.019693356264582,
+        "D": -56.57917020558081,
+        "positive_D": 0.0,
+        "whole": -20.140623046983052,
+        "positive_whole": 8.404516131659777,
+        "lift": 36.43855189378539,
+        "over": 184,
+        "new_over": 0,
+        "max_speed": 0.1528779837012704,
+        "max_spin": 0.34805047422585944,
+        "max_floor_mm": 2.083550244043584,
+        "max_SAT_mm": 2.427067815285233,
+        "max_cone": 2.7419039261289413e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "28-6": {
+      "receipt": {
+        "input": "3f4a712a7709792b375eab5e7bd9b78fbd1b0cf03de3d840c8c4d3ac75d97e25",
+        "output": "214c05ccbc89adf276ff215b515cfd849cb3d394267afd2eb834ab6cb41dcb51",
+        "pose": "f137af2bacf617e08e7fc2edfc15a46a714a3cd37be01ecd34c8bc9827f2bfb0"
+      },
+      "count": {
+        "accepted": 409,
+        "exhausted": 1
+      },
+      "n": 410,
+      "python": {
+        "ok": 409,
+        "budget": 1
+      },
+      "compared": 409,
+      "steps": 7.11002444987775,
+      "peak_steps": 16,
+      "peak_trials": 42,
+      "max_defect": 9.828834413028176e-10,
+      "max_reference_error": 1.1375782399403178e-09,
+      "max_reconstructed_error": 9.97091102739045e-07,
+      "stock": {
+        "A": 142.74135269974752,
+        "D": -21.793785156990417,
+        "positive_D": 19.15482464489831,
+        "whole": -21.642124743867164,
+        "positive_whole": 19.154824618743525,
+        "lift": 0.15166048917192768,
+        "over": 159,
+        "new_over": 0,
+        "max_speed": 0.14086543466779058,
+        "max_spin": 0.6297607206505843,
+        "max_floor_mm": 1.7951080139807707,
+        "max_SAT_mm": 2.8335548526123717,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 37.15055834721419,
+        "D": -65.83367419011529,
+        "positive_D": 1.2172029155374406,
+        "whole": -65.66414345501985,
+        "positive_whole": 1.2172029155700264,
+        "lift": 0.16953065538084325,
+        "over": 84,
+        "new_over": 0,
+        "max_speed": 0.12985511206723183,
+        "max_spin": 0.6197565611982891,
+        "max_floor_mm": 1.7860329240390076,
+        "max_SAT_mm": 2.7955108086717417,
+        "max_cone": 2.1514040549064362e-14,
+        "violations": {
+          "new_spin": 5
+        }
+      },
+      "fail": []
+    },
+    "29-6": {
+      "receipt": {
+        "input": "339fa537436982e3cba99fc929014b7bdd5bb4ad0c995ebd056d1109cd5cd615",
+        "output": "39e815166bf39499b12c991d068ad7b491122e2ec570ce90bd314f3f878030cb",
+        "pose": "d1fb9f751d26777c58639eeb4c59c462d44e7372fb069026742b952f5b6a37ed"
+      },
+      "count": {
+        "exhausted": 1,
+        "accepted": 11
+      },
+      "n": 12,
+      "python": {
+        "ok": 11,
+        "stalled": 1
+      },
+      "compared": 10,
+      "steps": 7.454545454545454,
+      "peak_steps": 10,
+      "peak_trials": 23,
+      "max_defect": 1.4335643783169871e-11,
+      "max_reference_error": 1.3984369218178472e-12,
+      "max_reconstructed_error": 1.607910382617206e-08,
+      "stock": {
+        "A": 9.224173085755364,
+        "D": 1.8693451675868504,
+        "positive_D": 2.3193116458243996,
+        "whole": 1.8693451288175251,
+        "positive_whole": 2.3193116299154792,
+        "lift": 0.0,
+        "over": 12,
+        "new_over": 0,
+        "max_speed": 0.1078503632242515,
+        "max_spin": 0.05442911321309716,
+        "max_floor_mm": 1.415718552182422,
+        "max_SAT_mm": 1.7561139930501874,
+        "max_cone": 2.220446049250313e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 1.4093429957020802,
+        "D": -1.9290639401306517,
+        "positive_D": 0.0,
+        "whole": -1.929063971061165,
+        "positive_whole": 0.0,
+        "lift": 0.0,
+        "over": 12,
+        "new_over": 0,
+        "max_speed": 0.1078503632242515,
+        "max_spin": 0.057865717274104354,
+        "max_floor_mm": 1.4124352519164227,
+        "max_SAT_mm": 1.7561139930501874,
+        "max_cone": 1.520658599041269e-14,
+        "violations": {
+          "new_spin": 1
+        }
+      },
+      "fail": []
+    },
+    "30-6": {
+      "receipt": {
+        "input": "9020ebcdb28e2e26072cbb638dce0981552c729737d608b6f60a56d7652ccd86",
+        "output": "841678a9a615c669909f81b41ecc85ae1d29330866ea538bee74731ac152bf04",
+        "pose": "79c1d3e4d05c5d34fdb5d161a955d0179ea45a3fb143fdf3c572652578033716"
+      },
+      "count": {
+        "accepted": 389,
+        "exhausted": 2
+      },
+      "n": 391,
+      "python": {
+        "ok": 389,
+        "budget": 2
+      },
+      "compared": 389,
+      "steps": 6.892030848329049,
+      "peak_steps": 16,
+      "peak_trials": 45,
+      "max_defect": 9.425327185397236e-10,
+      "max_reference_error": 4.82103246213228e-12,
+      "max_reconstructed_error": 8.546731042891054e-07,
+      "stock": {
+        "A": 219.30104506796386,
+        "D": -113.820112344953,
+        "positive_D": 16.08658170015191,
+        "whole": -28.127326607669012,
+        "positive_whole": 46.81475302302027,
+        "lift": 85.6927842749181,
+        "over": 139,
+        "new_over": 0,
+        "max_speed": 0.16539039615285728,
+        "max_spin": 0.13667955337947948,
+        "max_floor_mm": 2.576467595169482,
+        "max_SAT_mm": 2.6438837552892474,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {}
+      },
+      "native": {
+        "A": 39.66097643049823,
+        "D": -85.39463517295843,
+        "positive_D": 3.67650099095244,
+        "whole": -1.6670720408084572,
+        "positive_whole": 32.999202744047466,
+        "lift": 83.72756252421067,
+        "over": 118,
+        "new_over": 9,
+        "max_speed": 0.15889659501154946,
+        "max_spin": 0.17507592430744326,
+        "max_floor_mm": 2.547673207663978,
+        "max_SAT_mm": 2.637362369961413,
+        "max_cone": 2.87513068908396e-14,
+        "violations": {
+          "new_spin": 2,
+          "new_speed": 9
+        }
+      },
+      "fail": []
+    },
+    "31-6": {
+      "receipt": {
+        "input": "2a73ae4e9068d120ee2a71e480ec6a05ac1b79228f51e20f9071f29b454e5f82",
+        "output": "bd41952effb4568bde7f69c5a23fd3f3c5b9b6617c90bd64dcd273738263a1a5",
+        "pose": "3c99cf81333b8f6eb73187c8a39db7d9b538e3513aa52e9c7b9606f877b0ebd7"
+      },
+      "count": {
+        "accepted": 322,
+        "exhausted": 3
+      },
+      "n": 325,
+      "python": {
+        "ok": 323,
+        "budget": 2
+      },
+      "compared": 322,
+      "steps": 6.515527950310559,
+      "peak_steps": 16,
+      "peak_trials": 40,
+      "max_defect": 8.797860218123787e-10,
+      "max_reference_error": 9.99911264898401e-12,
+      "max_reconstructed_error": 9.567602443638634e-07,
+      "stock": {
+        "A": 104.58668213229232,
+        "D": -22.47384168867736,
+        "positive_D": 17.67412840467423,
+        "whole": -21.99922556273994,
+        "positive_whole": 17.81267746151411,
+        "lift": 0.47461609214718936,
+        "over": 173,
+        "new_over": 0,
+        "max_speed": 0.1433918311442143,
+        "max_spin": 0.5357395646523206,
+        "max_floor_mm": 1.5316036736500034,
+        "max_SAT_mm": 2.606268941728482,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 24.860515413050607,
+        "D": -32.05387609054158,
+        "positive_D": 3.318174667250549,
+        "whole": -31.72882935068975,
+        "positive_whole": 3.31817466596386,
+        "lift": 0.3250467346508364,
+        "over": 162,
+        "new_over": 0,
+        "max_speed": 0.1442995656923062,
+        "max_spin": 0.5269953914713387,
+        "max_floor_mm": 1.5211004855104122,
+        "max_SAT_mm": 2.603592430963891,
+        "max_cone": 2.448865762949559e-14,
+        "violations": {
+          "new_spin": 3
+        }
+      },
+      "fail": []
+    },
+    "32-6": {
+      "receipt": {
+        "input": "69cfee49ae5d1ad6370e0ddb7855919b8556b43b8dbc5d26ef134fd9d7662c5d",
+        "output": "272b1b8b8fdfe3534a1c8be999a5041f6b222ef8e0ab68a500b5b7eb1a4bd133",
+        "pose": "d347eeb29feb4316825895afe63d26f75eefdb5019db4d3324eef8c11da8e5b0"
+      },
+      "count": {
+        "accepted": 280,
+        "exhausted": 3
+      },
+      "n": 283,
+      "python": {
+        "ok": 282,
+        "stalled": 1
+      },
+      "compared": 279,
+      "steps": 7.121428571428571,
+      "peak_steps": 15,
+      "peak_trials": 36,
+      "max_defect": 9.920102517213536e-10,
+      "max_reference_error": 6.772366001328578e-11,
+      "max_reconstructed_error": 9.357213164307154e-07,
+      "stock": {
+        "A": 88.62061944602596,
+        "D": -19.193273000337637,
+        "positive_D": 6.607058728285466,
+        "whole": -16.53492170261263,
+        "positive_whole": 7.2129206454576265,
+        "lift": 2.6583514487956585,
+        "over": 134,
+        "new_over": 0,
+        "max_speed": 0.17194472209118875,
+        "max_spin": 0.10295977856624577,
+        "max_floor_mm": 1.6598683407068349,
+        "max_SAT_mm": 1.6719984441667113,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 21.733795074197182,
+        "D": -35.04457890715067,
+        "positive_D": 0.0006929589659507472,
+        "whole": -32.948023749608254,
+        "positive_whole": 0.0032057421350974637,
+        "lift": 2.0965551273434544,
+        "over": 112,
+        "new_over": 0,
+        "max_speed": 0.17522429218688845,
+        "max_spin": 0.10295977856624577,
+        "max_floor_mm": 1.6391850167082014,
+        "max_SAT_mm": 1.669707114098834,
+        "max_cone": 1.902644708451362e-14,
+        "violations": {
+          "new_spin": 7
+        }
+      },
+      "fail": []
+    },
+    "33-6": {
+      "receipt": {
+        "input": "eb861b7aabdeae48fe083bae93c3d8fdad6f49746cd72aa586acb901de2a4777",
+        "output": "902aaa73e002c11af9b179208bf40a33b3c047e2ecf61205abbdfd7e34c0820f",
+        "pose": "0fe02700f9e0ea2f70ac75a78dc2cb312ac41511f94a1ef210f9729708fb43bf"
+      },
+      "count": {
+        "accepted": 205
+      },
+      "n": 205,
+      "python": {
+        "ok": 204,
+        "stalled": 1
+      },
+      "compared": 204,
+      "steps": 7.331707317073171,
+      "peak_steps": 14,
+      "peak_trials": 31,
+      "max_defect": 9.035845405236387e-10,
+      "max_reference_error": 3.009169302625736e-12,
+      "max_reconstructed_error": 9.36896962431405e-07,
+      "stock": {
+        "A": 79.77626811218506,
+        "D": -19.31487683579228,
+        "positive_D": 11.65146484666516,
+        "whole": -18.95780622654096,
+        "positive_whole": 11.692598908540548,
+        "lift": 0.3570706274213749,
+        "over": 90,
+        "new_over": 0,
+        "max_speed": 0.17456962575737242,
+        "max_spin": 0.2319948659347338,
+        "max_floor_mm": 1.5581886943474519,
+        "max_SAT_mm": 1.5621933593100295,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 15.009464099500711,
+        "D": -27.784086767641316,
+        "positive_D": 0.0,
+        "whole": -27.60005543706193,
+        "positive_whole": 0.0,
+        "lift": 0.18403132971359384,
+        "over": 84,
+        "new_over": 0,
+        "max_speed": 0.17171440751512135,
+        "max_spin": 0.2340790672283012,
+        "max_floor_mm": 1.5322057260068231,
+        "max_SAT_mm": 1.5563422218332068,
+        "max_cone": 1.7801732310473994e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "34-6": {
+      "receipt": {
+        "input": "a11699257aca42b1cdcb2fb9d087e9551241e84be957a290c43ee7164a1f5ac8",
+        "output": "70901fe9828e198c3a1fa21bbe844d5976f71a6abea307e80da3e194c1e4d2ab",
+        "pose": "6a195b1728fd3cebb1960531fbbb2b77410a93ef40763bc0fc478cbf372cb7eb"
+      },
+      "count": {
+        "accepted": 233,
+        "exhausted": 1
+      },
+      "n": 234,
+      "python": {
+        "ok": 232,
+        "stalled": 2
+      },
+      "compared": 231,
+      "steps": 6.6781115879828326,
+      "peak_steps": 14,
+      "peak_trials": 28,
+      "max_defect": 7.497459320049416e-10,
+      "max_reference_error": 2.573941060290963e-12,
+      "max_reconstructed_error": 1.1324158177838939e-06,
+      "stock": {
+        "A": 78.48988192214262,
+        "D": -20.481551297472638,
+        "positive_D": 10.750128767968377,
+        "whole": -19.822531360304858,
+        "positive_whole": 10.962614925786117,
+        "lift": 0.65901990945992,
+        "over": 111,
+        "new_over": 0,
+        "max_speed": 0.16161128296086044,
+        "max_spin": 0.1012074141043609,
+        "max_floor_mm": 1.5457843765126535,
+        "max_SAT_mm": 1.5131366106683335,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 12.27631682793095,
+        "D": -22.75032081877208,
+        "positive_D": 0.0416187852258445,
+        "whole": -22.329006232316885,
+        "positive_whole": 0.04161878522697563,
+        "lift": 0.42131458572569175,
+        "over": 108,
+        "new_over": 0,
+        "max_speed": 0.1568556320037822,
+        "max_spin": 0.1032412261596215,
+        "max_floor_mm": 1.527822733483332,
+        "max_SAT_mm": 1.5078543860084503,
+        "max_cone": 1.6694111371062803e-14,
+        "violations": {
+          "new_spin": 9
+        }
+      },
+      "fail": []
+    },
+    "35-6": {
+      "receipt": {
+        "input": "d4d34c2ab9c0adf505dda7c1117a6b16fb3b0195840b11c2b7e2ea3d7a87b466",
+        "output": "23c721227c1f8f2780e3a7d1b08ba074ba3c981cca53f84dfb65963d6ea9eb04",
+        "pose": "566b7bc280bfe239093c67cb4a897d13e845ea6863c98ca54ed6b62aaf5934fa"
+      },
+      "count": {
+        "accepted": 297,
+        "exhausted": 4
+      },
+      "n": 301,
+      "python": {
+        "ok": 298,
+        "budget": 1,
+        "stalled": 2
+      },
+      "compared": 295,
+      "steps": 6.747474747474747,
+      "peak_steps": 16,
+      "peak_trials": 41,
+      "max_defect": 8.397136319615583e-10,
+      "max_reference_error": 4.721423252362911e-11,
+      "max_reconstructed_error": 1.0019529543825456e-06,
+      "stock": {
+        "A": 130.1418475059367,
+        "D": -36.47779402505164,
+        "positive_D": 19.524031970041804,
+        "whole": -33.81846375209333,
+        "positive_whole": 20.195240146908766,
+        "lift": 2.65932096809217,
+        "over": 143,
+        "new_over": 0,
+        "max_speed": 0.17637609881381275,
+        "max_spin": 0.31657788258730873,
+        "max_floor_mm": 1.8311630629207825,
+        "max_SAT_mm": 2.3967339936686036,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 25.23958780314468,
+        "D": -48.6852372917252,
+        "positive_D": 0.2343786039392381,
+        "whole": -46.248007987940184,
+        "positive_whole": 0.2343786039450021,
+        "lift": 2.4372246343142634,
+        "over": 128,
+        "new_over": 0,
+        "max_speed": 0.17086835420494104,
+        "max_spin": 0.344905602196201,
+        "max_floor_mm": 1.827878662797297,
+        "max_SAT_mm": 2.4328780067239126,
+        "max_cone": 2.867150961094467e-14,
+        "violations": {
+          "new_spin": 8
+        }
+      },
+      "fail": []
+    },
+    "36-3": {
+      "receipt": {
+        "input": "b829df4d55d0dff02855b2fed92d0f4ec45843ea9654d65165868cdc6806a655",
+        "output": "b7f6ae010e288478d3b969a816385449951e7501ddc85e9794382ae5cfc4f7a0",
+        "pose": "88c138765ee096ff754f3c79031faa5d4e0dc1b2fb5e4e4db9415eef91b3c9f8"
+      },
+      "count": {
+        "accepted": 1
+      },
+      "n": 1,
+      "python": {
+        "ok": 1
+      },
+      "compared": 1,
+      "steps": 8,
+      "peak_steps": 8,
+      "peak_trials": 8,
+      "max_defect": 6.927791673660977e-14,
+      "max_reference_error": 7.72715225139109e-14,
+      "max_reconstructed_error": 2.6973978606292803e-12,
+      "stock": {
+        "A": 99.62570147034495,
+        "D": 52.53083956285333,
+        "positive_D": 52.53083956285333,
+        "whole": 53.062150087914034,
+        "positive_whole": 53.062150087914034,
+        "lift": 0.5313714062917887,
+        "over": 1,
+        "new_over": 0,
+        "max_speed": 0.40968794928586566,
+        "max_spin": 0.33526323549960824,
+        "max_floor_mm": 2.650749611818579,
+        "max_SAT_mm": 4.378381906213424,
+        "max_cone": 8.881784197001252e-16,
+        "violations": {
+          "margin": 1
+        }
+      },
+      "native": {
+        "A": 2.629708436528482,
+        "D": 0.9700023411317074,
+        "positive_D": 0.9700023411317074,
+        "whole": 2.2084819600409977,
+        "positive_whole": 2.2084819600409977,
+        "lift": 1.2385314911602896,
+        "over": 1,
+        "new_over": 0,
+        "max_speed": 0.1065471844786101,
+        "max_spin": 0.21540513688524607,
+        "max_floor_mm": 3.41605409341081,
+        "max_SAT_mm": 5.046370635288399,
+        "max_cone": 8.951173136040325e-16,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "36-6": {
+      "receipt": {
+        "input": "3bb94cadc6e7bd2493d6dec1dc1f1bc8d60390ef1c7167f43c883e7135dbc374",
+        "output": "7c3101715e53dfb39e86241548c17f1f9b7bd15d568ca25c721ad0adf48f2f6a",
+        "pose": "e6679331bf5350d6604681b2d3955eb8d7e04cd86c7eb5c4289e602f1f35db71"
+      },
+      "count": {
+        "accepted": 321
+      },
+      "n": 321,
+      "python": {
+        "ok": 320,
+        "stalled": 1
+      },
+      "compared": 320,
+      "steps": 6.7601246105919,
+      "peak_steps": 14,
+      "peak_trials": 37,
+      "max_defect": 9.97695703830459e-10,
+      "max_reference_error": 5.0294213238544216e-11,
+      "max_reconstructed_error": 1.0548084674599778e-06,
+      "stock": {
+        "A": 132.85506597795904,
+        "D": -29.857431606545948,
+        "positive_D": 21.155566128443194,
+        "whole": -27.199227611103623,
+        "positive_whole": 21.887627682317262,
+        "lift": 2.658203094504871,
+        "over": 124,
+        "new_over": 0,
+        "max_speed": 0.17320027438254074,
+        "max_spin": 0.10477191028874154,
+        "max_floor_mm": 1.7684168132856104,
+        "max_SAT_mm": 2.1085383396998862,
+        "max_cone": 3.552713678800501e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 21.728964102123427,
+        "D": -43.19086439092646,
+        "positive_D": 0.0,
+        "whole": -40.91055833003086,
+        "positive_whole": 0.034671831871310295,
+        "lift": 2.280304199776047,
+        "over": 96,
+        "new_over": 2,
+        "max_speed": 0.17375459273516072,
+        "max_spin": 0.10988695318984551,
+        "max_floor_mm": 1.7234612887644793,
+        "max_SAT_mm": 2.1016191775275472,
+        "max_cone": 2.1023981167100914e-14,
+        "violations": {
+          "new_speed": 2,
+          "new_spin": 3
+        }
+      },
+      "fail": []
+    }
+  }
+}

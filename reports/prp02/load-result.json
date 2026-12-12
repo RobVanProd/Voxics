@@ -1,0 +1,659 @@
+{
+  "table": "b6659a0c025e1907f0afcd634aa6769db4bbb350e7bc84327ec33c41d50d5a03",
+  "stack": {
+    "receipt": {
+      "input": "0240951bc529c2e532d46a124758ed4cc23631aa918f5367bc7017732d563d6f",
+      "output": "3aef7e269d84da2ff5aaa47963f26f7fc2e13874ef499796130a8f639fae2c5e",
+      "pose": "76849a9bcd5772cf5e435837531804c01ed6ec6c7143bcd73a4cc00d4a134d01"
+    },
+    "all": {
+      "count": {
+        "load": 22,
+        "fast": 68,
+        "accepted": 307,
+        "exhausted": 2
+      },
+      "n": 399,
+      "python": {
+        "ok": 308,
+        "stalled": 1
+      },
+      "compared": 306,
+      "steps": 7.429967426710098,
+      "peak_steps": 16,
+      "peak_trials": 45,
+      "max_defect": 7.970100135423763e-10,
+      "max_reference_error": 1.95364557864508e-12,
+      "max_reconstructed_error": 8.259618872463736e-07,
+      "stock": {
+        "A": 1345.4162211223406,
+        "D": -2791.6357958833755,
+        "positive_D": 89.36806822977417,
+        "whole": -2754.004065032515,
+        "positive_whole": 102.0266729173401,
+        "lift": 37.62632566854504,
+        "over": 260,
+        "new_over": 0,
+        "max_speed": 3.1623891509805424,
+        "max_spin": 11.607436355083948,
+        "max_floor_mm": 3.587047845222389,
+        "max_SAT_mm": 16.791800196227253,
+        "max_cone": 1.4210854715202004e-14,
+        "violations": {
+          "margin": 1
+        }
+      },
+      "native": {
+        "A": 1237.7678697828262,
+        "D": -2814.237077173129,
+        "positive_D": 64.16735268985454,
+        "whole": -2777.9966933006317,
+        "positive_whole": 69.40338388859477,
+        "lift": 36.234979665568886,
+        "over": 249,
+        "new_over": 0,
+        "max_speed": 3.1623891509805424,
+        "max_spin": 11.607436355083948,
+        "max_floor_mm": 3.587047845222389,
+        "max_SAT_mm": 16.791800196227253,
+        "max_cone": 2.2283004163636128e-14,
+        "violations": {
+          "margin": 1,
+          "new_spin": 3
+        }
+      },
+      "fail": [
+        "A"
+      ]
+    },
+    "eligible": {
+      "count": {
+        "accepted": 307,
+        "exhausted": 2
+      },
+      "n": 309,
+      "python": {
+        "ok": 308,
+        "stalled": 1
+      },
+      "compared": 306,
+      "steps": 7.429967426710098,
+      "peak_steps": 16,
+      "peak_trials": 45,
+      "max_defect": 7.970100135423763e-10,
+      "max_reference_error": 1.95364557864508e-12,
+      "max_reconstructed_error": 8.259618872463736e-07,
+      "stock": {
+        "A": 134.3857262837394,
+        "D": -24.62008939287226,
+        "positive_D": 25.200715539919617,
+        "whole": -4.72503638862308,
+        "positive_whole": 34.4386882721389,
+        "lift": 19.8950519263474,
+        "over": 170,
+        "new_over": 0,
+        "max_speed": 0.1719979826698202,
+        "max_spin": 0.08500339583016005,
+        "max_floor_mm": 1.7479771143132132,
+        "max_SAT_mm": 2.0898448411825616,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 26.737374944225007,
+        "D": -47.221370682625604,
+        "positive_D": 0.0,
+        "whole": -28.717664656740027,
+        "positive_whole": 1.8153992433935782,
+        "lift": 18.503705923371243,
+        "over": 159,
+        "new_over": 0,
+        "max_speed": 0.16886962647100218,
+        "max_spin": 0.080701436721538,
+        "max_floor_mm": 1.7326068727778308,
+        "max_SAT_mm": 2.060006730631309,
+        "max_cone": 2.2283004163636128e-14,
+        "violations": {
+          "new_spin": 3
+        }
+      },
+      "fail": []
+    },
+    "original": {
+      "count": {
+        "accepted": 84
+      },
+      "n": 84,
+      "python": {
+        "ok": 84
+      },
+      "compared": 84,
+      "steps": 5.880952380952381,
+      "peak_steps": 9,
+      "peak_trials": 15,
+      "max_defect": 7.970100135423763e-10,
+      "max_reference_error": 6.388223283693151e-13,
+      "max_reconstructed_error": 7.467189397925011e-07,
+      "stock": {
+        "A": 25.23708829419949,
+        "D": -4.967226434697499,
+        "positive_D": 4.857314381128251,
+        "whole": -0.02438445667479643,
+        "positive_whole": 7.922544294552417,
+        "lift": 4.942841964427228,
+        "over": 15,
+        "new_over": 0,
+        "max_speed": 0.06313732287263693,
+        "max_spin": 0.03648534035342949,
+        "max_floor_mm": 1.6945938967268546,
+        "max_SAT_mm": 1.9095803338646107,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 5.311330944570233,
+        "D": -7.129164534275706,
+        "positive_D": 0.0,
+        "whole": -2.4197261387345725,
+        "positive_whole": 1.528152492056368,
+        "lift": 4.709438421000999,
+        "over": 10,
+        "new_over": 0,
+        "max_speed": 0.05353201321694157,
+        "max_spin": 0.02614730870950571,
+        "max_floor_mm": 1.6975723218682872,
+        "max_SAT_mm": 1.9118965824743983,
+        "max_cone": 1.4011361515464671e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "problem": {
+      "count": {
+        "accepted": 8
+      },
+      "n": 8,
+      "python": {
+        "ok": 8
+      },
+      "compared": 8,
+      "steps": 7.625,
+      "peak_steps": 9,
+      "peak_trials": 15,
+      "max_defect": 4.744943327139595e-10,
+      "max_reference_error": 5.140332604014475e-13,
+      "max_reconstructed_error": 3.010925953006449e-07,
+      "stock": {
+        "A": 2.8769222071234175,
+        "D": 1.4038123120809625,
+        "positive_D": 1.5024211094687006,
+        "whole": 1.7504486082484711,
+        "positive_whole": 1.7750040965164273,
+        "lift": 0.3466362953015534,
+        "over": 3,
+        "new_over": 0,
+        "max_speed": 0.05880729822557722,
+        "max_spin": 0.0350673878031421,
+        "max_floor_mm": 1.6030282915631042,
+        "max_SAT_mm": 1.6663308704412405,
+        "max_cone": 2.6020852139652106e-18,
+        "violations": {}
+      },
+      "native": {
+        "A": 0.634848941509214,
+        "D": -0.8806760394377005,
+        "positive_D": 0.0,
+        "whole": -0.5539118211284163,
+        "positive_whole": 0.0,
+        "lift": 0.32676421976694486,
+        "over": 0,
+        "new_over": 0,
+        "max_speed": 0.04492990616366345,
+        "max_spin": 0.023014151114599736,
+        "max_floor_mm": 1.5974791198187448,
+        "max_SAT_mm": 1.6725394285237032,
+        "max_cone": 1.4011361515464671e-14,
+        "violations": {}
+      },
+      "fail": []
+    }
+  },
+  "five": {
+    "receipt": {
+      "input": "7a10d11e3c65acc6ac308aa7d42568c7fa902a78fa36fe850c1bf1b840619cdc",
+      "output": "2a45ed06e241bac26132a0be5d1f369fe02d5625bf65401f7649fca6e7f8adaf",
+      "pose": "77063c973d6f838bd5f3f3c023aa2d77b8303b1535f69a705cd5b1ca8505b940"
+    },
+    "all": {
+      "count": {
+        "load": 20,
+        "fast": 112,
+        "accepted": 251
+      },
+      "n": 383,
+      "python": {
+        "ok": 250,
+        "stalled": 1
+      },
+      "compared": 250,
+      "steps": 6.5458167330677295,
+      "peak_steps": 14,
+      "peak_trials": 24,
+      "max_defect": 9.103220399708789e-10,
+      "max_reference_error": 9.296291514360178e-11,
+      "max_reconstructed_error": 4.563655682243706e-07,
+      "stock": {
+        "A": 1084.614095886269,
+        "D": -1687.5993888694939,
+        "positive_D": 28.579295594201593,
+        "whole": -1682.6770537927212,
+        "positive_whole": 28.721427891662373,
+        "lift": 4.921505412659961,
+        "over": 289,
+        "new_over": 0,
+        "max_speed": 1.0729038140980787,
+        "max_spin": 1.7661369386738925,
+        "max_floor_mm": 2.5157998999716384,
+        "max_SAT_mm": 3.901250205108578,
+        "max_cone": 1.4210854715202004e-14,
+        "violations": {
+          "margin": 1
+        }
+      },
+      "native": {
+        "A": 1000.0185279145429,
+        "D": -1690.4374141137966,
+        "positive_D": 11.455917126717349,
+        "whole": -1685.8613867444578,
+        "positive_whole": 11.578616519951673,
+        "lift": 4.575196808150282,
+        "over": 286,
+        "new_over": 0,
+        "max_speed": 1.0729038140980787,
+        "max_spin": 1.7661369386738925,
+        "max_floor_mm": 2.5157998999716384,
+        "max_SAT_mm": 3.901250205108578,
+        "max_cone": 2.5895952049381776e-14,
+        "violations": {
+          "margin": 1,
+          "new_spin": 9
+        }
+      },
+      "fail": [
+        "A"
+      ]
+    },
+    "eligible": {
+      "count": {
+        "accepted": 251
+      },
+      "n": 251,
+      "python": {
+        "ok": 250,
+        "stalled": 1
+      },
+      "compared": 250,
+      "steps": 6.5458167330677295,
+      "peak_steps": 14,
+      "peak_trials": 24,
+      "max_defect": 9.103220399708789e-10,
+      "max_reference_error": 9.296291514360178e-11,
+      "max_reconstructed_error": 4.563655682243706e-07,
+      "stock": {
+        "A": 105.76797487543035,
+        "D": -36.39247055534711,
+        "positive_D": 17.163231650941352,
+        "whole": -35.52591848714248,
+        "positive_whole": 17.182664555168014,
+        "lift": 0.8665546426360252,
+        "over": 158,
+        "new_over": 0,
+        "max_speed": 0.17245838094005472,
+        "max_spin": 0.16704825404706777,
+        "max_floor_mm": 1.5712865959817868,
+        "max_SAT_mm": 2.514866164561744,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 21.17240690370422,
+        "D": -39.23049579965008,
+        "positive_D": 0.039853183457109635,
+        "whole": -38.710251438879126,
+        "positive_whole": 0.03985318345731428,
+        "lift": 0.5202460381263462,
+        "over": 155,
+        "new_over": 0,
+        "max_speed": 0.16773787550679362,
+        "max_spin": 0.176636711035477,
+        "max_floor_mm": 1.544565010154421,
+        "max_SAT_mm": 2.4929790965318723,
+        "max_cone": 2.5895952049381776e-14,
+        "violations": {
+          "new_spin": 9
+        }
+      },
+      "fail": []
+    },
+    "original": {
+      "count": {
+        "accepted": 83,
+        "load": 1
+      },
+      "n": 84,
+      "python": {
+        "ok": 83
+      },
+      "compared": 83,
+      "steps": 5.602409638554217,
+      "peak_steps": 9,
+      "peak_trials": 19,
+      "max_defect": 6.944436137246157e-10,
+      "max_reference_error": 2.7688962234151404e-13,
+      "max_reconstructed_error": 4.563655682243706e-07,
+      "stock": {
+        "A": 21.339267794973008,
+        "D": -12.79024491830185,
+        "positive_D": 0.5723188855781053,
+        "whole": -12.790244918298885,
+        "positive_whole": 0.5723188855782108,
+        "lift": 0.0,
+        "over": 4,
+        "new_over": 0,
+        "max_speed": 0.06119127727002123,
+        "max_spin": 0.04658563550880896,
+        "max_floor_mm": 1.2487982173197076,
+        "max_SAT_mm": 1.4648731750728505,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 5.230859167018182,
+        "D": -6.538589663129051,
+        "positive_D": 0.0,
+        "whole": -6.538589663127384,
+        "positive_whole": 0.0,
+        "lift": 0.0,
+        "over": 3,
+        "new_over": 0,
+        "max_speed": 0.05722934489292333,
+        "max_spin": 0.04106646818376253,
+        "max_floor_mm": 1.2460659748449798,
+        "max_SAT_mm": 1.4637769839977444,
+        "max_cone": 1.4807599590938025e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "problem": {
+      "count": {
+        "accepted": 8
+      },
+      "n": 8,
+      "python": {
+        "ok": 8
+      },
+      "compared": 8,
+      "steps": 6.375,
+      "peak_steps": 7,
+      "peak_trials": 14,
+      "max_defect": 6.081999140428174e-10,
+      "max_reference_error": 1.5643042416968456e-13,
+      "max_reconstructed_error": 2.8114661444842565e-07,
+      "stock": {
+        "A": 2.0816793834592744,
+        "D": -1.3742180428412305,
+        "positive_D": 0.0,
+        "whole": -1.3742180428409856,
+        "positive_whole": 0.0,
+        "lift": 0.0,
+        "over": 0,
+        "new_over": 0,
+        "max_speed": 0.02759835836505991,
+        "max_spin": 0.02636321836206424,
+        "max_floor_mm": 1.2154106458765026,
+        "max_SAT_mm": 1.4490473716468055,
+        "max_cone": 2.3310346708438345e-18,
+        "violations": {}
+      },
+      "native": {
+        "A": 0.4271252988393143,
+        "D": -0.5074493776551436,
+        "positive_D": 0.0,
+        "whole": -0.5074493776551144,
+        "positive_whole": 0.0,
+        "lift": 0.0,
+        "over": 0,
+        "new_over": 0,
+        "max_speed": 0.02304475944130925,
+        "max_spin": 0.013214928385455538,
+        "max_floor_mm": 1.2025686244292728,
+        "max_SAT_mm": 1.443552031839726,
+        "max_cone": 1.4807599590938025e-14,
+        "violations": {}
+      },
+      "fail": []
+    }
+  },
+  "peer": {
+    "receipt": {
+      "input": "b0f85c1486365dbb51974feddaa80e8ec6f62da912b01bfb7d6ad602383407fe",
+      "output": "c4d4c8766f5bd24baf3b51d63af247593da750360c1a727f609704900f9b4124",
+      "pose": "ae808a4367c35ecc74c000caaae45b747a079bd9d1870dfcf393cedc028f0b8a"
+    },
+    "all": {
+      "count": {
+        "fast": 20,
+        "load": 6,
+        "accepted": 311,
+        "exhausted": 4
+      },
+      "n": 341,
+      "python": {
+        "ok": 310,
+        "budget": 4,
+        "stalled": 1
+      },
+      "compared": 310,
+      "steps": 6.932475884244373,
+      "peak_steps": 16,
+      "peak_trials": 44,
+      "max_defect": 9.731591088524283e-10,
+      "max_reference_error": 9.075391098345431e-10,
+      "max_reconstructed_error": 1.169648801035983e-06,
+      "stock": {
+        "A": 1386.5170422344938,
+        "D": -2188.4571825065714,
+        "positive_D": 74.59833843006085,
+        "whole": -2176.5722031949344,
+        "positive_whole": 77.32865999963133,
+        "lift": 11.877992253226662,
+        "over": 176,
+        "new_over": 0,
+        "max_speed": 1.8172020848944963,
+        "max_spin": 4.140961227997998,
+        "max_floor_mm": 3.0501885404054327,
+        "max_SAT_mm": 6.8046694182866405,
+        "max_cone": 7.105427357601002e-15,
+        "violations": {
+          "margin": 2
+        }
+      },
+      "native": {
+        "A": 1274.9639954217682,
+        "D": -2199.577559574502,
+        "positive_D": 59.947092343883526,
+        "whole": -2188.375410282774,
+        "positive_whole": 61.34962693621753,
+        "lift": 11.195162247732906,
+        "over": 125,
+        "new_over": 2,
+        "max_speed": 1.8172020848944963,
+        "max_spin": 4.140961227997998,
+        "max_floor_mm": 3.0501885404054327,
+        "max_SAT_mm": 6.8046694182866405,
+        "max_cone": 2.1448121056977243e-14,
+        "violations": {
+          "margin": 2,
+          "new_speed": 2
+        }
+      },
+      "fail": [
+        "A"
+      ]
+    },
+    "eligible": {
+      "count": {
+        "accepted": 311,
+        "exhausted": 4
+      },
+      "n": 315,
+      "python": {
+        "ok": 310,
+        "budget": 4,
+        "stalled": 1
+      },
+      "compared": 310,
+      "steps": 6.932475884244373,
+      "peak_steps": 16,
+      "peak_trials": 44,
+      "max_defect": 9.731591088524283e-10,
+      "max_reference_error": 9.075391098345431e-10,
+      "max_reconstructed_error": 1.169648801035983e-06,
+      "stock": {
+        "A": 141.2786202825379,
+        "D": -34.81484570902718,
+        "positive_D": 19.59798300909709,
+        "whole": -30.127122109046027,
+        "positive_whole": 20.991464308588466,
+        "lift": 4.687723339427018,
+        "over": 150,
+        "new_over": 0,
+        "max_speed": 0.15761206209259174,
+        "max_spin": 0.47994201879998,
+        "max_floor_mm": 1.6675964992339096,
+        "max_SAT_mm": 1.8213284248888155,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 29.725573469812286,
+        "D": -45.93522277695843,
+        "positive_D": 4.946736922919768,
+        "whole": -41.93032919688549,
+        "positive_whole": 5.0124312451746755,
+        "lift": 4.0048933339332615,
+        "over": 99,
+        "new_over": 2,
+        "max_speed": 0.14907314462204044,
+        "max_spin": 0.5032688833797163,
+        "max_floor_mm": 1.656364060108856,
+        "max_SAT_mm": 1.8211747149951414,
+        "max_cone": 2.1448121056977243e-14,
+        "violations": {
+          "new_speed": 2
+        }
+      },
+      "fail": []
+    },
+    "original": {
+      "count": {
+        "accepted": 83,
+        "load": 1
+      },
+      "n": 84,
+      "python": {
+        "ok": 83
+      },
+      "compared": 83,
+      "steps": 6.542168674698795,
+      "peak_steps": 11,
+      "peak_trials": 25,
+      "max_defect": 9.731591088524283e-10,
+      "max_reference_error": 1.0942358130705543e-12,
+      "max_reconstructed_error": 1.169648801035983e-06,
+      "stock": {
+        "A": 40.182661492935644,
+        "D": -13.861750040642606,
+        "positive_D": 5.934746835513972,
+        "whole": -9.83878990639043,
+        "positive_whole": 7.121869962959035,
+        "lift": 4.0229599147568935,
+        "over": 54,
+        "new_over": 0,
+        "max_speed": 0.08685706496482581,
+        "max_spin": 0.055090403819214186,
+        "max_floor_mm": 1.6675964992339096,
+        "max_SAT_mm": 1.7649374556263087,
+        "max_cone": 1.7763568394002505e-15,
+        "violations": {}
+      },
+      "native": {
+        "A": 8.448287056479714,
+        "D": -14.034939665095754,
+        "positive_D": 0.0,
+        "whole": -10.525712287984883,
+        "positive_whole": 0.0656942010855387,
+        "lift": 3.5092272501800816,
+        "over": 29,
+        "new_over": 0,
+        "max_speed": 0.07718767994537626,
+        "max_spin": 0.04304240116774755,
+        "max_floor_mm": 1.656364060108856,
+        "max_SAT_mm": 1.7626507977456796,
+        "max_cone": 2.1448121056977243e-14,
+        "violations": {}
+      },
+      "fail": []
+    },
+    "problem": {
+      "count": {
+        "accepted": 8
+      },
+      "n": 8,
+      "python": {
+        "ok": 8
+      },
+      "compared": 8,
+      "steps": 8.375,
+      "peak_steps": 10,
+      "peak_trials": 25,
+      "max_defect": 4.05732336616893e-10,
+      "max_reference_error": 6.887823644774471e-13,
+      "max_reconstructed_error": 3.180244272371624e-07,
+      "stock": {
+        "A": 5.900113454763124,
+        "D": -4.74991152589626,
+        "positive_D": 0.05228648460128328,
+        "whole": -3.764095535465445,
+        "positive_whole": 0.1745070107482392,
+        "lift": 0.9858159332807297,
+        "over": 8,
+        "new_over": 0,
+        "max_speed": 0.08685706496482581,
+        "max_spin": 0.05369055114001663,
+        "max_floor_mm": 1.6675964992339096,
+        "max_SAT_mm": 1.7649374556263087,
+        "max_cone": 6.938893903907228e-18,
+        "violations": {}
+      },
+      "native": {
+        "A": 1.2529888282830157,
+        "D": -2.6363780868614186,
+        "positive_D": 0.0,
+        "whole": -1.8531439497899223,
+        "positive_whole": 0.0,
+        "lift": 0.7832340951485186,
+        "over": 8,
+        "new_over": 0,
+        "max_speed": 0.07718767994537626,
+        "max_spin": 0.04304240116774755,
+        "max_floor_mm": 1.656364060108856,
+        "max_SAT_mm": 1.7610011745561593,
+        "max_cone": 1.4158921431139948e-14,
+        "violations": {}
+      },
+      "fail": []
+    }
+  }
+}
