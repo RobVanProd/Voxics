@@ -1852,3 +1852,46 @@ builds. Guard/serial/parallel SHA-256:
 Retain conditionally; challenge the new layout and fallback
 before integration. Assess complete phase budget first. No
 physical revisions, user interventions or approval loops.
+
+## R6D: can dispatch granularity or one hot stage close the gap?
+
+Detached diagnostic. Instead of tuning another local instruction,
+measure complete R5L discovery at a finer grain and test which *orders
+of work* fit the budget. Three chronological serial passes on the
+original 63,861 calls; median of the three observations per whole
+call and inner loop separately, never the minimum. Preserve all real
+outputs and reconcile work and time from per-call and per-tick clocks.
+Estimate an optimistic eight-lane budget by dividing summed measured
+cost by eight and by also enforcing the maximum unsplittable task
+at each of four barriers. This is a schedule model on recorded costs,
+**not an architecture-independent lower bound**. Keep the first full
+verification separate from the three no-raw passes. Use an independent
+integer load checker and an injected broken task assignment.
+
+Alternatives: (1) does the ideal model fit 4.5 ms after deleting
+just patches, just ordinary samples or just reduction? If none fits
+even the crowded mean with no response cost, single-stage changes
+are insufficient on this model. Also show generous 1 and 2 ms
+allowances for other work. (2) Do disjoint discovery islands (join
+dynamic bodies, never through the static floor) permit a cheaper
+single-dispatch pipeline across discovery and response? Compare
+their unsplittable cost with individual pair work, report maximal
+task shares, descending longest-first assignments, p99 and worst
+cases. Reject *coarse* grouping if >10% on the crowded assignment
+estimate before adding any extra compute cost; do not infer
+worker overhead or live qualification. No physical revision.
+Budget several minutes; no intervention.
+
+08:34 UTC. Select generic R5L pending independent direct-tile
+integration challenge. These timings cannot be transferred to tile.
+
+[R6D result](prp02-critical.md) 08:35 UTC, SHA-256
+`aba722c95c742c87fbc57d5134ab80cc8560b38ecd2e3970f4460d75438e2213`.
+Build 10.2 s; one validation plus three timing passes 32.5 s
+wall/31.8 s user; analysis .72 s. Estimated ideal 8-worker
+time on a crowded tick 6.797 ms mean. Free patch processing alone
+**would** fit 4.5 (3.610 mean, 4.196 max) but not even a 1 ms
+reserve for all other physics. Coarse component task assignment
+adds 9.44%, short of the 10% rejection, but 25.12% on the
+whole stream. No blanket impossibility claim. Keep pair-level
+dispatch; test the tile's transfer and unsupported behavior first.
