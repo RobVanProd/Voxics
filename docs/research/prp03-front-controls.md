@@ -28,7 +28,7 @@ Both R9 and A1, at 1, 2, 4 and 8 workers, first run and in-world reset/replay: a
 
 ## Reproduction
 
-Use clean R and F as [frozen here](prp03-front-candidate.md), with those two builds already made. HIST is the retained PRP‑02 build directory, specifically its [fixed-work matrix and controls](prp02-r9-controls.md#reproduction) and [pair export](prp02-cost.md#reproduce). The published fingerprints are verification receipts, not copies of the multi-gigabyte tapes. Run in fresh output directories; keep shared controls separate from clock comparisons.
+Use clean R and F as [frozen here](prp03-front-candidate.md), with those two builds already made. HIST is the retained PRP‑02 build directory, specifically its [fixed-work matrix and controls](prp02-r9-controls.md#reproduce-full-challenges) and [pair export](prp02-cost.md#reproduce). The published fingerprints are verification receipts, not copies of the multi-gigabyte tapes. Run in fresh output directories; keep shared controls separate from clock comparisons.
 
 ~~~sh
 p=reports/prp03/performance
