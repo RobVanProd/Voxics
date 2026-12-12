@@ -78,6 +78,29 @@ def fixed_match(text):
 def options(text,mode):
     if mode in ("map","ordered"):return text
     text=local_sort(text)
-    if mode=="ranges":text=ranges(text)
-    if mode in ("vector","fixed"):text=vector_set(text)
+    if mode in ("ranges","combined","view"):text=ranges(text)
+    if mode in ("vector","fixed","combined","view"):text=vector_set(text)
+    if mode=="view":text=view_work(text)
     return text
+
+
+def general_match(source):
+    source=replace(source,"CacheMatches matchContactCache(const ContactManifold& current,",
+                   "template<class Previous>\nCacheMatches matchContactCache(const ContactManifold& current,")
+    source=replace(source,"const std::vector<CachedContact>& previous,","const Previous& previous,")
+    return replace(source,"    for(const auto& old:previous) {",
+                   "    for(std::size_t i=0;i<previous.size();++i) {\n        const auto& old=previous[i];")
+
+
+def view_work(text):
+    text=replace(text,"                          const std::vector<CachedContact>& previous,",
+                 "                          const auto& previous,")
+    first=text.index("        using Old=decltype(solved_impulses.begin());")
+    end=text.index("        const auto queryPair=",first)
+    text=text[:first]+"""        const auto spans=fixed_sweeps::priorSpans(solved_impulses,pairs);
+"""+text[end:]
+    text=replace(text,"        std::vector<CachedContact> prior_rows;\n","")
+    start=text.index("            auto& previous=prior_rows;")
+    end=text.index("            const auto begin=result.size();",start)
+    return text[:start]+"""            const auto& previous=spans[static_cast<std::size_t>(&entry-staged.data())];
+"""+text[end:]

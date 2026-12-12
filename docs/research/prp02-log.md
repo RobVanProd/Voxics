@@ -1634,3 +1634,35 @@ in both windows and simplicity rule. Budget minutes. No altered
 physics or benchmark source. Next address remaining discovery
 architecture, not more scratch tuning, unless this exposes a
 material unanticipated cost.
+
+**R5Y2 preflight, 07:57 UTC.** Initial build 14.464 wall / 27.736
+user s; fresh build with explicit duplicate injection support
+14.030 wall / 27.014 user s. All 25 mutations rejected as
+expected. Prior-span differential 3.977 wall / 3.268 user s:
+315,133 valid, 53,274 matching errors, all 491,520 membership
+comparisons correct. Root matched R5Y including matcher rerun.
+Interleaved measurement next under build/r5y4.
+
+**R5Y2 decision, 07:58 UTC.** [Reference-view result](prp02-spans.md).
+07:57:53–07:58:06 UTC, 12.625 wall / 9.855 user s. View vs
+ordered won 6/6 in both windows with median paired ratios
+.799256 whole/.707393 crowded. No simpler qualifying path
+within 3% on both. Conditional selection for the joined
+discovery replay only. Receipt
+aa6f0f6ba63521addfdd546df46d9f67b6ef7970960fd0e65388c0d65f2b0f31.
+
+**R5Z preregistration.** Assess the complete discovery supply
+chain on frozen inputs: real parallel queries, statistics,
+sorted merge, awakening and full warm-row preparation, before
+response. Separate (i) original geometry and map, (ii) R5L
+generic geometry and ordered cache, (iii) same plus Y2 View.
+Replicate actual per-task result slots and compare the complete
+contact words, histories and rows against R5A and R5P before
+timing. Reject deliberately altered inputs and references.
+Compare 1/2/4/8 workers, whole and crowded means with matched
+reversed order. Require ≥20% improvement on both eight-worker
+windows vs original and no one-worker regression for discovery.
+Only retain the additional Y2 complexity if it wins at least
+three of four comparisons on each eight-worker window and
+both median paired ratios ≤.97 vs the simpler path; otherwise
+keep the simple path. Budget minutes. No new World step.

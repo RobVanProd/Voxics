@@ -144,6 +144,11 @@ void run(const char* post,const char* calls,std::string_view fault) {
             if(!applied && fault=="transform") {
                 c.call.ta.position.z=value(bits(c.call.ta.position.z)^1);applied=true;
             }
+            if(!applied && fault=="duplicate" && c.manifold.count>=2) {
+                c.manifold.contacts[1].feature_id=c.manifold.contacts[0].feature_id;
+                c.manifold.contacts[1].kind=c.manifold.contacts[0].kind;
+                applied=true;
+            }
             if(!applied && fault=="row" && !pre.p[rows].x.empty()) {
                 pre.p[rows].x.back()^=1;applied=true;
             }

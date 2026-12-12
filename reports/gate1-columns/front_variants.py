@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import subprocess
 from row_capture import FLAGS, ROOT, HERE, OBJECTS, part, replace, stock
-from front_options import options,fixed_match
+from front_options import options,fixed_match,general_match
 
 def decoder(flat):
     src=(HERE/"post_replay.cpp").read_text()
@@ -92,9 +92,13 @@ def build(folder,mode):
     src=stock()
     folder.mkdir(parents=True)
     (folder/"decoder.hpp").write_text(decoder(mode!="map"))
-    (folder/"front_core.hpp").write_text(fixed_match(core(src)) if mode=="fixed" else core(src))
+    match=core(src)
+    if mode=="fixed":match=fixed_match(match)
+    if mode=="view":match=general_match(match)
+    (folder/"front_core.hpp").write_text(match)
     (folder/"front_work.hpp").write_text(options(harness(src),mode))
-    flags=["-DPRP_VECTOR_QUERIED"] if mode in ("vector","fixed") else []
+    flags=["-DPRP_VECTOR_QUERIED"] if mode in ("vector","fixed","combined","view") else []
+    if mode=="view":flags+=["-include",str(HERE/"prior_span.hpp")]
     subprocess.run([*FLAGS,*flags,"-I"+str(folder),HERE/"front_replay.cpp",*OBJECTS,
                     "build/world.o","-o",folder/"run"],cwd=ROOT,check=True)
 
@@ -102,6 +106,6 @@ def build(folder,mode):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder",type=Path)
-    parser.add_argument("mode",choices=["map","ordered","local","ranges","vector","fixed"])
+    parser.add_argument("mode",choices=["map","ordered","local","ranges","vector","fixed","combined","view"])
     args=parser.parse_args()
     build(args.folder.resolve(),args.mode)
