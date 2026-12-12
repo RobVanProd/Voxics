@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A1 controls in a pristine frozen checkout. No timing inferences."""
+"""A1 / A2 controls in a pristine frozen checkout. No timing inferences."""
 import argparse
 from collections import Counter
 import csv
@@ -144,14 +144,20 @@ def suites(root,d,hist):
     require(ctest_pass(txt,55) and 'Ran 10 tests' in txt and txt.rstrip().endswith('OK'),'normal suite')
     # Old opt-in adapter expects a particular source file and fixed-work policy.
     # Freeze the new tree instead, then assert both policies rather than only fixed.
-    copy=root/'build/prp03-check/control_corpus.py'
+    copy=root/('build/prp03-round-check/control_corpus.py' if ATLAS else 'build/prp03-check/control_corpus.py')
     copy.parent.mkdir()
     src=(root/COLS/'control_corpus.py').read_text()
     require(src.count('from preflight_native import WORLD')==2,'wrong adapter')
     src=src.replace('from preflight_native import WORLD',"WORLD='"+sha(root/'src/world.cpp')+"'")
     marker='!voxics::World::fixedWorkEnabled()) std::abort();'
     require(src.count(marker)==2,'wrong fixed policy checks')
-    more='!voxics::CollisionShape::stencilAtlasAvailable() || ' if ATLAS else ''
+    more=''
+    if ATLAS:
+        # gate2_support_cascade deliberately checks invalidation under FE_DOWNWARD.
+        # A2 must be enabled in the default environment and declined in that step.
+        from atlas_rounding import NEW
+        src=once(src,'#include <mutex>','#include <mutex>\n#include <cfenv>')
+        more=NEW+' || '
     copy.write_text(src.replace(marker,more+'!voxics::World::impactFrontEnabled() || '+marker))
     raw=sp.check_output([sys.executable,copy,d/'forced','--fixed','--horizon','--run'],cwd=root,env=env)
     obj=json.loads(raw)

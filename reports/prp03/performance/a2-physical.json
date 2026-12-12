@@ -1,0 +1,1845 @@
+{
+  "exact_physical_rows": 13680,
+  "exact_physical_runs": 38,
+  "hash_negatives": 152,
+  "peak_files": 76,
+  "reference_counts": {
+    "horizon": {
+      "penetration": 7,
+      "physical": 5,
+      "sleep": 6
+    },
+    "stock": {
+      "penetration": 7,
+      "physical": 0,
+      "sleep": 0
+    }
+  },
+  "runs": [
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:56:56Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "d1a12943cae8bd1c4f57e50a525a36c889c2281f210e31756a1a7c38947e1930",
+        ".json": "103cf7f381f3309111b1dba116ca3d16bbd5931de5c659293ae264e3bb1a14d1",
+        ".log": "3fd159943620da55b261f8e69c34a12868b00bc63bd8f9f881cee7c045bc529f",
+        ".manifest.json": "992f62a477778cef4b56e46cc1f9c92d824ad11964544ad132d9383f10f0b4a6"
+      },
+      "label": "prp03-a2-pair-h-8-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69820416,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:56:45Z",
+      "sys_s": 0.496541,
+      "user_s": 18.652458000000003,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:57:18Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "396fe2a9a0c6ca32d2c19101e339f5d2ea5b544d688c050811d45210ceff4ad5",
+        ".json": "1f831340fb8a7018c836d7ba703f76cf8dabde3fee71df375a8ada853ad00111",
+        ".log": "93d48d419753ab9a5febc594a353ed02b769f838c2b16fea171dd5edd69b3785",
+        ".manifest.json": "153c2bd1929d9f2a1ccedaad1918009af21ee7f5a07b85164dbe9fe3cd6b2579"
+      },
+      "label": "prp03-a2-pair-h-8-1-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69672960,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:57:07Z",
+      "sys_s": 0.38872099999999987,
+      "user_s": 17.875434,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:57:41Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "b6f1282db3095591bfc8d411da196a9c79a7dac8d876395c81a93ba66c60f86a",
+        ".json": "c65d69c79b5b79d47d4e98de7c6b80c3a68d570d518bb2ad0dbc2f9dd1ba23a6",
+        ".log": "0692ba2cc1121ad86476be8138c90ee6555ebc8e9af21fc202ce37f21f23f49b",
+        ".manifest.json": "e6c6ed507e62ca36ce0a1788736e077b7f9f770fbc291340b5d9a748dcb372b0"
+      },
+      "label": "prp03-a2-pair-h-8-2-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69566464,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:57:30Z",
+      "sys_s": 0.37559200000000015,
+      "user_s": 17.205101999999997,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:58:26Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "61f2788096fb97173b8c08aa5ac5adfa7919f747dad22ffd3035cd31abdb6f04",
+        ".json": "6668a741a2c66bd7ca7a824a40fefee22d555d0a7a26841bede0d47e79b29702",
+        ".log": "02b9489afe8aabf6c83f4eb577322b804c153f491b0381866c7686eda487c7a5",
+        ".manifest.json": "9bc155c944662c813dd0f725f4e702ec5317d6e95732af147669366aff6cb2f7"
+      },
+      "label": "prp03-a2-pair-h-8-3-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69652480,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:58:15Z",
+      "sys_s": 0.3314950000000003,
+      "user_s": 17.477361000000002,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:58:48Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "db7e6b6999a5cca6aae45e128469acb2fdb243c2b2a2ac1ecf49cad5dfcafae4",
+        ".json": "01cf4feba39fbaa33d57f21c00c981d5be74005010737695e4d9898b925c8283",
+        ".log": "15b1ac4c3a025f0598449a733d3cfe7f17fd0058b28bf27d35c53f44f4ba7d99",
+        ".manifest.json": "b8a4962e2a1acc063df9d083af9e1c0a6f10eac6a05721f71753ab15654b89af"
+      },
+      "label": "prp03-a2-pair-h-8-4-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69439488,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:58:37Z",
+      "sys_s": 0.3745270000000005,
+      "user_s": 17.981325,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:59:43Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "0076223a730ec1c48326354b7bf277cfca3c441605d56cf89cd21b38802cca58",
+        ".json": "50d7900cc8dbb205ec91648bb43901d11da4511e527f19e47df143e396a9f004",
+        ".log": "55e93bbb03e28ea6d297b8f4244c2a2872a07d170c4c82a3d8a8e6b96bae8275",
+        ".manifest.json": "21e0a7a1144d3bc6224693c1eb1b8c84c7e84a3328ae798cc1f6d571aab75c8f"
+      },
+      "label": "prp03-a2-pair-h-8-5-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69390336,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:59:32Z",
+      "sys_s": 0.3793679999999995,
+      "user_s": 16.901498000000004,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T13:59:54Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "ec782c71dcca15acad7c1b87d0954417b2e34934df7aa91f86f9ffc888da4c6c",
+        ".json": "1deca1d478804f2198230bfed57122569c0bbdea4654ba526141d5c627194bb3",
+        ".log": "527d3d460a949783d8c86543c4cd1358f39c54d239f08a4f4ffc34060b3a42fd",
+        ".manifest.json": "9726227de37d94cb6abc1ce45d44454d4a2ca44bc62757771b1a76bb481467ea"
+      },
+      "label": "prp03-a2-pair-h-8-6-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69533696,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T13:59:43Z",
+      "sys_s": 0.40926999999999936,
+      "user_s": 17.556489999999997,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:00:38Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "363db94eac5f3e869e7aa93d82f4d0c5d986c14fcb7b9dfd178673d06e1ad71b",
+        ".json": "2ad0622bed7352b30d7f079f27ac6914c4d85ec6bb72e81adedafee7f9595fcf",
+        ".log": "11b65286288e0673e78d338b73b892ed399537d141e5d3e405f8e8e70d1ea0e2",
+        ".manifest.json": "8a2c5fd9218db9ee9ab48028301c35374904d4dbbd8f148a7a422cf55ded076e"
+      },
+      "label": "prp03-a2-pair-h-8-7-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69582848,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:00:27Z",
+      "sys_s": 0.4698039999999999,
+      "user_s": 17.196031000000005,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:01:22Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "2fb735130cc4ec80500d7cf37029979b4948ab49ee1ab19b2f8835cb84899323",
+        ".json": "a0406c56af77d4305d4433b3047280e1a88901e75db067de8eb9768e3bfb5fc0",
+        ".log": "860271b2a57dea55bc7a5fc78e7f651d29d45540f5699027a394552a6ef5597e",
+        ".manifest.json": "21e436bf0481a2a160ac62c6bd64cda23f600cac0dfbc74569419df969a54565"
+      },
+      "label": "prp03-a2-pair-h-8-8-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69570560,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:01:11Z",
+      "sys_s": 0.3065700000000007,
+      "user_s": 17.058842000000027,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:01:33Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "6cafcd0bbc06dfad403fd355864ece0f3a8423253396e6be7ec31579bcf5beaa",
+        ".json": "48eda35d17da73c50b0a31209fe894f7dede558e37d8e990682c9e2e279913f4",
+        ".log": "e7d90f385a991241bf9e35fdf97513090cee589af0fab5edae42d7d396e3b278",
+        ".manifest.json": "19968dd1ddf21611697ab39d227d3b5373afcdeacf1b0e5adc60e35e950c1b68"
+      },
+      "label": "prp03-a2-pair-h-8-9-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69799936,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:01:22Z",
+      "sys_s": 0.2920479999999994,
+      "user_s": 17.416356999999948,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:02:29Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "3dad3915d5ff6b9c3784f846424864ce2b6627658433f035f917d552f4a6d025",
+        ".json": "1da48e287eff0f7f15161eda4b7e359cb96952766302699db98e9c82737cdbf8",
+        ".log": "8de8a0e9a2223b32e753c757875ad0be6c94ce3af5d2b14be7826943fd52086e",
+        ".manifest.json": "9affce440bf6c2bc04ed96370f1378606911911147360b2a24184270a109f614"
+      },
+      "label": "prp03-a2-pair-h-8-10-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69689344,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:02:18Z",
+      "sys_s": 0.4348219999999987,
+      "user_s": 17.827891000000022,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:02:52Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "b423a25bac73b30d0621de48d400dd5967568e420dead1cf12b0b7992935ee2a",
+        ".json": "edba83b8e95290227325f7ae672fb87664d9306d3b6e855d2d215970f4ec0729",
+        ".log": "61f0c04430af97839fb29eee6b6864e58b9fc6af4b0724dcebdf78923261231b",
+        ".manifest.json": "e51eff5c9545df3751d2e7267b02e34a74ab9810e51aad6f3cd15366676aed7c"
+      },
+      "label": "prp03-a2-pair-h-8-11-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8eb0467be8c71f112ee826bcd414aabb78f045c36509751addf04c787075b7e3",
+      "peak_engine": 67052244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69480448,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "6a2678701c397c26d94575b5b6249c14b6ecf14576198061909cace6e13e2860",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:02:41Z",
+      "sys_s": 0.3152159999999995,
+      "user_s": 17.563672999999994,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-4-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:03:19Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "296fc36a6bab218aa6c2bc440d1a647bc98d8e8fa4863298a6b92b8f479f66dc",
+        ".json": "47c616a038cff9c1903f71333a80c7a01cfc5d15390c35b9406537ec4a675268",
+        ".log": "54a5391ce7ddbae5d0339de840a675400855fc9e5492d3b7accb08ad07b5f274",
+        ".manifest.json": "7a132e5b284b8b6ad3d9f0c0382a142dafd76682eec99265cd8a657d17e62e4c"
+      },
+      "label": "prp03-a2-pair-h-4-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "fb6b8a51846c883140e123432daf22176e1317219ed309ddc00810405276120a",
+      "peak_engine": 66985668,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69087232,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "e02bb1e4d7b0ca67a31a9224106052cf7e14c9ca9a2e915c8f17848babb802fb",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:03:05Z",
+      "sys_s": 0.335832,
+      "user_s": 18.213727000000002,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-2-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:03:34Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "59f8fa63c7e5358f0e11dd9e14c527d24aed6eb5bc0d563eae4e6c3b56dc9902",
+        ".json": "472eccd828514ad2f7f2aafe6df562e8201cb373389a602b1168f7b57db26c21",
+        ".log": "e1546ffa825217ddb588433b6d6a83d1a3adf66938140e1f33816017c2a99bae",
+        ".manifest.json": "e94b70e6c6681b57c1787accf79b4fdeb969e5a0d8ebc8b1172ba6dea422d4d0"
+      },
+      "label": "prp03-a2-pair-h-2-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "ff19482c823f5948b9516e9a8586b26fd3b1214dc9554d4949c9819f4640337f",
+      "peak_engine": 66952380,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68997120,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "22c3fb9e4f2a3f320396f42f0c565df6cba3ce93bb179ae7f6160fa07f6d317a",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:03:19Z",
+      "sys_s": 0.15447499999999997,
+      "user_s": 18.425392,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-pair-h-1-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d46e3354f1d073762e5c1fe33f896b24273ff82cf67030dccdc588442dec1bd2",
+      "end": "2026-12-12T14:03:53Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+        "-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+        ".csv": "8e8db1db8197d752a9448020bd47cdc337158fbd9bd448cdfe6117cf9a2ce94c",
+        ".json": "eba6e3e39181be6113a771ef59f94590810458b035a4a8879c33ec6916c815fc",
+        ".log": "118c11fc14babc22a6afa4d8ef4c6ad1f8bd04aee5366521586a7cbb2a5988e4",
+        ".manifest.json": "4afe31d344926204327491fcb115c2633dc60a3c5d94d89b7530d8e2136ab292"
+      },
+      "label": "prp03-a2-pair-h-1-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "e7fc57d1c334d6750ff34be56eb59e9d7732d258bc19d6946887a73f9dda2cd9",
+      "peak_engine": 66665280,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68628480,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          21569837,
+          24037079
+        ],
+        "R": [
+          35958446,
+          20071730
+        ]
+      },
+      "reference": "af4a95e7fd72696c7f28b2149ca5f246da835b3f1859ffefc5ad434846791747",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:03:34Z",
+      "sys_s": 0.11532799999999999,
+      "user_s": 18.869080000000004,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 132544
+      }
+    },
+    {
+      "before": "prp02-r9-stock-s-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "7196679672be2b29a02d8a28d9dbd28f18c014a52e93cf5eabea829fdc64e0aa",
+      "end": "2026-12-12T14:04:13Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1",
+        "-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+        ".csv": "524d73f657158de424d06fd47bc725e36c7c988417649cfb8e3165961262cb3a",
+        ".json": "4875d21888e1d9dbdb784d648bd08ac4afd7a82159602970c6772857166ceff1",
+        ".log": "90de2722306cc1f97595d272158ec67729ba71a1725aded42e520887b652f4cb",
+        ".manifest.json": "ec55ab4a0df8eaad442431f29126ba3f530b170ec80b861034b7242ef2128e31"
+      },
+      "label": "prp03-a2-stock-s-8-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "a8bd8f40171ab24b87394a650ca32af1003bdcb2ce180e5f93a665ac35e88ce1",
+      "peak_engine": 66869316,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 69414912,
+      "peak_sat_m": 0.0268705410084,
+      "penetration": false,
+      "probes": {
+        "G": [
+          45871659,
+          51004292
+        ],
+        "R": [
+          77003877,
+          42135418
+        ]
+      },
+      "reference": "136f78a1cb4f898b525432b8b27d8cbdeb7cabb3a52e5907c6ab7647c93b3e86",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": false,
+      "sleep300": 210,
+      "sleep360": 210,
+      "start": "2026-12-12T14:03:53Z",
+      "sys_s": 0.4220570000000001,
+      "user_s": 28.653063000000003,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 505760,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-stock-s-4-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "7196679672be2b29a02d8a28d9dbd28f18c014a52e93cf5eabea829fdc64e0aa",
+      "end": "2026-12-12T14:04:33Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1",
+        "-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+        ".csv": "c35511a193b0b1925888fdc146139bb0c1f18b110192e7d4536e2e574f496144",
+        ".json": "96b0d4cba145c50808b751ac07b5cce2207d3dfa5deac6ff63462f5b3776c799",
+        ".log": "283cc59a5193e2a9d62f891d8cc0aa1070837f51ed9ed5b99645a6d60982dcb2",
+        ".manifest.json": "e41423341743d9b1486d9c1e79f73ef38c4b031574779ac74b5031ebef2931ba"
+      },
+      "label": "prp03-a2-stock-s-4-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "6618fc59f449519408e5e00c81fa3dac4f46c5589a64e3990c3e66c038cd511a",
+      "peak_engine": 66803244,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68894720,
+      "peak_sat_m": 0.0268705410084,
+      "penetration": false,
+      "probes": {
+        "G": [
+          45871659,
+          51004292
+        ],
+        "R": [
+          77003877,
+          42135418
+        ]
+      },
+      "reference": "0494cb8f645715231612e397f529f423a7aefefbaa685933caba75fe2a5dd719",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": false,
+      "sleep300": 210,
+      "sleep360": 210,
+      "start": "2026-12-12T14:04:13Z",
+      "sys_s": 0.478129,
+      "user_s": 28.454848999999996,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 505760,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-stock-s-2-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "7196679672be2b29a02d8a28d9dbd28f18c014a52e93cf5eabea829fdc64e0aa",
+      "end": "2026-12-12T14:04:55Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1",
+        "-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+        ".csv": "1c055ee0b25088665affe6d1b2a578bc4a5270e5c95739ddd57882b8cec0724a",
+        ".json": "55bbacd33a913584b1998f05471fd1b3076cfafc24f7edafc9061c94e6e4289b",
+        ".log": "18fce5a6fc2f7b5f302bf4088cdb1ed5ef014b72cc226e5769c83f1ecb344916",
+        ".manifest.json": "84aef63d89b5b20d8713cb0b0aa7f6e1d8ef0ebf611106bee506d358e245bf0d"
+      },
+      "label": "prp03-a2-stock-s-2-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "671dbec5be182fc9e0d1cbea4d9d37e1f64c884984f6467e5d4114ceb96f23b2",
+      "peak_engine": 66770352,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68780032,
+      "peak_sat_m": 0.0268705410084,
+      "penetration": false,
+      "probes": {
+        "G": [
+          45871659,
+          51004292
+        ],
+        "R": [
+          77003877,
+          42135418
+        ]
+      },
+      "reference": "3ee3f5c2b2bf505e8886754efbeeba787323e57d7aca03aa188d3e1b9b97a932",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": false,
+      "sleep300": 210,
+      "sleep360": 210,
+      "start": "2026-12-12T14:04:33Z",
+      "sys_s": 0.32723499999999994,
+      "user_s": 28.479957000000013,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 505760,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-stock-s-1-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "7196679672be2b29a02d8a28d9dbd28f18c014a52e93cf5eabea829fdc64e0aa",
+      "end": "2026-12-12T14:05:22Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "8d981e77f475874dbeaa80a7d61a34833ebb9b167c753089427b982aa8e929f1",
+        "-peak-sat.json": "0489a5cfc7e0e4430f1488479c69ca257a2d4408e1abbe8362cf7fbdebd31dd6",
+        ".csv": "9a3c4c780b4abf3cd9635efea87d003cea767366e96d1e84b4cfbc51348ea360",
+        ".json": "f6784db51fb2ba3027c9a88b5d073e4102b3f4222f2d16b3fa8c487d8e50eb2e",
+        ".log": "5f02b4b09be11568a569f635bbdaf8ea24b03c023b7f60bc1bebe97c4a5ede73",
+        ".manifest.json": "456d14312716cccae9d73b07f878618fbef759ad02880fda06d9e0f69fb0ff82"
+      },
+      "label": "prp03-a2-stock-s-1-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "f153a5d10e4be3a7155cab0324797a9377ed66e234456236c5c03882237613f0",
+      "peak_engine": 66497346,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68636672,
+      "peak_sat_m": 0.0268705410084,
+      "penetration": false,
+      "probes": {
+        "G": [
+          45871659,
+          51004292
+        ],
+        "R": [
+          77003877,
+          42135418
+        ]
+      },
+      "reference": "fe2e621d8afd62209bf01aa98324731d574c19362171a91cb0963272559c2c72",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": false,
+      "sleep300": 210,
+      "sleep360": 210,
+      "start": "2026-12-12T14:04:55Z",
+      "sys_s": 0.198998,
+      "user_s": 26.508350000000007,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 505760,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-awake-h-4-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "3001532c8765b60948a5fba42cb85b2c89a498a0cf7b4f032694bec2e1210a9f",
+      "end": "2026-12-12T14:05:47Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "767c5c80d205072b2a8c6569c2aa36a3909dc8d9219ec28d383c49beab8175c3",
+        "-peak-sat.json": "4fb97b17b66e3da683ed57be0689df5ea8b590849942339836d81daffefecaf3",
+        ".csv": "10ba1e068f075593f16854013891039b4558335085e5135e505fe7a146abeb8e",
+        ".json": "49c88b503dbd59fb846d5514c3d04237b8a3cf84ad7c00bb834d887d6347d18c",
+        ".log": "ef8174c4de768578f77ce69307cfceb57f2709bfddccbac73adb1b18cc4cf45f",
+        ".manifest.json": "b19dbd099c57890b92ba07a4b01f152898b433c94f1720ebd1a2eb02157b308b"
+      },
+      "label": "prp03-a2-awake-h-4-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "4f2b80e84aefbcde7c31c3196da91934925ba5a26ca542c18359eca12895127d",
+      "peak_engine": 66987580,
+      "peak_floor_m": 0.00602234743093,
+      "peak_rss": 68984832,
+      "peak_sat_m": 0.0225100462827,
+      "penetration": true,
+      "probes": {
+        "G": [
+          102960816,
+          116125187
+        ],
+        "R": [
+          173198529,
+          97932018
+        ]
+      },
+      "reference": "18fa103ea5ed66c3cc98af81ce5810a69e84726769620ebb7bc86384f7c28c73",
+      "reset_replay": 360,
+      "seed": 1448040521,
+      "sleep": false,
+      "sleep300": 0,
+      "sleep360": 0,
+      "start": "2026-12-12T14:05:22Z",
+      "sys_s": 0.6345270000000003,
+      "user_s": 53.212928000000005,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502880,
+        "fixed_velocity_peak_bytes": 146432
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "a1d9432cf39a1ff94f0265caa25f6f5ddb8a071b01b10849f58454ec4d7968f4",
+      "end": "2026-12-12T14:06:04Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "6f6087a62aebd3cc8a3b3fc97c254205f03492782470830782a5c83b4173de34",
+        "-peak-sat.json": "3893a4abf276d56e6b9adbd218661920587af8973bc549f4d92f51c2b3fcaa9f",
+        ".csv": "597726e66b0c10445f60ae75317cc8f0f282844870d104f8d9932dd837c0601c",
+        ".json": "b1214a3c2b3a3f1fc58683eb3f53f9c5892a06b236455458a2fd59fd31b10e80",
+        ".log": "23f4c369d7d950cf537288975866746e250998c19edfe65fa35583f9aabe4f5e",
+        ".manifest.json": "c75d76eea923bfedcdcfccfeb4691731689db9403c6dfb6d05d88d5c68a95792"
+      },
+      "label": "prp03-a2-transfer-s-8-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "d6b3ded8694a112c04c8e342a4ab427c3c1d1cd227c15ee0a2defd1186dd64c1",
+      "peak_engine": 66886108,
+      "peak_floor_m": 0.00528497969599,
+      "peak_rss": 69451776,
+      "peak_sat_m": 0.0211492349037,
+      "penetration": true,
+      "probes": {
+        "G": [
+          58225807,
+          64781094
+        ],
+        "R": [
+          97707002,
+          53102798
+        ]
+      },
+      "reference": "80fc003df04ccdae430a39a98b70fd2a48cdf0e0a1d35dc276237c37feaa7a56",
+      "reset_replay": 360,
+      "seed": 3878260103,
+      "sleep": false,
+      "sleep300": 156,
+      "sleep360": 168,
+      "start": "2026-12-12T14:05:47Z",
+      "sys_s": 0.45492299999999997,
+      "user_s": 31.195295999999985,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503744,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-0-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "c89b679b0fb88b93485c590713a980ecd271d0c92692bd36fa884fcaf5b25c5e",
+      "end": "2026-12-12T14:06:19Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "e0e271e1caa2e75c864448361869b057208076c11c4c8e453e1d73cfb21d8ec7",
+        "-peak-sat.json": "81ecd9cc16875d2d0a7269bc2c62841e31aca20f2a4e6a42ca1aa5e0cfb6659d",
+        ".csv": "9a7f96e0062299f98d518e5ad63ab93110a06d1bf20775d906c6d8aebb4e0602",
+        ".json": "9cda781fa7f7c1442cf60eb35b432b5b2034e1351e4f8ebda7b95f59d7ebb45f",
+        ".log": "35e49bea4e429b7828d5d10625a85a6694a1dc38cef7d2ce6f7b28fde423eb6f",
+        ".manifest.json": "71d976201da5eabb8d60413a33edf6c00abf5c38155cb39e621d058be9345de6"
+      },
+      "label": "prp03-a2-transfer-h-8-0-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "d18cac44aaef54d59cc7c7f9f4f8986ad38d5ff3c2d9f8cb5cab599997461d08",
+      "peak_engine": 67093908,
+      "peak_floor_m": 0.00528497969599,
+      "peak_rss": 69677056,
+      "peak_sat_m": 0.0211492349037,
+      "penetration": true,
+      "probes": {
+        "G": [
+          27491089,
+          30561871
+        ],
+        "R": [
+          45643893,
+          25525139
+        ]
+      },
+      "reference": "256ca96593cddfec53be44ddb06a1b088531a30db2f03a38a0c6c69ec3b12c14",
+      "reset_replay": 360,
+      "seed": 3878260103,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:06:04Z",
+      "sys_s": 0.4004240000000001,
+      "user_s": 21.420515999999992,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503888,
+        "fixed_velocity_peak_bytes": 146736
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-1-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "989a723c27294d95bb89bf387808ff2e60b70c35ec34ef8f9829ede2be3a5792",
+      "end": "2026-12-12T14:06:31Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "cf63b155fc90171c13361c3c54b7819e6d8e1914382590f6a85ebfdee67ce89a",
+        "-peak-sat.json": "5d457c0e426f656ee5b19e4b9f02c3321ba638c5a13a12233e8fdf8ad4ffcf96",
+        ".csv": "227102ed612c52647d1bdb267e87df75fa3326a4fc48c565f87aa190a02d7d69",
+        ".json": "bf36129f26bec6a4729e523579e3705c28a4cc0f3a7185d6716d57e47ce02fe9",
+        ".log": "e023d5a28300ad06e83d28f6215399e954ba1f99fa5303f186d3629f5198a14e",
+        ".manifest.json": "a4706511e3584832ade606f7eb3695e33923f36bea1a98c1ae02b00f3e11c206"
+      },
+      "label": "prp03-a2-transfer-h-8-1-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "ee3262e96fc9065ff565787708e8c665ea8888cd6aea5f5b65442bbf1a41af89",
+      "peak_engine": 67076780,
+      "peak_floor_m": 0.00511360514141,
+      "peak_rss": 69828608,
+      "peak_sat_m": 0.0252179135492,
+      "penetration": false,
+      "probes": {
+        "G": [
+          25376569,
+          28393175
+        ],
+        "R": [
+          42412853,
+          23721458
+        ]
+      },
+      "reference": "a4cecccc282e7e6c68b8f52a89c890e359d4327234b2e2164b196961be5a7a87",
+      "reset_replay": 360,
+      "seed": 2715700530,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:06:19Z",
+      "sys_s": 0.3740809999999999,
+      "user_s": 19.093144999999993,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 500576,
+        "fixed_velocity_peak_bytes": 145824
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-1-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "cda59d3cd83dd86e413a399dfa35622464f9977e6aeea1cc96cbb1fd203a7116",
+      "end": "2026-12-12T14:06:47Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "fe5fc7195f1f79c0c7aa0c127763e0112e935d2680e97c7fede487a5c842e2e0",
+        "-peak-sat.json": "97c9cc9e9b9a6ff6f03218fb11c46f63a2387793dedb24d49adf294cef8fdeed",
+        ".csv": "d56690a5b03d1b3e4e5baddfdb8486b7366a3ac4b497dccd9f71c936e73f4dc7",
+        ".json": "be5cda0d7bb5c351df6fbd2c157c006276bc9c2d85b1e09d5ef867e078fa64dd",
+        ".log": "18909edcf24a4cccd3e7e35904901de5a473d0f91d9bb61ca8b4f3d1e63671e8",
+        ".manifest.json": "f45483cf7cc8568be38363471e9904c27caea5effe395799bdf4a69ddd3a76f0"
+      },
+      "label": "prp03-a2-transfer-s-8-1-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "daa306d1e459053902e4f81d9d78f6b5ed9b6bf5de896d8946f560c99724053e",
+      "peak_engine": 66883436,
+      "peak_floor_m": 0.00511360514141,
+      "peak_rss": 69656576,
+      "peak_sat_m": 0.0252179135492,
+      "penetration": false,
+      "probes": {
+        "G": [
+          52895774,
+          59163267
+        ],
+        "R": [
+          89270199,
+          48521305
+        ]
+      },
+      "reference": "f4a1edcdb4b81126caad9986559aef5b33b1353a995f90b699b30f2dbdfb301b",
+      "reset_replay": 360,
+      "seed": 2715700530,
+      "sleep": false,
+      "sleep300": 186,
+      "sleep360": 192,
+      "start": "2026-12-12T14:06:31Z",
+      "sys_s": 0.41619800000000007,
+      "user_s": 30.131530999999995,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 501584,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-2-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "cabbd06fdbace57ba34d825c9693f6d4bac9c5d1b9a553efbad9a31519e7e13d",
+      "end": "2026-12-12T14:03:23Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "ca8a987b7923afb99b6a044a923524c53dd40e244045f5406c2dc00dfaf6e24e",
+        "-peak-sat.json": "fdce6a9116cad35ec134398fb9d6f4377d8e21c5ca363b65e908920cbe20a657",
+        ".csv": "5efd471fd9962eefe54d6a3d864bad55e66975215ffe1e1e5147f4a82163204f",
+        ".json": "06042fa7843ec04c7dc64463dd5dd2e68e63c6e2f89c7d4627167a9683276a40",
+        ".log": "10aafc9a8cff3ed116b3d63f9bbc66baa444a0457006f1d48dfe1cabc403e01b",
+        ".manifest.json": "bab7bdede5abbfd5fdb3c96663513b5b2b9d878436904b77ea3b1601d565b554"
+      },
+      "label": "prp03-a2-transfer-s-8-2-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "e70266793363b6467104399c5af7dc02910fed15e5a8846444604c58b74acec1",
+      "peak_engine": 66905844,
+      "peak_floor_m": 0.00810882846784,
+      "peak_rss": 69357568,
+      "peak_sat_m": 0.0235310433792,
+      "penetration": true,
+      "probes": {
+        "G": [
+          56005737,
+          62595753
+        ],
+        "R": [
+          94465348,
+          51014074
+        ]
+      },
+      "reference": "0fb464769f3bc9f88a182480dca5079c3c9eec0e7695ca0c552819763d63ae9f",
+      "reset_replay": 360,
+      "seed": 2926710795,
+      "sleep": false,
+      "sleep300": 180,
+      "sleep360": 180,
+      "start": "2026-12-12T14:03:05Z",
+      "sys_s": 0.5963959999999999,
+      "user_s": 30.929667,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 501872,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-2-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d096af9fe35ffb7ce1e2ff8a145834a737307e041ee8dfa24493cea99d457958",
+      "end": "2026-12-12T14:03:37Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "45c64efc2707a9e6cbacc5441c7bf91e3d4da848d178505d8b007f4395dbfb41",
+        "-peak-sat.json": "cc5d22c416844bdfd0b4c202662a13bf892aee04de4b4c3018bd9139c8b93d8d",
+        ".csv": "1d5dd5648a0e88a1115d277317fe6f906ec304355ecbbe8f311f65a96ad692d8",
+        ".json": "ead7575297a2192aca5ecdf441b5c2be049062c63412ebd9663786bd33d366a4",
+        ".log": "6e5348d908f407007641433e623770ef48464954a422b5cb990e297e4fc87ade",
+        ".manifest.json": "1323b34636f810eaa53d4dc8bc86373002b07ec9bbb64382abac52fbaf0c26a4"
+      },
+      "label": "prp03-a2-transfer-h-8-2-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "9cb2f86c5587c401b4b89c3543c5cf84132b1d31d2ba7b709260b4b628f887cf",
+      "peak_engine": 67088292,
+      "peak_floor_m": 0.0059831641206,
+      "peak_rss": 69898240,
+      "peak_sat_m": 0.0235310433792,
+      "penetration": true,
+      "probes": {
+        "G": [
+          24306660,
+          27440114
+        ],
+        "R": [
+          40845511,
+          22613158
+        ]
+      },
+      "reference": "4f0d87ed123e435a6cc0eb68410d340906c34ee0fb0fd2629db9e9e42ea7624e",
+      "reset_replay": 360,
+      "seed": 2926710795,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:03:23Z",
+      "sys_s": 0.340214,
+      "user_s": 19.84468,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503456,
+        "fixed_velocity_peak_bytes": 146584
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-3-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "494ec7f094146ab4effbd68cbdc22db933ac1e3060df7f23f6e9f83d41a2f488",
+      "end": "2026-12-12T14:03:51Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "fa40b2dd32e56a2895fa91066bef79e803bf735e2ab8b6e5cb587ee75f029ee2",
+        "-peak-sat.json": "316f40d6ff1ca9b7af3b20ed3e63bc9d7d2632f7504770771a51069fe1424ff9",
+        ".csv": "7757f4608f087b248629fa7cd583d1570adaebc48c8e89c9272e82db3e49e794",
+        ".json": "4b4b7b67e9065ecff492c3b0d188648f429a0f992c42cd45068e05e78c334085",
+        ".log": "2e69ed42d392afc1941a4e5865fd27237b55be4725840861cf1e1585710fc4ad",
+        ".manifest.json": "61abdd40d96ee8b1f629ec717e572b23300a072cb1c882e112d9a31895f757d2"
+      },
+      "label": "prp03-a2-transfer-h-8-3-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8d35efc5ec9c0b1d037c38b58f36ce29c6ab35f98a4e40e1f6b5854762952cf6",
+      "peak_engine": 67087108,
+      "peak_floor_m": 0.00527319734418,
+      "peak_rss": 69738496,
+      "peak_sat_m": 0.0222526516521,
+      "penetration": true,
+      "probes": {
+        "G": [
+          27420913,
+          31005695
+        ],
+        "R": [
+          46102234,
+          25771000
+        ]
+      },
+      "reference": "d21c122071a508aafc788810739e8a956822228bda02f7c68e528f7d6f346bb4",
+      "reset_replay": 360,
+      "seed": 4175334140,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:03:37Z",
+      "sys_s": 0.3274349999999999,
+      "user_s": 21.324156999999992,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 504032,
+        "fixed_velocity_peak_bytes": 146888
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-3-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "8c2e76e2a182993a22731a2845e10ddddb32f3fdede7c22f1fc3145478c6197b",
+      "end": "2026-12-12T14:04:12Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "0ac961c04ba03d4436b4a4bb57340109d31064c5e2983b3e1dbb06effd51200f",
+        "-peak-sat.json": "416986911bb3fd838d5f0e60ca1e6ec61cc82bab9f6a074257d17388eecc5bef",
+        ".csv": "5e035826d2dc9d07d8964605043c8fae3752369cb941978f864488e84b903f3c",
+        ".json": "b07fc226c4351bd8c669bc1f277ad7535c986a8fd0e7fab550080ffe164d0cf4",
+        ".log": "bae183fc92c120a98bb952c6db4dd902c92a19096e96c87c5564875b473adb37",
+        ".manifest.json": "ac6fcda8d3dcc9a579ec3b9e0cd69dc73dbfbda70d419638c585cfe2c1eafc08"
+      },
+      "label": "prp03-a2-transfer-s-8-3-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "76adbf1bf0844289fab83af5ef65a6a45f0d6831c08d18ee97b43110741dab1b",
+      "peak_engine": 66888116,
+      "peak_floor_m": 0.00527319734418,
+      "peak_rss": 69648384,
+      "peak_sat_m": 0.0222526516521,
+      "penetration": true,
+      "probes": {
+        "G": [
+          68640966,
+          77663591
+        ],
+        "R": [
+          116539180,
+          63770075
+        ]
+      },
+      "reference": "5e8a39a0473a9e30a366d758516e5b5eecd287b65977e6c817a75e10f86d049b",
+      "reset_replay": 360,
+      "seed": 4175334140,
+      "sleep": false,
+      "sleep300": 162,
+      "sleep360": 186,
+      "start": "2026-12-12T14:03:51Z",
+      "sys_s": 0.511911,
+      "user_s": 37.033179000000004,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 504464,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-4-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "633bebc02cbe14681f2177581db890906b04a08004bd829da3e328b826ae4697",
+      "end": "2026-12-12T14:04:33Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "70169eda4107950922abf52cd4796c958d6a302adf7e6a05edeb475aa4aba839",
+        "-peak-sat.json": "c95a164323f9dd875caee8d11f20b9d66a70cb7f197a2a257f6d5143a236ffb7",
+        ".csv": "f9ce751b1cb343b3b23e9ce99c3046bb72895136009d5f7c3c8324ad2d037d50",
+        ".json": "19696788b8d886fb7cf41a548a96c9e969b230c714e21ab084a153f7b6853cfd",
+        ".log": "e05528838ff8d8e66acbef3358fdde7298f47cc9ec9b73d83ffc259daf35b311",
+        ".manifest.json": "666044092c551a9d07b74589178751e0f916cbb04a2ceaae77d554840a0694fd"
+      },
+      "label": "prp03-a2-transfer-s-8-4-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "a0136a1d106df3b404928398bab10e87b1d10a6deea9bc13c05104add6db998b",
+      "peak_engine": 66860444,
+      "peak_floor_m": 0.00502575324271,
+      "peak_rss": 69308416,
+      "peak_sat_m": 0.0221538563763,
+      "penetration": true,
+      "probes": {
+        "G": [
+          48831163,
+          54427200
+        ],
+        "R": [
+          82149676,
+          44692299
+        ]
+      },
+      "reference": "786ab41f43b916469d0824d7b5eeab3f255ebbf533e024a919d4818690f6d8f6",
+      "reset_replay": 360,
+      "seed": 3099365970,
+      "sleep": false,
+      "sleep300": 180,
+      "sleep360": 192,
+      "start": "2026-12-12T14:04:12Z",
+      "sys_s": 0.46093600000000023,
+      "user_s": 29.750297999999987,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 504032,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-4-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "755f2caa69c43290e005208b6d7966af2184f8ef980cd722c327a828d769d1b1",
+      "end": "2026-12-12T14:04:50Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "c5b0d0d4b7cc07b1ab686de2e1dcfd6b3ca95de3b63618add1b61e7f228108f4",
+        "-peak-sat.json": "94e0824c4db15944b5161216e30c172b1dd6d1052b9300765178bbfeee8e4cbb",
+        ".csv": "9f7e3719fb0bf93b2e49b264c40fee481e73eb7e358b7e40898f1b7dd072e275",
+        ".json": "9b8a6b00651832e9a0028bb1b107da22ab6e4ad514b64cf68a1754e2b4d2a46c",
+        ".log": "b571eba88671ca17ac1af23934f100c8be3d8018d56b2c021f5f6a922f3ddcb8",
+        ".manifest.json": "0b545486e3036ee459f9efd1686829c570975069b7981870adc14f134b5fde09"
+      },
+      "label": "prp03-a2-transfer-h-8-4-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "e2384666954ec90ad17e2f5b1f6d0a092c3497beb6a9d50907b1557afd877212",
+      "peak_engine": 67067172,
+      "peak_floor_m": 0.00502575324271,
+      "peak_rss": 69971968,
+      "peak_sat_m": 0.0180477097644,
+      "penetration": true,
+      "probes": {
+        "G": [
+          34858525,
+          38861295
+        ],
+        "R": [
+          58342077,
+          31795981
+        ]
+      },
+      "reference": "e9d8df4ab0a7c712585925f4b3475bd154ab5fa40e05faea1ac76768706e54eb",
+      "reset_replay": 360,
+      "seed": 3099365970,
+      "sleep": false,
+      "sleep300": 198,
+      "sleep360": 192,
+      "start": "2026-12-12T14:04:33Z",
+      "sys_s": 0.41816699999999996,
+      "user_s": 24.480762999999996,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 506480,
+        "fixed_velocity_peak_bytes": 147040
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-5-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "11215a242d15385481f53392d543ea1a17d8bad23227bf923069b24497366bdb",
+      "end": "2026-12-12T14:05:03Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "478ab6816b667e33a60d4e11adff5f7a7da434c7f6b569e59ea451bf0c92dfd7",
+        "-peak-sat.json": "0c310eb55e0657ecb2b83b2e20c4c9f0870089b94103d2df9dfff85151384543",
+        ".csv": "e4ac44d81a869b6f9d8792cbdfcd1c2eb35aa6aa091791dbf5779f561a608a78",
+        ".json": "b9be28c3923464af880cec88bb464eb595be862d59bee10e301607a336ed6b6b",
+        ".log": "1d4b7f0631e6fac3b101d5ed147c462b0bae432635611f0f0484d350a99d6198",
+        ".manifest.json": "96c930587224e9c31f7f4b0e48ba7932d7688a047d1b69cdc8600d0370276636"
+      },
+      "label": "prp03-a2-transfer-h-8-5-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "352134b8fa2a2d7483c07b39c5ce142a678ec65aeb233bb04a7160ed06c225ec",
+      "peak_engine": 67071452,
+      "peak_floor_m": 0.00559048365996,
+      "peak_rss": 70115328,
+      "peak_sat_m": 0.0249886755283,
+      "penetration": true,
+      "probes": {
+        "G": [
+          24019017,
+          26611617
+        ],
+        "R": [
+          39839774,
+          22227324
+        ]
+      },
+      "reference": "7b3c6ea2fb251176925f350fa041d9c6f9f45c1e67718721600a5d268313c36d",
+      "reset_replay": 360,
+      "seed": 2069160437,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:04:50Z",
+      "sys_s": 0.3511259999999998,
+      "user_s": 19.562051999999994,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502736,
+        "fixed_velocity_peak_bytes": 146280
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-5-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "4c15484696255a0a8db7357e52f61173493ecb93e70652bf89d0ec13a5a541ef",
+      "end": "2026-12-12T14:05:21Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "e1a3dcb92ec1e01e8c3e2dcb6adc74fdcb23d39bd978c78afddcd32435034f58",
+        "-peak-sat.json": "605175e55fe302aedbff437cf7f94045646767cc474af03b8706a39e758396ad",
+        ".csv": "5fb873effc6b10ab197ba8ee0b6682df31bc6609cf46357f929349248518616d",
+        ".json": "beea385b8fb8b8f8e90fcf7291c4a2672349a0a4c79b784e7f5f2c267c26f4d7",
+        ".log": "5a4b3d45ff028760c16f4f02753fd4cbe40e54381b0ef679959b6b3e0142fa23",
+        ".manifest.json": "57a7740e836bdf8cc05f4f70307c29df1435af8ad019faf1dab2cbe6d2517992"
+      },
+      "label": "prp03-a2-transfer-s-8-5-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "1e4d89f435ca09ab8e058b3f0f729929e5a1facef2b9d7b9cfdbd295ca8a88e8",
+      "peak_engine": 66889956,
+      "peak_floor_m": 0.00504476306921,
+      "peak_rss": 69648384,
+      "peak_sat_m": 0.0249886755283,
+      "penetration": true,
+      "probes": {
+        "G": [
+          68572139,
+          76521739
+        ],
+        "R": [
+          115640830,
+          62220973
+        ]
+      },
+      "reference": "befade1d49bfeaf638024c00f5326afa6481abe8c7a187cb4100cd834376e3ea",
+      "reset_replay": 360,
+      "seed": 2069160437,
+      "sleep": false,
+      "sleep300": 156,
+      "sleep360": 174,
+      "start": "2026-12-12T14:05:03Z",
+      "sys_s": 0.543742,
+      "user_s": 34.687386000000004,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503744,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-6-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "d4cdae9b4d0f3f04f19822b824c02d708f6be6ddc3a315f812517684d1139eff",
+      "end": "2026-12-12T14:05:39Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "b6009adab515c963ae49d5ac31b36ec5c377dd463964e9ddaf34fd26452c3c3a",
+        "-peak-sat.json": "02e8746dd11ff30bcab04cfeb92de16a0e0f864d7a7c0fc6078ec32e8b1cdc54",
+        ".csv": "a90a9b2b7d0d587c2bd53d3262c8515da6c244f3dbbd532798d645e1c1521561",
+        ".json": "7c95ca0520126a2ff618040c1644f15fc6ee52e783ebe4bec2943459e92ea6cd",
+        ".log": "bb65ecff0c2241ee2549fe1be7adb1f1da9951df1cfd9682be71abad7bdb9f4c",
+        ".manifest.json": "1799a15e5a4f1f98446e5e51b2b030681cec42229c1ad3c7e39090189049b911"
+      },
+      "label": "prp03-a2-transfer-s-8-6-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "28ce13bef897d70b8494931ad03c56384597238970684eeceb5581728a3fa79c",
+      "peak_engine": 66868692,
+      "peak_floor_m": 0.00510509768323,
+      "peak_rss": 69423104,
+      "peak_sat_m": 0.0194639541836,
+      "penetration": true,
+      "probes": {
+        "G": [
+          52966989,
+          60009381
+        ],
+        "R": [
+          89785848,
+          48978002
+        ]
+      },
+      "reference": "380310552bacdc762b8edd5b8decb99308a51dfe9a3668cadbb0c476d33bbd5d",
+      "reset_replay": 360,
+      "seed": 3023252430,
+      "sleep": false,
+      "sleep300": 192,
+      "sleep360": 216,
+      "start": "2026-12-12T14:05:22Z",
+      "sys_s": 0.46566500000000044,
+      "user_s": 30.464257000000003,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 502304,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-6-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "a612302c1853527950cb0fbd6237a9711f908740642f0024f2f95c5960c1efb9",
+      "end": "2026-12-12T14:05:52Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "0ffc555b66f9d94705e5b746287ef15f133e8bed1599760c53415298ff3e9456",
+        "-peak-sat.json": "cfadc18ba1d8dbd06f1becc9c71e5d0d7431b2091035dcd11d389e45b296b63d",
+        ".csv": "a5315eeeb1aa324b41065a311ace754398bd09b817c623a4aa32a160db9d9627",
+        ".json": "8d967c14d62dacc2fed33ab482e0c0dd7ff61716e8926d1bd8e114c6caa02492",
+        ".log": "03aa654accdea272f9c66dc8e3ccff9c6b200d4aae403f6d6cb665921f23413f",
+        ".manifest.json": "f199cca3afcd2aa331d636a40ffc0b80d231d9370492e98e3eb521100e19fc7d"
+      },
+      "label": "prp03-a2-transfer-h-8-6-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "8a6ce560603867268264a0197294746906da6148339ed6d437df4bf9f6a0dfd6",
+      "peak_engine": 67073060,
+      "peak_floor_m": 0.00510509768323,
+      "peak_rss": 69718016,
+      "peak_sat_m": 0.0194639541836,
+      "penetration": true,
+      "probes": {
+        "G": [
+          26416276,
+          29563437
+        ],
+        "R": [
+          44008726,
+          24624102
+        ]
+      },
+      "reference": "6284c1578ac3ca1b9ae8421048e829a04d2af5eb8913fecabddf34e48ff76076",
+      "reset_replay": 360,
+      "seed": 3023252430,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:05:39Z",
+      "sys_s": 0.3535249999999994,
+      "user_s": 20.05108100000001,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503168,
+        "fixed_velocity_peak_bytes": 146280
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-8-7-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "2a12f109378ebb6cff6bf23976c86a7a5b1b83af9ed54b6b05a9c8165b5e3395",
+      "end": "2026-12-12T14:06:07Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "67b02879cf90ecbeb02afc7b2105b13a8120bedf1b76a8d67cb580c36684c5fc",
+        "-peak-sat.json": "16c53219ce5d759ffb70fba92d8c5a13cb72eb7bcf0309cb5922dd23328e29c0",
+        ".csv": "c9cb34f94b52c62638c55a02c978a92e1bf9cec2e9b835cad94dc71bd3bd21eb",
+        ".json": "c98cacc722198c2f1c330708c43881625873194714f73c2b16d487c8c178bd8a",
+        ".log": "5d2de62f7e9390547d463f5c79f1b8ddac8e0fb09f2c267ac04f09bc326e0b3b",
+        ".manifest.json": "69feee10fa046ed04e499cd146bc31ea5197062577636c6b2083bbeee1184e7c"
+      },
+      "label": "prp03-a2-transfer-h-8-7-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "a6ff9b16de5bd7fec61af0f8a3bb0ed59a86b8390586fbb3740e6f1d23a87ca0",
+      "peak_engine": 67112196,
+      "peak_floor_m": 0.00541493565916,
+      "peak_rss": 69873664,
+      "peak_sat_m": 0.0201456024046,
+      "penetration": true,
+      "probes": {
+        "G": [
+          33028949,
+          36174037
+        ],
+        "R": [
+          54434465,
+          29608918
+        ]
+      },
+      "reference": "b3c60ddb15ce5b382fa1118fa2c5f358b2a7bb93b136ff1102ad4dea9f442173",
+      "reset_replay": 360,
+      "seed": 3198647345,
+      "sleep": false,
+      "sleep300": 198,
+      "sleep360": 198,
+      "start": "2026-12-12T14:05:52Z",
+      "sys_s": 0.49610999999999983,
+      "user_s": 21.38040000000001,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503456,
+        "fixed_velocity_peak_bytes": 146280
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-8-7-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "7d01e39884aa9c28404c5a339d03a1affb0fd92a65271139a00554a033bafa0c",
+      "end": "2026-12-12T14:06:23Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "f6d86ea32ca5f45b1e07db9932296fcfbd3c70d84930eee94ba4df0b64e48eee",
+        "-peak-sat.json": "e35d15c9ffdd84015258e2b64fd71c2610cd5822274a370e20551d97cbcc5148",
+        ".csv": "46c0886f4b74cb5d85e0564e1e45bc58bc16c7c1c1fdb3fb07e724b6bca79b7f",
+        ".json": "0e69aacabeb28e18dde7ae082c0f49393cf1211b9ef6d466c1fa08f879c49fc3",
+        ".log": "c1e02024eb1c9281e5863d9ea50782923fcc975a4d4d2e22129c04080fd704a0",
+        ".manifest.json": "6c33e8824a2d8f708ed248ad257eb59824a9163f3ca92a2da5fa2d337440331a"
+      },
+      "label": "prp03-a2-transfer-s-8-7-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "09ab3660d86992ef9f290936b7bef6c08b695ef6554bde30e997b7efe8d6d540",
+      "peak_engine": 66889796,
+      "peak_floor_m": 0.00541493565916,
+      "peak_rss": 69681152,
+      "peak_sat_m": 0.0212270702361,
+      "penetration": true,
+      "probes": {
+        "G": [
+          48287184,
+          54012305
+        ],
+        "R": [
+          81122076,
+          44452115
+        ]
+      },
+      "reference": "9321c5a86dc388825a6639c3f58ca61492c748ee0d2a9c60e054bbcaec55d1f8",
+      "reset_replay": 360,
+      "seed": 3198647345,
+      "sleep": false,
+      "sleep300": 180,
+      "sleep360": 180,
+      "start": "2026-12-12T14:06:07Z",
+      "sys_s": 0.36271699999999996,
+      "user_s": 28.739555999999993,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 503168,
+        "fixed_velocity_peak_bytes": 0
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-h-4-1-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "989a723c27294d95bb89bf387808ff2e60b70c35ec34ef8f9829ede2be3a5792",
+      "end": "2026-12-12T14:06:35Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "cf63b155fc90171c13361c3c54b7819e6d8e1914382590f6a85ebfdee67ce89a",
+        "-peak-sat.json": "5d457c0e426f656ee5b19e4b9f02c3321ba638c5a13a12233e8fdf8ad4ffcf96",
+        ".csv": "f40ddbc23845e6f1c570ae1ba41ac55ff7e9461fba76385856fecb74d437edf4",
+        ".json": "744e3efeeb5651f2e8a10298a0487b89ec3c9c4834051491dfaa456f37eaebf1",
+        ".log": "4912e23b62227d7dd2c02ab392360db0ae4e9485524e8d4fda0864b033e5ad55",
+        ".manifest.json": "8d6cb57850d1aaf9c40353fd27521bf15eb394deda795a958077f6c9fad437f3"
+      },
+      "label": "prp03-a2-transfer-h-4-1-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "5f36c05fff7c8518df5b38bc4e851b13d7750087341ed9d101e3ad98a389aa50",
+      "peak_engine": 67010204,
+      "peak_floor_m": 0.00511360514141,
+      "peak_rss": 69459968,
+      "peak_sat_m": 0.0252179135492,
+      "penetration": false,
+      "probes": {
+        "G": [
+          25376569,
+          28393175
+        ],
+        "R": [
+          42412853,
+          23721458
+        ]
+      },
+      "reference": "082f252d010982d643b5d7a8302abaea7da725cbbde2f10119f16fc315fac8f0",
+      "reset_replay": 360,
+      "seed": 2715700530,
+      "sleep": true,
+      "sleep300": 216,
+      "sleep360": 216,
+      "start": "2026-12-12T14:06:23Z",
+      "sys_s": 0.172987,
+      "user_s": 19.06244700000002,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 500576,
+        "fixed_velocity_peak_bytes": 145824
+      }
+    },
+    {
+      "before": "prp02-r9-transfer-s-4-1-f",
+      "binary": "4184f99f2d77fedd22c816992e030797a40d90944ca04370da0733413edf592a",
+      "canonical": "cda59d3cd83dd86e413a399dfa35622464f9977e6aeea1cc96cbb1fd203a7116",
+      "end": "2026-12-12T14:06:53Z",
+      "exit": 1,
+      "files": {
+        "-peak-floor.json": "fe5fc7195f1f79c0c7aa0c127763e0112e935d2680e97c7fede487a5c842e2e0",
+        "-peak-sat.json": "97c9cc9e9b9a6ff6f03218fb11c46f63a2387793dedb24d49adf294cef8fdeed",
+        ".csv": "4f9735cbc0da05cc2b616ef63c99c632898b55b61fe8aafd7dcb0fa199024a6f",
+        ".json": "5378a07ee89716f8eea71a414d68145a12def3f7e0b30b3213870426b55a9eaa",
+        ".log": "1bc33c11a439a35bae1a55fbf314141b4aac6196c7140bfbfe98b02852c14463",
+        ".manifest.json": "a885d24aabaee78b7d11b5312a5f636fd401404a5263b951d0cea084a117d104"
+      },
+      "label": "prp03-a2-transfer-s-4-1-g",
+      "net_storage": 7083072,
+      "nonclock_sha256": "5ddcb2b19d244a768d694822069246ac66507bacacfe30c3585253024d6ec351",
+      "peak_engine": 66816860,
+      "peak_floor_m": 0.00511360514141,
+      "peak_rss": 69046272,
+      "peak_sat_m": 0.0252179135492,
+      "penetration": false,
+      "probes": {
+        "G": [
+          52895774,
+          59163267
+        ],
+        "R": [
+          89270199,
+          48521305
+        ]
+      },
+      "reference": "7ebbba367b08015eccdc2703bf9963befbc8a1e5c7cab63a569f939262ba27ea",
+      "reset_replay": 360,
+      "seed": 2715700530,
+      "sleep": false,
+      "sleep300": 186,
+      "sleep360": 192,
+      "start": "2026-12-12T14:06:35Z",
+      "sys_s": 0.41156600000000054,
+      "user_s": 30.33751799999999,
+      "work": {
+        "capacity_scope": "Additional array maxima included in memory_bytes. History includes the scheduled query list. Velocity excludes dispatch arrays, recorded separately. These peaks need not coincide and are not a bound on process RSS.",
+        "enabled": true,
+        "fixed_history_peak_bytes": 501584,
+        "fixed_velocity_peak_bytes": 0
+      }
+    }
+  ],
+  "scope": "Physical checks only. Probe counts [scalar, full] are work, not physical outcomes."
+}

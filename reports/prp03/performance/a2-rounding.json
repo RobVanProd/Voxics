@@ -1,0 +1,58 @@
+{
+  "flags": [
+    "-O3",
+    "-DNDEBUG",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-ffp-contract=off",
+    "-DVOXICS_PRP02_FIXED_WORK=1",
+    "-DVOXICS_PRP03_IMPACT_FRONT=1",
+    "-DVOXICS_PRP03_STENCIL_ATLAS=1"
+  ],
+  "initial": {
+    "correctness": "de86ddaf5d8f2ee19280b296e0ba379f678824a1bb88d395960651d732608ff7",
+    "failed": "gate2_support_cascade (Subprocess aborted)",
+    "passed": 54,
+    "test_binary": "3fdf7bc3b2aef1b92b494d36823e9fd3fd483432cdbc96249a30942c6b4b4f2e",
+    "total": 55,
+    "world": "b11540c9a327982b28f916199666b69f69f9377505a2081322786f4b2ee79034"
+  },
+  "new": "((std::fegetround()==FE_TONEAREST)!=voxics::CollisionShape::stencilAtlasAvailable())",
+  "old": "!voxics::CollisionShape::stencilAtlasAvailable()",
+  "trials": {
+    "original": {
+      "binary": "bfd3340696b8a78571bfb64bbdb2bb795a7a6d22fddd3ed9c98e7b3ffc01a01b",
+      "counts": null,
+      "end": "2026-12-12T14:11:55Z",
+      "messages": [
+        "observer: downward=1 atlas=0 blocks=1 horizon=1 front=1 fixed=1"
+      ],
+      "source": "8a890b5fa2733a64d057caab262e1aa4c18e4b8a81c25c4ae8d456ad86c4b38f",
+      "start": "2026-12-12T14:11:43Z",
+      "status": -6,
+      "stdout": ""
+    },
+    "rounding_aware": {
+      "binary": "7b075d515fe364912bbebf9871f190665867169cec5e7fa4f92bd8ef508a2eff",
+      "counts": "5774 0 0 0 0 0 0 0 \n",
+      "end": "2026-12-12T14:12:08Z",
+      "messages": [
+        "observer: downward=1 atlas=0 blocks=1 horizon=1 front=1 fixed=1"
+      ],
+      "source": "10a9789f2ade2a636e9c682c3dc8f6a516dc963bc68d5c4d0a8daf829bad67b3",
+      "start": "2026-12-12T14:11:55Z",
+      "status": 0,
+      "stdout": "case=cascade initial=6+6+6 after_A=9+9 after_B=18 first_sleep=146 final_static_cells=38 max_floor=1.72745669948e-05 end_hash=3625558565248195230\ncase=stronger initial=6+6+6 after_A=9+9 after_B=held first_sleep=0 final_static_cells=58 max_floor=0 end_hash=5617462247372376655\ncase=no-edit initial=6+6+6 after_A=uncut after_B=held first_sleep=0 final_s"
+    }
+  },
+  "unchanged": {
+    "libvoxics.a": "3f43093654a4c465eef437de4606009b8a42bf62279ed48c5fc1ae36cece13f6",
+    "libvoxics_lab_connectivity.a": "162b976709becd2839bad372afd133de60c25908f008805af21e862898412122",
+    "libvoxics_lab_fragments.a": "837f0db25ada15095173d9a7595eb2c1d4311a6b2cb27bbd160f33312e0db05a",
+    "libvoxics_lab_live_split.a": "c1e8bf746fcb5d685252d37aaaa4b02520c3e560a391b9e64e50380fa2b6fd14",
+    "libvoxics_lab_support_graph.a": "6f73edba193ff7aae422caf4ba1105ba26677adef84dcdb8725a3fc409d01c28",
+    "test_gate2_support_cascade.cpp.o": "2621c52d0f84c02430c8a5990ddc8f342d04d23168bf1822ac73b9d591eaa4ae"
+  }
+}

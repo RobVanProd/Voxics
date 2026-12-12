@@ -1,0 +1,592 @@
+{
+  "columns": {
+    "end": "2026-12-12T14:03:07Z",
+    "result": {
+      "block": {
+        "binary_sha256": "c04bbf9928e8901a7712f60f15445cc56a6be6591951c38a8219787c54a05473",
+        "bodies": "a8a5cf074fe7c04429f1562cc5453d3e98c8eb925698e18db7b1bcef227c566f",
+        "floor_m": 0.004421017908030254,
+        "hits": 6054,
+        "persistent_sleep": 98,
+        "replay_ticks": 360,
+        "rows": 6654,
+        "sat_m": 0.007340305206855316,
+        "source": "2e998c66615c231f1b2d7138298ff82603eb93b0",
+        "state_hashes_sha256": "9673a9aefb9a13c067f5d6d3cbec809d42fe9c634f5208fac3f5cc52541f937b",
+        "tick_csv_sha256": "077508c1d9a57c30ca0f8769b64a0693da435fe867d58022adc9f04d57e10f74"
+      },
+      "stock": {
+        "binary_sha256": "c04bbf9928e8901a7712f60f15445cc56a6be6591951c38a8219787c54a05473",
+        "bodies": "70b3dcdf64a3905886ef110d16e740a9fa7135789abc21b03519b4dd6fc9831d",
+        "floor_m": 0.004421017908030254,
+        "hits": 7337,
+        "persistent_sleep": 112,
+        "replay_ticks": 360,
+        "rows": 7998,
+        "sat_m": 0.007340305206855316,
+        "source": "2e998c66615c231f1b2d7138298ff82603eb93b0",
+        "state_hashes_sha256": "22566425e0fdf12166f682058aa5abbf0855843608848259e5e0ba8411e15cb7",
+        "tick_csv_sha256": "d1ea6b27b9237efd09836d1e763d351fac27bde1413a89cffde8c867935a45a6"
+      }
+    },
+    "start": "2026-12-12T14:03:05Z",
+    "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c"
+  },
+  "pairs": {
+    "end": "2026-12-12T14:18:16Z",
+    "result": {
+      "all_reduced": 245488,
+      "executable": "1df35ef417051641609b4f4b1a2d251336aca04dd6226547ee05b6d0fc373c27",
+      "plane": 11524,
+      "plane_raw": 324364,
+      "sdf": 52337,
+      "sdf_raw": 6157251,
+      "tapes": {
+        "calls": "bbb6f4ad6384a2eeb5d4821e4cbfcf87ab5ff8defad0a7a29d42446c79771bb8",
+        "witnesses": "7b43bad43dd276a93120ca3bdaef55470a9aec01f2735707de5fafcfd7d01444"
+      },
+      "ticks": 360
+    },
+    "start": "2026-12-12T14:17:59Z",
+    "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c"
+  },
+  "reduced": {
+    "end": "2026-12-12T14:17:59Z",
+    "result": {
+      "physical": {
+        "base": "1f7c4b704741e50a19b3bc4e5fa0c3cf68997d3c02f69768beac75f05784fe6d",
+        "five": "af060d54c362bc5df5b953930d4b4850a01877951fde8ed1ec11319c3331d45b",
+        "peak": "4961811023af5cd7b1e38b691569788fbbc2d8ddf97354dc6d18a10269be4d60",
+        "peer": "bb14676b022617f0278e4fed5a33343829f60dc64f1708bf8a56dfdc398fb2fe",
+        "solo": "dc6cbb3dc9d7e0f4e68f41c82b35fd3661d9b44bbb536adfc31a6078a61b2e6c",
+        "stack": "ce61ed9cef7a6bd38df2df725809f50fd6cbd7dc147c4adfd66379b0a50b6cfa"
+      },
+      "traces": {
+        "base-1.trace": "199263fbe7a3f57a9d94b22b0326ec892241abe6b490a4a13b35c5ddc86a82b6",
+        "base-4.trace": "b0dce8370dd219d9d28fb380962b03676ae3a282f206d7d99342ec5da57684eb",
+        "base-stock.trace": "ea15d77b326957818636d74becb4e04dfc6c7c38550d01bfda0562edc6cfa728",
+        "five-1.trace": "3cd1b9bb0669a2d43ee44d9aec331ceb0e48ab45346a5257e4a2a9a6ba5f36b7",
+        "five-4.trace": "d4339dfeb76937580ffa8711c98ce83b4887d38c0e0ed2c061f2fec3f666c813",
+        "five-stock.trace": "400bacf74ea1f503a768f3eb28880292eb7a606373206e92870f5b0ca1b14dd9",
+        "full-4.trace": "ea9c895d688a54c2fc05129c76255c3698df021a494030c3102e62fbe18ca87f",
+        "peak-1.trace": "c8014008d5b577945c1718b25a831b869c180c4d0c5b2725467474c7c0622ccc",
+        "peak-4.trace": "4204781096b4b047fe203302015e7a28e348a84b509b8296d08032182f12e399",
+        "peak-stock.trace": "a2ac2b06950a076e6408dae21ad05af98f273f0c98f075d29bb9d962fd369fd7",
+        "peer-1.trace": "ce460af179d7b46620c54d9f82632aee192c5febe06f5e343790b429953f8119",
+        "peer-4.trace": "21bef0b328c7938c5b35564d038a75f235aebeaae3a340e992b667ea6d0a5d88",
+        "peer-stock.trace": "3c28eebe5b04f760f4ecbe0612da50a1ef97443f652710b6c76de33722b0679e",
+        "solo-1.trace": "bedb8af14f62aa224280223258cd2b6a9b90de350fa1d97e35fae9b25fe14148",
+        "solo-4.trace": "ac4a13a667dfa9783e8c2b519af4d1e8fc111c7c460e6d10ee12c83dcd32b72f",
+        "solo-stock.trace": "4572222084c45ef313cee3c04b89c7c14b03ba4dd1554c10dba941aed87da0df",
+        "stack-1.trace": "fdb916d9694e1fcbd5170da3907672c733ccca101108c97d6240fbd069fde7d1",
+        "stack-4.trace": "9544ea549dda6be2d25e43e6336f4d8fe249c40e225183b5d3d98aa8b9fc5622",
+        "stack-stock.trace": "a16316741782761a14651bb694ee69a5253ba659fe7573055caa9083aff6b833"
+      }
+    },
+    "start": "2026-12-12T14:17:35Z",
+    "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c"
+  },
+  "repeated": {
+    "end": "2026-12-12T14:17:35Z",
+    "result": {
+      "hashes": {
+        "block": "f6a041d2d5a0a3ccdfcbba7464f4c38c134d2253105cadbc6dfa51744c50567c",
+        "stock": "08a0c3abf0bc2777280b6f8e7a758ba073d6790a54b93f75565c7b056673096e"
+      },
+      "outputs": [
+        {
+          "first_impulse": "249",
+          "first_wake": "249",
+          "held_ticks": "312",
+          "hit_number": "1",
+          "layout": "11",
+          "lower_delta_m": "0.0600719451842",
+          "lower_wake": "249",
+          "max_floor_m": "0.00603622438595",
+          "max_sat_m": "0.00495331632575",
+          "rest_tick": "309",
+          "side_delta_m": "0",
+          "side_wake": "0",
+          "upper_delta_m": "0.0724514762119",
+          "upper_wake": "249"
+        },
+        {
+          "first_impulse": "655",
+          "first_wake": "655",
+          "held_ticks": "257",
+          "hit_number": "2",
+          "layout": "11",
+          "lower_delta_m": "0.0554040195976",
+          "lower_wake": "655",
+          "max_floor_m": "0.0106352543854",
+          "max_sat_m": "0.0133011380088",
+          "rest_tick": "744",
+          "side_delta_m": "0.00357232768093",
+          "side_wake": "664",
+          "upper_delta_m": "0.564358565779",
+          "upper_wake": "655"
+        },
+        {
+          "first_impulse": "0",
+          "first_wake": "0",
+          "held_ticks": "335",
+          "hit_number": "1",
+          "layout": "00",
+          "lower_delta_m": "0",
+          "lower_wake": "0",
+          "max_floor_m": "0.0036326767747",
+          "max_sat_m": "5.86238069831e-05",
+          "rest_tick": "286",
+          "side_delta_m": "0",
+          "side_wake": "0",
+          "upper_delta_m": "0",
+          "upper_wake": "0"
+        },
+        {
+          "first_impulse": "0",
+          "first_wake": "0",
+          "held_ticks": "311",
+          "hit_number": "2",
+          "layout": "00",
+          "lower_delta_m": "0",
+          "lower_wake": "0",
+          "max_floor_m": "0.00379302166538",
+          "max_sat_m": "5.86238069831e-05",
+          "rest_tick": "690",
+          "side_delta_m": "0",
+          "side_wake": "0",
+          "upper_delta_m": "0",
+          "upper_wake": "0"
+        },
+        {
+          "first_impulse": "249",
+          "first_wake": "249",
+          "held_ticks": "312",
+          "hit_number": "1",
+          "layout": "10",
+          "lower_delta_m": "0.0600719451842",
+          "lower_wake": "249",
+          "max_floor_m": "0.00603622438595",
+          "max_sat_m": "0.00495331632575",
+          "rest_tick": "309",
+          "side_delta_m": "0",
+          "side_wake": "0",
+          "upper_delta_m": "0.0724514762119",
+          "upper_wake": "249"
+        },
+        {
+          "first_impulse": "0",
+          "first_wake": "0",
+          "held_ticks": "311",
+          "hit_number": "2",
+          "layout": "10",
+          "lower_delta_m": "0",
+          "lower_wake": "0",
+          "max_floor_m": "0.00379302166538",
+          "max_sat_m": "0.000912915436077",
+          "rest_tick": "690",
+          "side_delta_m": "0",
+          "side_wake": "0",
+          "upper_delta_m": "0",
+          "upper_wake": "0"
+        }
+      ],
+      "per_mode": 12,
+      "ticks": 1000
+    },
+    "start": "2026-12-12T14:17:22Z",
+    "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c"
+  },
+  "suites": {
+    "end": "2026-12-12T14:17:22Z",
+    "result": {
+      "forced": "9010e0e45e6e6139b9ebc0830b92ed1d2536d794c6bbadfd16a7f93f827e721a",
+      "forced_adapter": "3fc3c82f23432d7a02d90a3d8a37daf576bcd0fd77dffd00abf95d884ecb978a",
+      "forced_ticks": {
+        "batch_checkpoint_cli": {
+          "floor_flag": 10440,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 27240
+        },
+        "cycle2_geometry": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 120,
+          "seeded_rows": 0,
+          "ticks": 120
+        },
+        "cycle3_cluster": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 120
+        },
+        "cycle3_floor": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 121,
+          "seeded_rows": 0,
+          "ticks": 121
+        },
+        "cycle3_incoming": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 360
+        },
+        "cycle4_solver": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 123,
+          "seeded_rows": 0,
+          "ticks": 123
+        },
+        "cycle4_wake": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 258
+        },
+        "cycle5_cache": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 21,
+          "seeded_rows": 0,
+          "ticks": 47
+        },
+        "cycle5_position": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 36,
+          "seeded_rows": 0,
+          "ticks": 36
+        },
+        "cycle6_parallel": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 512
+        },
+        "floor_regression": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 1
+        },
+        "floor_support_edits": {
+          "floor_flag": 1748,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 1748
+        },
+        "floor_support_impact": {
+          "floor_flag": 2364,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 2364
+        },
+        "floor_support_native_debris": {
+          "floor_flag": 5040,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 5040
+        },
+        "floor_support_slabs": {
+          "floor_flag": 5220,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 5720
+        },
+        "floor_support_translations": {
+          "floor_flag": 12180,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 12180
+        },
+        "fragment_handoff": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 1440
+        },
+        "gate2_bending_toy": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 5340
+        },
+        "gate2_gravity_toy": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 4466
+        },
+        "gate2_support_batch": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 17452
+        },
+        "gate2_support_cascade": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 5774
+        },
+        "gate2_support_graph": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 2701
+        },
+        "infinite_plane": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 240
+        },
+        "live_split": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 4921
+        },
+        "multimodule_isolation": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 2821
+        },
+        "replay_cli": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 3302
+        },
+        "rubble_chain": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 2940
+        },
+        "rubble_contact": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 2100
+        },
+        "rubble_repeat": {
+          "floor_flag": 12000,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 12000
+        },
+        "rubble_spread": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 4000
+        },
+        "staged_wall": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 1240
+        },
+        "structural_debris": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 3960
+        },
+        "support_edit": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 1920
+        },
+        "support_replay_cli": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 7993
+        },
+        "toy_building": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 4320
+        },
+        "toy_building_airborne": {
+          "floor_flag": 0,
+          "impact_accepts": 4,
+          "impact_trials": 4,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 32,
+          "ticks": 4320
+        },
+        "toy_building_replay_cli": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 0,
+          "seeded_rows": 0,
+          "ticks": 6500
+        },
+        "world": {
+          "floor_flag": 0,
+          "impact_accepts": 0,
+          "impact_trials": 0,
+          "load_accepts": 0,
+          "load_trials": 0,
+          "no_sleep": 341,
+          "seeded_rows": 0,
+          "ticks": 1003
+        }
+      },
+      "ordinary": "ef84aa3914b3fcda7aa53f6fa6dd80d3c166e5a6fa7ba68198be7a9dee31942c"
+    },
+    "start": "2026-12-12T14:12:19Z",
+    "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c"
+  }
+}

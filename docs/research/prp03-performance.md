@@ -1,5 +1,7 @@
 # PRP-03 / Performance: remove collision and solver work architecturally
 
+**Measured outcome:** [A2, controls and limits](prp03-performance-closeout.md) · [Raw timing tables](prp03-atlas-tables.md). Two live attempts, neither a strict timing pass.
+
 **Baseline:** `d34ef9632ec46a4a3f39544f6fca317bda6b6e67` ([PRP-02 outcome](prp02-outcome.md)). Research only, Dot Cloud sandbox only. Do not use Rob's devices, touch main, merge tracks, change pass criteria, or begin Gate 2. Use an isolated checkout and artifacts. Reproduce the baseline before comparing candidates. Record hypotheses, disconfirming controls, raw results, test commands, compute where observable, and interventions; commit and push coherent checkpoints only on this branch and verify the remote SHA. No routine approval between reversible iterations once launched. Follow the [bounded debugging rule](../gate1-plan.md#bounded-debugging); do not relabel a failed run or silently extend the limit.
 
 **Freeze R4B physics and baseline R9 fixed work.** Do not take a physics-track patch or optimize toward different motion. At tick 34 the solver alone took 5.049–6.973 ms, and the optimistic per-tick best still missed 4.5 ms on 86 ticks. Neither narrow-phase-only optimization nor adding workers is sufficient evidence. [Burst evidence](prp02-bursts.md)

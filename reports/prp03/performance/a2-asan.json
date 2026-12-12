@@ -1,0 +1,50 @@
+{
+  "binary": "27a62c6d58c7be7548b1fef2fe0f94620a4e588fd53d532c3895d560ee7c3f93",
+  "cmake": [
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O1 -DNDEBUG -g1 -D_GLIBCXX_ASSERTIONS -fno-sanitize-recover=all",
+    "CMAKE_EXE_LINKER_FLAGS:STRING=-no-pie",
+    "VOXICS_PRP02_FIXED_WORK:BOOL=ON",
+    "VOXICS_PRP03_IMPACT_FRONT:BOOL=ON",
+    "VOXICS_SANITIZERS:BOOL=ON",
+    "VOXICS_PRP03_STENCIL_ATLAS:BOOL=ON"
+  ],
+  "compared": 360,
+  "exact_release": "prp03-a2-pair-h-4-0-g",
+  "exit": 1,
+  "files": {
+    "checked-peak-floor.json": "67e51cf873d8094a7256d6846810ab3bd94dfb35becdf8beec830fdd9e787245",
+    "checked-peak-sat.json": "d3983b2bf68cb540222ee95b2e3b9158dd3f8d3444dc39580f0aae79b4fbd5cb",
+    "checked.csv": "2a46625fc77a7a9fb96f96006a73316ea2d48502b203e60e2743a98c83e59000",
+    "checked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked.json": "aba9d7a9ca3b8b9b52e343f42f9209c4732a94fdd9e858d8e6d0b5bd200efd60",
+    "checked.log": "32ec5aa82b5e1f744ab14ab64b7519f8376a8a76ad50b48c9a3cf81bb27be23a",
+    "end": "57490469acd8ee3264c2ffe72367f464e5fbf11de52c7096612e0b5690b54502",
+    "exe.sha": "96de97d6413d4486786867efc5850c3a5604ae4b4e79c7f23e04dcd85cd694dc",
+    "exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "policy": "0c639455d14d46ba3e6e6fa0ae07bbb4700fe90f9cb686ed96e8873fb0193514",
+    "start": "2502ce582556690e7be7c17d0bd42085a0a8bd1f209d2d22a9e67cffb1034a62"
+  },
+  "full_end": "Sat Dec 12 14:07:56 UTC 2026",
+  "full_start": "Sat Dec 12 14:05:43 UTC 2026",
+  "leak_sanitizer": false,
+  "nonclock_sha256": "fb6b8a51846c883140e123432daf22176e1317219ed309ddc00810405276120a",
+  "policy": "stencil-atlas",
+  "replay": 360,
+  "reset": true,
+  "test_log_sha256": "795e391b40212118c9f8e2245c1de66f668697285f242e13e1bf87aee2ac4f70",
+  "test_names": [
+    "candidate_pool",
+    "contact_blocks",
+    "cycle4_wake",
+    "cycle6_parallel",
+    "fixed_history",
+    "floor_support_edits",
+    "floor_support_impact",
+    "floor_support_native_debris",
+    "floor_support_overflow",
+    "floor_support_slabs",
+    "floor_support_translations",
+    "rubble_repeat"
+  ],
+  "validation_only": true
+}

@@ -1,0 +1,38 @@
+{
+  "controls_end": "2026-12-12T14:18:16Z",
+  "engineering_screens": "4/4",
+  "exact_rows": 13680,
+  "fingerprints": {
+    "a2-asan.json": "287358833fb6f568675bcb7d2706fb5b0806272def4c30740ce93ce8de82ad2b",
+    "a2-charge.json": "afe117488cfc8bacd0b83b5d029b1c652acd3da2cd422277b3db2541f11e8fba",
+    "a2-evidence.json": "bab2a81fa18a1ec3e3cdaadc4ca89b2428729ec5f870343988c2def64b6c6cd4",
+    "a2-jobs.json": "78e250398a618fa1e5f926c9ae83ebef99157f8b63f0deeabd14c757bd137078",
+    "a2-ordered.json": "27688d6178b5950cceb242080116390cbcbfc968a50725a42d263c3e6daba488",
+    "a2-physical.json": "b1a456bf82d67c70016d60e5fe8436a70723edbd7723c223a9463f504fdf020d",
+    "a2-receipt.json": "b98ff2e85b8c0a633ba29326d7e9f2f62b6a67dc8513e83425d901c62298dfcf",
+    "a2-regression.json": "eaba2edc6fa42789564266adb122a752290ef2de217ba036f8466aeb26de6481",
+    "a2-rounding.json": "1b98668193c06881fd804ad46682a819e0617bdd811ec259dcc3d176a11a1fc1",
+    "a2-summary.json": "ded47878116f7d60c9293e7fd7a05f15bdc6460aa217de08c04bd87600df977e"
+  },
+  "forced_steps": 156743,
+  "forced_traces": 38,
+  "ordered_bytes": 95981920,
+  "primary_end": "2026-12-12T14:03:03Z",
+  "raw_dynamic": 6157251,
+  "reason": "timing",
+  "reduced_traces": 19,
+  "repeat_steps": 24000,
+  "sanitizer_tests": 12,
+  "streams": 8,
+  "strict_gate": "FAIL",
+  "transfer_failures": [
+    1,
+    4,
+    7
+  ],
+  "tree": "51679c28d58a2300fbcbde48661d1535c8733b4c",
+  "untimed_child_cpu_s": {
+    "gate": 700.43,
+    "ordered": 77.793
+  }
+}
