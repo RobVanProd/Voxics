@@ -125,3 +125,27 @@ counterfactual. This generous set does not impose the full stock area policy.
 A pass would still need a causal selector and trajectory test. If none,
 reject final-substep subset choice alone and look *earlier* or at coupled
 response. No engine change. Cost forecast minutes.
+
+### R2 result, ~03:55 UTC
+
+[Full comparison](prp02-last-patch.md): 0/816 choices in the ten and
+80/84 in the five meet the actual overlap objective. Last-patch selection
+alone fails even without area/persistence preferences. 2.13 wall s,
+2.04 user CPU s (excluding compilation); sanitized calculator matched.
+No engine change. R1 published at aa52e1c1b6a50560f41e7b6a8ee392cbd5c7f8a0;
+parent reproduced both JSONs using the same frozen input artifacts.
+
+## R2B: sensitivity one discovery earlier, 03:55 UTC
+
+Prespecify the same diagnostic matrix at 34.2, where every retained row
+is still speculative. Require the closest point and three of the other
+canonical near points (no far displacement). One ordinary, fresh,
+unmodified 1/240 s successor after each detached endpoint; carry the
+correctly updated cache. Reproduce stock after both steps, all poses and
+actual velocities exactly before using the score. Report how often
+unchanged successor geometry stays within 25 mm in both ten and five.
+If nonempty passing subsets exist, assess causal discriminators such as
+the .2 endpoint's unimpulsed one-step forecast, warm-support retention
+and patch width before trying any implementation. Do not use future
+geometry, stock loads, row IDs or case labels in a candidate. Matrix only,
+no live selection rule or engine revision. Minutes of CPU forecast.
