@@ -1,0 +1,721 @@
+{
+  "tape_sha256": "0d7a44b96a7f86444ce733d2d5a09261dc80b8d72aaff719e7315d52a7e6c52f",
+  "pairs": 6,
+  "order": [
+    "both",
+    "hybrid"
+  ],
+  "variants": {
+    "both": {
+      "binary_sha256": "c427e5880d05fc641bb79431e7f2f379f403c3205cd0b873b2d2000c3795b694",
+      "1": {
+        "summary": {
+          "crowded": {
+            "median_ms_per_tick": {
+              "seed": 2.875533,
+              "velocity": 1.528206,
+              "both": 4.405746
+            },
+            "wins": 0,
+            "median_pair_ratio": 1.0,
+            "range_ratio": [
+              1.0,
+              1.0
+            ]
+          },
+          "all": {
+            "median_ms_per_tick": {
+              "seed": 0.53608,
+              "velocity": 0.280176,
+              "both": 0.816256
+            },
+            "wins": 0,
+            "median_pair_ratio": 1.0,
+            "range_ratio": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "samples": [
+          {
+            "all": {
+              "seed_ns": 208842754,
+              "velocity_ns": 105522623,
+              "both_ns": 314365377
+            },
+            "crowded": {
+              "seed_ns": 86055648,
+              "velocity_ns": 45885581,
+              "both_ns": 131941229
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 188434121,
+              "velocity_ns": 98989774,
+              "both_ns": 287423895
+            },
+            "crowded": {
+              "seed_ns": 86139573,
+              "velocity_ns": 44719194,
+              "both_ns": 130858767
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 191014818,
+              "velocity_ns": 98149111,
+              "both_ns": 289163929
+            },
+            "crowded": {
+              "seed_ns": 86865649,
+              "velocity_ns": 45056469,
+              "both_ns": 131922118
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 188539551,
+              "velocity_ns": 98007900,
+              "both_ns": 286547451
+            },
+            "crowded": {
+              "seed_ns": 85421071,
+              "velocity_ns": 45397777,
+              "both_ns": 130818848
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 188695512,
+              "velocity_ns": 99700948,
+              "both_ns": 288396460
+            },
+            "crowded": {
+              "seed_ns": 84407443,
+              "velocity_ns": 45586800,
+              "both_ns": 129994243
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 197308973,
+              "velocity_ns": 110883252,
+              "both_ns": 308192225
+            },
+            "crowded": {
+              "seed_ns": 86392423,
+              "velocity_ns": 46011090,
+              "both_ns": 132403513
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 194593412,
+              "velocity_ns": 100990774,
+              "both_ns": 295584186
+            },
+            "crowded": {
+              "seed_ns": 93440223,
+              "velocity_ns": 48892015,
+              "both_ns": 142332238
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 191383919,
+              "velocity_ns": 100735953,
+              "both_ns": 292119872
+            },
+            "crowded": {
+              "seed_ns": 85819344,
+              "velocity_ns": 47746521,
+              "both_ns": 133565865
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 189612861,
+              "velocity_ns": 98149291,
+              "both_ns": 287762152
+            },
+            "crowded": {
+              "seed_ns": 87550207,
+              "velocity_ns": 45806757,
+              "both_ns": 133356964
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 196488905,
+              "velocity_ns": 106070931,
+              "both_ns": 302559836
+            },
+            "crowded": {
+              "seed_ns": 90764498,
+              "velocity_ns": 46620169,
+              "both_ns": 137384667
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 199230567,
+              "velocity_ns": 106398703,
+              "both_ns": 305629270
+            },
+            "crowded": {
+              "seed_ns": 85429981,
+              "velocity_ns": 44522195,
+              "both_ns": 129952176
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 206386136,
+              "velocity_ns": 105410846,
+              "both_ns": 311796982
+            },
+            "crowded": {
+              "seed_ns": 93446126,
+              "velocity_ns": 47175102,
+              "both_ns": 140621228
+            }
+          }
+        ]
+      },
+      "8": {
+        "summary": {
+          "crowded": {
+            "median_ms_per_tick": {
+              "seed": 1.034589,
+              "velocity": 0.764085,
+              "both": 1.784417
+            },
+            "wins": 0,
+            "median_pair_ratio": 1.0,
+            "range_ratio": [
+              1.0,
+              1.0
+            ]
+          },
+          "all": {
+            "median_ms_per_tick": {
+              "seed": 0.24765,
+              "velocity": 0.176432,
+              "both": 0.426619
+            },
+            "wins": 0,
+            "median_pair_ratio": 1.0,
+            "range_ratio": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "samples": [
+          {
+            "all": {
+              "seed_ns": 109807293,
+              "velocity_ns": 74991207,
+              "both_ns": 184798500
+            },
+            "crowded": {
+              "seed_ns": 48146363,
+              "velocity_ns": 34058576,
+              "both_ns": 82204939
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 91424251,
+              "velocity_ns": 62324334,
+              "both_ns": 153748585
+            },
+            "crowded": {
+              "seed_ns": 33165420,
+              "velocity_ns": 23242015,
+              "both_ns": 56407435
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 91836576,
+              "velocity_ns": 63965168,
+              "both_ns": 155801744
+            },
+            "crowded": {
+              "seed_ns": 35990717,
+              "velocity_ns": 26404735,
+              "both_ns": 62395452
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 90898135,
+              "velocity_ns": 57418868,
+              "both_ns": 148317003
+            },
+            "crowded": {
+              "seed_ns": 31125704,
+              "velocity_ns": 19587352,
+              "both_ns": 50713056
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 86695328,
+              "velocity_ns": 60373504,
+              "both_ns": 147068832
+            },
+            "crowded": {
+              "seed_ns": 30385796,
+              "velocity_ns": 19421393,
+              "both_ns": 49807189
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 87153779,
+              "velocity_ns": 60490455,
+              "both_ns": 147644234
+            },
+            "crowded": {
+              "seed_ns": 30413397,
+              "velocity_ns": 22596774,
+              "both_ns": 53010171
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 102500170,
+              "velocity_ns": 66608669,
+              "both_ns": 169108839
+            },
+            "crowded": {
+              "seed_ns": 41340288,
+              "velocity_ns": 24070740,
+              "both_ns": 65411028
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 87266481,
+              "velocity_ns": 66150648,
+              "both_ns": 153417129
+            },
+            "crowded": {
+              "seed_ns": 29765257,
+              "velocity_ns": 19486393,
+              "both_ns": 49251650
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 145633612,
+              "velocity_ns": 92687208,
+              "both_ns": 238320820
+            },
+            "crowded": {
+              "seed_ns": 56874242,
+              "velocity_ns": 40641655,
+              "both_ns": 97515897
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 84099552,
+              "velocity_ns": 63065803,
+              "both_ns": 147165355
+            },
+            "crowded": {
+              "seed_ns": 30246106,
+              "velocity_ns": 23672988,
+              "both_ns": 53919094
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 87410048,
+              "velocity_ns": 70653754,
+              "both_ns": 158063802
+            },
+            "crowded": {
+              "seed_ns": 30949647,
+              "velocity_ns": 19652743,
+              "both_ns": 50602390
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 85676237,
+              "velocity_ns": 57506892,
+              "both_ns": 143183129
+            },
+            "crowded": {
+              "seed_ns": 30542787,
+              "velocity_ns": 22603110,
+              "both_ns": 53145897
+            }
+          }
+        ]
+      }
+    },
+    "hybrid": {
+      "binary_sha256": "568ba6f36ac81294d2362921dc43bdb53c30bdc7bc2d38b8111e33a0a4665c79",
+      "1": {
+        "summary": {
+          "crowded": {
+            "median_ms_per_tick": {
+              "seed": 0.0,
+              "velocity": 4.40533,
+              "both": 4.40533
+            },
+            "wins": 7,
+            "median_pair_ratio": 0.989683,
+            "range_ratio": [
+              0.93733,
+              1.228604
+            ]
+          },
+          "all": {
+            "median_ms_per_tick": {
+              "seed": 0.0,
+              "velocity": 0.827118,
+              "both": 0.827118
+            },
+            "wins": 6,
+            "median_pair_ratio": 1.003819,
+            "range_ratio": [
+              0.900137,
+              1.151704
+            ]
+          }
+        },
+        "samples": [
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 309661908,
+              "both_ns": 309661908
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 134373278,
+              "both_ns": 134373278
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 322557666,
+              "both_ns": 322557666
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 127703633,
+              "both_ns": 127703633
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 280644856,
+              "both_ns": 280644856
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 127451400,
+              "both_ns": 127451400
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 285058720,
+              "both_ns": 285058720
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 130141341,
+              "both_ns": 130141341
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 332147272,
+              "both_ns": 332147272
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 159711430,
+              "both_ns": 159711430
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 277415175,
+              "both_ns": 277415175
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 125737891,
+              "both_ns": 125737891
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 300368377,
+              "both_ns": 300368377
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 143512524,
+              "both_ns": 143512524
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 297503385,
+              "both_ns": 297503385
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 131501533,
+              "both_ns": 131501533
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 294265705,
+              "both_ns": 294265705
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 135412486,
+              "both_ns": 135412486
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 281919950,
+              "both_ns": 281919950
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 128774800,
+              "both_ns": 128774800
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 309551483,
+              "both_ns": 309551483
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 144016019,
+              "both_ns": 144016019
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 298021427,
+              "both_ns": 298021427
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 132818258,
+              "both_ns": 132818258
+            }
+          }
+        ]
+      },
+      "8": {
+        "summary": {
+          "crowded": {
+            "median_ms_per_tick": {
+              "seed": 0.0,
+              "velocity": 1.458876,
+              "both": 1.458876
+            },
+            "wins": 11,
+            "median_pair_ratio": 0.803816,
+            "range_ratio": [
+              0.438766,
+              1.415657
+            ]
+          },
+          "all": {
+            "median_ms_per_tick": {
+              "seed": 0.0,
+              "velocity": 0.325349,
+              "both": 0.325349
+            },
+            "wins": 11,
+            "median_pair_ratio": 0.77602,
+            "range_ratio": [
+              0.499282,
+              1.231247
+            ]
+          }
+        },
+        "samples": [
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 168959987,
+              "both_ns": 168959987
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 80745489,
+              "both_ns": 80745489
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 117192576,
+              "both_ns": 117192576
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 44416141,
+              "both_ns": 44416141
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 191830472,
+              "both_ns": 191830472
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 88330555,
+              "both_ns": 88330555
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 116011001,
+              "both_ns": 116011001
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 42652169,
+              "both_ns": 42652169
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 116455492,
+              "both_ns": 116455492
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 45350311,
+              "both_ns": 45350311
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 113072011,
+              "both_ns": 113072011
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 42142875,
+              "both_ns": 42142875
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 117058620,
+              "both_ns": 117058620
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 44463886,
+              "both_ns": 44463886
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 122819731,
+              "both_ns": 122819731
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 46709890,
+              "both_ns": 46709890
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 118989206,
+              "both_ns": 118989206
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 42786638,
+              "both_ns": 42786638
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 132689511,
+              "both_ns": 132689511
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 43116438,
+              "both_ns": 43116438
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 111452620,
+              "both_ns": 111452620
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 40885754,
+              "both_ns": 40885754
+            }
+          },
+          {
+            "all": {
+              "seed_ns": 0,
+              "velocity_ns": 110230464,
+              "both_ns": 110230464
+            },
+            "crowded": {
+              "seed_ns": 0,
+              "velocity_ns": 42080289,
+              "both_ns": 42080289
+            }
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Detached seed and velocity replay, including setup and dispatch, excluding tape, comparison and unrelated work."
+}

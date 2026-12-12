@@ -907,3 +907,26 @@ controls without a sustained (>5% median) one-worker regression.
 Reject a fused variant that damages recoverability or materially
 complicates safe failure handling for marginal benefit. No live output
 before final freeze. Budget minutes.
+
+**R5F, 06:22 UTC.** [One dispatch](prp02-fusion.md) cleared the
+detached screen **only reliably with a serial fallback**. Direct fusion
+was 7.5% slower on one worker; memo's all-ticks regression was 6.6%.
+The post-hoc hybrid won 11/12 fresh crowded comparisons at eight and
+preserved one-worker performance (ratios 0.804, 0.990). All 484
+connected stress controls and both staged failure controls held.
+Initial prep 9.11 wall / 16.69 user s, controls 6.91 / 6.39;
+first measurement 06:17:52–06:18:11 18.00 / 21.83. Hybrid prep
+7.52 / 10.96, measurement 06:19:36–06:19:54 17.95 / 21.42.
+Receipts 44bcbcb12cc152e3451eb80e5f2a093a4f267c6d3edda42408c94968e7bef84f
+and 61098269a224d696e1314710f4c56377fcedfc25588023364145d8f4ddcb4243.
+Root independently reproduced R5E's receipt. No live change or human intervention.
+
+**R5G preregistration.** Do not assume the earlier profile survived
+R5C. Measure sample, descent, reduction and nested projection costs in
+that exact detached variant with and without clocks. Test whether
+projection is still at least 20% of SDF time, and whether a common
+cheap exact case exists without relaxing first-exit, tie, availability
+or witness checks. An alternative is faster bounded patch arithmetic
+or reducer work, selected by measured residuals. Require identical
+physical outputs and counters, repeat reversed order, weigh timestamp
+overhead against uninstrumented controls. No World feedback. Minutes.
