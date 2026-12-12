@@ -1,4 +1,5 @@
 #include "floor_support_query.hpp"
+#include "research/contact_dispatch.hpp"
 #include "voxics/world.hpp"
 #include "voxics/narrowphase_executor.hpp"
 
@@ -448,6 +449,7 @@ StepMetrics World::step() {
         double slop{};
         double margin{};
         double separation_offset{};
+        bool matched{},disk{};
     };
     // This contains only the immediately preceding discovery/velocity-solve
     // cohort for active pairs, plus untouched sleeping contacts. An earlier
@@ -571,8 +573,16 @@ StepMetrics World::step() {
                 if(!(determinant>0))throw std::runtime_error("SINGULAR_FRICTION_EFFECTIVE_MASS");
                 const Vec3 rel=relativeVelocity(a,b,ra,rb);
                 const double v1=dot(rel,t1),v2=dot(rel,t2);
-                Vec3 candidate=c.tangent+t1*((-k22*v1+k12*v2)/determinant)
-                                           +t2*((k12*v1-k11*v2)/determinant);
+                Vec3 candidate;
+                if(c.disk) {
+                    // For a coupled sliding solution keep the circular disk a
+                    // fixed point; the anisotropic inverse would rotate slip.
+                    const auto rho=2/(k11+k22+std::hypot(k11-k22,2*k12));
+                    candidate=c.tangent-(rel-n*dot(rel,n))*rho;
+                } else {
+                    candidate=c.tangent+t1*((-k22*v1+k12*v2)/determinant)
+                                       +t2*((k12*v1-k11*v2)/determinant);
+                }
                 const double limit=config_.friction*c.normal_impulse;
                 const double magnitude=length(candidate);
                 if(magnitude>limit)candidate*=limit/magnitude;
@@ -612,6 +622,7 @@ StepMetrics World::step() {
             if(record){metrics.dynamic_contact_rows+=dynamic;metrics.optimized_contact_rows+=optimized;}
             if(matches.previous[i]>=0) {
                 const auto& old=previous[static_cast<std::size_t>(matches.previous[i])];
+                row.matched=true;
                 row.normal_impulse=old.impulse.normal_impulse;
                 row.tangent=old.impulse.tangent-c.normal*dot(old.impulse.tangent,c.normal);
                 const double limit=config_.friction*row.normal_impulse;
@@ -1053,6 +1064,9 @@ StepMetrics World::step() {
             inverse_inertia[b.id]=b.worldInverseInertia();
             if(!b.is_static && !b.sleeping)b.linear_velocity+=config_.gravity*h;
         }
+        if(config_.research_contact_blocks)
+            contact_dispatch::initialize<UnionFind>(constraints,bodies_,inverse_inertia,solved_impulses,
+                                                      config_,h,narrowphase_executor_.get(),metrics.blocks);
         solveVelocities(constraints,[&](BodyId id) {
             Body& body=bodies_[id];
             return velocityEndpoint(body,body.linear_velocity,body.angular_velocity);
@@ -1270,7 +1284,8 @@ StepMetrics World::step() {
     // concurrency bound instead, once. Other collision temporaries, OS thread
     // stacks and allocator overhead remain outside these named capacities.
     metrics.memory_bytes=memoryBytes()+metrics.staged_manifold_peak_bytes+metrics.position_workspace_peak_bytes
-        +metrics.narrowphase_task_slot_peak_bytes+metrics.narrowphase_history_workspace_bound_bytes;
+        +metrics.narrowphase_task_slot_peak_bytes+metrics.narrowphase_history_workspace_bound_bytes
+        +metrics.blocks.dispatch_peak_bytes;
     floor_epochs_=std::move(floor_epochs);
     metrics.tick_ms=elapsed(tick_start);
     return metrics;
@@ -1328,6 +1343,7 @@ std::uint64_t World::stateHash() const {
     hashDouble(hash, config_.position_relaxation);hashDouble(hash, config_.max_position_correction_m);
     hashDouble(hash, config_.max_position_surface_motion_m);
     hashDouble(hash, config_.max_motion_voxels_per_substep);
+    if(config_.research_contact_blocks)hashWord(hash,0x5052503032523441ULL); // PRP02R4A
     for (const auto& b : bodies_) {
         hashWord(hash, b.id); hashWord(hash, b.map.stateHash()); hashWord(hash, b.map.revision());
         hashWord(hash, static_cast<std::uint64_t>(b.kind));

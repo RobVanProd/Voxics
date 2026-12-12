@@ -563,3 +563,37 @@ relaxed Cycle 6 floor. Retain no-sleep, wake and trajectory controls.
 Budget estimate: minutes for build and checks, several CPU minutes for
 one complete worker matrix. Next: integrate bounded helpers on research
 mode only, verify the frozen source by hash and coordinate fresh timing.
+
+### R4A candidate 1/3, freeze before first measurement (05:03 UTC)
+
+R3I published at 6ede322e123f3867fc82dabb59b529deaff74f99 and fetched
+by parent; independent tip audit matched. No physical execution before
+this commit. Research defaults off. Set WorldConfig::research_contact_blocks
+or --research-contact-blocks on the column, observer or gate driver.
+Includes a distinct opt-in hash domain; off hashes must match stock.
+Use the unmodified R3I checkpoint for hash-pinned source observers.
+
+Bodies connected by retained dynamic pairs form a component; never
+merge through a fixed plane. Group before the single warm application
+and use existing workers only for immutable per-component input and
+private result slots. Atomic merge in canonical root and row order.
+Use the R2F world-space response plus isotropic tangent step **only**
+on accepted turnover groups; the other path is the R3I auxiliary seed
+followed by unmodified stock sweeps. Closed loads cannot contain a
+turnover gap. No extra discovery, eviction, target, cap, pose correction
+or sleep change. The preconditioner is extra work. Original warm-hit
+telemetry still means correspondences, not new impulses; report how
+many rows and correspondences entered accepted blocks. Dispatch heap
+capacities are measured separately from bounded per-worker stack scratch.
+
+Local GCC 14.2.0 Release build sha256:
+- World source fc58c8a3841114f3f57ef2ec0d4b728115a74836d91fb303b4ffe47d9219bb1e
+- Dispatcher 8fd830606ba8898a35641ff67370063d110d155eeac52eb5018bff1b39569c9f
+- Gate 48b5e8db9ea76fb49d83c4ecea3b12c42d2e1d88fb20a684c1d7627c900b0231
+- Column cd1557afaea27e13d00e908b20d4295cceb02add4a29de121fd3ddba8ac5df85
+- Read-only driver e79d4cee147668b4e2bf0844a33160e8bdbb7ca65b861e9fe7973716c47748f7
+
+First action: run build/test_contact_blocks and both column configurations;
+follow with component, trajectory, negative and independent checks if
+they pass. Full gate runs must follow the unchanged prerequisites.
+No routine human approval or new agent.

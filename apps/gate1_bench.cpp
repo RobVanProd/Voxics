@@ -1,3 +1,4 @@
+#include "gate1_block_report.hpp"
 #include "voxics/world.hpp"
 #include "overlap_oracle.hpp"
 
@@ -146,6 +147,7 @@ struct Options {
     std::uint32_t seed=0x564f5849U;
     bool no_sleep=false;
     bool research_floor_support=false;
+    bool research_contact_blocks=false;
 };
 std::string escaped(const std::string& s) {
     std::string r;
@@ -312,6 +314,7 @@ int main(int argc,char** argv) {
         for(int i=1;i<argc;++i) {
             const std::string arg=argv[i];
             if(arg=="--research-floor-support")opt.research_floor_support=true;
+            else if(arg=="--research-contact-blocks")opt.research_contact_blocks=true;
             else if(arg=="--no-sleep")opt.no_sleep=true;
             else if((arg=="--output"||arg=="--fixture"||arg=="--count"||arg=="--frames"||arg=="--seed"||arg=="--substeps"||arg=="--threads")&&i+1<argc) {
                 const std::string value=argv[++i];
@@ -322,7 +325,7 @@ int main(int argc,char** argv) {
                 else if(arg=="--substeps")opt.substeps=std::stoi(value);
                 else if(arg=="--threads")opt.threads=std::stoi(value);
                 else opt.seed=static_cast<std::uint32_t>(std::stoul(value));
-            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support]");
+            } else throw std::runtime_error("usage: gate1_bench [--output prefix] [--fixture infinite-plane-v2|finite-pad-v1] [--count 216] [--frames 360] [--seed integer] [--substeps 2|4] [--threads 1..64] [--no-sleep] [--research-floor-support] [--research-contact-blocks]");
         }
         if(opt.count<1||opt.count>216||opt.frames<1)throw std::runtime_error("count must be 1..216 and frames must be positive");
         if(opt.threads<1||opt.threads>64)throw std::runtime_error("threads must be 1..64 including the caller");
@@ -340,6 +343,7 @@ int main(int argc,char** argv) {
         csv<<"tick,simulation_s,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,candidate_pairs,dynamic_contact_pairs,raw_contacts,contacts,sleeping,active,max_penetration_m,max_linear_m_s,max_angular_rad_s,warm_hits,memory_bytes,lowest_surface_y_m,state_hash,sdf_queries,invalid_gradients,saturated_queries,outside_band_queries,omitted_normal_groups,max_motion_ratio,oracle_max_overlap_m,oracle_voxel_pairs,oracle_ms,centers_outside_pad,dynamic_impulse_pairs,oracle_body_a,oracle_body_b,rejected_speculative_normals,geometry_refreshes,total_contact_rows,position_sdf_queries,final_sdf_queries,final_retained_contacts,projection_probes,projection_failures,optimized_patches,patch_search_limit_hits,boundary_normal_queries,max_actual_motion_ratio,max_discovery_envelope_ratio,discovery_envelope_exceedances,analytic_pairs,analytic_queries,analytic_refresh_queries,analytic_contacts,duplicate_contacts,projection_face_tests,candidate_refresh_passes,candidate_refresh_evaluations,candidate_refresh_admitted,candidate_refresh_contacts,peak_candidate_witnesses,candidate_pool_peak_bytes,floor_intrusion_m,floor_intrusion_body,position_anchor_updates,final_anchor_updates,position_correction_count,max_position_correction_m,max_position_surface_motion_m,max_position_rotation_rad,max_position_linear_rate,max_position_angular_rate,geometry_budget_ok,position_correction_caps_ok,contact_wake_events,discarded_sleeping_contact_rows,staged_manifold_peak_bytes";
         for(const auto& field:coherence_counters)csv<<','<<field.name;
         csv<<",warm_max_anchor_displacement_m,warm_normal_impulse_sum,position_body_updates,position_island_scale_events,min_position_island_scale,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(csv);performanceCsvHeader(csv);
+        if(opt.research_contact_blocks)block_report::header(csv);
         if(opt.research_floor_support)csv<<",floor_support_trials,floor_support_admissions,floor_support_exits,floor_support_overflow";
         csv<<'\n';
         csv<<std::setprecision(17);
@@ -350,6 +354,7 @@ int main(int argc,char** argv) {
         config.restitution=0.0;
         config.sleep_enabled=!opt.no_sleep;
         config.research_floor_support=opt.research_floor_support;
+        config.research_contact_blocks=opt.research_contact_blocks;
         World world(config);
         const auto setup_start=Clock::now();
         BodyId floor_id;
@@ -594,6 +599,10 @@ int main(int argc,char** argv) {
                     <<metrics.max_position_virtual_angular_rate<<','<<metrics.max_position_virtual_surface_motion_m<<','
                     <<metrics.position_workspace_peak_bytes;
                 historyCsvRow(csv,metrics);performanceCsvRow(csv,metrics);
+                if(opt.research_contact_blocks) {
+                    block_report::csv(csv,metrics.blocks);
+                    block_report::add(performance_totals.blocks,metrics.blocks);
+                }
                 if(opt.research_floor_support)csv<<','<<metrics.floor_support_trials<<','<<metrics.floor_support_admissions
                     <<','<<metrics.floor_support_exits<<','<<metrics.floor_support_overflow;
                 csv<<'\n';
@@ -753,6 +762,7 @@ int main(int argc,char** argv) {
             <<",\n  \"reset_exact\": "<<reset_exact<<",\n  \"replay_bit_identical\": "<<replay_identical
             <<",\n  \"replay_prefix_identical\": "<<replay_prefix_identical<<",\n  \"replay_compared_ticks\": "<<replay_compared_ticks
             <<",\n  \"first_replay_mismatch_tick\": "<<first_replay_mismatch<<",\n  \"initial_state_hash\": \""<<initial_hash<<"\"";
+        if(opt.research_contact_blocks)block_report::json(json,performance_totals.blocks);
         json<<",\n  \"performance_work\": ";performanceJson(json,performance_totals,total_narrowphase_ms);
         json<<",\n  \"manifold_persistence\": ";historyJson(json,history);
         json<<",\n  \"contact_coherence\": {\n    \"denominator\": \"all generated solver rows across all completed ticks/substeps, including new, cold, far-speculative and zero-impulse rows\""

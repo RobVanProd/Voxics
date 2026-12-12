@@ -1,0 +1,172 @@
+#include "../src/research/contact_dispatch.hpp"
+#include "overlap_oracle.hpp"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <iostream>
+#include <map>
+#include <numeric>
+#include <stdexcept>
+
+namespace {
+using namespace voxics;
+void check(bool ok,const char* why) {if(!ok)throw std::runtime_error(why);}
+
+// Deliberately different union direction from World. The dispatcher
+// must follow physical links rather than increasing IDs or roots.
+struct Graph {
+    std::vector<std::size_t> parent;
+    explicit Graph(std::size_t n):parent(n){std::iota(parent.begin(),parent.end(),0);}
+    std::size_t root(std::size_t i) const {while(parent[i]!=i)i=parent[i];return i;}
+    void join(std::size_t a,std::size_t b){parent[root(a)]=root(b);}
+};
+struct Key {
+    BodyId a,b;
+    std::uint64_t revision_a,revision_b,feature;
+    ContactKind kind{ContactKind::QuantizedSdf};
+    auto operator<=>(const Key&) const =default;
+};
+struct Row {
+    Key key{};
+    Contact contact{};
+    Vec3 tangent{};
+    double normal_impulse{},restitution_target{},margin{.005};
+    bool matched{},disk{};
+};
+struct Previous {double normal_impulse;};
+struct Setup {
+    std::vector<Row> rows;
+    std::map<Key,Previous> cache;
+    std::vector<Body> bodies;
+    std::vector<Mat3> inverse;
+    WorldConfig cfg;
+    static constexpr double h=1./240;
+    Setup():bodies(14),inverse(14,Mat3::identity()) {
+        cfg.friction=.7;
+        for(unsigned i=0;i<bodies.size();++i) {
+            auto& b=bodies[i];b.id=i;b.mass=b.inv_mass=1;b.inertia_local=Mat3::identity();
+            b.linear_velocity=cfg.gravity*h;
+        }
+        auto& plane=bodies[6];plane.kind=BodyKind::InfinitePlane;plane.is_static=true;
+        plane.inv_mass=0;inverse[6]={};plane.linear_velocity={};
+        patch(0,4,-1,.001,0);bodies[4].linear_velocity.y-=1;
+        cache[{0,4,1,2,99}]={.1};
+        patch(1,2,1,0,.01);patch(2,6,1,0,.01);
+        patch(3,5,-1,0,.01);patch(3,6,1,0,.01);
+    }
+    void patch(BodyId a,BodyId b,double sign,double gap,double load) {
+        for(unsigned i=0;i<4;++i) {
+            Row r;r.key={a,b,1,2,i};r.contact.normal={0,sign,0};
+            r.contact.separation=gap;r.normal_impulse=load;r.matched=load>0;
+            rows.push_back(r);
+        }
+    }
+    ContactBlockMetrics run(DeterministicPairExecutor* executor=nullptr) {
+        ContactBlockMetrics counters{};
+        contact_dispatch::initialize<Graph>(rows,bodies,inverse,cache,cfg,h,executor,counters);
+        return counters;
+    }
+};
+
+void dispatch() {
+    Setup reference;
+    const auto m=reference.run();
+    check(m.load_trials==2 && m.load_accepts==2 && m.impact_trials==1 && m.impact_accepts==1,
+          "two reversed supports through one plane, one turnover");
+    check(m.seeded_rows==20 && m.seeded_matches==16 && !m.parallel_batches,"warm provenance");
+    double total=0;
+    for(const auto& r:reference.rows) {
+        check(r.disk==(r.key.a==0),"isotropic slip on wrong contact");
+        if(r.disk)total+=r.normal_impulse;
+    }
+    check(std::abs(total-.38)<1e-8,"wrong gap response");
+    DeterministicPairExecutor pool(4);
+    Setup copy;
+    check(copy.run(&pool).parallel_batches==1,"batch");
+    for(unsigned i=0;i<copy.rows.size();++i) {
+        const auto& a=reference.rows[i];const auto& b=copy.rows[i];
+        check(a.disk==b.disk && a.normal_impulse==b.normal_impulse && a.tangent==b.tangent,"threaded discrepancy");
+    }
+    for(unsigned id=0;id<6;++id) {
+        Setup x;
+        if(id==0)x.cache.clear();
+        if(id==1)x.rows[0].contact.separation=.006;
+        if(id==2)x.rows[1].normal_impulse=.01;
+        if(id==3)x.bodies[4].linear_velocity=x.bodies[0].linear_velocity;
+        if(id==4){x.cache.clear();x.cache[{0,4,2,2,99}]={.1};}
+        if(id==5)x.rows[3].contact.separation=0;
+        const auto old=x.rows;
+        const auto stats=x.run();
+        check(!stats.impact_trials && stats.load_accepts==2,"turnover false positive");
+        for(unsigned i=0;i<4;++i)check(!x.rows[i].disk && x.rows[i].normal_impulse==old[i].normal_impulse,
+                                     "excluded pair changed");
+    }
+    Setup fast;fast.bodies[2].angular_velocity.z=1;
+    check(fast.run().load_accepts==1,"rotating endpoint");
+    Setup unloaded;for(unsigned i=4;i<8;++i)unloaded.rows[i].normal_impulse=0;
+    check(unloaded.run().load_accepts==1,"unloaded link");
+    Setup fork;fork.patch(5,7,1,0,.01);fork.patch(5,8,1,0,.01);
+    check(fork.run().load_accepts==1,"fork");
+    Setup huge;
+    huge.patch(4,7,1,0,.01);
+    for(unsigned i=7;i<13;++i)huge.patch(i,i+1,1,0,.01);
+    const auto old=huge.rows;
+    const auto large=huge.run();
+    check(large.impact_trials==1 && !large.impact_accepts && large.capacity==1 && large.load_accepts==2,
+          "oversized component was truncated");
+    for(unsigned i=0;i<huge.rows.size();++i)if(i<4 || i>=20)
+        check(!huge.rows[i].disk && huge.rows[i].normal_impulse==old[i].normal_impulse,"partial oversized write");
+    Setup broken;broken.inverse[2](0,0)=0;
+    const auto failure=broken.run();
+    check(failure.invalid==1 && failure.load_accepts==1 && failure.impact_accepts==1,"rejection accounting");
+    for(unsigned i=4;i<12;++i)check(broken.rows[i].normal_impulse==.01,"partial invalid write");
+}
+
+BrickMap cube() {
+    BrickMap m({3,3,3},.1);
+    for(int i=0;i<27;++i)m.setVoxel(i%3,i/3%3,i/9,1);
+    return m;
+}
+
+std::vector<std::uint64_t> world_case(unsigned threads,bool enable,bool sleep) {
+    WorldConfig cfg;cfg.narrowphase_threads=threads;cfg.friction=.7;cfg.research_contact_blocks=enable;
+    cfg.sleep_enabled=sleep;
+    World world(cfg);world.addStaticPlane();
+    for(int level=1;level>=0;--level)for(int x=0;x<2;++x)
+        world.addBody(cube(),{{x*1.2,.04+level*.4,0},{}});
+    world.captureBaseline();
+    std::vector<std::uint64_t> hashes{world.stateHash()};
+    for(unsigned pass=0;pass<2;++pass) {
+        if(pass) {world.resetBaseline();check(world.stateHash()==hashes[0],"initial reset");}
+        for(unsigned t=1;t<=150;++t) {
+            if(t==120) {
+                world.applyImpulse(1,{2,0,0},world.body(1).position);
+                check(!world.body(1).sleeping && world.body(1).linear_velocity.x>0,"wake on impulse");
+            }
+            const auto m=world.step();const auto& b=m.blocks;
+            check(m.geometry_refreshes==4 && !m.position_sdf_queries && !m.final_sdf_queries &&
+                  !m.candidate_refresh_passes && !m.ccd_budget_failures,"budget");
+            check(!b.invalid && b.seeded_rows<=m.total_contact_rows && b.seeded_matches<=m.warm_hits,
+                  "seed accounting");
+            check(b.impact_trials+b.load_trials==b.impact_accepts+b.load_accepts+b.capacity+
+                  b.invalid+b.exhausted+b.residual,"fallback accounting");
+            if(!enable)check(!b.impact_trials && !b.load_trials && !b.dispatch_peak_bytes,"default on");
+            if(!sleep)check(!m.sleeping_bodies,"forced sleep");
+            check(validateDynamicOverlap(world).max_overlap<=.025,"penetration");
+            if(!pass)hashes.push_back(world.stateHash());else check(hashes[t]==world.stateHash(),"replay");
+        }
+    }
+    return hashes;
+}
+} // namespace
+
+int main() try {
+    dispatch();
+    check(!WorldConfig{}.research_contact_blocks,"research mode enabled by default");
+    const auto a=world_case(1,true,true);
+    check(a==world_case(4,true,true),"thread count changed the world");
+    check(a.front()!=world_case(1,false,true).front(),"missing opt-in hash");
+    (void)world_case(1,true,false);
+    std::cout<<"contact block eligibility, component isolation, rollback, replay and wake passed\n";
+    return 0;
+} catch(const std::exception& e) {std::cerr<<e.what()<<'\n';return 1;}

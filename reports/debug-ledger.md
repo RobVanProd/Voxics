@@ -1195,3 +1195,17 @@ Publish the retained implementation, rejected experiment, exact provenance,
 research, test/benchmark evidence and updated status as already authorized.
 Request further bounded direction only after delivery. Current source defaults
 remain four substeps and one total thread; worker count is explicitly selectable.
+
+## PRP-02 research cycle: first physical freeze (R4A, not measured)
+
+A new bounded research authorization on Dec 11 at 22:33 EST reopens Gate 1
+in the Dot cloud checkout on a separate branch. It does not alter the
+production build, accepted thresholds or Cycle 6 record. See the
+[brief](../docs/prp02-voxics-brief.md) and [research ledger](../docs/research/prp02-log.md).
+Candidate 1/3 is default-off. Two disjoint mechanisms were first checked
+on detached stock records: [fully closing cold patch turnover](../docs/research/prp02-native.md)
+and [slow loaded supports](../docs/research/prp02-load.md).
+The question is whether those improvements survive feedback on the
+original physical trajectory. A failed component falls back atomically
+to the complete original warm data. No row, threshold, timing target or
+speed limit has been removed. No gate result is claimed at freeze.

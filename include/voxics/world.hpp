@@ -48,6 +48,8 @@ struct WorldConfig {
     double max_motion_voxels_per_substep{2.0};
     // Experimental isolated infinite-plane support; inactive by default.
     bool research_floor_support{false};
+    // Experimental component impulses, disabled by default. No extra geometry.
+    bool research_contact_blocks{false};
 };
 
 struct Body {
@@ -74,7 +76,16 @@ struct Body {
     Mat3 worldInverseInertia() const;
 };
 
+struct ContactBlockMetrics {
+    std::uint64_t impact_trials{},impact_accepts{},load_trials{},load_accepts{};
+    std::uint64_t capacity{},invalid{},exhausted{},residual{};
+    std::uint64_t seeded_rows{},seeded_matches{},linearizations{},impact_stages{},load_lines{};
+    std::uint64_t parallel_batches{};
+    std::size_t dispatch_peak_bytes{}; // Heap slots only; excludes worker stacks.
+};
+
 struct StepMetrics {
+    ContactBlockMetrics blocks{};
     double tick_ms{};
     double broadphase_ms{};
     double narrowphase_ms{};

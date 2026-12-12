@@ -1,0 +1,44 @@
+#pragma once
+#include "voxics/world.hpp"
+#include <algorithm>
+#include <array>
+#include <ostream>
+
+namespace voxics::block_report {
+struct Counter {const char* name;std::uint64_t ContactBlockMetrics::*member;};
+constexpr std::array counters{
+    Counter{"impact_trials",&ContactBlockMetrics::impact_trials},
+    Counter{"impact_accepts",&ContactBlockMetrics::impact_accepts},
+    Counter{"load_trials",&ContactBlockMetrics::load_trials},
+    Counter{"load_accepts",&ContactBlockMetrics::load_accepts},
+    Counter{"capacity",&ContactBlockMetrics::capacity},
+    Counter{"invalid",&ContactBlockMetrics::invalid},
+    Counter{"exhausted",&ContactBlockMetrics::exhausted},
+    Counter{"residual",&ContactBlockMetrics::residual},
+    Counter{"seeded_rows",&ContactBlockMetrics::seeded_rows},
+    Counter{"seeded_matches",&ContactBlockMetrics::seeded_matches},
+    Counter{"linearizations",&ContactBlockMetrics::linearizations},
+    Counter{"impact_stages",&ContactBlockMetrics::impact_stages},
+    Counter{"load_lines",&ContactBlockMetrics::load_lines},
+    Counter{"parallel_batches",&ContactBlockMetrics::parallel_batches}
+};
+inline void add(ContactBlockMetrics& sum,const ContactBlockMetrics& row) {
+    for(const auto& c:counters)sum.*(c.member)+=row.*(c.member);
+    sum.dispatch_peak_bytes=std::max(sum.dispatch_peak_bytes,row.dispatch_peak_bytes);
+}
+inline void header(std::ostream& out) {
+    for(const auto& c:counters)out<<",block_"<<c.name;
+    out<<",block_dispatch_peak_bytes";
+}
+inline void csv(std::ostream& out,const ContactBlockMetrics& row) {
+    for(const auto& c:counters)out<<','<<(row.*(c.member));
+    out<<','<<row.dispatch_peak_bytes;
+}
+inline void json(std::ostream& out,const ContactBlockMetrics& sum) {
+    out<<",\n  \"research_contact_blocks\": {\"enabled\": true";
+    for(const auto& c:counters)out<<", \""<<c.name<<"\": "<<(sum.*(c.member));
+    out<<", \"dispatch_peak_bytes\": "<<sum.dispatch_peak_bytes
+       <<", \"warm_note\": \"warm_hits count cache correspondences; seeded_matches count those passed "
+         "through a component solve before the one warm application; neither counts cold seeds as hits.\"}";
+}
+} // namespace voxics::block_report

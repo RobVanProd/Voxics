@@ -41,10 +41,11 @@ constexpr Selection cases[]={
     {"peak",23,29,5,34}, {"solo",29,0,5,34}, {"full",0,0,6,360}
 };
 
-void observe(const Selection& selection,unsigned threads) {
+void observe(const Selection& selection,unsigned threads,bool blocks=false) {
     WorldConfig config;
     config.friction=.7;
     config.narrowphase_threads=threads;
+    config.research_contact_blocks=blocks;
     World world(config);
     world.addStaticPlane();
     Rng rng{0x564f5849U};
@@ -68,6 +69,11 @@ void observe(const Selection& selection,unsigned threads) {
     std::cout<<std::setprecision(17)<<"I,"<<hashes.front()<<'\n';
     for(int t=1;t<=selection.ticks;++t) {
         const auto m=world.step();
+        if(blocks) {
+            std::cout<<"R,"<<t;
+            block_report::csv(std::cout,m.blocks);
+            std::cout<<'\n';
+        }
         hashes.push_back(world.stateHash());
         const auto sat=validateDynamicOverlap(world);
         std::cout<<"H,"<<t<<','<<hashes.back()<<','<<m.sleeping_bodies<<','<<m.dynamic_impulse_pairs
@@ -96,13 +102,14 @@ void observe(const Selection& selection,unsigned threads) {
 
 int main(int argc,char** argv) try {
     std::ios::sync_with_stdio(false);
-    if(argc==3 && (std::string_view(argv[2])=="1" || std::string_view(argv[2])=="4")) {
+    const bool blocks=argc==4 && std::string_view(argv[3])=="--research-contact-blocks";
+    if((argc==3 || blocks) && (std::string_view(argv[2])=="1" || std::string_view(argv[2])=="4")) {
         for(const auto& test:cases)if(test.name==argv[1]) {
-            observe(test,argv[2][0]-'0');
+            observe(test,argv[2][0]-'0',blocks);
             return std::cout.flush()?0:1;
         }
     }
-    std::cerr<<"usage: observe stack|peer|five|base|peak|solo|full 1|4\n";
+    std::cerr<<"usage: observe stack|peer|five|base|peak|solo|full 1|4 [--research-contact-blocks]\n";
     return 2;
 } catch(const std::exception& error) {
     std::cerr<<error.what()<<'\n';

@@ -1,3 +1,4 @@
+#include "../apps/gate1_block_report.hpp"
 // Cycle 5 qualification observer. This file never supplies collision response.
 // Fixture is the unchanged regular six-cube Cycle 4 dynamic reproduction.
 #include "voxics/world.hpp"
@@ -276,7 +277,8 @@ double percentile(std::vector<double> v,double p) {
 
 int main(int argc,char** argv) {
     try {
-        require(argc==2,"usage: cycle5_column_check OUTPUT_PREFIX");
+        const bool blocks=argc==3 && std::string(argv[2])=="--research-contact-blocks";
+        require(argc==2 || blocks,"usage: cycle5_column_check OUTPUT_PREFIX [--research-contact-blocks]");
         const std::string prefix=argv[1];
         for(const char* suffix:{".json","-ticks.csv","-bodies.csv"})
             require(!std::filesystem::exists(prefix+suffix),"refusing to overwrite column evidence");
@@ -285,7 +287,8 @@ int main(int argc,char** argv) {
         ticks<<std::setprecision(17);body_log<<std::setprecision(17);
         ticks<<"tick,time_s,state_hash,physics_ms,broadphase_ms,narrowphase_ms,solver_ms,contacts,total_contact_rows,warm_hits,cache_misses,sleeping,max_sat,sat_body_a,sat_body_b,floor_intrusion,floor_body,max_v,max_w,physical_quiet_bodies,contact_wake_events,max_anchor_depth,geometry_refreshes,position_sdf_queries,final_sdf_queries,analytic_refresh_queries,candidate_refresh_passes,candidate_refresh_evaluations,ccd_budget_failures,discovery_envelope_exceedances,max_position_correction_m,max_position_surface_motion_m,memory_bytes,warm_exact_hits,warm_geometric_hits,warm_dynamic_hits,warm_optimized_hits,warm_positive_impulse_hits,dynamic_contact_rows,optimized_contact_rows,warm_cold_no_pair,warm_cold_revision,warm_cold_separated,warm_cold_kind,warm_cold_normal,warm_cold_anchor,warm_cold_conflict,warm_max_anchor_displacement_m,warm_normal_impulse_sum,rejected_penetrating_normals,compatible_exit_recoveries,compatible_exit_failures,position_correction_count,position_body_updates,position_island_scale_events,min_position_island_scale,position_anchor_updates,final_anchor_updates,max_position_linear_rate,max_position_angular_rate,max_position_rotation_rad,max_position_virtual_linear_rate,max_position_virtual_angular_rate,max_position_virtual_surface_motion_m,position_workspace_peak_bytes";historyCsvHeader(ticks);ticks<<'\n';
         body_log<<"tick,id,x,y,z,qw,qx,qy,qz,vx,vy,vz,wx,wy,wz,mass,lowest_y,sleeping,sleep_timer\n";
-        WorldConfig config;config.friction=.7;config.restitution=0;configContract(config);
+        WorldConfig config;config.friction=.7;config.restitution=0;
+        config.research_contact_blocks=blocks;configContract(config);
         World world(config);world.addStaticPlane();
         for(unsigned level=0;level<required_bodies;++level) {
             BrickMap map({5,5,5},.1);
@@ -356,7 +359,9 @@ int main(int argc,char** argv) {
         std::uint64_t peak_contacts=0,envelope_excesses=0,rejected_penetrating=0,compatible_recoveries=0,compatible_failures=0;
         std::size_t memory=0;
         std::vector<double> times,active_times,awake_times;
+        ContactBlockMetrics block_totals;
         for(const auto& row:rows) {
+            if(blocks)block_report::add(block_totals,row.m.blocks);
             position.add(row.m);history.add(row.m);
             all.add(row);if(row.tick<=60)beginning.add(row);
             if(row.tick>60&&row.tick<=120)middle.add(row);
@@ -394,7 +399,9 @@ int main(int argc,char** argv) {
                <<"  \"fixture_origin\":\"unchanged regular scene from cycle4-final-convergence-observer.cpp\",\n"
                <<"  \"qualification_scope\":\"six-cube prerequisite only; not the 216-body Gate 1 acceptance\",\n"
                <<"  \"completed_ticks\":"<<rows.size()<<",\n  \"requested_ticks\":360,\n  \"fault\":";
-        quoted(summary,fault);summary<<",\n  \"architecture_checks_pass\":"<<boolean(completed)
+        quoted(summary,fault);
+        if(blocks)block_report::json(summary,block_totals);
+        summary<<",\n  \"architecture_checks_pass\":"<<boolean(completed)
             <<",\n  \"limits\":{\"max_sat_m_strict\":0.015,\"max_floor_m_strict\":0.025,\"persistent_sleep_before_tick\":150,\"warm_all_rows_rate_strict\":0.9},\n"
             <<"  \"max_sat_m\":"<<max_sat<<",\n  \"max_sat_tick\":"<<sat_tick<<",\n  \"max_sat_pair\":["<<sat_a<<','<<sat_b<<"],\n"
             <<"  \"max_floor_intrusion_m\":"<<max_floor<<",\n  \"max_floor_tick\":"<<floor_tick<<",\n  \"max_floor_body\":"<<floor_body<<",\n"
