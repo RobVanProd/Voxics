@@ -36,10 +36,18 @@ std::array<Button,8> buttons(int w,int h) {
 struct Canvas {
     std::span<Color> pixels;
     int w,h;
+    bool transparent;
     void pixel(int x,int y,Color c,double coverage) {
         if(unsigned(x)>=unsigned(w)||unsigned(y)>=unsigned(h)||coverage<=0) return;
         auto& dst=pixels[y*w+x];
-        dst=coverage>=1?c:mix(dst,c,coverage);
+        // Drawing onto transparent black already premultiplies the RGB
+        // channels. Keep alpha too when this is an independent HUD layer.
+        auto next=coverage>=1?c:mix(dst,c,coverage);
+        if(transparent) {
+            auto a=coverage>=1?255u:unsigned((dst>>24)*(1-coverage)+255*coverage+.5);
+            next|=a<<24;
+        }
+        dst=next;
     }
     void panel(int x,int y,int width,int height,int radius,Color color,double opacity=1.) {
         for(int j=0;j<height;++j) {
@@ -153,10 +161,10 @@ Tool toolAt(int x,int y,int w,int h) {
     return Tool::None;
 }
 
-void overlay(std::span<Color> pixels,int w,int h,const Frame& frame,const Controls& ui) {
+void overlay(std::span<Color> pixels,int w,int h,const Frame& frame,const Controls& ui,bool transparent) {
     if(!ui.visible) return;
     double s=unit(w,h);
-    Canvas c{pixels,w,h};
+    Canvas c{pixels,w,h,transparent};
     if(!ui.help && ui.hit.valid) cursor(c,View(ui.camera,w,h),ui.hit,ui.radius,s);
     if(w<740*s) return;
     auto label=[&](double x,double y,std::string_view text,Color color,double height=11,double space=0) {

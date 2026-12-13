@@ -58,5 +58,5 @@ struct Controls {
     void aim(const Frame&,double x,double y,int w,int h);
 };
 Tool toolAt(int x,int y,int w,int h);
-void overlay(std::span<Color>,int w,int h,const Frame&,const Controls&);
+void overlay(std::span<Color>,int w,int h,const Frame&,const Controls&,bool transparent=false);
 } // namespace voxics::millgame

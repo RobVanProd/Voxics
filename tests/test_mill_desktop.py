@@ -26,6 +26,8 @@ def run(options, folder):
             command.insert(0, options.wine)
     else:
         command = ['make', 'mill']
+    if options.gl:
+        command.append('--gl' if options.exe else 'ARGS=--gl')
     process = subprocess.Popen(command, env={**os.environ, 'SDL_AUDIODRIVER': 'dummy'})
 
     def key(name):
@@ -45,8 +47,9 @@ def run(options, folder):
         server.sync()
 
     def snap(name, expect=None):
-        # A replay presents the reset building while its first tick is in
-        # flight. Wait for a visible change, including on the Wine path.
+        # Wait for the requested transition. A slow first shader compilation
+        # or the reset immediately before a replay can leave the previous
+        # image visible longer than a fixed delay.
         end = time.monotonic()+4
         time.sleep(.2)
         while True:
@@ -80,9 +83,10 @@ def run(options, folder):
         server.sync()
         move(45, 420)
         time.sleep(.45)
-        base = snap('start')
+        # A GL context can take longer to start than the window manager.
+        base = snap('start', lambda image: ImageStat.Stat(image).mean[0] > 30)
         key('F1')
-        assert delta(base, snap('help')) > 9
+        snap('help', lambda image: delta(base, image) > 9)
         key('F1')
         move(610, 250)
         fake_input(server, X.ButtonPress, 1)
@@ -90,24 +94,23 @@ def run(options, folder):
             move(610+i*14, 250+i*7)
         fake_input(server, X.ButtonRelease, 1)
         move(35, 350)
-        assert delta(base, snap('orbit')) > 10
+        snap('orbit', lambda image: delta(base, image) > 10)
         key('f')
-        assert delta(base, snap('home')) < .1
+        snap('home', lambda image: delta(base, image) < .1)
         click(580, 680)
         key('3')
         move(640, 335)
         snap('pick')
         click(640, 335)
         move(35, 350)
-        cut = snap('cut')
-        assert delta(base, cut) > 1 and delta(cut, snap('paused')) == 0
+        cut = snap('cut', lambda image: delta(base, image) > 1)
+        assert delta(cut, snap('paused')) == 0
         key('period')
-        assert delta(cut, snap('stepped')) > .03
+        snap('stepped', lambda image: delta(cut, image) > .03)
         key('space')
         time.sleep(.68)
         key('space')
-        interior = snap('interior')
-        assert delta(cut, interior) > .5
+        snap('interior', lambda image: delta(cut, image) > .5)
         if options.exe:
             sentinel = directory / 'Mill-1.mill'
             sentinel.write_text('Keep this file')
@@ -151,6 +154,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path)
     parser.add_argument('--exe')
     parser.add_argument('--wine')
+    parser.add_argument('--gl', action='store_true')
     args = parser.parse_args()
     if os.environ.get('VOXICS_PRIVATE_DISPLAY') != 'created':
         subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1600x1000x24 -nolisten tcp',

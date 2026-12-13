@@ -69,6 +69,60 @@ the Make target. Pass `--exe build/voxics_mill` to exercise save and drop
 in a temporary folder. The portable build script uses POSIX MinGW-w64
 and a supplied SDL2 MinGW x86-64 development tree.
 
+### Optional OpenGL player
+
+Run `make mill ARGS=--gl` with a desktop OpenGL 3.3 core driver. Leave
+off `--gl` to use the software player. Both use the same camera,
+input, collision system, 60 Hz integration and `.mill` takes. Press D
+to run the example, then click to take over. A new opening can expose
+a room or the far side of the structure. K saves inputs. T replays
+them. R starts over. The GL option requires a window.
+
+The renderer uploads a panel list once for each immutable skin. A
+strong reference keeps the skin alive as long as its buffer is in
+use. Every view walks the current instances in order, with separate
+poses even for instances that share a skin. Chips use a separate
+instance stream. The shadow and eye passes consume the same geometry.
+The collision index can finish during upload and the shadow pass.
+The renderer checks publication before painting the scene. The
+camera view receives material textures, contact shading, dust and
+the same controls as the software player. The two renderers have
+different lighting and rasterization.
+
+Use these commands to test a driver and compare the entire demo.
+Run the desktop test in an environment with Xvfb, Python Xlib and
+Pillow. It creates its own X display. The GL fixture uses the
+current desktop. In a headless X11 job use `xvfb-run -a make mill-gl-check`.
+
+```sh
+make -j2 build/voxics_mill build/test_mill_gl
+make mill-gl-check
+python3 tests/test_mill_desktop.py --exe build/voxics_mill --gl
+build/voxics_mill --bench --verify --frames 2700 --csv cpu.csv
+build/voxics_mill --gl --bench --verify --frames 2700 --csv gl.csv
+python3 scripts/report_mill_frames.py --same-world cpu.csv gl.csv
+```
+
+For a saved session add `--plan take.mill` to each run. Increase
+`--frames` for a longer take. The comparison checks every simulation
+hash at integer precision, physical and material counts, painted
+revision and motion phase. The GL verification path also reads the
+actual panel and chip buffers back on each view. The small fixture
+changes a panel without changing its length and checks that verification
+rejects stale storage. It also checks a cancelled publication, instance
+retirement, coplanar draw order and two poses of one panel using
+framebuffer pixels. These checks cover different failure modes.
+
+For a timing run omit `--verify` and `--raw`. GL benchmarks call
+`glFinish` before swapping so the total includes pending driver work.
+The individual GL pass timers measure CPU command submission. Interactive
+play leaves synchronization to the driver. Use `--paced` to include the
+60 Hz pacing policy. The report separates active work and intervals
+between submissions. Inspect the SDL driver line for software rendering
+before interpreting any measurement as hardware performance.
+
+### Cut and fracture model
+
 The fixed 60 Hz tick is independent of draw time. A click traces through
 the visible surface into a rough sphere in world space. Only the edited
 tiles and their neighbors rebuild the greedy skin, new exposed faces and

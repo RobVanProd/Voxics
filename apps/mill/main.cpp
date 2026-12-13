@@ -14,6 +14,7 @@
 #include <thread>
 
 #ifdef VOXICS_DESKTOP
+#include "gl.hpp"
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
 #ifdef _WIN32
@@ -33,7 +34,7 @@ constexpr int warm=60;
 struct Options {
     int w=1280,h=720,frames=2220;
     unsigned draw=3,physics=2;
-    bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{},direct{};
+    bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{},direct{},gl{};
     std::string csv,raw,plan;
 };
 Options parse(int argc,char** argv) {
@@ -56,6 +57,7 @@ Options parse(int argc,char** argv) {
         else if(arg=="--demo") o.demo=true;
         else if(arg=="--none") o.none=true;
         else if(arg=="--headless") o.headless=true;
+        else if(arg=="--gl") o.gl=true;
         else if(arg=="--no-hud") o.bare=true;
         else if(arg=="--paced") o.paced=true;
         else if(arg=="--direct") o.direct=true;
@@ -72,6 +74,9 @@ Options parse(int argc,char** argv) {
         else if(arg=="--help"||arg=="-h") {
             std::cout<<"Voxics / The Mill\n"
                         "  --demo | --plan file.mill    Play a sequence or click to cut\n"
+#ifdef VOXICS_DESKTOP
+                        "  --gl    Draw immutable panels and chips using OpenGL 3.3\n"
+#endif
                         "  --width N --height N --workers N --physics-workers N --no-hud\n"
                         "  --direct    Paint each completed tick without overlapping physics\n"
                         "  --bench [--headless] [--none] [--orbit] [--paced] [--verify]\n"
@@ -82,6 +87,7 @@ Options parse(int argc,char** argv) {
 #ifndef VOXICS_DESKTOP
     o.bench=o.headless=true;
 #endif
+    if(o.gl && o.headless) throw std::invalid_argument("--gl needs a desktop window");
     if(o.none && (!o.plan.empty()||o.demo)) throw std::invalid_argument("conflicting mill plans");
     if(!o.bench && (o.headless||!o.csv.empty()||!o.raw.empty()||o.hash||o.orbit||o.none))
         throw std::invalid_argument("capture and profiling options require --bench");
@@ -105,6 +111,7 @@ struct Window {
 #ifdef VOXICS_DESKTOP
     SDL_Window* window{};
     SDL_Surface* surface{};
+    std::unique_ptr<GlScene> gpu;
     bool direct{};
 #endif
     explicit Window(const Options& o):w(o.w),h(o.h),storage(w*h),pixels(storage) {
@@ -113,8 +120,15 @@ struct Window {
         SDL_SetMainReady();
         SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION,"0");
         if(SDL_Init(SDL_INIT_VIDEO)!=0) throw std::runtime_error(SDL_GetError());
-        window=SDL_CreateWindow("Voxics / The Mill",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,w,h,0);
+        if(o.gl) GlScene::configure();
+        window=SDL_CreateWindow("Voxics / The Mill",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,
+                                w,h,o.gl?SDL_WINDOW_OPENGL:0);
         if(!window) throw std::runtime_error(SDL_GetError());
+        if(o.gl) {
+            try {gpu=std::make_unique<GlScene>(window,w,h,o.hash);}
+            catch(...) {SDL_DestroyWindow(window);SDL_Quit();throw;}
+            return;
+        }
         surface=SDL_GetWindowSurface(window);
         if(!surface) throw std::runtime_error(SDL_GetError());
         auto format=surface->format->format;
@@ -126,6 +140,7 @@ struct Window {
     }
     ~Window() {
 #ifdef VOXICS_DESKTOP
+        gpu.reset();
         if(window) {SDL_DestroyWindow(window);SDL_Quit();}
 #endif
     }
@@ -137,6 +152,7 @@ struct Window {
     void show() {
 #ifdef VOXICS_DESKTOP
         if(!window) return;
+        if(gpu) {gpu->show();return;}
         if(!direct) {
             if(SDL_MUSTLOCK(surface) && SDL_LockSurface(surface)) throw std::runtime_error(SDL_GetError());
             int result=SDL_ConvertPixels(w,h,SDL_PIXELFORMAT_RGB888,pixels.data(),4*w,
@@ -308,7 +324,10 @@ struct Sample {
     std::uint64_t hash,revision,paintedTick,paintedRevision,poseTick;
 };
 void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
-    std::cerr<<o.w<<'x'<<o.h<<" workers "<<o.draw<<'+'<<o.physics<<(o.direct?" direct":" before motion")<<" warmup "<<warm
+    std::cerr<<o.w<<'x'<<o.h;
+    if(o.gl) std::cerr<<" GL with finish, physics workers "<<o.physics;
+    else std::cerr<<" workers "<<o.draw<<'+'<<o.physics;
+    std::cerr<<(o.direct?" direct":" before motion")<<" warmup "<<warm
              <<" steps "<<data.size()<<" discarded 0 elapsed "<<elapsed<<" ms\n";
     auto report=[](const char* name,auto& v,double limit) {
         if(v.empty()) return;
@@ -412,7 +431,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
 int run(const Options& o) {
     Site site;
     Window window(o);
-    Renderer renderer(o.w,o.h,o.draw);
+    std::unique_ptr<Renderer> renderer;
+    if(!o.gl) renderer=std::make_unique<Renderer>(o.w,o.h,o.draw);
     Player player(site,o.physics);
     Pipeline pipe(player);
     Input in;
@@ -432,7 +452,10 @@ int run(const Options& o) {
         if(staged) wait=[&] {
             if(&pipe.published()!=&frame) throw std::logic_error("changed surface snapshot");
         };
-        auto v=renderer.draw(frame,ui.camera,window.pixels,wait);
+#ifdef VOXICS_DESKTOP
+        if(window.gpu) return window.gpu->draw(frame,ui,window.pixels,wait,o.bench);
+#endif
+        auto v=renderer->draw(frame,ui.camera,window.pixels,wait);
         overlay(window.pixels,o.w,o.h,frame,ui);
         return v;
     };
@@ -495,8 +518,10 @@ int run(const Options& o) {
             if(!in.cuts.empty()) {edit=in.cuts.front();in.cuts.pop_front();}
             pipe.begin(steps,edit,!direct);
             if(direct) finish();
-            else if(auto chips=pipe.fragments();!chips.empty())
-                renderer.prepare(chips,ui.camera,[&]{return pipe.building();});
+            else if(renderer) {
+                if(auto chips=pipe.fragments();!chips.empty())
+                    renderer->prepare(chips,ui.camera,[&]{return pipe.building();});
+            }
         }
         const auto& view=steps && !direct?pipe.surfaces():pipe.frame();
         if(steps && !direct) {
@@ -511,6 +536,9 @@ int run(const Options& o) {
         auto timing=paint(view,steps && !direct);
         auto after=Clock::now();
         if(!o.raw.empty()) {
+#ifdef VOXICS_DESKTOP
+            if(window.gpu) window.gpu->read(window.pixels);
+#endif
             auto& s=o.raw=="-"?std::cout:raw;
             s.write(reinterpret_cast<const char*>(window.pixels.data()),o.w*o.h*4);
             if(!s) throw std::runtime_error("failed writing raw frame");

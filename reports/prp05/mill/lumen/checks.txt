@@ -1,0 +1,147 @@
+Linux x86-64, Debian 13, Intel Xeon Platinum 8573C. Five logical cores and a four-core quota.
+GCC 14.2, GNU make -j2, C++20 -O3 -DNDEBUG -ffp-contract=off. SDL2 2.32.4 on Xvfb 1600x1000.
+6df0bd59760d343393faa62c13d7d535d5724ff4b404b46ad3cd74dd6d162f42  build/voxics_mill
+make test completed successfully. Independent lab checks and full chronology follow.
+PASS: picking, mesh attachment, threaded draw, tape replay, branching, reset
+PASS: four-story collapse, local controls, geometry, reset and 1/4-worker replay
+PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges
+PASS intact, local edit, cut-through picking, mesh, render, replay and trim
+PASS intact, local edit, cut-through picking, mesh, render, replay and trim
+workers 1 ticks 2700 cut 80139 missed 0 retained 0.3739 drop 0.5761 chips 11190 loose 43 awake 0 motion 889-2122 last moving chip 2586 fractures 191 rubble strikes 119 travel 0.0951 solver mm 8.7802 hash 5355057393628312585
+SAT tests 359838 moving/retained/floor mm 7.7971/3.2171/2.5906 peak at tick 1747 ids 82/83
+workers 4 ticks 2700 cut 80139 missed 0 retained 0.3739 drop 0.5761 chips 11190 loose 43 awake 0 motion 889-2122 last moving chip 2586 fractures 191 rubble strikes 119 travel 0.0951 solver mm 8.7802 hash 5355057393628312585
+reference 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers1 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers2 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers4 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+All rows match e93ee9248c17f85e46ebb29c20df11d5d9360915
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+Record with two workers, compare file and receipts with previous demo, audit at four
+Recorded 183 events from 2700 ticks and 348751 sources. Last revision 1930, world hash 5355057393628312585
+183 updates, 4 workers, 1 runs, apply ms p50 1.500 p95 4.654 p99 8.349 max 14.892, above 16.667 ms 0. Excludes file I/O, simulation, drawing and audits.
+87f878ec871af56c4e8da5600bf745e05354944c2b88f7ca72871a3ccf715077  lumen.vol
+95183c149f85488745bc112cf554704262a1a37cbf08e2b5538b8fad016a44b8  lumen.receipts
+
+OpenGL context tests with SDL2, Make and CMake Release
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   4.52 sec
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+ASan and UBSan, CMake RelWithDebInfo. Leak checks disabled for the driver test.
+1/3 Test #41: publication ......................   Passed    1.69 sec
+    Start 42: mill
+2/3 Test #42: mill .............................   Passed   23.09 sec
+    Start 43: mill_metrics
+3/3 Test #43: mill_metrics .....................   Passed    0.78 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  25.56 sec
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+
+Linux
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+MinGW-w64 POSIX cross build on Wine, no native Windows hardware
+SDL windows GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+Correctness runs while sharing the CPU with other tests. Not a gameplay rate estimate.
+build/voxics_mill --bench --verify --frames 2700 --no-hud --raw - --csv software.csv --width 1280 --height 720 --workers 1 --physics-workers 1
+build/voxics_mill --bench --verify --frames 2700 --no-hud --raw - --csv gl.csv --width 1280 --height 720 --gl
+LP_NUM_THREADS=3. Each run sends 2700 x 1280 x 720 x 4 bytes to a digest and samples 28 views.
+World ticks and simulation hashes also matched scripts/verify_mill_reference.py.
+
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 1+1 before motion warmup 60 steps 2700 discarded 0 elapsed 135328 ms
+all 2700 samples at 20.9811 work fps
+  whole median 34.556 p95 87.9503 p99 284.278 max 904.279 above 16.6667 ms 2681
+  physics median 0.445645 p95 15.9121 p99 34.2717 max 182.684 above 4.5 ms 569
+  render median 15.0339 p95 48.6637 p99 83.1498 max 235.831 above 16.6667 ms 1215
+moving 880 samples at 16.4025 work fps
+  whole median 42.8409 p95 108.281 p99 702.833 max 904.279 above 16.6667 ms 876
+  physics median 4.68698 p95 27.953 p99 65.1721 max 182.684 above 4.5 ms 453
+  render median 22.4858 p95 62.2037 p99 122.584 max 235.831 above 16.6667 ms 530
+slowest window ticks 1523-1822
+window 300 samples at 10.6793 work fps
+  whole median 60.011 p95 265.461 p99 756.518 max 904.279 above 16.6667 ms 299
+  physics median 8.33105 p95 39.9127 p99 92.1959 max 102.456 above 4.5 ms 219
+  render median 37.259 p95 80.5281 p99 187.775 max 235.831 above 16.6667 ms 275
+material updates 183
+  step to ready median 2.98752 p95 23.2689 p99 81.4699 max 86.9103 above 16.6667 ms 19
+  frame to commit median 4.12864 p95 24.914 p99 81.5265 max 89.8259 above 16.6667 ms 22
+  frame to submission median 57.0009 p95 248.744 p99 880.185 max 904.277 above 16.6667 ms 182
+  changed frame median 57.7562 p95 248.745 p99 880.186 max 904.279 above 16.6667 ms 182
+largest transfer tick 1616 cells 92746 commit 89.8259 submit 594.859 whole 594.861 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+BLAKE2b-512, identical on a repeat within the same driver and rasterizer
+complete 2700 32ed15dddb43b562563bb396c3483265af138aea4f3d8c6c276088403280383f6adf9ebf057bbf917e0dafd8d088c6e2003fed88efca74dc265742cb03907ea2
+
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+1280x720 GL with finish, physics workers 2 before motion warmup 60 steps 2700 discarded 0 elapsed 700692 ms
+all 2700 samples at 3.9221 work fps
+  whole median 212.059 p95 501.939 p99 641.637 max 865.059 above 16.6667 ms 2700
+  physics median 1.05313 p95 21.7999 p99 37.7271 max 257.574 above 4.5 ms 936
+  render median 182.055 p95 444.894 p99 574.33 max 846.415 above 16.6667 ms 2700
+moving 880 samples at 4.14222 work fps
+  whole median 214.133 p95 427.968 p99 563.065 max 822.018 above 16.6667 ms 880
+  physics median 8.97988 p95 30.785 p99 47.5989 max 257.574 above 4.5 ms 643
+  render median 182.503 p95 384.543 p99 450.001 max 506.748 above 16.6667 ms 880
+slowest window ticks 2178-2477
+window 300 samples at 2.2474 work fps
+  whole median 436.249 p95 647.303 p99 804.558 max 865.059 above 16.6667 ms 300
+  physics median 1.19819 p95 17.0871 p99 28.6029 max 48.256 above 4.5 ms 97
+  render median 402.704 p95 588.886 p99 781.455 max 846.415 above 16.6667 ms 300
+material updates 183
+  step to ready median 3.14521 p95 29.7702 p99 76.2992 max 243.08 above 16.6667 ms 17
+  frame to commit median 3.58749 p95 29.8676 p99 78.1605 max 243.361 above 16.6667 ms 18
+  frame to submission median 197.63 p95 354.696 p99 625.572 max 690.319 above 16.6667 ms 183
+  changed frame median 197.631 p95 354.697 p99 625.573 max 690.328 above 16.6667 ms 183
+largest transfer tick 1616 cells 92746 commit 243.361 submit 354.696 whole 354.697 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+BLAKE2b-512, identical on a repeat within the same driver and rasterizer
+complete 2700 30ec5f665d99d45d2aca98a102e1b8cab2709bfb67ef15758100ca612c336ff50acd49b87d2194bf9e2265f58a89bbe6db4eee7b077e5b77cd3ae71d0cea433d
+
+Physics field comparison. Then absolute RGB differences averaged per channel over each sampled view (0-255).
+compared 2700 2700 36
+match tick cut crushed shed released fractures broken bodies awake chips fixed detached grains patches queries witnesses rubble_hits impacts overlap_mm travel speed stress drop substeps retries active_chips transfers rebuilt_cells rebuilt_tiles new_boxes new_panels world_revision painted_tick painted_revision pose_tick hash
+1 4.393 4.03 3.228
+180 4.585 4.16 3.277
+181 4.576 4.153 3.272
+530 5.016 4.505 3.497
+601 5.111 4.571 3.527
+889 5.446 4.839 3.683
+1030 5.406 4.777 3.626
+1199 5.69 5.001 3.775
+1201 5.679 4.996 3.788
+1381 5.735 5.021 3.784
+1540 5.729 5.028 3.809
+1615 5.755 5.051 3.828
+1616 5.758 5.054 3.831
+1617 5.756 5.052 3.831
+1628 5.739 5.045 3.833
+1629 5.741 5.045 3.831
+1630 5.742 5.046 3.83
+1633 5.74 5.045 3.833
+1651 5.757 5.047 3.83
+1671 5.782 5.07 3.839
+1691 5.759 5.056 3.842
+1731 5.602 4.92 3.785
+1761 5.616 4.9 3.728
+1791 5.387 4.762 3.673
+1891 5.239 4.658 3.646
+2010 5.235 4.653 3.642
+2220 5.21 4.633 3.632
+2700 5.21 4.633 3.631
+28 views

@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from report_mill_frames import enforce, presentation, slowest_window, FRAME
+from report_mill_frames import compare_world, enforce, presentation, slowest_window, FRAME, WORLD_FIELDS
 
 
 def record():
@@ -18,6 +18,24 @@ def record():
 
 
 class Timing(unittest.TestCase):
+    def test_world_comparison(self):
+        row = {key: "0" for key in WORLD_FIELDS}
+        row.update(tick="1", hash=str(2**63), polygons="7", render_ms="4")
+        path = Path("gl.csv")
+        ref = compare_world(path, [row])
+        with contextlib.redirect_stdout(io.StringIO()):
+            compare_world(path, [dict(row, polygons="9", render_ms="2")], ref)
+        # These two uint64 values round to the same double.
+        for key, value in [("hash", str(2**63+1)), ("new_boxes", "2"),
+                           ("painted_revision", "1"), ("pose_tick", "1"), ("new_panels", "")]:
+            with self.assertRaisesRegex(ValueError, key):
+                compare_world(path, [dict(row, **{key: value})], ref)
+        for value in ("", "nan", str(2**64)):
+            with self.assertRaisesRegex(ValueError, "verify"):
+                compare_world(path, [dict(row, hash=value)])
+        with self.assertRaisesRegex(ValueError, "ticks"):
+            compare_world(path, [row, dict(row, tick="2")], ref)
+
     def test_window_on_custom_take(self):
         rows = [dict(tick=i, frame_ms=t) for i, t in enumerate((1, 8, 9, 1, 8, 9), 1)]
         self.assertEqual(slowest_window(rows), [])

@@ -10,7 +10,7 @@ mkdir -p "$out"
     -DVOXICS_DESKTOP -Iinclude -I"$SDL2_MINGW/include/SDL2" -pthread \
     src/narrowphase_executor.cpp src/lab/collapse/contact.cpp \
     src/lab/mill/{site,skin,support,rigid,grains,world}.cpp \
-    apps/mill/{render,overlay,game,main}.cpp \
+    apps/mill/{render,overlay,game,gl,main}.cpp \
     -static -Wl,--no-insert-timestamp -s -mwindows -o "$out/Voxics-Mill.exe" \
     -L"$SDL2_MINGW/lib" -lmingw32 -lSDL2 \
     -lm -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 \

@@ -255,8 +255,13 @@ build/mill/%.o: apps/mill/%.cpp | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
 -include $(MILL_OBJ:.o=.d)
 
-build/voxics_mill: apps/mill/main.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -DVOXICS_DESKTOP $$(sdl2-config --cflags) $< $(MILL_LIB) $(LDFLAGS) $$(sdl2-config --libs) -o $@
+build/voxics_mill: apps/mill/main.cpp apps/mill/gl.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -DVOXICS_DESKTOP $$(sdl2-config --cflags) $< apps/mill/gl.cpp $(MILL_LIB) $(LDFLAGS) $$(sdl2-config --libs) -o $@
+build/test_mill_gl: tests/test_mill_gl.cpp apps/mill/gl.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -Iapps/mill $$(sdl2-config --cflags) $< apps/mill/gl.cpp $(MILL_LIB) $(LDFLAGS) $$(sdl2-config --libs) -o $@
+.PHONY: mill-gl-check
+mill-gl-check: build/test_mill_gl
+	./build/test_mill_gl
 build/mill_bench: apps/mill/main.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(LDFLAGS) -o $@
 .PHONY: mill mill-bench

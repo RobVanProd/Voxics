@@ -1,0 +1,70 @@
+Nearest-rank p50/p95/p99/max milliseconds (misses). Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.
+paint lag in ticks 0 submit gap 36.542/92.050/301.622/911.332 (2688)
+pose at start of integration
+changed tick start to first submission 183 57.001/248.744/880.185/904.277 (182) pending at end 0
+fragment preparation included in render time 148 5.840/16.783/49.596/147.228 (8)
+private projection window 183 0.804/6.307/10.432/27.926 (1) wait before framebuffer write 0.001/0.681/9.118/13.249 (0)
+changed frame start to commit 183 4.129/24.914/81.527/89.826 (22) commit to submission 50.703/231.986/875.478/901.414 (176)
+software.csv.gz  n  work_fps  whole  physics  ready
+all 2700 20.98 34.556/87.950/284.278/904.279 (2681) 0.446/15.912/34.272/182.684 (569) 2.988/23.269/81.470/86.910 (19)
+moving 880 16.40 42.841/108.281/702.833/904.279 (876) 4.687/27.953/65.172/182.684 (453) 2.836/22.126/52.166/86.910 (15)
+high 300 10.96 58.006/265.461/756.518/904.279 (299) 12.438/42.312/95.845/182.684 (267) 2.988/19.869/37.499/86.910 (11)
+cut 10 14.36 62.013/160.178/160.178/160.178 (10) 20.972/81.693/81.693/81.693 (10) 19.536/81.470/81.470/81.470 (7)
+release 117 10.00 57.002/579.099/880.186/904.279 (116) 14.296/56.914/102.456/182.684 (111) 2.407/21.114/37.499/86.910 (9)
+large 24 8.32 68.989/594.861/641.733/641.733 (24) 15.250/75.160/95.845/95.845 (24) 5.705/52.166/86.910/86.910 (5)
+change 183 11.31 57.756/248.745/880.186/904.279 (182) 15.250/56.914/102.456/182.684 (175) 2.988/23.269/81.470/86.910 (19)
+slowest-1523-1822 300 10.68 60.011/265.461/756.518/904.279 (299) 8.331/39.913/92.196/102.456 (219) 2.699/21.114/37.499/86.910 (10)
+largest transfer and all late publications
+  tick=301 transfers=6767 rebuilt_cells=11181 ownership_ms=7.47723 ready_ms=81.4699 tree_ms=27.9151 tree_caller_cpu_ms=27.9194 physics_ms=81.6927 frame_ms=160.178
+  tick=451 transfers=3110 rebuilt_cells=12283 ownership_ms=4.08539 ready_ms=19.5358 tree_ms=1.25841 tree_caller_cpu_ms=1.2615 physics_ms=20.9721 frame_ms=70.9427
+  tick=601 transfers=8044 rebuilt_cells=8901 ownership_ms=6.74223 ready_ms=26.6575 tree_ms=1.03283 tree_caller_cpu_ms=1.03564 physics_ms=26.8693 frame_ms=62.0134
+  tick=751 transfers=8674 rebuilt_cells=15301 ownership_ms=9.75382 ready_ms=20.7213 tree_ms=3.92111 tree_caller_cpu_ms=1.90663 physics_ms=22.1878 frame_ms=41.8231
+  tick=889 transfers=17357 rebuilt_cells=60748 ownership_ms=2.60058 ready_ms=22.1259 tree_ms=6.40711 tree_caller_cpu_ms=4.44256 physics_ms=25.6905 frame_ms=38.5006
+  tick=901 transfers=3435 rebuilt_cells=11361 ownership_ms=7.37871 ready_ms=19.3321 tree_ms=3.02844 tree_caller_cpu_ms=3.03274 physics_ms=20.2665 frame_ms=42.0016
+  tick=1201 transfers=18722 rebuilt_cells=33029 ownership_ms=27.2766 ready_ms=52.1659 tree_ms=10.3965 tree_caller_cpu_ms=10.4021 physics_ms=58.3027 frame_ms=107.296
+  tick=1501 transfers=6852 rebuilt_cells=9600 ownership_ms=20.2316 ready_ms=32.2782 tree_ms=2.06228 tree_caller_cpu_ms=2.06612 physics_ms=37.4995 frame_ms=85.4253
+  tick=1614 transfers=254 rebuilt_cells=5641 ownership_ms=0.857231 ready_ms=17.2224 tree_ms=1.24768 tree_caller_cpu_ms=1.25086 physics_ms=27.953 frame_ms=39.7462
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=44.8413 ready_ms=86.9103 tree_ms=6.2534 tree_caller_cpu_ms=6.17098 physics_ms=95.8452 frame_ms=594.861
+  tick=1625 transfers=3157 rebuilt_cells=11405 ownership_ms=1.58214 ready_ms=19.8685 tree_ms=0.78945 tree_caller_cpu_ms=0.791739 physics_ms=24.149 frame_ms=46.3816
+  tick=1629 transfers=89373 rebuilt_cells=87445 ownership_ms=10.5563 ready_ms=37.4987 tree_ms=7.44815 tree_caller_cpu_ms=4.38148 physics_ms=51.4798 frame_ms=641.733
+  tick=1633 transfers=42972 rebuilt_cells=42691 ownership_ms=8.50487 ready_ms=24.8424 tree_ms=1.32492 tree_caller_cpu_ms=1.32824 physics_ms=33.5851 frame_ms=70.6953
+  tick=1705 transfers=32 rebuilt_cells=1044 ownership_ms=0.288692 ready_ms=23.7793 tree_ms=1.30386 tree_caller_cpu_ms=1.30732 physics_ms=50.4678 frame_ms=77.0434
+  tick=1706 transfers=1252 rebuilt_cells=2320 ownership_ms=1.76181 ready_ms=16.9014 tree_ms=9.046 tree_caller_cpu_ms=4.12073 physics_ms=27.3497 frame_ms=59.8792
+  tick=1721 transfers=2208 rebuilt_cells=2811 ownership_ms=0.336524 ready_ms=21.1143 tree_ms=1.12437 tree_caller_cpu_ms=1.12713 physics_ms=56.9144 frame_ms=58.0057
+  tick=1763 transfers=109 rebuilt_cells=649 ownership_ms=0.197065 ready_ms=23.2689 tree_ms=7.00011 tree_caller_cpu_ms=7.00503 physics_ms=36.114 frame_ms=261.604
+  tick=1780 transfers=3136 rebuilt_cells=9034 ownership_ms=0.308007 ready_ms=17.5472 tree_ms=0.720661 tree_caller_cpu_ms=0.726997 physics_ms=39.5577 frame_ms=97.9495
+  tick=1842 transfers=2631 rebuilt_cells=1247 ownership_ms=3.61594 ready_ms=33.6796 tree_ms=3.62074 tree_caller_cpu_ms=3.75464 physics_ms=182.684 frame_ms=200.59
+gl.csv.gz matched 36 fields across 2700 ticks
+paint lag in ticks 0 submit gap 215.852/513.986/649.142/874.094 (2699)
+pose at start of integration
+changed tick start to first submission 183 197.630/354.696/625.572/690.319 (183) pending at end 0
+fragment preparation included in render time 0 -
+private projection window 183 0.826/7.351/18.884/18.998 (2) wait before framebuffer write 0.001/0.003/0.038/0.087 (0)
+changed frame start to commit 183 3.587/29.868/78.161/243.361 (18) commit to submission 194.012/321.725/595.704/682.656 (183)
+gl.csv.gz  n  work_fps  whole  physics  ready
+all 2700 3.92 212.059/501.939/641.637/865.059 (2700) 1.053/21.800/37.727/257.574 (936) 3.145/29.770/76.299/243.080 (17)
+moving 880 4.14 214.133/427.968/563.065/822.018 (880) 8.980/30.785/47.599/257.574 (643) 3.079/25.820/76.299/243.080 (14)
+high 300 4.72 194.165/301.276/582.504/678.480 (300) 11.356/32.752/54.595/257.574 (284) 2.671/16.023/38.405/243.080 (6)
+cut 10 3.52 271.447/477.978/477.978/477.978 (10) 26.829/82.330/82.330/82.330 (10) 25.094/76.299/76.299/76.299 (7)
+release 117 4.53 200.269/354.697/625.573/690.328 (117) 13.931/39.374/73.651/257.574 (113) 2.714/17.680/34.609/243.080 (8)
+large 24 4.32 201.281/380.927/625.573/625.573 (24) 18.219/73.651/257.574/257.574 (24) 6.706/37.976/243.080/243.080 (5)
+change 183 4.59 197.631/354.697/625.573/690.328 (183) 13.886/43.615/82.330/257.574 (177) 3.145/29.770/76.299/243.080 (17)
+slowest-2178-2477 300 2.25 436.249/647.303/804.558/865.059 (300) 1.198/17.087/28.603/48.256 (97) -
+largest transfer and all late publications
+  tick=151 transfers=4656 rebuilt_cells=20374 ownership_ms=5.19592 ready_ms=42.223 tree_ms=3.77955 tree_caller_cpu_ms=3.78308 physics_ms=44.2273 frame_ms=302.604
+  tick=301 transfers=6767 rebuilt_cells=11181 ownership_ms=7.07027 ready_ms=31.9971 tree_ms=11.7466 tree_caller_cpu_ms=7.65058 physics_ms=32.2265 frame_ms=200.71
+  tick=451 transfers=3110 rebuilt_cells=12283 ownership_ms=2.84447 ready_ms=25.0937 tree_ms=1.42267 tree_caller_cpu_ms=1.42654 physics_ms=26.8288 frame_ms=158.709
+  tick=889 transfers=17357 rebuilt_cells=60748 ownership_ms=8.56287 ready_ms=17.5862 tree_ms=0.839392 tree_caller_cpu_ms=0.089926 physics_ms=18.2497 frame_ms=129.311
+  tick=901 transfers=3435 rebuilt_cells=11361 ownership_ms=4.8733 ready_ms=18.3035 tree_ms=2.2285 tree_caller_cpu_ms=0.796786 physics_ms=19.0435 frame_ms=271.447
+  tick=917 transfers=10776 rebuilt_cells=10658 ownership_ms=16.6058 ready_ms=25.8204 tree_ms=4.08434 tree_caller_cpu_ms=1.03138 physics_ms=27.2715 frame_ms=224.987
+  tick=925 transfers=6669 rebuilt_cells=9091 ownership_ms=6.49022 ready_ms=34.6087 tree_ms=5.72668 tree_caller_cpu_ms=5.38748 physics_ms=39.3736 frame_ms=341.557
+  tick=1201 transfers=18722 rebuilt_cells=33029 ownership_ms=16.6718 ready_ms=37.9764 tree_ms=3.66062 tree_caller_cpu_ms=3.50277 physics_ms=41.3031 frame_ms=380.927
+  tick=1205 transfers=4239 rebuilt_cells=9961 ownership_ms=7.12359 ready_ms=17.6804 tree_ms=5.4204 tree_caller_cpu_ms=0.236115 physics_ms=22.0763 frame_ms=224.589
+  tick=1351 transfers=9180 rebuilt_cells=18059 ownership_ms=27.0288 ready_ms=62.013 tree_ms=15.8914 tree_caller_cpu_ms=8.03123 physics_ms=67.8526 frame_ms=286.702
+  tick=1501 transfers=6852 rebuilt_cells=9600 ownership_ms=56.2802 ready_ms=76.2992 tree_ms=2.94217 tree_caller_cpu_ms=2.9456 physics_ms=82.3304 frame_ms=399.887
+  tick=1612 transfers=1051 rebuilt_cells=3616 ownership_ms=4.85553 ready_ms=16.7994 tree_ms=4.05349 tree_caller_cpu_ms=2.70474 physics_ms=22.4392 frame_ms=243.337
+  tick=1614 transfers=254 rebuilt_cells=5641 ownership_ms=10.3251 ready_ms=34.0234 tree_ms=4.94269 tree_caller_cpu_ms=4.85511 physics_ms=39.3288 frame_ms=194.467
+  tick=1615 transfers=454 rebuilt_cells=7815 ownership_ms=3.21062 ready_ms=38.4046 tree_ms=5.37101 tree_caller_cpu_ms=5.14344 physics_ms=43.6151 frame_ms=173.809
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=175.954 ready_ms=243.08 tree_ms=10.7011 tree_caller_cpu_ms=1.52025 physics_ms=257.574 frame_ms=354.697
+  tick=1625 transfers=3157 rebuilt_cells=11405 ownership_ms=0.663623 ready_ms=19.615 tree_ms=1.38282 tree_caller_cpu_ms=0.047154 physics_ms=17.5128 frame_ms=143.566
+  tick=1629 transfers=89373 rebuilt_cells=87445 ownership_ms=7.03782 ready_ms=29.7702 tree_ms=1.79591 tree_caller_cpu_ms=1.09332 physics_ms=46.9361 frame_ms=625.573

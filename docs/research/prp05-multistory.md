@@ -1009,3 +1009,50 @@ byte comparisons of 2,220 fixed and 2,220 orbiting 720p frames against
 `7d97eab`. The latter exclude the HUD because it shows live timing.
 The demo event file and all receipts stayed byte-identical. Existing
 simulation targets and the game's timestep remain unchanged.
+
+### Drawing immutable panels on the desktop GPU
+
+The slowest software windows spent most of their time in projection,
+shadow and depth work. I tested whether a second renderer could leave
+the simulation, collision and ownership revisions alone and consume the
+existing skin as an instance buffer. `make mill ARGS=--gl` selects the
+OpenGL 3.3 path. The default continues to use the software renderer.
+See the [player checks](prp05-mill.md#optional-opengl-player).
+
+Two risks are a valid panel count paired with stale buffer contents
+and an incorrect pose when two instances share storage. A small window
+test checks both. It deliberately mutates a panel flag without changing
+the array address or length. Verification reads the actual buffer and
+rejects the mismatch. In the pose test, rotating only one instance of a
+shared panel changes only the intended half of the framebuffer. Other
+controls cover retirement, coplanar tie order and throwing at the
+commit barrier. The chip test keeps the cast shadow on the same side
+as the chip so that it can check for old pixels in the opposite half.
+
+[Evidence](../../reports/prp05/mill/lumen/checks.txt) includes Make,
+CMake, the core suite, sanitizers, the Linux and Wine window tests
+and the reference comparison. All 2,700 ticks and 238 sampled images
+of the software reference matched at one, two and four workers.
+The GL and software runs matched each other on all 36 physical and
+publication fields, including full-precision world hashes, through
+all 183 updates. The peak transfer moved 92,746 cells at tick 1,616.
+The raw output repeated within each renderer. The two images differ
+between renderers.
+
+Recording the ten edits again reproduced the event file and receipts
+byte for byte. Four-worker replay independently audited all 183 material
+updates. The maximum application time was 14.892 ms in this run. The
+isolated application clock excludes file reads, motion, drawing and the
+audits. The same result at this boundary can still miss a full frame.
+
+The [timings](../../reports/prp05/mill/lumen/results.txt) are from
+correctness runs with competing CPU work, full-frame readback and raw
+output streamed to a digest. OpenGL ran on Mesa llvmpipe on this
+four-core-quota VM. The verified GL run completed 3.92 work frames per
+second and missed all 2,700 frame deadlines. The verified one-worker
+software draw completed 20.98 work frames per second. GL also checked
+each panel and chip buffer. Neither number estimates normal play.
+The hardware hypothesis still needs a physical GPU measurement.
+The GL benchmark waits for submitted drawing to finish. It includes
+no monitor scanout measurement. Physics thresholds, simulation time
+and past gate status are unchanged.

@@ -143,11 +143,46 @@ def slowest_window(rows, width=300):
     return rows[first:first + width] if len(rows) >= width else []
 
 
-def report(path, metric=None):
+# Compare the emitted strings. Converting the 64-bit world hashes to
+# doubles would lose the low bits. Polygon and caster counts refer to
+# renderer-specific primitives, so only compare physical geometry here.
+WORLD_FIELDS = """tick cut crushed shed released fractures broken bodies awake chips fixed detached
+    grains patches queries witnesses rubble_hits impacts overlap_mm travel speed stress drop
+    substeps retries active_chips transfers rebuilt_cells rebuilt_tiles new_boxes new_panels
+    world_revision painted_tick painted_revision pose_tick hash""".split()
+
+
+def compare_world(path, rows, expected=None):
+    if not rows:
+        raise ValueError("empty comparison run")
+    if expected is not None and len(rows) != len(expected):
+        raise ValueError(f"expected {len(expected)} ticks, got {len(rows)}")
+    for i, row in enumerate(rows):
+        if row.get("tick") != str(i + 1):
+            raise ValueError(f"missing or reordered tick {i + 1}")
+        digest = row.get("hash")
+        if not digest or not digest.isdecimal() or int(digest) >= 1 << 64:
+            raise ValueError(f"missing or invalid hash at tick {i + 1}, record with --verify")
+        for k in WORLD_FIELDS:
+            if not row.get(k):
+                raise ValueError(f"missing {k} at tick {i + 1}")
+            if expected is not None and row[k] != expected[i][k]:
+                raise ValueError(f"tick {i + 1} {k} differs, expected {expected[i][k]}, got {row[k]}")
+    if expected is not None:
+        print(f"{path.name} matched {len(WORLD_FIELDS)} fields across {len(rows)} ticks")
+    return rows
+
+
+def read_csv(path):
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", newline="") as file:
-        data = [{k: float(v) for k, v in row.items() if v and k != "hash"}
-                for row in csv.DictReader(file)]
+        return list(csv.DictReader(file))
+
+
+def report(path, metric=None, rows=None):
+    if rows is None:
+        rows = read_csv(path)
+    data = [{k: float(v) for k, v in row.items() if v and k != "hash"} for row in rows]
     if not data:
         raise ValueError("empty run")
     if "revision" in data[0]:
@@ -193,15 +228,25 @@ def report(path, metric=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="+", type=Path)
+    parser.add_argument("--same-world", action="store_true",
+                        help="compare each verified trajectory and painted revision to the first CSV")
     parser.add_argument("--enforce", choices=("ready", "commit", "submit", "frame", "physics"),
                         help="fail on a single late sample or missing timing at this boundary")
     print("Nearest-rank p50/p95/p99/max milliseconds (misses). "
           "Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.")
     args = parser.parse_args()
+    if args.same_world and len(args.csv) < 2:
+        parser.error("--same-world needs at least two --verify runs")
     failures = []
+    reference = None
     for source in args.csv:
         try:
-            report(source, args.enforce)
+            rows = read_csv(source)
+            if args.same_world:
+                compare_world(source, rows, reference)
+                if reference is None:
+                    reference = rows
+            report(source, args.enforce, rows)
         except (ValueError, KeyError) as error:
             failures.append(f"{source.name} {error}")
     if failures:
