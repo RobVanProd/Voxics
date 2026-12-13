@@ -1,0 +1,477 @@
+#include "pipeline.hpp"
+
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <deque>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <thread>
+
+#ifdef VOXICS_DESKTOP
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
+#endif
+#endif
+
+namespace voxics::millgame {
+namespace {
+using Clock=std::chrono::steady_clock;
+using Time=Clock::time_point;
+double ms(Time a,Time b) {return std::chrono::duration<double,std::milli>(b-a).count();}
+constexpr double budget=1000./60;
+constexpr int warm=60;
+struct Options {
+    int w=1280,h=720,frames=2220;
+    unsigned draw=3,physics=1;
+    bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{};
+    std::string csv,raw,plan;
+};
+Options parse(int argc,char** argv) {
+    Options o;
+    for(int i=1;i<argc;++i) {
+        std::string arg=argv[i];
+        auto value=[&] {
+            if(++i>=argc) throw std::invalid_argument("missing value for "+arg);
+            return std::string(argv[i]);
+        };
+        auto number=[&](int a,int b){
+            auto s=value();
+            int v;
+            auto [p,e]=std::from_chars(s.data(),s.data()+s.size(),v);
+            if(e!=std::errc{}||p!=s.data()+s.size()||v<a||v>b)
+                throw std::invalid_argument("invalid value for "+arg);
+            return v;
+        };
+        if(arg=="--bench") o.bench=true;
+        else if(arg=="--demo") o.demo=true;
+        else if(arg=="--none") o.none=true;
+        else if(arg=="--headless") o.headless=true;
+        else if(arg=="--no-hud") o.bare=true;
+        else if(arg=="--paced") o.paced=true;
+        else if(arg=="--verify") o.hash=true;
+        else if(arg=="--orbit") o.orbit=true;
+        else if(arg=="--frames") o.frames=number(1,216000);
+        else if(arg=="--width") o.w=number(320,4096);
+        else if(arg=="--height") o.h=number(180,4096);
+        else if(arg=="--workers") o.draw=number(1,32);
+        else if(arg=="--physics-workers") o.physics=number(1,32);
+        else if(arg=="--csv") o.csv=value();
+        else if(arg=="--raw") o.raw=value();
+        else if(arg=="--plan") o.plan=value();
+        else if(arg=="--help"||arg=="-h") {
+            std::cout<<"Voxics / The Mill\n"
+                        "  --demo | --plan file.mill    Play a sequence or click to cut\n"
+                        "  --width N --height N --workers N --physics-workers N --no-hud\n"
+                        "  --bench [--headless] [--none] [--orbit] [--paced] [--verify]\n"
+                        "          [--frames N] [--csv path] [--raw path-or-dash]\n";
+            std::exit(0);
+        } else throw std::invalid_argument("unknown option "+arg);
+    }
+#ifndef VOXICS_DESKTOP
+    o.bench=o.headless=true;
+#endif
+    if(o.none && (!o.plan.empty()||o.demo)) throw std::invalid_argument("conflicting mill plans");
+    if(!o.bench && (o.headless||!o.csv.empty()||!o.raw.empty()||o.hash||o.orbit||o.none))
+        throw std::invalid_argument("capture and profiling options require --bench");
+    return o;
+}
+Tape readFile(const std::string& path) {
+    std::filesystem::path source(std::u8string(path.begin(),path.end()));
+    std::ifstream in(source,std::ios::ate|std::ios::binary);
+    auto size=in.tellg();
+    if(size<0 || size>1024*1024) throw std::invalid_argument("unreadable take");
+    std::string text(size_t(size),'\0');
+    in.seekg(0);
+    if(!in.read(text.data(),size)) throw std::invalid_argument("read failed");
+    return parseTape(text);
+}
+
+struct Window {
+    int w,h;
+    std::vector<Color> storage;
+    std::span<Color> pixels;
+#ifdef VOXICS_DESKTOP
+    SDL_Window* window{};
+    SDL_Surface* surface{};
+    bool direct{};
+#endif
+    explicit Window(const Options& o):w(o.w),h(o.h),storage(w*h),pixels(storage) {
+#ifdef VOXICS_DESKTOP
+        if(o.headless) return;
+        SDL_SetMainReady();
+        SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION,"0");
+        if(SDL_Init(SDL_INIT_VIDEO)!=0) throw std::runtime_error(SDL_GetError());
+        window=SDL_CreateWindow("Voxics / The Mill",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,w,h,0);
+        if(!window) throw std::runtime_error(SDL_GetError());
+        surface=SDL_GetWindowSurface(window);
+        if(!surface) throw std::runtime_error(SDL_GetError());
+        auto format=surface->format->format;
+        direct=!SDL_MUSTLOCK(surface) && format==SDL_PIXELFORMAT_RGB888 && surface->pitch==4*w &&
+               surface->w==w && surface->h==h;
+        std::cerr<<"SDL "<<SDL_GetCurrentVideoDriver()<<" "<<SDL_GetPixelFormatName(format)
+                 <<(direct?" direct":" copy")<<'\n';
+#endif
+    }
+    ~Window() {
+#ifdef VOXICS_DESKTOP
+        if(window) {SDL_DestroyWindow(window);SDL_Quit();}
+#endif
+    }
+    void begin() {
+#ifdef VOXICS_DESKTOP
+        if(window && direct) pixels={static_cast<Color*>(surface->pixels),size_t(w)*h};
+#endif
+    }
+    void show() {
+#ifdef VOXICS_DESKTOP
+        if(!window) return;
+        if(!direct) {
+            if(SDL_MUSTLOCK(surface) && SDL_LockSurface(surface)) throw std::runtime_error(SDL_GetError());
+            int result=SDL_ConvertPixels(w,h,SDL_PIXELFORMAT_RGB888,pixels.data(),4*w,
+                                         surface->format->format,surface->pixels,surface->pitch);
+            if(SDL_MUSTLOCK(surface)) SDL_UnlockSurface(surface);
+            if(result) throw std::runtime_error(SDL_GetError());
+        }
+        if(SDL_UpdateWindowSurface(window)) throw std::runtime_error(SDL_GetError());
+#endif
+    }
+};
+
+struct Input {
+    Controls ui;
+    std::deque<Edit> cuts;
+    int x=-1,y=-1,button{},x0{},y0{};
+    bool quit{},step{},restart{},drag{};
+    Time clear{};
+    void notice(std::string s) {
+        ui.notice=std::move(s);
+        clear=Clock::now()+std::chrono::seconds(2);
+    }
+    void load(Player& player,Pipeline& pipe,Tape take) {
+        ui.demo=!take.empty();
+        player.reset(std::move(take));
+        pipe.sync();
+        cuts.clear();
+        ui.edits=ui.misses=0;
+        ui.paused=ui.slow=ui.help=false;
+        ui.notice.clear();
+        restart=true;
+    }
+#ifdef VOXICS_DESKTOP
+    void save(const Tape& tape) {
+        if(tape.empty()) {notice("NO CUTS YET");return;}
+        char* dir=SDL_GetBasePath();
+        if(!dir) {notice("SAVE FAILED");return;}
+        std::string_view nameBytes=dir;
+        std::filesystem::path path(std::u8string(nameBytes.begin(),nameBytes.end()));
+        SDL_free(dir);
+        auto text=writeTape(tape);
+        for(int i=1;i<=9999;++i) {
+            auto name="Mill-"+std::to_string(i)+".mill";
+            auto target=path/name;
+#ifdef _WIN32
+            int fd=_wopen(target.c_str(),_O_BINARY|_O_CREAT|_O_EXCL|_O_WRONLY,_S_IREAD|_S_IWRITE);
+            if(fd<0 && errno==EEXIST) continue;
+            auto f=fd<0?nullptr:_fdopen(fd,"wb");
+            if(fd>=0 && !f) _close(fd);
+#else
+            auto f=std::fopen(target.c_str(),"wbx");
+            if(!f && errno==EEXIST) continue;
+#endif
+            if(!f) break;
+            bool ok=std::fwrite(text.data(),1,text.size(),f)==text.size();
+            if(std::fclose(f)==0 && ok) {
+                notice("SAVED MILL-"+std::to_string(i)+".MILL");
+                return;
+            }
+            std::error_code ec;
+            std::filesystem::remove(target,ec);
+            break;
+        }
+        notice("SAVE FAILED");
+    }
+    void action(Tool tool,Player& p,Pipeline& pipe) {
+        switch(tool) {
+            case Tool::Larger:ui.scale(1);break;
+            case Tool::Smaller:ui.scale(-1);break;
+            case Tool::Pause:ui.paused=!ui.paused;break;
+            case Tool::Slow:ui.slow=!ui.slow;break;
+            case Tool::Replay:
+                if(!p.actions().empty()) load(p,pipe,p.actions());
+                else notice("NO CUTS YET");
+                break;
+            case Tool::Demo:load(p,pipe,demonstration());ui.home();break;
+            case Tool::Reset:load(p,pipe,{});break;
+            case Tool::Help:ui.help=!ui.help;ui.visible=true;break;
+            default:break;
+        }
+    }
+    void events(const Options& o,Player& player,Pipeline& pipe) {
+        if(o.headless) return;
+        if(!ui.notice.empty() && Clock::now()>clear) ui.notice.clear();
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {
+            if(event.type==SDL_QUIT) {quit=true;break;}
+            if(event.type==SDL_DROPFILE) {
+                std::string file=event.drop.file?event.drop.file:"";
+                SDL_free(event.drop.file);
+                if(!o.bench) {
+                    try {load(player,pipe,readFile(file));notice("TAKE LOADED");}
+                    catch(const std::invalid_argument&) {notice("INVALID TAKE");}
+                }
+            }
+            if(event.type==SDL_KEYDOWN && event.key.keysym.sym==SDLK_ESCAPE) {
+                if(ui.help) ui.help=false;
+                else quit=true;
+                continue;
+            }
+            if(o.bench) continue;
+            if(event.type==SDL_KEYDOWN && !event.key.repeat) {
+                auto key=event.key.keysym.sym;
+                auto use=[&](Tool t){action(t,player,pipe);};
+                switch(key) {
+                    case SDLK_EQUALS:case SDLK_KP_PLUS:case SDLK_RIGHTBRACKET:use(Tool::Larger);break;
+                    case SDLK_MINUS:case SDLK_KP_MINUS:case SDLK_LEFTBRACKET:use(Tool::Smaller);break;
+                    case SDLK_1:ui.radius=.45;break;
+                    case SDLK_2:ui.radius=1.2;break;
+                    case SDLK_3:ui.radius=2.25;break;
+                    case SDLK_4:ui.radius=3.4;break;
+                    case SDLK_PERIOD:ui.paused=true;step=true;break;
+                    case SDLK_r:use(Tool::Reset);break;
+                    case SDLK_t:use(Tool::Replay);break;
+                    case SDLK_d:use(Tool::Demo);break;
+                    case SDLK_s:use(Tool::Slow);break;
+                    case SDLK_k:save(player.actions());break;
+                    case SDLK_SPACE:use(Tool::Pause);break;
+                    case SDLK_h:ui.visible=!ui.visible;ui.help=false;break;
+                    case SDLK_SLASH:case SDLK_F1:use(Tool::Help);break;
+                    case SDLK_f:ui.home();break;
+                    default:break;
+                }
+            }
+            if(event.type==SDL_MOUSEWHEEL) {
+                if(SDL_GetModState()&KMOD_SHIFT) ui.scale(event.wheel.y);
+                else ui.zoom(event.wheel.y);
+            }
+            if(event.type==SDL_MOUSEBUTTONDOWN && !button) {
+                button=event.button.button;
+                x=x0=event.button.x;y=y0=event.button.y;
+                drag=false;
+            }
+            if(event.type==SDL_MOUSEMOTION) {
+                auto& m=event.motion;
+                x=m.x;y=m.y;
+                if(button && std::abs(x-x0)+std::abs(y-y0)>4) drag=true;
+                if(button && drag) {
+                    if(button==SDL_BUTTON_MIDDLE) ui.pan(m.xrel,m.yrel,o.h);
+                    else ui.orbit(m.xrel,m.yrel);
+                }
+            }
+            if(event.type==SDL_MOUSEBUTTONUP && event.button.button==button) {
+                x=event.button.x;y=event.button.y;
+                if(!drag && button==SDL_BUTTON_LEFT) {
+                    auto t=ui.visible?toolAt(x,y,o.w,o.h):Tool::None;
+                    if(ui.help) ui.help=false;
+                    else if(t!=Tool::None) action(t,player,pipe);
+                    else {
+                        ui.aim(pipe.frame(),x,y,o.w,o.h);
+                        if(ui.hit.valid) {cuts.push_back(ui.hit.brush(ui.radius));ui.demo=false;}
+                    }
+                }
+                button=0;
+            }
+            if(event.type==SDL_WINDOWEVENT && event.window.event==SDL_WINDOWEVENT_LEAVE && !button)
+                x=y=-1;
+        }
+    }
+#endif
+};
+
+
+struct Sample {
+    double frame,render,present,submitted;
+    Step step;
+    Timings draw;
+    std::uint64_t hash;
+};
+void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
+    std::cerr<<o.w<<'x'<<o.h<<" workers "<<o.draw<<'+'<<o.physics<<" warmup "<<warm
+             <<" steps "<<data.size()<<" discarded 0 elapsed "<<elapsed<<" ms\n";
+    auto summarize=[&](bool motion) {
+        std::vector<double> total,physics,render;
+        double sum=0;
+        for(auto& f:data) if(!motion || f.step.metrics.awake) {
+            total.push_back(f.frame);
+            sum+=f.frame;
+            physics.push_back(f.step.physics);
+            render.push_back(f.render);
+        }
+        if(total.empty()) return;
+        std::cerr<<(motion?"moving ":"all ")<<total.size()<<" samples at "
+                 <<total.size()*1000/sum<<" work fps\n";
+        auto report=[](const char* name,auto& v,double limit) {
+            std::sort(v.begin(),v.end());
+            auto q=[&](double p){return v[size_t(std::ceil(v.size()*p))-1];};
+            std::cerr<<"  "<<name<<" median "<<q(.5)<<" p95 "<<q(.95)<<" p99 "<<q(.99)
+                     <<" max "<<v.back()<<" above "<<limit<<" ms "
+                     <<std::count_if(v.begin(),v.end(),[&](double x){return x>limit;})<<'\n';
+        };
+        report("whole",total,budget);report("physics",physics,4.5);report("render",render,budget);
+    };
+    summarize(false);summarize(true);
+    if(o.csv.empty()) return;
+    std::ofstream out(o.csv);
+    out.precision(12);
+    out<<"tick,frame_ms,physics_ms,snapshot_ms,render_ms,present_ms,submitted_ms,"
+         "edit_ms,structure_ms,mesh_ms,collision_ms,solve_ms,chips_ms,projection_ms,shadow_ms,"
+         "paint_ms,light_ms,dust_ms,cut,crushed,shed,released,fractures,broken,bodies,awake,"
+         "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
+         "travel,speed,stress,drop,polygons,casters,hash\n";
+    int tick=0;
+    for(auto& row:data) {
+        auto& s=row.step;
+        auto& m=s.metrics;
+        auto& v=row.draw;
+        out<<++tick<<','<<row.frame<<','<<s.physics<<','<<s.snapshot<<','<<row.render<<','<<row.present
+           <<','<<row.submitted<<','<<m.edit_ms<<','<<m.structure_ms<<','<<m.build_ms<<','<<m.collision_ms
+           <<','<<m.solve_ms<<','<<m.chips_ms<<','<<v.project<<','<<v.shadow<<','<<v.paint<<','<<v.light
+           <<','<<v.dust<<','<<m.removed<<','<<m.crushed<<','<<m.shed<<','<<m.released<<','<<m.fractures
+           <<','<<m.bonds_failed<<','<<m.bodies<<','<<m.awake<<','<<m.debris<<','<<m.fixed<<','<<m.detached
+           <<','<<m.grains<<','<<m.patches<<','<<m.pairs<<','<<m.witnesses<<','<<m.rubble_hits
+           <<','<<m.impacts<<','<<m.overlap*1000<<','<<m.travel<<','<<m.max_speed<<','<<m.stress
+           <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<',';
+        if(o.hash) out<<row.hash;
+        out<<'\n';
+    }
+    out.close();
+    if(!out) throw std::runtime_error("mill CSV write failed");
+}
+int run(const Options& o) {
+    Site site;
+    Window window(o);
+    Renderer renderer(o.w,o.h,o.draw);
+    Player player(site,o.physics);
+    Pipeline pipe(player);
+    Input in;
+    auto& ui=in.ui;
+    ui.visible=!o.bare;
+    std::ofstream raw;
+    if(!o.raw.empty() && o.raw!="-") {
+        raw.open(o.raw,std::ios::binary);
+        if(!raw) throw std::runtime_error("cannot open raw file");
+    }
+#ifdef _WIN32
+    if(o.raw=="-") _setmode(_fileno(stdout),_O_BINARY);
+#endif
+    auto paint=[&] {
+        window.begin();
+        auto v=renderer.draw(pipe.frame(),ui.camera,window.pixels);
+        overlay(window.pixels,o.w,o.h,pipe.frame(),ui);
+        return v;
+    };
+    if(o.bench) for(int i=0;i<warm;++i) {
+        pipe.begin(1,{});
+        paint();
+        window.show();
+        pipe.finish();
+    }
+    if(!o.plan.empty()) in.load(player,pipe,readFile(o.plan));
+    else if(o.bench||o.demo) in.load(player,pipe,o.none?Tape{}:demonstration());
+
+    int n=0;
+    std::vector<Sample> data;
+    if(o.bench) data.reserve(o.frames);
+    Time start=Clock::now(),last=start,clock=start;
+    double debt=0;
+    int count=0;
+    while(!in.quit && (!o.bench || n<o.frames)) {
+        auto begin=Clock::now();
+        double dt=ms(last,begin);
+        last=begin;
+#ifdef VOXICS_DESKTOP
+        in.events(o,player,pipe);
+        if(in.quit) break;
+#endif
+        if(o.bench) {
+            if(o.orbit) ui.camera.yaw=.72+n*.0029;
+            in.x=o.w/2;in.y=o.h/2;
+        }
+        ui.aim(pipe.frame(),in.x,in.y,o.w,o.h);
+        int steps=1;
+        if(!o.bench) {
+            bool idle=in.cuts.empty() && player.actions().empty();
+            if(in.restart || idle) debt=0;
+            if(!idle && !in.restart && !ui.paused) debt+=dt*(ui.slow?.25:1.);
+            in.restart=false;
+            steps=ui.paused?0:int(std::clamp(debt/budget+.5,0.,6.));
+            if(in.cuts.size()>1) steps=std::min(steps,1);
+            debt-=steps*budget;
+            if(!steps && (in.step || (ui.paused && !in.cuts.empty()))) steps=1;
+            in.step=false;
+        }
+        if(steps) {
+            std::optional<Edit> edit;
+            if(!in.cuts.empty()) {edit=in.cuts.front();in.cuts.pop_front();}
+            pipe.begin(steps,edit);
+        }
+        auto before=Clock::now();
+        auto timing=paint();
+        auto after=Clock::now();
+        if(!o.raw.empty()) {
+            auto& s=o.raw=="-"?std::cout:raw;
+            s.write(reinterpret_cast<const char*>(window.pixels.data()),o.w*o.h*4);
+            if(!s) throw std::runtime_error("failed writing raw frame");
+        }
+        window.show();
+        auto shown=Clock::now();
+        Step result{};
+        if(steps) {
+            result=pipe.finish();
+            ui.edits=player.played();
+            ui.misses+=result.misses;
+            ui.demo=player.pending();
+        }
+        auto stop=Clock::now();
+        if(o.bench) data.push_back({ms(begin,stop),ms(before,after),ms(after,shown),ms(start,shown),
+                                    result,timing,o.hash?player.simulation().hash():0});
+        ++n;
+        if(++count>=20) {
+            if(o.raw.empty()) ui.fps=count*1000/std::max(1.,ms(clock,stop));
+            clock=stop;count=0;
+        }
+        if(!o.bench || o.paced) {
+            auto deadline=o.bench?start+std::chrono::duration_cast<Clock::duration>(
+                std::chrono::duration<double>(n*tickTime)):begin+std::chrono::duration_cast<Clock::duration>(
+                std::chrono::duration<double>(tickTime));
+            std::this_thread::sleep_until(deadline);
+        }
+    }
+    if(o.bench) {
+        output(data,o,ms(start,Clock::now()));
+        std::cerr<<"tick "<<player.simulation().tick()<<" hash "<<player.simulation().hash()
+                 <<" edits "<<player.played()<<" missed "<<ui.misses<<" pending "
+                 <<player.actions().size()-player.played()<<'\n';
+    }
+    return o.bench && n!=o.frames?1:0;
+}
+} // namespace
+} // namespace voxics::millgame
+
+int main(int argc,char** argv) {
+    try {
+        return voxics::millgame::run(voxics::millgame::parse(argc,argv));
+    } catch(const std::exception& e) {
+        std::cerr<<"The Mill / "<<e.what()<<'\n';
+        return 1;
+    }
+}

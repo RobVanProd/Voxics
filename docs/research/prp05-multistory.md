@@ -651,3 +651,11 @@ The combined water and dust path reproduced every pixel of 600 orbit
 frames at 1920 × 1080 and 780 blue two-cut orbit frames at 961 × 543.
 These results leave both the strict per-frame deadline and historical
 physics budget unqualified. Neither test changes a frozen gate.
+
+## Reference-driven local damage experiment
+
+The supplied video motivates another workload alongside Yard 04.
+[The Mill ledger](prp05-mill.md) follows the first whole scene, failed
+separation and moment experiments, native SDL benchmark and independent
+checks. `make -j2 mill` starts the opt-in local edit player. Yard 04 and
+the frozen benchmarks keep their original entry points.

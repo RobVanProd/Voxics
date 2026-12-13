@@ -1,5 +1,26 @@
 # Voxics
 
+## Play The Mill
+
+On `research/prp05-multistory-playable`, try **`make -j2 mill`** with
+a C++20 compiler, GNU Make and SDL2 development files. Click anywhere
+on the four-story mill. Cut through a window, orbit around the hole
+and click the newly exposed room. A falling section can itself be cut.
+
+| Control | Action |
+|---|---|
+| Left click / drag / wheel | Cut / orbit / zoom |
+| Middle drag / F | Pan / home view |
+| 1–4 / Shift + wheel | Select radius / fine adjustment |
+| D / T / R | Play the example / replay your own cuts / reset |
+| Space / period / S | Pause / one tick / quarter speed |
+| K / drop a .mill file | Save next to the executable / play a take |
+| F1 / H / Escape | Help / hide overlay / close |
+
+Play the example and click to take over at any time. The timeline stores
+edits. The simulation computes the falls, impacts and subsequent fractures
+live. See [how The Mill works and what was measured](docs/research/prp05-mill.md).
+
 ## Play Yard 04
 
 ![Three game frames from one pier cut. Four stories before the edit, the falling floors and the settled heap.](docs/assets/yard-04.jpg)

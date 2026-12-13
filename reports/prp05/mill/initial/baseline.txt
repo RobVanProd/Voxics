@@ -1,0 +1,11 @@
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 40253.2 ms
+all 2220 samples at 55.1549 work fps
+  whole median 15.9473 p95 28.0266 p99 54.2965 max 145.956 above 16.6667 ms 950
+  physics median 0.564103 p95 19.1052 p99 28.4232 max 85.6398 above 4.5 ms 450
+  render median 11.9475 p95 20.4223 p99 28.8267 max 134.634 above 16.6667 ms 401
+moving 600 samples at 48.1376 work fps
+  whole median 19.9549 p95 29.5656 p99 39.245 max 92.2033 above 16.6667 ms 453
+  physics median 11.0849 p95 26.5688 p99 33.6587 max 85.6398 above 4.5 ms 439
+  render median 15.9278 p95 21.734 p99 28.5411 max 85.9888 above 16.6667 ms 251
+tick 2220 hash 9122482425529435722 edits 10 missed 0 pending 0

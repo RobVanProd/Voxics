@@ -241,3 +241,32 @@ yard-glb: build/yard_export
 	./build/yard_export build/Yard-04-intact.glb intact
 
 -include build/yard/glb.d
+
+# The Mill. This local-voxel experiment is opt-in just like Yard 04.
+MILL_SRC := src/lab/mill/site.cpp src/lab/mill/skin.cpp src/lab/mill/support.cpp src/lab/mill/rigid.cpp src/lab/mill/grains.cpp src/lab/mill/world.cpp
+MILL_GAME := apps/mill/render.cpp apps/mill/game.cpp apps/mill/overlay.cpp
+MILL_OBJ := $(MILL_SRC:src/lab/mill/%.cpp=build/mill/%.o) $(MILL_GAME:apps/mill/%.cpp=build/mill/%.o)
+MILL_LIB := $(MILL_OBJ) build/collapse/contact.o build/narrowphase_executor.o
+build/mill/%.o: src/lab/mill/%.cpp | build
+	mkdir -p build/mill
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
+build/mill/%.o: apps/mill/%.cpp | build
+	mkdir -p build/mill
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
+-include $(MILL_OBJ:.o=.d)
+
+build/voxics_mill: apps/mill/main.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -DVOXICS_DESKTOP $$(sdl2-config --cflags) $< $(MILL_LIB) $(LDFLAGS) $$(sdl2-config --libs) -o $@
+build/mill_bench: apps/mill/main.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(LDFLAGS) -o $@
+.PHONY: mill mill-bench
+mill: build/voxics_mill
+	./build/voxics_mill $(ARGS)
+mill-bench: build/mill_bench
+	./build/mill_bench --bench $(ARGS)
+
+.PHONY: mill-check
+build/test_mill: tests/test_mill.cpp tests/mill_oracle.hpp $(wildcard apps/mill/*.hpp) $(MILL_LIB)
+	$(CXX) $(CPPFLAGS) -Iapps/mill $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(LDFLAGS) -o $@
+mill-check: build/test_mill
+	./build/test_mill

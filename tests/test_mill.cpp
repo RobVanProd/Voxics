@@ -1,0 +1,168 @@
+#include "game.hpp"
+#include "mill_oracle.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+using namespace voxics;
+using namespace voxics::millgame;
+namespace {
+void check(bool condition,const char* text) {if(!condition) throw std::runtime_error(text);}
+
+void auditSkin(const Site& s,const lab::mill::World& world,const Frame& frame) {
+    std::vector<unsigned char> faces(capacity);
+    auto owner=world.owners();
+    int total=0;
+    for(auto& part:frame.parts) {
+        auto& skin=*part.skin;
+        check(finite(skin.inverse)&&finite(skin.inertia)&&skin.mass>0,"invalid mass");
+        auto product=skin.inverse*skin.inertia-Mat3::identity();
+        for(double x:product.a) check(std::abs(x)<1.e-8,"inverse inertia");
+        int count=0;
+        for(auto& b:skin.solids) {
+            auto cell=[](double n){return int(std::round(n*10));};
+            Vec3 a=b.center-b.half,c=b.center+b.half;
+            for(int y=cell(a.y);y<cell(c.y);++y)
+                for(int z=cell(a.z);z<cell(c.z);++z)
+                    for(int x=cell(a.x);x<cell(c.x);++x) {
+                        int i=key(x,y,z);
+                        check(owner[i]==part.id && !faces[i],"collision run leaks or duplicates cells");
+                        faces[i]=64;++count;
+                    }
+        }
+        check(count==skin.count,"collision volume");
+        total+=count;
+        for(auto& panel:skin.panels) {
+            int n=panel.normal,k=n/2;
+            auto p=panel.origin;
+            if(!(n&1)) --p[k];
+            for(int j=0;j<panel.height;++j) for(int i=0;i<panel.width;++i) {
+                Cell c=key(p)+stride[(k+1)%3]*i+stride[(k+2)%3]*j;
+                check(owner[c]==part.id && owner[c+adj[n]]!=part.id,"hidden or floating skin");
+                check(panel.material==s[c].material,"material drift");
+                check(panel.scar==(s[c+adj[n]].material!=lab::mill::Material::Air),"wrong fracture cap");
+                check((faces[c]&64)&&!(faces[c]&(1<<n)),"duplicate face");
+                faces[c]|=1<<n;
+            }
+        }
+    }
+    for(int c:s.cells) if(owner[c]>=0) {
+        int expected=64;
+        for(int n=0;n<6;++n) if(owner[c]!=owner[c+adj[n]]) expected|=1<<n;
+        check(faces[c]==expected,"incomplete skin or collider");
+        --total;
+    }
+    check(!total,"volume totals");
+}
+
+void controls(const Site& s) {
+    Player player(s);
+    Frame f;
+    auto& w=player.simulation();
+    w.capture(f);
+    auditSkin(s,w,f);
+    check(s.cells.size()>200000,"asset too small");
+    auto intact=w.hash();
+    for(int i=0;i<240;++i) {
+        auto trial=player.advance(1,{},f);
+        auto& m=trial.metrics;
+        check(!m.removed&&!m.released&&!m.bonds_failed&&m.fixed==int(s.cells.size()),"intact failed");
+    }
+    player.reset();
+    check(intact==w.hash(),"reset");
+    auto ray=[&] {return f.pick({1.5,8.,20.},{0,0,-1});};
+    auto front=ray();
+    check(front.valid&&std::abs(front.point.z-3.8)<1.e-6,"wall pick");
+    auto cut=player.advance(1,front.brush(1.2),f);
+    check(cut.metrics.removed>=900 && f.retained>.98 && !f.chips.empty(),"local cut");
+    auto rear=ray();
+    check(rear.valid&&std::abs(rear.point.z-.2)<1.e-6,"ray through cut");
+    auditSkin(s,w,f);
+    Renderer a(959,541,1),b(959,541,3);
+    std::vector<Color> x(959*541),y(x.size());
+    Controls ui;
+    a.draw(f,ui.camera,x);b.draw(f,ui.camera,y);
+    check(x==y,"render worker count");
+    auto tape=writeTape(player.actions());
+    auto hash=w.hash();
+    player.reset(parseTape(tape));
+    player.advance(1,{},f);
+    check(w.hash()==hash && writeTape(player.actions())==tape,"round trip");
+    player.replay();
+    player.advance(1,front.brush(.28),f);
+    check(player.actions().size()==1 && w.hash()!=hash,"branch");
+    player.advance(360,{},f);
+    check(f.loose==0 && f.retained>.99,"small trim control");
+    for(auto input:{"","VOXICS-MILL 1\n", "VOXICS-MILL 1\n0 0 0 0 0 0 1 99\n",
+                    "VOXICS-MILL 1\n2 1 2 3 0 1 0 2\n2 2 3 2 1 0 0 2\n",
+                    "VOXICS-MILL 1\n1 2 3 4 0 1 0 1 extra\n"}) {
+        bool failed=false;
+        try {(void)parseTape(input);} catch(const std::invalid_argument&) {failed=true;}
+        check(failed,"invalid take accepted");
+    }
+    std::cout<<"PASS intact, local edit, cut-through picking, mesh, render, replay and trim\n";
+}
+
+void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_t>& hashes) {
+    Player p(s,workers);
+    p.reset(demonstration());
+    auto& world=p.simulation();
+    Frame f;
+    int hits=0,fractures=0,awake=0,misses=0,removed=0,first=0;
+    double penetration=0,travel=0;
+    mill_audit::Check oracle(s);
+    for(int i=0;i<2220;++i) {
+        auto result=p.advance(1,{},f);
+        auto& m=result.metrics;
+        auto hash=world.hash();
+        if(workers==1) hashes.push_back(hash);
+        else check(hash==hashes.at(i),"worker or replay divergence");
+        check(m.detached+m.grains+m.fixed==int(s.cells.size()),"lost cells");
+        check(std::isfinite(f.drop)&&std::isfinite(f.retained),"invalid score");
+        removed+=m.removed;misses+=result.misses;
+        hits+=m.rubble_hits;fractures+=m.fractures;
+        if(m.awake) {awake=i+1;if(!first) first=awake;}
+        penetration=std::max(penetration,m.overlap);
+        travel=std::max(travel,m.travel);
+        bool changed=m.removed||m.crushed||m.shed||m.fractures||m.released;
+        if(audit && (m.awake || changed || awake==i)) oracle.sample(world,f,changed);
+        if(i==630||i==1680||i==1760||i==2219) auditSkin(s,world,f);
+    }
+    auto& r=oracle.result;
+    std::cout<<std::fixed<<std::setprecision(4)<<"workers "<<workers<<" ticks "<<f.tick
+             <<" cut "<<removed<<" missed "<<misses<<" retained "<<f.retained
+             <<" drop "<<f.drop<<" chips "<<f.chips.size()<<" loose "<<f.loose
+             <<" awake "<<f.awake<<" motion "<<first<<"-"<<awake
+             <<" fractures "<<fractures<<" rubble strikes "<<hits<<" travel "<<travel
+             <<" solver mm "<<1000*penetration<<" hash "<<world.hash()<<'\n';
+    if(audit) std::cout<<"SAT tests "<<r.tests<<" moving/retained/floor mm "<<r.moving*1000
+                       <<'/'<<r.retained*1000<<'/'<<r.floor*1000<<" peak at tick "<<r.tick
+                       <<" ids "<<r.worstA<<'/'<<r.worstB<<'\n';
+    check(!p.pending() && !misses && p.played()==int(demonstration().size()),"incomplete take");
+    check(f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25,"missing collapse");
+    check(hits>0 && fractures>0,"no secondary fracture / rubble interaction");
+    check(!f.awake,"rigid bodies still awake at end");
+    check(travel<=.2 && penetration<=.025 && r.max()<=.025,"motion or overlap");
+}
+} // namespace
+
+int main(int argc,char** argv) {
+    try {
+        Site site;
+        controls(site);
+        if(argc>1) {
+            std::vector<std::uint64_t> hashes;
+            longTake(site,true,1,hashes);
+            if(std::string_view(argv[1])=="--full") longTake(site,false,4,hashes);
+        }
+        return 0;
+    } catch(const std::exception& e) {
+        std::cerr<<"FAIL "<<e.what()<<'\n';
+        return 1;
+    }
+}

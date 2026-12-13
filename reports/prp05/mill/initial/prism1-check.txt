@@ -1,0 +1,4 @@
+PASS intact, local edit, cut-through picking, mesh, render, replay and trim
+workers 1 ticks 2220 cut 80049 missed 0 retained 0.4771 drop 0.4940 chips 9527 loose 58 awake 0 motion 1150-2120 fractures 213 rubble strikes 246 travel 0.1186 solver mm 17.3838 hash 9431021622571351019
+SAT tests 176576 moving/retained/floor mm 13.8584/11.9926/2.7639 peak at tick 1780 ids 222/217
+workers 4 ticks 2220 cut 80049 missed 0 retained 0.4771 drop 0.4940 chips 9527 loose 58 awake 0 motion 1150-2120 fractures 213 rubble strikes 246 travel 0.1186 solver mm 17.3838 hash 9431021622571351019
