@@ -1,5 +1,7 @@
 #pragma once
 
+#include "voxics/lab/publish/word_span.hpp"
+
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -26,20 +28,10 @@ public:
     // Union a half-open span. The host already checked both bounds.
     // As for a single insertion, false signals a duplicate source.
     bool insert(std::size_t first,std::size_t end) noexcept {
-        constexpr auto full=~std::uint64_t(0);
-        bool fresh=true;
-        while(first<end) {
-            auto j=first>>6,offset=first&63;
-            auto mask=full<<offset;
-            auto left=end-first;
-            if(left<64-offset) mask&=full>>(64-offset-left);
-            auto& word=bits_[j];
-            fresh&=!(word&mask);
-            if(!word) used_[j>>6]|=std::uint64_t(1)<<(j&63);
-            word|=mask;
-            if(left<=64-offset) break;
-            first+=64-offset;
-        }
+        if(first>=end) return true;
+        const detail::WordSpan range(first,end-1);
+        bool fresh=range.write<true>(bits_,true);
+        detail::WordSpan(range.first,range.last).write(used_,true);
         return fresh;
     }
     template<class Visit> void drain(Visit visit) {

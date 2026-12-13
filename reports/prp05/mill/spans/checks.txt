@@ -1,0 +1,49 @@
+Span test and real event replay, GCC 14.2 on Xeon 8573C, 5 vCPU with 4 CPU quota
+All timing outliers retained. Use the command at the top of measure.cpp for paired.csv.
+Rebuild the public scene from the repo root with make -j2 build/voxics_mill build/mill_events
+make test
+make publication-check
+make mill-check
+build/test_mill --full
+xvfb-run -a build/test_mill_gl
+python3 scripts/verify_mill_reference.py
+
+PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges
+workers 4 ticks 2700 cut 80139 missed 0 retained 0.3739 drop 0.5761 chips 11190 loose 43 awake 0 motion 889-2122 last moving chip 2586 fractures 191 rubble strikes 119 travel 0.0951 solver mm 8.7802 hash 5355057393628312585
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+reference 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers1 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers2 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers4 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+All rows match e93ee9248c17f85e46ebb29c20df11d5d9360915
+
+CMake RelWithDebInfo with VOXICS_SANITIZERS=ON, address and undefined behavior
+CTest 43/43 passed. Separate test_mill_gl under Xvfb on Mesa llvmpipe
+passed GL checks. Unfiltered LeakSanitizer reported 108124 bytes from
+libGLX_mesa.so.0 at exit. The rebuilt test passed with only that library
+suppressed (481 allocations, 108124 bytes). No other suppression.
+
+build/mill_events --record build/scene.vol --receipt build/scene.txt
+Both streams matched the prior build based on 6106916.
+Recorded 183 events from 2700 ticks and 348751 sources. Last revision 1930, world hash 5355057393628312585
+87f878ec871af56c4e8da5600bf745e05354944c2b88f7ca72871a3ccf715077  scene.vol
+95183c149f85488745bc112cf554704262a1a37cbf08e2b5538b8fad016a44b8  scene.txt
+
+Reapply with build/mill_events --replay build/scene.vol --expect build/scene.txt
+and --audit --workers 4 during other builds
+183 updates, 4 workers, 1 runs, apply ms p50 0.594 p95 2.069 p99 3.938 max 31.421, above 16.667 ms 1. Excludes file I/O, simulation, drawing and audits.
+
+Separate timed runs with --workers 2 or 4 --repeat 12 --csv build/events.csv
+2196 updates, 2 workers, 12 runs, apply ms p50 0.631 p95 2.178 p99 4.858 max 21.017, above 16.667 ms 1. Excludes file I/O, simulation, drawing and audits.
+2196 updates, 4 workers, 12 runs, apply ms p50 0.674 p95 2.795 p99 6.905 max 80.268, above 16.667 ms 7. Excludes file I/O, simulation, drawing and audits.
+
+All events over 1000/60 ms, times in ms
+workers,trial,revision,runs,transfers,dirty_tiles,dirty_members,cells,boxes,panels,ownership_ms,products_ms,index_ms,total_ms,members,secondary
+2,1,1722,2103,10252,7,7,12305,728,3089,0.883783,0.870653,3.204713,21.017272,44,6225
+4,3,1673,248,1269,0,2,724,59,255,0.054992,35.085078,41.878336,80.2679,32,5080
+4,5,1635,10354,44473,0,3,43411,1384,6208,13.763284,3.559505,0.649029,18.229848,18,4288
+4,9,1612,467,1051,4,1,3616,201,791,0.050173,38.314999,1.081939,39.476809,12,3506
+4,9,1645,4946,20385,1,6,19781,949,4257,0.328032,18.447402,4.264841,23.104966,21,4493
+4,9,1667,1362,2884,0,4,1914,225,1103,0.103868,17.904128,9.866575,27.938014,31,4953
+4,9,1705,11,32,2,0,1044,29,128,0.012049,68.925774,0.609221,69.586262,41,5815
+4,9,1736,87,245,8,0,6001,212,913,0.02447,23.227486,0.62233,23.917016,43,6446

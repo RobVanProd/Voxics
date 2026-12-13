@@ -1177,3 +1177,26 @@ agreed on all 36 simulation and publication fields every tick. The
 volume and receipt files remained byte-identical. The GUI runs used
 Linux and Wine with software Mesa. Native Windows, display scanout and
 hardware GPU timings are unmeasured. No engine gate changes.
+
+## Checked ownership spans
+
+A host that already knows the contiguous range of an edit can set or
+clear those bits with at most two masked boundary writes and one bulk
+fill. This also lets the Mill surface builder mark its dirty strip
+ranges in the same order as before, including duplicate detection and
+the second level that locates occupied words. The range API checks the
+logical and storage bounds before touching either endpoint.
+
+[The isolated mixed grant and clear test](../../reports/prp05/mill/spans/paired.csv)
+touched a table of 1,048,579 bits. The median for four operations over
+24 trials was 2.840 ms bit by bit and 0.0084 ms using spans. The table,
+unrelated bits and dirty tail matched in every trial. The previous Mill
+builder already used a loop over words. This test estimates the gain
+for a host moving from per-bit writes. It cannot predict a frame gain.
+
+[Replay and controls](../../reports/prp05/mill/spans/checks.txt)
+preserved the volume and receipts byte for byte and all reference
+ticks and views at one, two and four workers. Eight of 4,392 isolated
+updates took longer than 16.67 ms, including three of 576 updates with
+at least 10,000 transfers. The worst took 80.27 ms. The 4.5 ms physics
+and 60 fps whole-frame goals stay open.

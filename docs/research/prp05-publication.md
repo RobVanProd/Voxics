@@ -68,6 +68,15 @@ for dense source indices, never for arbitrary external identifiers.
 The host must supply any native surface classification, history, spatial
 index and admission decisions that its own builders need.
 
+For a fixed address space, [assignBits](../../include/voxics/lab/publish/word_span.hpp)
+sets or clears a contiguous range in a span of 64-bit ownership words.
+Supply the logical capacity in bits, the first bit, the count and the new
+value. Empty writes at capacity succeed. Invalid bounds leave the table
+unchanged. Bit zero is the low bit of word zero. Boundary masks preserve
+unrelated owners and padding. Keep a single writer for each touched word
+even when adjacent ranges share only a boundary. The caller retains the
+allocation, generation, retirement order and any separate ownership flags.
+
 ## Native primitives and resident surfaces
 
 For cuts that leave several intervals of a single primitive, use the

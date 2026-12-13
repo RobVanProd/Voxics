@@ -3,6 +3,7 @@
 #include "voxics/lab/publish/ordinals.hpp"
 #include "voxics/lab/publish/partition.hpp"
 #include "voxics/lab/publish/surface_ranges.hpp"
+#include "voxics/lab/publish/word_span.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,6 +19,68 @@ namespace pub=voxics::lab::publish;
 namespace {
 void require(bool ok) {
     if(!ok) throw std::runtime_error("publication check failed");
+}
+void bitSpans() {
+    using Word=std::uint64_t;
+    constexpr std::size_t size=8195;
+    std::mt19937_64 random(98351);
+    std::vector<Word> words(size/64+3);
+    for(auto& v:words) v=random();
+    auto expected=words;
+    auto assign=[&](std::size_t start,std::size_t count,bool set){
+        require(pub::assignBits(words,size,start,count,set));
+        for(std::size_t j=start;j<start+count;++j) {
+            Word bit=Word(1)<<(j%64);
+            if(set) expected[j/64]|=bit;
+            else expected[j/64]&=~bit;
+        }
+        require(words==expected);
+    };
+    for(std::size_t start=0;start<64;++start) {
+        for(std::size_t len=0;len<=192;++len) {
+            assign(start,len,true);
+            assign(start,len,false);
+            assign(start+4032,len,false);
+            assign(start+4032,len,true);
+        }
+    }
+    assign(0,size,true);
+    assign(size,0,false);
+    assign(1,size-2,false);
+    assign(64,4032,true);
+    assign(4096,4096,true);
+    for(int i=0;i<2048;++i) {
+        auto start=std::size_t(random()%(size+1));
+        assign(start,random()%(size-start+1),random()&1);
+    }
+    auto maximum=std::numeric_limits<std::size_t>::max();
+    require(!pub::assignBits(words,size,maximum,2,true));
+    require(!pub::assignBits(words,size,7,maximum,false));
+    require(!pub::assignBits(words,size,size,1,true));
+    require(!pub::assignBits(words,size,size+1,0,true));
+    require(!pub::assignBits(words,maximum,0,1,false));
+    require(!pub::assignBits(std::span(words).first(size/64),size,0,8,false));
+    require(pub::assignBits({},0,0,0,false) && words==expected);
+
+    pub::Ordinals set(size);
+    std::vector<unsigned char> mark(size);
+    for(int round=0;round<64;++round) {
+        for(int i=0;i<50;++i) {
+            std::size_t start=random()%size;
+            std::size_t end=std::min(size,start+std::size_t(random()%3500));
+            bool fresh=true;
+            for(auto k=start;k<end;++k) {
+                if(mark[k]) fresh=false;
+                mark[k]=1;
+            }
+            require(set.insert(start,end)==fresh);
+        }
+        std::vector<std::size_t> want,got;
+        for(std::size_t k=0;k<size;++k) if(mark[k]) want.push_back(k);
+        set.drain([&](std::size_t k){got.push_back(k);});
+        require(want==got);
+        std::fill(mark.begin(),mark.end(),0);
+    }
 }
 template<class Error=std::invalid_argument,class F> void rejected(F f) {
     try {f();} catch(const Error&) {return;}
@@ -545,6 +608,7 @@ void hierarchy() {
 }
 } // namespace
 int main() try {
+    bitSpans();
     malformed();randomized();largeMember(48);largeMember(8);incompleteMember();
     format();segments();bindings();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
