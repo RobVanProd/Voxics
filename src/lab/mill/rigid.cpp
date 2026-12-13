@@ -1,11 +1,9 @@
 #include "state.hpp"
+#include "voxics/lab/publish/hierarchy.hpp"
 #include "features.hpp"
 #include "../collapse/contact.hpp"
 #include "../collapse/constraints.hpp"
 #include "../collapse/dynamics.hpp"
-#ifndef __EMSCRIPTEN__
-#include "voxics/narrowphase_executor.hpp"
-#endif
 
 #include <algorithm>
 #include <cmath>
@@ -19,70 +17,7 @@ using collapse::detail::rotateStep;
 constexpr double border=.002,slop=.0015;
 constexpr int quietTicks=24;
 
-struct Branch {
-    Aabb bounds;
-    int leaf=-1,left{},right{},size{};
-};
-
-// A balanced BVH on occupied runs, with a deterministic tie-breaker
-// independent of nth_element implementation. Only bounds move each step.
-struct Tree {
-    std::vector<Box> local;
-    std::vector<sat::Shape> boxes;
-    std::vector<Branch> nodes;
-    std::vector<int> order;
-    double reach{};
-    Aabb bounds{};
-
-    int build(int first,int end) {
-        int ix=int(nodes.size());
-        auto& n=nodes.emplace_back();
-        n.size=end-first;
-        if(n.size==1) {n.leaf=order[first];return ix;}
-        Aabb b;
-        for(int i=first;i<end;++i) b.include(local[order[i]].center);
-        Vec3 d=b.max-b.min;
-        int k=d.x>=d.y?0:1;
-        if(d.z>d[k]) k=2;
-        int mid=first+(end-first)/2;
-        std::nth_element(order.begin()+first,order.begin()+mid,order.begin()+end,[&](int a,int b) {
-            double x=local[a].center[k],y=local[b].center[k];
-            return x==y?a<b:x<y;
-        });
-        int l=build(first,mid),r=build(mid,end);
-        nodes[ix].left=l;
-        nodes[ix].right=r;
-        return ix;
-    }
-    void seal() {
-        int count=int(local.size());
-        nodes.clear();
-        nodes.reserve(2*count);
-        boxes.resize(count);
-        order.resize(count);
-        std::iota(order.begin(),order.end(),0);
-        if(count) build(0,count);
-    }
-    void transform(const Transform& t) {
-        std::array<Vec3,3> axis={rotate(t.rotation,axes[0]),rotate(t.rotation,axes[1]),rotate(t.rotation,axes[2])};
-        Vec3 x=abs(axis[0]),y=abs(axis[1]),z=abs(axis[2]);
-        for(size_t i=0;i<boxes.size();++i) {
-            auto [p,h]=local[i];
-            Vec3 c=t.apply(p),r=x*h.x+y*h.y+z*h.z;
-            boxes[i]={axis,c,h,{c-r,c+r}};
-        }
-        for(int i=int(nodes.size())-1;i>=0;--i) {
-            auto& n=nodes[i];
-            if(n.leaf>=0) n.bounds=boxes[n.leaf].bounds;
-            else {
-                n.bounds=nodes[n.left].bounds;
-                n.bounds.include(nodes[n.right].bounds.min);
-                n.bounds.include(nodes[n.right].bounds.max);
-            }
-        }
-        bounds=nodes.empty()?Aabb{}:nodes.front().bounds;
-    }
-};
+using Tree=publish::Hierarchy<sat::Shape>;
 
 struct Pair {
     int a,b;
@@ -222,16 +157,8 @@ struct Rigid::Impl {
     std::vector<Block> blocks;
     Islands islands;
     double h=tickTime/4,ratio=1;
-#ifndef __EMSCRIPTEN__
-    std::unique_ptr<DeterministicPairExecutor> workers;
-#endif
-    explicit Impl(Engine& world):w(world) {
-#ifndef __EMSCRIPTEN__
-        if(w.cfg.workers>1) workers=std::make_unique<DeterministicPairExecutor>(w.cfg.workers);
-#else
-        if(w.cfg.workers!=1) throw std::invalid_argument("one mill physics worker in wasm");
-#endif
-    }
+    bool prepared=false;
+    explicit Impl(Engine& world):w(world) {}
 
     void build() {
         auto n=w.bodies.size();
@@ -240,22 +167,32 @@ struct Rigid::Impl {
         trees.resize(n);
         for(size_t i=1;i<n;++i)
             if(!w.bodies[i].skin && !trees[i].local.empty()) trees[i]={};
-        if(w.remesh) {
-        auto& fixed=trees[0];
-        fixed.local.clear();
-        for(auto& t:w.tiles) if(t.skin) {
-            auto& boxes=t.skin->solids;
-            fixed.local.insert(fixed.local.end(),boxes.begin(),boxes.end());
-        }
-        fixed.seal();
-        fixed.transform({});
-        w.remesh=false;
-        }
-        for(int i:w.live) if(trees[i].local.empty()) {
+        // Retain exactly the old median splits and witness order. The fixed
+        // tree can be sealed while a released member builds its own tree.
+        bool fixedChanged=w.remesh;
+        w.run(w.live.size()+int(fixedChanged),[&](std::size_t slot) {
+            if(fixedChanged && slot==0) {
+                auto& fixed=trees[0];
+                fixed.local.clear();
+                for(auto& t:w.tiles) if(t.skin) {
+                    auto& boxes=t.skin->solids;
+                    fixed.local.insert(fixed.local.end(),boxes.begin(),boxes.end());
+                }
+                fixed.seal();
+                fixed.transform({});
+                return;
+            }
+            // Newborns occupy the end of live and have the most work.
+            int i=w.live[w.live.size()-1-(slot-int(fixedChanged))];
             auto& tree=trees[i];
-            tree.local=w.bodies[i].skin->solids;
-            tree.seal();
-        }
+            if(tree.local.empty()) {
+                tree.local=w.bodies[i].skin->solids;
+                tree.seal();
+            }
+            tree.transform(w.bodies[i].pose());
+        });
+        w.remesh=false;
+        prepared=true;
     }
 
     void geometry() {
@@ -264,7 +201,7 @@ struct Rigid::Impl {
         for(int i:sorted) {
             const auto& b=w.bodies[i];
             auto& tree=trees[i];
-            if(!b.sleeping) tree.transform(b.pose());
+            if(!prepared && !b.sleeping) tree.transform(b.pose());
             auto& x=states[i];
             x.im=1/b.skin->mass;
             auto r=rotationMatrix(b.rotation);
@@ -278,6 +215,7 @@ struct Rigid::Impl {
             if(!trees[0].nodes.empty() && box.overlaps(trees[0].bounds))
                 pairs.push_back({0,i,false});
         }
+        prepared=false;
         auto lo=[&](int i){return trees[i].bounds.min.x-trees[i].reach;};
         std::sort(sorted.begin(),sorted.end(),[&](int i,int j) {
             return lo(i)==lo(j)?i<j:lo(i)<lo(j);
@@ -303,11 +241,7 @@ struct Rigid::Impl {
             auto [a,b,floor]=pairs[k];
             counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k]);
         };
-#ifndef __EMSCRIPTEN__
-        if(workers && pairs.size()>1) workers->parallelFor(pairs.size(),dispatch);
-        else
-#endif
-            for(size_t i=0;i<pairs.size();++i) dispatch(i);
+        w.run(pairs.size(),dispatch);
         w.stats.pairs+=std::accumulate(counts.begin(),counts.end(),0);
     }
 
@@ -593,7 +527,6 @@ struct Rigid::Impl {
         for(int i:w.live) any|=!w.bodies[i].sleeping;
         if(!any) return;
         auto t=Clock::now();
-        if(w.changed || trees.empty()) build();
         progress.assign(w.bodies.size(),{});
         double remaining=tickTime;
         while(remaining>1.e-12) {
@@ -635,6 +568,7 @@ struct Rigid::Impl {
 
 Rigid::Rigid(Engine& e):impl(std::make_unique<Impl>(e)) {}
 Rigid::~Rigid()=default;
+void Rigid::publish() {impl->build();}
 void Rigid::advance() {impl->advance();}
 void Rigid::wake() {
     for(int i:impl->w.live) {

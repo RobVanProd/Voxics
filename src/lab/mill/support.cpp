@@ -27,7 +27,10 @@ bool sameRegion(const Site& s,Cell a,Cell b) {
 }
 struct Arc { int other,joint; };
 struct Patch {
+    struct Cover {int tile,count;};
     std::vector<Cell> cells;
+    std::vector<Cell> boundary;
+    std::vector<Cover> cover;
     std::vector<Arc> arcs;
     double mass{};
     Vec3 firstMoment{};
@@ -148,16 +151,25 @@ struct Support::Impl {
         auto& node=nodes[a];
         node.mass=0;
         node.firstMoment={};
+        node.boundary.clear();
+        node.cover.clear();
         node.ground=false;
         for(Cell c:node.cells) {
+            int t=tile(c);
+            auto at=std::find_if(node.cover.begin(),node.cover.end(),[&](auto item){return item.tile==t;});
+            if(at==node.cover.end()) node.cover.push_back({t,1});
+            else ++at->count;
             auto here=w.site[c];
             node.mass+=properties(here.material).mass;
             node.firstMoment+=center(c)*properties(here.material).mass;
             node.ground=node.ground || c<2*plane;
+            bool edge=false;
             for(int i=0;i<6;++i) {
                 Cell n=c+adj[i];
                 int b=label[n];
-                if(!b || b==a || (nodes[b].changed && b<a)) continue;
+                if(!b || b==a) continue;
+                edge=true;
+                if(nodes[b].changed && b<a) continue;
                 auto& l=find(a,b);
                 auto& f=l.faces;
                 auto there=w.site[n];
@@ -174,6 +186,7 @@ struct Support::Impl {
                 f.centroid+=(center(c)+center(n))*.5;
                 ++f.count;
             }
+            if(edge) node.boundary.push_back(c);
         }
     }
 
@@ -190,15 +203,22 @@ struct Support::Impl {
         rebalance=true;
     }
 
-    void separate(std::vector<Cell> piece,const Edit& e) {
+    void separate(std::vector<Cell> piece,std::span<const int> patches,const Edit& e) {
         auto& mask=w.baker.marks;
         for(int c:piece) mask[c]=1;
         std::vector<Cell> crushed;
         constexpr int span=2;
-        for(Cell c:piece) for(int d:adj) if(!mask[c+d] && w.owner[c+d]==0) {
-            mask[c]=2;
-            crushed.push_back(c);
-            break;
+        // The first failed interface can only meet another patch. A
+        // neighboring patch can lose cells, never gain a new adjacency.
+        // Preserve patch order, then cell order, for fragment creation.
+        for(int n:patches) for(Cell c:nodes[n].boundary) {
+            for(int d:adj) if(!mask[c+d] && w.owner[c+d]==0) {
+                w.tiles[tile(c+d)].dirty=true;
+                if(mask[c]==1) {
+                    mask[c]=2;
+                    crushed.push_back(c);
+                }
+            }
         }
         for(size_t j=0;j<crushed.size();++j) {
             Cell c=crushed[j];
@@ -211,18 +231,9 @@ struct Support::Impl {
         for(Cell c:crushed) mask[c]=0;
         if(!crushed.empty()) {
             w.stats.crushed+=int(crushed.size());
-            w.disperse(crushed,nullptr,{},0);
+            w.disperse(crushed,nullptr,Origin::Seam);
         }
-        std::vector<std::vector<Cell>> parts;
-        for(auto c:piece) if(mask[c]) {
-            auto& part=parts.emplace_back();
-            mask[c]=0;
-            part.push_back(c);
-            for(size_t j=0;j<part.size();++j) for(int d:adj) if(mask[part[j]+d]) {
-                mask[part[j]+d]=0;
-                part.push_back(part[j]+d);
-            }
-        }
+        auto parts=w.baker.islands(piece,e.radius>0);
         for(auto& cells:parts) {
             Vec3 impulse{},moment{};
             double mass=0;
@@ -241,7 +252,7 @@ struct Support::Impl {
             }
             if(auto* b=w.release(std::move(cells)); b && mass>0) {
                 b->velocity+=impulse/mass;
-                b->omega+=b->skin->inverse*(moment-cross(com/mass,impulse));
+                b->angularImpulse=moment-cross(com/mass,impulse);
             }
         }
     }
@@ -268,8 +279,22 @@ struct Support::Impl {
             size_t count=0;
             for(int n:queue) count+=nodes[n].cells.size();
             piece.reserve(count);
-            for(int n:queue) piece.insert(piece.end(),nodes[n].cells.begin(),nodes[n].cells.end());
-            separate(std::move(piece),e);
+            // Every surviving cell of these patches leaves the structure,
+            // including the chips at the failed interface. Retire each
+            // patch once and debit its precomputed tile intersections.
+            w.dirty=true;
+            for(int n:queue) {
+                auto& patch=nodes[n];
+                for(auto [id,quantity]:patch.cover) {
+                    w.tiles[id].count-=quantity;
+                    w.tiles[id].dirty=true;
+                }
+                for(Cell c:patch.cells) label[c]=0;
+                piece.insert(piece.end(),patch.cells.begin(),patch.cells.end());
+                patch.cells.clear();
+                touch(n);
+            }
+            separate(std::move(piece),queue,e);
         }
         if(!dirty.empty()) rebuild();
     }
@@ -394,12 +419,12 @@ struct Support::Impl {
         rebalance=false;
     }
 
-    void advance(const Edit& action) {
+    bool connect(const Edit& action) {
         if(!dirty.empty()) rebuild();
-        if(rebalance) {
-            connected(action);
-            balance();
-        }
+        if(rebalance) connected(action);
+        return rebalance;
+    }
+    void advance() {
         w.stats.stress=peak;
         w.stats.patches=int(active.size());
         for(auto& l:links) if(l.joined()) {
@@ -422,7 +447,9 @@ void Support::detach(Cell c) {
     s.touch(s.label[c]);
     s.label[c]=0;
 }
-void Support::advance(const Edit& edit) {impl->advance(edit);}
+bool Support::connect(const Edit& edit) {return impl->connect(edit);}
+void Support::balance() {impl->balance();}
+void Support::advance() {impl->advance();}
 void Support::stress(Vec3 point,double impulse,double speed) {
     if(speed<1.2 || impulse<120) return;
     for(auto& l:impl->links) if(l.joined()) {

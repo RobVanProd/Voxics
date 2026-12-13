@@ -1,6 +1,10 @@
 #pragma once
 
 #include "voxics/lab/mill/world.hpp"
+#include "voxics/lab/publish/ordinals.hpp"
+#ifndef __EMSCRIPTEN__
+#include "voxics/narrowphase_executor.hpp"
+#endif
 
 #include <array>
 #include <bit>
@@ -25,13 +29,19 @@ inline int tile(Cell c) {
 }
 
 struct Baker {
+    // Below this volume an island goes to the granular layer.
+    static constexpr int chipLimit=560;
+    struct Strip {Cell begin,end;};
+    std::vector<Strip> strips;
     std::vector<unsigned char> marks=std::vector<unsigned char>(capacity);
-    std::shared_ptr<const Skin> bake(const Site&,std::span<const int> owner,int id,
-                                     std::span<const Cell> list);
+    publish::Ordinals order{capacity};
+    void canonicalize(std::span<Cell> cells);
+    std::vector<std::vector<Cell>> islands(std::span<const Cell> cells,bool ordered);
 };
 struct Tile {
     std::vector<Cell> cells;
     std::shared_ptr<const Skin> skin;
+    int count{};
     bool dirty{};
 };
 
@@ -49,6 +59,15 @@ struct Body {
     Vec3 at(Vec3 p) const {return velocity+cross(omega,p-position);}
 };
 
+// Preserve the motion at the instant of separation. The source body can
+// retire before the new centers and inertia tensors finish building.
+struct Birth {
+    int id{};
+    bool inherited{};
+    Transform pose{};
+    Vec3 position{},velocity{},omega{},angularImpulse{};
+};
+
 struct Grain {
     Chip chip;
     Vec3 velocity,omega;
@@ -58,6 +77,8 @@ struct Grain {
     int quiet{},support=-2,second=-2;
     bool asleep{};
     Vec3 normal{};
+    int parent{};
+    Origin origin{};
 };
 struct Dust {
     Vec3 point,velocity;
@@ -71,7 +92,20 @@ struct Engine {
     const Site& site;
     const Settings cfg;
     std::vector<int> owner;
+    std::vector<Contribution> contributions;
+    Inventory stock{};
     Baker baker;
+    std::vector<Baker> helpers;
+    std::vector<Birth> births;
+#ifndef __EMSCRIPTEN__
+    std::unique_ptr<DeterministicPairExecutor> workers;
+#endif
+    template<class F> void run(std::size_t count,F fn) {
+#ifndef __EMSCRIPTEN__
+        if(workers && count>1) return workers->parallelFor(count,fn);
+#endif
+        for(std::size_t i=0;i<count;++i) fn(i);
+    }
     std::array<Tile,tileCount> tiles;
     std::deque<Body> bodies;
     std::vector<int> live;
@@ -83,18 +117,19 @@ struct Engine {
     double fixedMass{},fixedHeight{},debrisMass{};
     int fixedCount{},debrisCount{};
     bool changed{},dirty{},remesh{};
-    std::uint64_t tick{};
+    std::uint64_t tick{},revision{};
 
     Engine(const Site&,Settings);
     ~Engine();
+    void cutCell(Cell c);
     void set(Cell c,int id);
-    void refresh();
+    void refresh(bool rebalance=false);
     Metrics step(Edit);
     void capture(Frame&) const;
     std::uint64_t hash() const;
     void edit(const Edit&);
-    Body* release(std::vector<Cell>&&,const Body* parent=nullptr);
-    void disperse(std::span<const Cell> cells,const Body* parent,Edit edit,double speed);
+    Birth* release(std::vector<Cell>&&,const Body* parent=nullptr);
+    void disperse(std::span<const Cell> cells,const Body* parent,Origin,Edit edit={});
     void puff(Vec3 point,Vec3 velocity,double amount,unsigned seed);
     void damage();
     void breakUp(int id,std::vector<Cell> remainder,const Edit* tool);
@@ -106,7 +141,9 @@ struct Support {
     explicit Support(Engine&);
     ~Support();
     void detach(Cell c);
-    void advance(const Edit&);
+    bool connect(const Edit&);
+    void balance();
+    void advance();
     void stress(Vec3 point,double impulse,double speed);
     std::uint64_t hash(std::uint64_t seed) const;
 };
@@ -115,6 +152,7 @@ struct Rigid {
     std::unique_ptr<Impl> impl;
     explicit Rigid(Engine&);
     ~Rigid();
+    void publish();
     void advance();
     void wake();
     std::uint64_t hash(std::uint64_t seed) const;
@@ -126,6 +164,7 @@ struct Aggregate {
     std::unique_ptr<Data> data;
     explicit Aggregate(Engine&);
     ~Aggregate();
+    void publish();
     void advance();
 };
 

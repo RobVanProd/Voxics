@@ -5,83 +5,61 @@
 
 namespace voxics::lab::mill {
 
-// Destructive edits can change both sides of an interface. Emit faces only
-// against a different owner. Greedy merging happens in the rest grid, before
-// applying a piece's free rotation. A collision run may span materials, but
-// never an unoccupied voxel. The visible mesh also preserves wounded faces.
-std::shared_ptr<const Skin> Baker::bake(const Site& site,std::span<const int> owner,int id,
-                                       std::span<const Cell> cells) {
-    auto skin=std::make_shared<Skin>();
-    auto& s=*skin;
-    Mat3 second;
-    Vec3 origin{};
-    for(Cell c:cells) {
-        if(owner[c]!=id) continue;
-        if(s.count==0) origin=center(c);
-        ++s.count;
-        double m=properties(site[c].material).mass;
-        Vec3 p=center(c)-origin;
-        s.mass+=m;
-        s.center+=p*m;
-        second+=outer(p,p)*m;
-        int bits=64;
-        for(int i=0;i<6;++i) if(owner[c+adj[i]]!=id) bits|=1<<i;
-        marks[c]=static_cast<unsigned char>(bits);
-    }
-    if(!s.count) return {};
-    s.center/=s.mass;
-    second-=outer(s.center,s.center)*s.mass;
-    s.inertia=Mat3::identity()*(trace(second)+s.mass*pitch*pitch/6)-second;
-    s.inverse=inverse(s.inertia);
-    s.center+=origin;
-    s.solids.reserve(16);
-    s.panels.reserve(32);
-    for(Cell c:cells) {
-        if(!marks[c]) continue;
-        const auto p=index(c);
-        if(marks[c]&64) {
-            int w=1,d=1,h=1;
-            while(marks[c+w]&64) ++w;
-            auto full=[&](int offset,int rows) {
-                for(int z=0;z<rows;++z) for(int x=0;x<w;++x)
-                    if(!(marks[offset+z*sx+x]&64)) return false;
-                return true;
+void Baker::canonicalize(std::span<Cell> cells) {
+    for(Cell c:cells) order.insert(c);
+    std::size_t n=0;
+    order.drain([&](std::size_t c) {cells[n++]=Cell(c);});
+    if(n!=cells.size()) throw std::logic_error("duplicate source in mill release");
+}
+
+// Identical six-neighbor connectivity, with one queue entry per continuous
+// x span for bulk releases. Source order picks the first cell of each
+// island and therefore its ID. Small pieces and directly struck members
+// need the original flood order for chip formation and impulse sums.
+std::vector<std::vector<Cell>> Baker::islands(std::span<const Cell> cells,bool ordered) {
+    std::vector<std::vector<Cell>> parts;
+    for(Cell seed:cells) if(auto side=marks[seed]) {
+        auto& part=parts.emplace_back();
+        if(!ordered && cells.size()>=chipLimit) {
+            strips.clear();
+            int count=0;
+            auto extend=[&](Cell c) {
+                auto first=c,last=c+1;
+                while(marks[first-1]==side) --first;
+                while(marks[last]==side) ++last;
+                std::fill_n(marks.data()+first,last-first,0);
+                strips.push_back({first,last});
+                count+=last-first;
+                return last;
             };
-            while(full(c+d*sx,1)) ++d;
-            while(full(c+h*plane,d)) ++h;
-            for(int y=0;y<h;++y) for(int z=0;z<d;++z) for(int x=0;x<w;++x)
-                marks[c+y*plane+z*sx+x]&=63;
-            Vec3 lo=corner(p),hi=corner(p+IVec3{w,h,d});
-            s.solids.push_back({(lo+hi)*.5,(hi-lo)*.5});
-            s.bounds.include(lo);s.bounds.include(hi);
-            s.radius=std::max(s.radius,lengthSquared(max(abs(lo-s.center),abs(hi-s.center))));
-        }
-        while(marks[c]) {
-            int n=std::countr_zero(unsigned(marks[c])),bit=1<<n;
-            int axis=n/2,u=stride[(axis+1)%3],v=stride[(axis+2)%3];
-            Material m=site[c].material;
-            bool scar=site[c+adj[n]].material!=Material::Air;
-            auto good=[&](int i) {
-                return (marks[i]&bit) && site[i].material==m &&
-                    (site[i+adj[n]].material!=Material::Air)==scar;
-            };
-            int w=1,h=1;
-            while(good(c+w*u)) ++w;
-            for(;;) {
-                int i=0;
-                while(i<w && good(c+h*v+i*u)) ++i;
-                if(i<w) break;
-                ++h;
+            extend(seed);
+            for(std::size_t i=0;i<strips.size();++i) {
+                auto [begin,end]=strips[i];
+                for(int d:{sx,-sx,plane,-plane}) {
+                    for(auto c=begin+d;c<end+d;) {
+                        if(marks[c]==side) c=extend(c);
+                        else ++c;
+                    }
+                }
             }
-            for(int j=0;j<h;++j) for(int i=0;i<w;++i)
-                marks[c+j*v+i*u]&=~bit;
-            auto lo=p;
-            if(!(n&1)) ++lo[axis];
-            s.panels.push_back({lo,w,h,n,m,scar});
+            part.reserve(count);
+            if(count>=chipLimit) {
+                for(auto [begin,end]:strips) for(int c=begin;c<end;++c) part.push_back(c);
+                continue;
+            }
+            for(auto [begin,end]:strips) std::fill_n(marks.data()+begin,end-begin,side);
+        }
+        marks[seed]=0;
+        part.push_back(seed);
+        for(std::size_t k=0;k<part.size();++k) for(int d:adj) {
+            Cell c=part[k]+d;
+            if(marks[c]==side) {
+                marks[c]=0;
+                part.push_back(c);
+            }
         }
     }
-    s.radius=std::sqrt(s.radius);
-    return skin;
+    return parts;
 }
 
 Hit Frame::pick(Vec3 eye,Vec3 direction) const {

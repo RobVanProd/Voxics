@@ -110,11 +110,15 @@ void Engine::puff(Vec3 point,Vec3 velocity,double amount,unsigned seed) {
     }
 }
 
-void Engine::disperse(std::span<const Cell> cells,const Body* parent,Edit edit,double speed) {
+void Engine::disperse(std::span<const Cell> cells,const Body* parent,Origin origin,Edit edit) {
     if(cells.empty()) return;
     auto& a=*aggregate->data;
+    const auto parentId=owner[cells.front()];
+    const auto first=int(aggregate->grains.size());
+    stats.transfers+=int(cells.size());
     a.batch.clear();
     for(Cell c:cells) {
+        if(owner[c]!=parentId || parentId<0) throw std::logic_error("invalid grain transfer");
         int k=bin(c);
         bool speck=(scatter(unsigned(c)*23)%181)==0;
         if(speck || !a.slots[k]) {
@@ -131,6 +135,9 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Edit edit,d
         item.mass+=m;
         item.box.include(p);
         if(item.count++==0 || properties(item.material).mass<m) item.material=material;
+        contributions.push_back({c,first+int(&item-a.batch.data())});
+        ++stock[std::size_t(material)].chips[std::size_t(origin)];
+        if(!parent && origin==Origin::Cut) cutCell(c);
         set(c,-1);
     }
     auto transform=parent?parent->pose():Transform{};
@@ -140,12 +147,12 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Edit edit,d
         auto p=transform.apply(item.p/item.mass);
         auto v=parent?parent->at(p):Vec3{};
         auto spin=parent?parent->omega:Vec3{};
-        if(speed>0) {
+        if(origin==Origin::Cut) {
             Vec3 dir=p-edit.point;
             double distance=length(dir);
             dir=dir/std::max(.15,distance);
             double activity=.9-.45*std::min(1.,distance/edit.radius);
-            double scale=(2+5.*variation(seed+9))*speed*activity;
+            double scale=(2+5.*variation(seed+9))*activity;
             v+=(dir*.87+edit.normal*(.45+signedNoise(seed+12)*1.15)+random3(seed)*.52+axes[1]*.38)*scale;
             spin+=random3(seed+3)*(6+variation(seed+7)*16);
         }
@@ -155,6 +162,8 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Edit edit,d
         auto half=shape*(.475*size/cubeRoot(shape.x*shape.y*shape.z));
         Grain g{{p,transform.rotation,half,item.material,seed},v,spin,item.mass,item.count};
         g.radius=size*.53;
+        g.parent=parentId;
+        g.origin=origin;
         aggregate->grains.push_back(g);
         if(item.count>15 && (seed%8)==0) puff(p,v,.4,seed);
     }
@@ -300,6 +309,13 @@ struct Fall {
 };
 } // namespace
 
+void Aggregate::publish() {
+    auto& a=*data;
+    if(!a.marked) a.include(0,world.site.cells);
+    for(;a.marked<world.bodies.size();++a.marked) if(a.marked)
+        a.include(int(a.marked),world.bodies[a.marked].cells);
+}
+
 void Aggregate::advance() {
     auto& w=world;
     for(auto& d:w.dust) {
@@ -315,9 +331,6 @@ void Aggregate::advance() {
     if(!w.changed && std::all_of(w.live.begin(),w.live.end(),[&](int i){return w.bodies[i].sleeping;})
        && std::all_of(grains.begin(),grains.end(),[](auto& g){return g.asleep;})) return;
     auto& a=*data;
-    if(!a.marked) a.include(0,w.site.cells);
-    for(;a.marked<w.bodies.size();++a.marked) if(a.marked)
-        a.include(int(a.marked),w.bodies[a.marked].cells);
     a.bed.fill(-1);
     a.highest=-1.e5;
     for(auto& v:a.zones) v.clear();

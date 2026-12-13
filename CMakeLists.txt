@@ -206,6 +206,9 @@ endif()
 
 option(VOXICS_LAB_MILL "Build the opt-in local masonry fracture experiment" OFF)
 if(VOXICS_LAB_MILL)
+    add_library(voxics_publication STATIC src/lab/publish/volume.cpp
+        src/lab/publish/audit.cpp src/lab/publish/capture.cpp)
+    target_link_libraries(voxics_publication PUBLIC voxics)
     add_library(voxics_mill_core STATIC src/lab/mill/site.cpp src/lab/mill/skin.cpp
         src/lab/mill/support.cpp src/lab/mill/rigid.cpp src/lab/mill/grains.cpp
         src/lab/mill/world.cpp)
@@ -220,6 +223,11 @@ if(VOXICS_LAB_MILL)
     target_include_directories(voxics_mill_game PUBLIC apps/mill)
     add_executable(mill_bench apps/mill/main.cpp)
     target_link_libraries(mill_bench PRIVATE voxics_mill_game)
+    add_executable(mill_events apps/mill/events.cpp)
+    target_link_libraries(mill_events PRIVATE voxics_mill_game voxics_publication)
+    add_executable(test_publication tests/test_publication.cpp)
+    target_link_libraries(test_publication PRIVATE voxics_publication)
+    add_test(NAME publication COMMAND test_publication)
     find_package(SDL2 CONFIG QUIET)
     if(TARGET SDL2::SDL2)
         add_executable(voxics_mill apps/mill/main.cpp)

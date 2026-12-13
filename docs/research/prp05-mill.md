@@ -289,3 +289,87 @@ A final post-fix 3 + 1 trial (`rest2`) gave 78.6 fps in motion,
 The five-second frame percentiles and maximum were 14.78 / 32.32 /
 48.61 / 62.79 ms. Physics took 12.19 / 28.10 / 36.03 / 61.80 ms
 and exceeded 4.5 ms on 286 frames. Timing is still a work in progress.
+
+## Material ownership
+
+The [capture and replay guide](prp05-publication.md) includes an independent
+input and the same-host reference check. The [first measurement series](../../reports/prp05/mill/ownership/frames.txt)
+keeps all trials, including stalls. [Context](../../reports/prp05/mill/ownership/context.txt)
+records worker counts, SDL backend, completion, host CPU and cgroup counters.
+[Correctness](../../reports/prp05/mill/ownership/tests.txt) and
+[material receipts](../../reports/prp05/mill/ownership/live.txt) are separate
+from time trials.
+
+We tested three explanations for the largest hitch. Sorting by cell after
+each split was expensive. A sparse set of source ordinals retains the exact
+reduction and greedy meshing order. Precise tile invalidation alone was
+insufficient. The large connected release was also paying for per-cell
+support repair. Each support patch now remembers its tile coverage and
+potential outside faces. A whole patch can retire in one operation.
+A scan of X runs labels large components. The original flood order stays
+in force for small fragments and impulse sums. The third issue was
+serializing independent work. After the final ownership decisions the
+load solve and private geometry jobs can overlap. Both products for every
+changed owner come from the same immutable map. A shape-count check
+precedes handoff. The rigid and chip collision indices are available
+before the first contact query. Solver membership, cut radius, physics
+timestep, limits and history are unchanged.
+
+Every removed source maps to a specific secondary recipient. Its original
+tag is retained even for chips with multiple finishes. At all 183 material
+changes the tests checked parent identity, all 348,751 cells, the inventory,
+the occupied boxes and every exposed unit face. The builds also ran the
+default tests, Yard and collapse controls, the independent contact audit,
+and the opt-in CMake address and undefined-behavior sanitizer checks.
+
+### First update timings
+
+Debian 13 cloud VM, Xeon Platinum 8573C, five visible CPUs with a four-core
+quota. GCC 14.2 with `-O3 -DNDEBUG -ffp-contract=off`. Native SDL2 X11 under
+Xvfb, 1280×720 software rendering, 60 warmup and 2,220 consecutive measured
+ticks. No discarded simulation time. Use the following commands for the
+three draw and two simulation worker setting.
+
+```sh
+make -j3 build/voxics_mill
+build/voxics_mill --bench --workers 3 --physics-workers 2 --csv build/window.csv
+python3 scripts/report_mill_frames.py build/window.csv
+```
+
+`ownership_ms` runs from step entry through the last change of owner.
+`ready_ms` continues through surface and collision publication including
+the spatial indices. It includes contemporaneous structure work.
+`tree_ms` measures just the index stage. `tree_caller_cpu_ms` covers
+only the issuing thread where available. All durations are wall time
+except that one CPU column. Mesh and structure timings apportion an
+overlapping interval. Summing the column percentiles is invalid. A frame
+paints the previous immutable scene concurrently with the new simulation
+step. The next paint uses the new geometry. Window work includes input,
+drawing and presentation. Work rates exclude a deliberate rate limiter.
+
+| Trial | Updates within 16.67 ms | Update p50 / p95 / p99 / max, ms | Ticks 1601–1900 work fps | Late frames in those 300 |
+| --- | ---: | --- | ---: | ---: |
+| dual1 | 182/183 | 2.279 / 8.673 / 12.532 / 17.872 | 72.74 | 51 |
+| dual2 | 182/183 | 2.262 / 7.041 / 15.984 / 28.386 | 75.95 | 46 |
+| dual3 | 183/183 | 2.135 / 7.126 / 12.293 / 15.357 | 83.05 | 31 |
+
+The `hand` trials used serial hierarchy construction. These
+used the draw and simulation team sizes recorded
+in the context file. One of 915 updates missed, at tick 908 in `hand3`,
+35.69 ms including 32.25 ms building collision indices. The same update
+in the two `watch` trials with a caller CPU clock spent 2.05 and 1.29 ms
+on those indices. The cause of the stall remains unknown. The `dual`
+trials parallelized independent trees. Their misses were tick 1616
+(92,746 transfers, including 89,373 in a single new body) and tick
+1201 (18,722 transfers). The historical 4.5 ms physics objective is
+still exceeded often. Average throughput alone cannot establish a frame
+deadline guarantee.
+
+`event1` applies the 183 captured updates four times using the same
+products and hierarchy algorithms with two workers. It includes input
+validation, material tracking, residual geometry, all new member shapes,
+the hierarchy and the swap. The 732 calls took 0.831 / 2.601 / 4.208 /
+8.013 ms at p50 / p95 / p99 / max, 0 misses. These isolated updates
+start with the host's release decisions. They exclude the solve, input
+decoding, image generation and presentation. A separate correctness run
+compared live and replay receipts after every change.

@@ -337,7 +337,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "edit_ms,structure_ms,mesh_ms,collision_ms,solve_ms,chips_ms,projection_ms,shadow_ms,"
          "paint_ms,light_ms,dust_ms,cut,crushed,shed,released,fractures,broken,bodies,awake,"
          "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
-         "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,hash\n";
+         "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,transfers,rebuilt_cells,"
+         "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -351,7 +352,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<','<<m.grains<<','<<m.patches<<','<<m.pairs<<','<<m.witnesses<<','<<m.rubble_hits
            <<','<<m.impacts<<','<<m.overlap*1000<<','<<m.travel<<','<<m.max_speed<<','<<m.stress
            <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<','<<m.substeps<<','<<m.retries<<','
-           <<m.active_chips<<',';
+           <<m.active_chips<<','<<m.transfers<<','<<m.rebuilt_cells<<','<<m.rebuilt_tiles<<','
+           <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }

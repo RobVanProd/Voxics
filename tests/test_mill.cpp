@@ -54,7 +54,43 @@ void separatingFeatures() {
     check(hits>1000 && edges>100,"run sample coverage");
 }
 
+void auditMaterial(const Site& site,const lab::mill::World& world,const Frame& frame) {
+    auto owner=world.owners();
+    std::vector<unsigned char> used(capacity);
+    std::vector<Fragment> fragments;
+    std::vector<double> mass(frame.chips.size());
+    std::vector<int> count(frame.chips.size());
+    double sum=0;
+    for(std::size_t i=0;i<frame.chips.size();++i) fragments.push_back(world.fragment(i));
+    Inventory rebuilt{};
+    for(auto [c,id]:world.contributions()) {
+        check(c>=0 && c<capacity && site[c].material!=lab::mill::Material::Air,"missing chip source");
+        check(owner[c]<0 && !used[c],"cell assigned to two recipients");
+        check(id>=0 && id<int(fragments.size()),"missing chip");
+        auto& g=fragments[id];
+        ++count[id];
+        mass[id]+=properties(site[c].material).mass;
+        ++rebuilt[std::size_t(site[c].material)].chips.at(std::size_t(g.origin));
+        used[c]=1;
+    }
+    for(std::size_t i=0;i<fragments.size();++i) {
+        auto& g=fragments[i];
+        check(count[i]>0 && count[i]==g.count && mass[i]==g.mass,"chip has missing or extra mass");
+        sum+=g.mass;
+    }
+    for(Cell c:site.cells) {
+        auto& row=rebuilt[std::size_t(site[c].material)];
+        if(owner[c]<0) check(used[c],"unclaimed material");
+        else if(!owner[c]) ++row.fixed;
+        else ++row.rigid;
+    }
+    for(auto& p:frame.parts) sum+=p.skin->mass;
+    check(std::abs(sum-site.mass)<site.mass*1.e-10,"unbalanced total mass");
+    check(rebuilt==world.inventory() && rebuilt==frame.inventory,"incorrect material ledger");
+}
+
 void auditSkin(const Site& s,const lab::mill::World& world,const Frame& frame) {
+    auditMaterial(s,world,frame);
     std::vector<unsigned char> faces(capacity);
     auto owner=world.owners();
     int total=0;
@@ -175,6 +211,9 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     int hits=0,fractures=0,awake=0,misses=0,removed=0,first=0,chips=0;
     double penetration=0,travel=0;
     mill_audit::Check oracle(s);
+    std::vector<int> before(world.owners().begin(),world.owners().end());
+    std::size_t claimed=0;
+    std::uint64_t revision=0;
     for(int i=0;i<2700;++i) {
         auto result=p.advance(1,{},f);
         auto& m=result.metrics;
@@ -194,6 +233,23 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
         penetration=std::max(penetration,m.overlap);
         travel=std::max(travel,m.travel);
         bool changed=m.removed||m.crushed||m.shed||m.fractures||m.released;
+        check(changed==(m.transfers>0),"incorrect transfer flag");
+        if(changed) revision=f.tick;
+        check(f.revision==revision,"stale material revision");
+        if(audit && changed) {
+            check(m.ready_ms>=m.ownership_ms && m.ready_ms>=m.tree_ms,"incorrect stage clocks");
+            for(auto [cell,chip]:world.contributions().subspan(claimed))
+                check(world.fragment(chip).parent==before.at(cell),"chip from wrong source");
+            claimed=world.contributions().size();
+            int moved=0;
+            for(auto c:s.cells) {
+                auto id=world.owners()[c];
+                if(before[c]!=id) ++moved;
+                before[c]=id;
+            }
+            check(moved==m.transfers,"owner map and transfer counts disagree");
+            auditSkin(s,world,f);
+        }
         if(audit && (m.awake || changed || awake==i)) oracle.sample(world,f,changed);
         if(i==630||i==1680||i==1760||i==2219) auditSkin(s,world,f);
     }

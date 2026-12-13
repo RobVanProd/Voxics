@@ -21,6 +21,11 @@ Play the example and click to take over at any time. The timeline stores
 edits. The simulation computes the falls, impacts and subsequent fractures
 live. See [how The Mill works and what was measured](docs/research/prp05-mill.md).
 
+For engine integration, [record and replay material transfers](docs/research/prp05-publication.md).
+The CPU tool rebuilds colliders and visible surfaces from the original
+material and the host's ownership decisions. Run `make -j2 publication-check`
+for the independent coverage and rollback tests.
+
 ## Play Yard 04
 
 ![Three game frames from one pier cut. Four stories before the edit, the falling floors and the settled heap.](docs/assets/yard-04.jpg)

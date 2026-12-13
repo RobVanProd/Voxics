@@ -1,0 +1,145 @@
+# Material publication and captured event replay
+
+Run `make -j3 mill` for the interactive four-story scene. Cut anywhere
+on a visible surface, save a take with K, drop the file back onto the
+window to replay it. For a headless test of the resulting material work,
+build the opt-in C++20 tool. The following commands use no display or
+external data. Paths are relative to the checkout.
+
+```sh
+make -j3 build/mill_events publication-check
+build/mill_events --record build/example.vol --receipt build/live.txt
+build/mill_events --replay build/example.vol --workers 4 --audit --expect build/live.txt
+build/mill_events --replay build/example.vol --workers 2 --repeat 5 --csv build/update.csv
+python3 scripts/report_mill_frames.py build/update.csv
+```
+
+Supply `--plan file.mill --ticks 3600` to the recorder for a different
+take. Recording scans the source after each changed step. It stays outside
+performance measurements. `--replay` works without any Mill asset, actions,
+framebuffer, solver or fixed number of floors. A separate host can emit
+the file or call [Volume](../../include/voxics/lab/publish/volume.hpp)
+in memory. For the latter, compile `src/lab/publish/volume.cpp` and
+`src/narrowphase_executor.cpp` with `-Iinclude -std=c++20 -pthread
+-ffp-contract=off`. The optional reader and checks are in `capture.cpp`
+and `audit.cpp` under `src/lab/publish`. CMake builds these targets with
+`-DVOXICS_LAB_MILL=ON`.
+
+## What comes from the host
+
+Ownership is a physical decision. The host supplies the immutable material
+field and the actual transfers decided by its simulation, including every
+remainder. The consumer never splits a member for load balancing, fuses
+small bodies, infers failure from a timer or invents material between
+surviving spans. It returns rest-frame mass, center, inertia and inverse,
+exact occupied runs, ordered quads, collision trees and accounting. Keep
+the host's impulse, motion, sleep, dependency and contact rules. Store
+vertices in the same rest coordinates and transform them with the owner.
+For a rigid split, the child inherits the parent's rotation and angular
+velocity. The velocity at the new center is the old center velocity plus
+the cross product of angular velocity with the center offset.
+
+The volume path requires a uniform cubic rest lattice. Feeding it rounded
+oriented boxes or point counts would change the geometry. For an engine
+with its own primitives, keep those primitives and run native builders
+through [prepare](../../include/voxics/lab/publish/batch.hpp). Provide
+one immutable work description and one private output slot per original
+member, an estimate of cost for each, and a synchronous executor. Slot
+order is physical order. The executor can run jobs in another order.
+Validate the complete new generation before installing any slot in the
+consumer. Use [Ordinals](../../include/voxics/lab/publish/ordinals.hpp)
+for dense source indices, never for arbitrary external identifiers.
+The host must supply any native surface classification, history, spatial
+index and admission decisions that its own builders need.
+
+## Version 1 exchange
+
+ASCII whitespace separates fields. Use decimal numbers and a period for
+the decimal point. A complete independent example follows. Cell 21 is
+the first interior cell on row Y=1, Z=1. Cell 22 becomes a secondary chip
+while 23 starts a separate rigid member. Both sides of a tile boundary
+must expose their new faces.
+
+```text
+VOXICS_VOLUME 1
+layout 5 3 3 -2 -1 -1 0.1 2
+masses 2
+1 0.5
+9 1.25
+sources 2
+21 2 1 0
+23 1 9 0
+event 0 17 2
+23 1 0 71 0
+22 1 0 -2 0
+end 17
+```
+
+| Record | Fields after the name | Meaning |
+| --- | --- | --- |
+| `layout` | X Y Z ox oy oz pitch tile | Padded dimensions, integer location of padded cell zero, edge length and fixed tile side in cells |
+| `masses` | number of tags | Followed by tag and positive mass per cell, one pair per tag. Tag 0 means air, 1 through 255 are available |
+| `sources` | number of occupied X runs | Each has first, length, tag and initial nonnegative owner |
+| `event` | previous revision, next revision, number of transfers | Each transfer has first, length, expected owner, destination, secondary class |
+| `end` | last revision | Required even if the input has no changes |
+
+* Linear address `x + X * (z + Z * y)` uses zero-based padded coordinates.
+  The lower corner is `(origin + (x,y,z)) * pitch`. Keep an empty cell at
+  both ends of all three axes. A run stays inside one interior X row.
+  Layouts are limited to 2²⁵ padded cells and 2²⁰ tiles. Provision a dense
+  int owner table, a byte tag and one byte of scratch per lane per cell.
+* Revision 0 describes the complete input. Each next revision must be
+  greater than the preceding one. All rows in an event read the same
+  preimage and their write ranges must be disjoint. Omitted cells retain
+  their owner. Rows may arrive out of order.
+* Owner 0 is standing material. Positive signed 32-bit IDs are mobile
+  members. A mobile member can gain or lose part of its material in place,
+  or retire entirely. The standing structure can also receive cells.
+  -1 means air only. An ID at or below -2 names a unique terminal secondary
+  recipient with a single parent and class. Class is zero for all transfers
+  to nonnegative owners. In the Mill, class 0 is a cut, 1 a failed seam,
+  2 an impact and 3 a small disconnected island.
+* Secondary recipients retain the exact original sources and material
+  masses in the ledger. The Mill uses its existing one-way granular
+  simulation for their shapes and motion. In a volume replay the host
+  owns any such effects. If a surviving shape needs a rigid collider and
+  a full skin, give it a positive ID regardless of its size. Visual dust
+  carries no additional mass.
+* A single writer owns the volume. Read spans between calls. Retain a
+  shared pointer to keep an immutable old skin or tree. An invalid source,
+  missing material, duplicate assignment, stale revision, invalid recipient
+  or failed geometry build rejects the whole change. Nothing is deferred
+  to a later step.
+
+## How to check a result
+
+`--audit` visits the initial volume and every complete revision. It expands
+each occupied box back onto the grid and marks each unit face once. A
+six-neighbor reference checks orientation, material, exposed sides and
+fracture caps. A second walk checks hierarchy leaves and bounds. A third
+recounts the original tag of every source, including the cells routed to
+each secondary recipient. `--receipt` writes one row per revision with
+four 64-bit checksums of source assignments, rigid solids and mass
+properties, ordered surfaces, and the inventory with secondary lineage.
+Keep receipts separate from input. `--expect` fails on any missing,
+different or extra row. Use a matching build and floating-point environment
+for binary comparisons. The checksums are regression signals. The full
+expansion is the coverage check.
+
+Measure `--replay --repeat N` without checks. Each trial initializes a new
+volume. The total timer brackets `apply` from validation through installation
+and release of old resources. Ownership, products and collision index clocks
+cover subintervals. Disk I/O, initial construction, audits, further simulation,
+transforms to a later time, uploads and rendering are excluded. Inspect
+[the measured live run](prp05-mill.md#material-ownership) for the wider cost.
+
+To compare the physics against the earlier playable implementation, run
+`python3 scripts/verify_mill_reference.py` with Git history present. It
+compiles the same probe against `e93ee92` and the working tree on this
+host. Rows contain tick, state, transformed parts and chips, pixel hash
+(zero on unsampled frames), removed, shed, crushed, released, fractures,
+failed bonds and awake bodies. Default coverage is 2,700 ticks at one,
+two and four workers, including 238 image comparisons per run. The optional
+`--plan` and `--ticks` switch to a different trial. `build/test_mill --full`
+also tests physical overlap with an independent contact oracle and verifies
+the original source of each fragment.

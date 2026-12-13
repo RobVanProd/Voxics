@@ -1,11 +1,32 @@
 #include "state.hpp"
+#include "voxics/lab/publish/products.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <ctime>
 
 namespace voxics::lab::mill {
 namespace {
+double callerCpu() {
+#ifdef CLOCK_THREAD_CPUTIME_ID
+    timespec t;
+    if(clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t)==0)
+        return t.tv_sec*1000.+t.tv_nsec*1.e-6;
+#endif
+    return -1;
+}
+
+struct Field {
+    using Tag=Material;
+    const Site& site;
+    constexpr double spacing() const {return pitch;}
+    constexpr std::array<int,3> steps() const {return {1,plane,sx};}
+    constexpr IVec3 coordinates(Cell c) const {return index(c);}
+    Tag tag(Cell c) const {return site[c].material;}
+    double weight(Cell c) const {return properties(tag(c)).mass;}
+};
+
 double roughness(Cell c) {
     // Two scales of masonry damage. Coherent chips interrupt the edge
     // without expanding the cut into a collection of disconnected specks.
@@ -13,8 +34,6 @@ double roughness(Cell c) {
     return (variation(key(p.x/3,p.y/3,p.z/3))-.5)*.32+
            (variation(c*13u)-.5)*.13;
 }
-// Below this volume an island becomes one or more ballistic fragments.
-constexpr int chipLimit=560;
 } // namespace
 
 Engine::Engine(const Site& model,Settings settings):
@@ -22,10 +41,19 @@ Engine::Engine(const Site& model,Settings settings):
     fixedHeight(model.mass*model.com.y),fixedCount(int(model.cells.size())) {
     if(!finite(cfg.gravity) || !(cfg.strength>0) || !std::isfinite(cfg.strength) ||
        cfg.workers<1 || cfg.workers>32) throw std::invalid_argument("mill settings");
+#ifndef __EMSCRIPTEN__
+    if(cfg.workers>1) workers=std::make_unique<DeterministicPairExecutor>(cfg.workers);
+    helpers.resize(std::min(cfg.workers,4u)-1);
+#else
+    if(cfg.workers!=1) throw std::invalid_argument("one mill physics worker in wasm");
+#endif
+    contributions.reserve(site.cells.size());
     for(Cell c:site.cells) {
         owner[c]=0;
+        ++stock[std::size_t(site[c].material)].fixed;
         auto& batch=tiles[tile(c)];
         batch.cells.push_back(c);
+        ++batch.count;
         batch.dirty=true;
     }
     bodies.emplace_back();
@@ -34,66 +62,120 @@ Engine::Engine(const Site& model,Settings settings):
     dynamics=std::make_unique<Rigid>(*this);
     dirty=true;
     refresh();
+    dynamics->publish();
+    aggregate->publish();
+    changed=false;
 }
 Engine::~Engine()=default;
 
+// A local carve can split a patch and expose any of its neighbors. A
+// whole-patch release handles the same work once, in Support::connected.
+void Engine::cutCell(Cell c) {
+    graph->detach(c);
+    auto& t=tiles[tile(c)];
+    --t.count;
+    t.dirty=dirty=true;
+    for(int d:adj) if(owner[c+d]==0) tiles[tile(c+d)].dirty=true;
+}
+
 void Engine::set(Cell c,int id) {
+    auto& bin=stock[std::size_t(site[c].material)];
     if(owner[c]==0) {
-        graph->detach(c);
+        --bin.fixed;
+        if(id>0) ++bin.rigid;
         --fixedCount;
         double mass=properties(site[c].material).mass;
         fixedMass-=mass;
         fixedHeight-=center(c).y*mass;
-        tiles[tile(c)].dirty=true;
-        for(int d:adj) if(owner[c+d]==0) tiles[tile(c+d)].dirty=true;
-        dirty=true;
-    }
+    } else if(id<0) --bin.rigid;
     if(id<0) {
         debrisMass+=properties(site[c].material).mass;
         ++debrisCount;
     }
     owner[c]=id;
 }
-void Engine::refresh() {
-    if(!dirty) return;
-    auto start=Clock::now();
-    for(auto& batch:tiles) if(batch.dirty) {
-        batch.dirty=false;
-        batch.skin=baker.bake(site,owner,0,batch.cells);
+void Engine::refresh(bool rebalance) {
+    if(!dirty && births.empty()) {
+        if(rebalance) graph->balance();
+        return;
     }
-    dirty=false;
-    remesh=true;
+    auto start=Clock::now();
+    // The complete owner map is now immutable through the join. Local
+    // meshes, occupied collision runs and mass all see that same version.
+    publish::Products<Material> jobs;
+    for(auto& birth:births) {
+        auto& b=bodies[birth.id];
+        jobs.add(birth.id,int(b.cells.size()),b.cells,b.skin);
+    }
+    if(dirty) for(auto& batch:tiles) if(batch.dirty) {
+        auto cells=std::span<const Cell>(batch.cells);
+        jobs.add(0,batch.count,cells,batch.skin);
+        ++stats.rebuilt_tiles;
+    }
+    auto total=jobs.finish(Field{site},owner,helpers.size()+1,
+        [&](auto n,auto fn){run(n,fn);},
+        [&]{if(rebalance) graph->balance();},
+        [&](std::size_t lane){return std::span((lane?helpers[lane-1]:baker).marks);});
+    stats.rebuilt_cells+=int(total.cells);
+    stats.new_boxes+=int(total.boxes);
+    stats.new_panels+=int(total.panels);
+    for(auto& birth:births) {
+        auto& b=bodies[birth.id];
+        b.position=b.skin->center;
+        if(birth.inherited) {
+            b.position=birth.pose.apply(b.position);
+            b.rotation=birth.pose.rotation;
+            b.omega=birth.omega;
+            b.velocity=birth.velocity+cross(b.omega,b.position-birth.position);
+        } else {
+            b.velocity=birth.velocity;
+            b.omega+=b.skin->inverse*birth.angularImpulse;
+        }
+    }
+    births.clear();
+    if(dirty) {
+        for(auto& batch:tiles) batch.dirty=false;
+        dirty=false;
+        remesh=true;
+    }
     changed=true;
     stats.build_ms+=ms(start);
 }
 
-Body* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
+Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
     if(cells.empty()) return nullptr;
     if(!parent) stats.shed+=int(cells.size());
     changed=true;
-    if(int(cells.size())<chipLimit) {
-        disperse(cells,parent,{},0);
+    if(int(cells.size())<Baker::chipLimit) {
+        disperse(cells,parent,Origin::SmallIsland);
         return nullptr;
     }
     auto t=Clock::now();
     int id=int(bodies.size());
     auto& b=bodies.emplace_back();
     b.cells=std::move(cells);
-    std::sort(b.cells.begin(),b.cells.end());
-    for(Cell c:b.cells) set(c,id);
-    b.skin=baker.bake(site,owner,id,b.cells);
-    b.position=b.skin->center;
+    stats.transfers+=int(b.cells.size());
+    baker.canonicalize(b.cells);
     if(parent) {
-        b.position=parent->pose().apply(b.position);
-        b.rotation=parent->rotation;
-        b.velocity=parent->at(b.position);
-        b.omega=parent->omega;
+        // Both owners are mobile. No standing voxel or bond changes.
+        for(Cell c:b.cells) owner[c]=id;
+    } else {
+        for(Cell c:b.cells) set(c,id);
+    }
+    auto& birth=births.emplace_back();
+    birth.id=id;
+    if(parent) {
+        birth.inherited=true;
+        birth.pose=parent->pose();
+        birth.position=parent->position;
+        birth.velocity=parent->velocity;
+        birth.omega=parent->omega;
         b.grounded=parent->grounded;
     }
     live.push_back(id);
     ++stats.released;
     stats.build_ms+=ms(t);
-    return &b;
+    return &birth;
 }
 
 // Split at material that actually took an impact. Cut pieces also go
@@ -122,22 +204,9 @@ void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
     }
     if(!splinters.empty()) {
         stats.crushed+=int(splinters.size());
-        disperse(splinters,&b,{},0);
+        disperse(splinters,&b,Origin::Impact);
     }
-    std::vector<std::vector<Cell>> pieces;
-    for(Cell c:cells) if(mask[c]) {
-        int side=mask[c];
-        auto& next=pieces.emplace_back();
-        next.push_back(c);
-        mask[c]=0;
-        for(size_t k=0;k<next.size();++k) for(int a:adj) {
-            Cell n=next[k]+a;
-            if(mask[n]==side) {
-                mask[n]=0;
-                next.push_back(n);
-            }
-        }
-    }
+    auto pieces=baker.islands(cells,false);
     for(auto& p:pieces) release(std::move(p),&b);
     b.cells={};
     b.skin.reset();
@@ -164,7 +233,7 @@ void Engine::edit(const Edit& e) {
         for(Cell c:batch.cells) if(!owner[c] && hit(e.point,c)) removed.push_back(c);
     if(!removed.empty()) {
         stats.removed+=int(removed.size());
-        disperse(removed,nullptr,e,1);
+        disperse(removed,nullptr,Origin::Cut,e);
     }
     size_t n=live.size();
     for(size_t i=0;i<n;++i) {
@@ -178,7 +247,7 @@ void Engine::edit(const Edit& e) {
         for(Cell c:b.cells) (hit(p,c)?removed:keep).push_back(c);
         if(!removed.empty()) {
             stats.removed+=int(removed.size());
-            disperse(removed,&b,e,1);
+            disperse(removed,&b,Origin::Cut,e);
             breakUp(id,std::move(keep),&e);
         }
     }
@@ -213,18 +282,31 @@ void Engine::damage() {
 Metrics Engine::step(Edit action) {
     stats={};
     auto t=Clock::now();
+    auto start=t;
     if(action.radius!=0) edit(action);
     damage();
     stats.edit_ms=ms(t)-stats.build_ms;
     t=Clock::now();
     double before=stats.build_ms;
-    graph->advance(action);
+    bool rebalance=graph->connect(action);
+    stats.ownership_ms=ms(start);
+    refresh(rebalance);
+    graph->advance();
     stats.structure_ms=ms(t)-(stats.build_ms-before);
-    refresh();
     if(changed) {
         std::erase_if(live,[&](int id){return !bodies[id].skin;});
         dynamics->wake();
+        auto cpu=callerCpu();
+        auto treeStart=Clock::now();
+        dynamics->publish();
+        aggregate->publish();
+        stats.tree_ms=ms(treeStart);
+        auto end=callerCpu();
+        if(cpu>=0 && end>=cpu) stats.tree_caller_cpu_ms=end-cpu;
+        stats.collision_ms+=stats.tree_ms;
     }
+    stats.ready_ms=ms(start);
+    if(stats.transfers) revision=tick+1;
     dynamics->advance();
     t=Clock::now();
     aggregate->advance();
@@ -254,6 +336,8 @@ Metrics Engine::step(Edit action) {
 
 void Engine::capture(Frame& frame) const {
     frame.tick=tick;
+    frame.revision=revision;
+    frame.inventory=stock;
     frame.parts.clear();
     frame.chips.clear();
     frame.dust.clear();
@@ -313,4 +397,10 @@ void World::capture(Frame& frame) const {engine_->capture(frame);}
 std::uint64_t World::tick() const {return engine_->tick;}
 std::uint64_t World::hash() const {return engine_->hash();}
 std::span<const int> World::owners() const {return engine_->owner;}
+std::span<const Contribution> World::contributions() const {return engine_->contributions;}
+const Inventory& World::inventory() const {return engine_->stock;}
+Fragment World::fragment(std::size_t chip) const {
+    auto& g=engine_->aggregate->grains.at(chip);
+    return {g.parent,g.count,g.mass,g.origin};
+}
 } // namespace voxics::lab::mill

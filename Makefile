@@ -270,3 +270,22 @@ build/test_mill: tests/test_mill.cpp tests/mill_oracle.hpp $(wildcard apps/mill/
 	$(CXX) $(CPPFLAGS) -Iapps/mill $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(LDFLAGS) -o $@
 mill-check: build/test_mill
 	./build/test_mill
+
+# Capture replay. The volume implementation needs only the worker pool.
+PUBLISH_OBJ := build/lab/publish/volume.o build/lab/publish/audit.o build/lab/publish/capture.o
+build/lab/publish/%.o: src/lab/publish/%.cpp | build
+	mkdir -p build/lab/publish
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) -MMD -MP -c $< -o $@
+-include $(PUBLISH_OBJ:.o=.d)
+build/mill_events: apps/mill/events.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB) $(PUBLISH_OBJ)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(PUBLISH_OBJ) $(LDFLAGS) -o $@
+.PHONY: mill-events
+mill-events: build/mill_events
+	./build/mill_events $(ARGS)
+
+build/test_publication: tests/test_publication.cpp $(PUBLISH_OBJ) build/narrowphase_executor.o
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $^ $(LDFLAGS) -o $@
+.PHONY: publication-check
+publication-check: build/test_publication
+	./build/test_publication
+mill-check: publication-check

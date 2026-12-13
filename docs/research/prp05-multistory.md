@@ -667,3 +667,16 @@ the independent checks and 2,700 equal hashes across worker counts.
 Its last native X11 window trial averaged 78.6 fps with rigid motion
 but 58.95 fps in the high-load five-second interval. Further work on
 frame timing remains.
+
+### Material publication checkpoint
+
+The [interactive Mill](prp05-mill.md#material-ownership) now exposes
+provenance for every chip and a material revision for each frame. A
+[standalone replay](prp05-publication.md) accepts original sources and
+host decisions. It regenerated all 183 changes with identical assignments,
+ordered solids, mass properties and exposed surfaces. All 732 isolated
+timed calls completed within 16.67 ms. The first three window runs using
+parallel hierarchies met the update budget on 547 of 549 changes and
+averaged 72.74–83.05 work fps in the busiest five seconds. Whole-frame
+tails and the 4.5 ms physics target still need work. No production or
+earlier research gate has changed.

@@ -1,33 +1,17 @@
 #pragma once
 
-#include "voxics/lab/mill/site.hpp"
+#include "voxics/lab/mill/material.hpp"
+
+#include "voxics/lab/publish/geometry.hpp"
 
 #include <memory>
 #include <span>
 
 namespace voxics::lab::mill {
 
-// A quad stores two extents along the cyclic axes after normal/2.
-// Even faces point outwards on the positive axis. Scar means the
-// adjacent rest voxel belonged to the building before the fracture.
-struct Panel {
-    IVec3 origin;
-    int width,height;
-    int normal;
-    Material material;
-    bool scar;
-};
-struct Box { Vec3 center,half; };
-struct Skin {
-    std::vector<Panel> panels;
-    std::vector<Box> solids;
-    Aabb bounds;
-    int count{};
-    double mass{};
-    Vec3 center{};
-    Mat3 inertia{},inverse{};
-    double radius{};
-};
+using Panel=publish::Panel<Material>;
+using Box=publish::Box;
+using Skin=publish::Skin<Material>;
 struct Instance {
     int id;
     std::shared_ptr<const Skin> skin;
@@ -59,9 +43,11 @@ struct Smoke {
 };
 struct Frame {
     std::uint64_t tick{};
+    std::uint64_t revision{}; // tick of last material change
     std::vector<Instance> parts;
     std::vector<Chip> chips;
     std::vector<Smoke> dust;
+    Inventory inventory{};
     double retained{},drop{};
     int loose{},awake{};
     Hit pick(Vec3 eye,Vec3 direction) const;
@@ -69,6 +55,10 @@ struct Frame {
 
 struct Metrics {
     double edit_ms{},structure_ms{},build_ms{},collision_ms{},solve_ms{},chips_ms{};
+    // Cumulative from step entry, through ownership and all new shapes
+    // respectively. ready_ms includes building collision hierarchies.
+    double ownership_ms{},ready_ms{},tree_ms{},tree_caller_cpu_ms{-1};
+    int transfers{},rebuilt_cells{},rebuilt_tiles{},new_boxes{},new_panels{};
     int removed{},crushed{},shed{},released{},fractures{},bonds_failed{},bodies{},awake{},debris{};
     int fixed{},detached{},grains{},patches{},pairs{},witnesses{},rubble_hits{},impacts{};
     int substeps{},retries{},active_chips{};
@@ -94,6 +84,11 @@ public:
     // One owner per occupied rest cell. 0 is the structure, positive is a
     // detached rigid body, negative means empty or converted to debris.
     std::span<const int> owners() const;
+    // The complementary relation for every cell outside the rigid solver.
+    // Indices are stable until reset. Read spans before advancing again.
+    std::span<const Contribution> contributions() const;
+    Fragment fragment(std::size_t chip) const;
+    const Inventory& inventory() const;
 private:
     const Site& site_;
     Settings settings_;
