@@ -161,7 +161,7 @@ struct Volume::Impl {
             }
             if(cells.empty()) {next.erase(id);continue;}
             next[id]=b;
-            jobs.add(id,int(cells.size()),cells,b->skin);
+            jobs.addMember(id,cells,b->skin);
             seal.push_back(b.get());
         }
         for(int i=0;i<int(fixed.size());++i) if(d.counts[i]>=0)

@@ -33,9 +33,29 @@ template<class Material> struct Skin {
 };
 
 namespace detail {
+// For a whole member in increasing cell order, discover both sides of
+// each Y/Z contact when we reach the second cell. The empty apron makes
+// each consecutive run a single row, with X faces only at the ends.
+// Bit 7 records occupancy even where all six faces have been cancelled.
+inline void markMember(std::span<const int> cells,std::span<unsigned char> marks,
+                       int plane,int sx) {
+    for(std::size_t i=0;i<cells.size();) {
+        int first=cells[i++],end=first+1;
+        while(i<cells.size() && cells[i]==end) {++end;++i;}
+        for(int c=first;c<end;++c) {
+            int y=marks[c-plane]>>7,z=marks[c-sx]>>7;
+            marks[c-plane]&=~4;
+            marks[c-sx]&=~16;
+            marks[c]=static_cast<unsigned char>((128|60)^(y<<3)^(z<<5));
+        }
+        marks[first]|=2;
+        marks[end-1]|=1;
+    }
+}
+
 // A large skin can be built by two independent readers of a single
 // owner map. Both keep the same cell order and have private marks.
-template<bool physical,bool visible,class Field>
+template<bool physical,bool visible,bool whole=false,class Field>
 auto buildSkin(const Field& site,std::span<const int> owner,int id,
                std::span<const int> cells,std::span<unsigned char> marks)
                ->std::shared_ptr<Skin<typename Field::Tag>> {
@@ -51,7 +71,11 @@ auto buildSkin(const Field& site,std::span<const int> owner,int id,
     Vec3 origin{};
     IVec3 voxel{};
     int previous=-2;
-    for(int c:cells) {
+    if constexpr(whole) {
+        static_assert(visible && !physical);
+        markMember(cells,marks,plane,sx);
+        s.count=int(cells.size());
+    } else for(int c:cells) {
         if(owner[c]!=id) continue;
         if constexpr(physical) {
             // The empty apron separates rows. Reuse the integer coordinates
@@ -85,6 +109,7 @@ auto buildSkin(const Field& site,std::span<const int> owner,int id,
     }
     if constexpr(visible) s.panels.reserve(32);
     for(int c:cells) {
+        if constexpr(whole) marks[c]&=63;
         if(!marks[c]) continue;
         const auto p=site.coordinates(c);
         if(physical && (marks[c]&64)) {

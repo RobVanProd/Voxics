@@ -115,6 +115,35 @@ void debrisSupports(const Site& site) {
 void layers() {
 #ifdef VOXICS_AVX2
     if(!game::pixels::available()) return;
+    // Repeated depth increments can round differently from z + k*dz.
+    // Place the same run twice with different colours to test ties, and
+    // let the last run end against the actual allocation for ASan.
+    struct Run {int at,end;float z,dz;Color color;};
+    for(int width=4;width<=35;++width) for(int length=1;length<=width;++length) {
+        int left=width-length;
+        for(int mask=0;mask<16;++mask) {
+            std::vector<float> z(width);
+            std::vector<Color> pixels(width);
+            for(int i=0;i<width;++i) {
+                pixels[i]=scatter(i+mask*width);
+                z[i]=(mask>>(i%4))&1?.25f:.5f;
+            }
+            float dz=mask%2?.0000137f:-.0000137f;
+            std::array<Run,4> runs{{
+                {0,length,.5f,0.f,123},
+                {left,width,.5f,dz,456},
+                {left,width,.5f,dz,789},
+                {left,width,.49998f,-dz,999}
+            }};
+            auto expected=z;
+            auto paint=pixels;
+            for(auto r:runs) for(int i=r.at;i<r.end;++i,r.z+=r.dz) {
+                if(expected[i]<r.z) {expected[i]=r.z;paint[i]=r.color;}
+            }
+            scan::debris(runs,z.data(),pixels.data(),width);
+            check(expected==z && paint==pixels,"fragment tie, tail or accumulated depth changed");
+        }
+    }
     // All 256 combinations of depth comparisons, including ties.
     // Vary both alignment and dust radius across each group of lanes.
     for(int code=0;code<256;++code) for(int start=0;start<8;++start) {
@@ -151,6 +180,54 @@ void layers() {
         check(dst==old,"changed smoke pixel");
     }
 #endif
+}
+
+void restingOrder() {
+    // Coplanar instances with distinct paint. A resting piece behind a
+    // moving one in drawing order must never win the tie by going first.
+    using Finish=lab::mill::Material;
+    auto panel=[](Finish material) {
+        auto s=std::make_shared<lab::mill::Skin>();
+        s->panels.push_back({{-20,36,1},40,50,4,material,false});
+        return s;
+    };
+    auto brick=panel(Finish::Brick),copper=panel(Finish::Copper);
+    Frame frame;
+    frame.parts={{7,brick,{},false},{8,copper,{},true}};
+    constexpr int w=487,h=269;
+    std::vector<Color> x(w*h),first(w*h),second(w*h);
+    Renderer cached(w,h,3);
+    auto alone=[&](Instance p,std::vector<Color>& dest) {
+        Frame f;
+        f.parts.push_back(p);
+        Renderer(w,h,1).draw(f,{},dest);
+    };
+    alone(frame.parts[0],first);
+    alone(frame.parts[1],second);
+    check(first!=second,"tie control was invisible");
+    auto compare=[&](const auto& expected) {
+        cached.draw(frame,{},x);
+        check(x==expected,"resting piece changed draw order");
+    };
+    compare(first);
+    compare(first);
+    frame.parts[0].sleeping=true;
+    compare(first);
+    std::swap(frame.parts[0],frame.parts[1]);
+    compare(second);
+    frame.parts[0].sleeping=false;
+    compare(second);
+    // Share a skin at a new pose. Moving or deleting a sleeper must
+    // retire its old screen coverage and projected shadows as well.
+    frame.parts[0].sleeping=true;
+    frame.parts[0].skin=brick;
+    for(double offset:{-5.,4.,0.}) {
+        frame.parts[0].pose.position.x=offset;
+        Renderer(w,h,1).draw(frame,{},second);
+        compare(second);
+    }
+    frame.parts.erase(frame.parts.begin());
+    compare(first);
 }
 
 void candidateOrder() {
@@ -235,7 +312,7 @@ void movingNeighbors() {
         double margin=k%13?.002:.15;
         std::vector<std::pair<int,int>> fresh,observed;
         a.pairs(b,margin,[&](int i,int j){fresh.emplace_back(i,j);});
-        reused+=list.query(a,b,x,y,margin,true,[&](int i,int j){observed.emplace_back(i,j);});
+        reused+=list.query(a,b,x,y,margin,[&](int i,int j){observed.emplace_back(i,j);});
         check(fresh==observed,"stale or reordered moving run list");
         hits+=int(fresh.size());
     }
@@ -252,7 +329,7 @@ void movingNeighbors() {
     auto probe=[&](int slot,const Tree& other,int expected,bool reuse) {
         int found=0;
         RunMotion motion{{},{},3};
-        bool used=q[slot].query(at,other,motion,motion,.002,true,[&](int i,int j) {
+        bool used=q[slot].query(at,other,motion,motion,.002,[&](int i,int j) {
             check(!i && !j,"wrong leaf");
             ++found;
         });
@@ -269,6 +346,31 @@ void movingNeighbors() {
     q.clear();
     q.begin(std::vector<Pair>{{1},{2},{6}});
     probe(1,away,0,false);
+    // Refit at the same pose and cardinality. A new stationary shape
+    // must invalidate even an empty saved list under the same key.
+    q.clear();
+    q.begin(std::vector<Pair>{{1},{2},{6}});
+    probe(1,at,1,false);
+    q.begin(std::vector<Pair>{{2}});
+    probe(0,at,1,true);
+
+    // An empty exact result is not an empty swept neighborhood.
+    // Enter contact before exhausting the conservative travel bound.
+    Tree near;
+    near.local=at.local;
+    near.seal();
+    Neighborhood sweep;
+    auto approach=[&](double x,bool reused,int expected) {
+        RunMotion fixed{{},{},1},moving{{x,0,0},{},1};
+        near.transform({moving.center,{}});
+        int found=0;
+        bool used=sweep.query(at,near,fixed,moving,.002,[&](int,int){++found;});
+        check(used==reused && found==expected,"motion lost a newly touching pair");
+    };
+    approach(.256,false,0);
+    approach(.201,true,1);
+    approach(.25,true,0);
+    approach(-.201,false,1);
 }
 
 void separatingFeatures() {
@@ -664,6 +766,7 @@ int main(int argc,char** argv) {
     try {
         fractureOrder();
         layers();
+        restingOrder();
         candidateOrder();
         movingNeighbors();
         separatingFeatures();

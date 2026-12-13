@@ -416,7 +416,10 @@ struct Gravel {
         side(0,g.a,g.b,g.e,g.d);side(1,g.b,g.c,g.f,g.e);side(2,g.c,g.a,g.d,g.f);
     }
 
-    void draw(float* depth,Color* pixels,int section) const {
+    void draw(float* depth,Color* pixels,int section,[[maybe_unused]] int limit) const {
+#ifdef VOXICS_AVX2
+        if(fast) return scan::debris(visible[section],depth,pixels,limit);
+#endif
         for(auto& row:visible[section]) {
             float z=row.z;
             for(int j=row.at;j<row.end;++j,z+=row.dz)
@@ -480,6 +483,16 @@ struct Renderer::Impl {
         chipDepth.resize(depth.size());
         occupied.resize((height+chipBand-1)/chipBand);
         (void)palette::atlas();
+    }
+    // Assignment order affects load balance only. Each band still
+    // walks the exact source and material order. Start deep rubble
+    // bands first so a dense strip is less likely to stall the join.
+    std::vector<std::pair<std::size_t,int>> queue;
+    template<class Cost,class F> void costFirst(int n,Cost cost,F f) {
+        queue.clear();
+        for(int i=0;i<n;++i)queue.emplace_back(cost(i),i);
+        std::sort(queue.rbegin(),queue.rend());
+        jobs(n,[&](int i){f(queue[i].second);});
     }
     template<class F> void jobs(int n,F f) {
 #ifndef __EMSCRIPTEN__
@@ -669,7 +682,7 @@ struct Renderer::Impl {
             if(!occupied[j]) return;
             int first=j*chipBand,last=std::min(height,first+chipBand);
             std::fill_n(chipDepth.data()+first*width,(last-first)*width,-std::numeric_limits<float>::infinity());
-            for(auto& g:gravel) g.draw(chipDepth.data(),chipColor.data(),j);
+            for(auto& g:gravel) g.draw(chipDepth.data(),chipColor.data(),j,last*width);
         });
         drawnMs=std::chrono::duration<double,std::milli>(Clock::now()-projected).count();
         prepared=true;
@@ -722,8 +735,11 @@ struct Renderer::Impl {
                 dirty[j]|=!batch.screen.rows[j].empty();
             for(int j=0;j<int(batch.sun.rows.size());++j) cast[j]|=!batch.sun.rows[j].empty();
         };
+        // Only a prefix can join the standing cache without changing
+        // depth ties. Sleep is a hint. Recheck the skin and pose before
+        // reuse and invalidate both old and new spans on a wake.
         int split=0;
-        while(split<int(f.parts.size()) && !f.parts[split].id) ++split;
+        while(split<int(f.parts.size()) && (!f.parts[split].id || f.parts[split].sleeping)) ++split;
         // A tile that becomes empty disappears from the frame. Match a
         // monotone subsequence of the old list so a deletion needn't
         // evict all later tiles. Replacements still invalidate both sets
@@ -800,7 +816,13 @@ struct Renderer::Impl {
         }
         for(auto& g:gravel) {times.faces+=g.pieces;times.casters+=int(g.spots.size());}
         times.project=elapsed()+(ready?projectedMs:0);
-        jobs(ns,[&](int j) {
+        costFirst(ns,[&](int j) {
+            std::size_t size=0;
+            for(auto& b:batches) size+=b.sun.rows[j].size();
+            if(cast[j]) for(auto& t:fixed) size+=t.geometry.sun.rows[j].size();
+            for(auto& g:gravel)size+=g.occluders[j].size();
+            return size;
+        },[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
             if(cast[j]) {
                 std::fill(baseShadows.begin()+first*sunSize,baseShadows.begin()+end*sunSize,-1000.f);
@@ -839,9 +861,20 @@ struct Renderer::Impl {
                         depth[i]=chipDepth[i];
                         pixels[i]=chipColor[i];
                     }
-            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j);
+            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j,last*width);
         };
-        jobs(n,[&](int j) {
+        costFirst(n,[&](int j) {
+            std::size_t size=0;
+            if(dirty[j])for(auto& t:fixed)size+=t.geometry.screen.rows[j].size();
+            for(auto& b:batches) size+=b.screen.rows[j].size();
+            // A projected quad covers several rows. A fragment run
+            // is already a single scanline.
+            size*=5;
+            if(!times.layer)for(auto& g:gravel)
+                for(int c=j*band/chipBand;c*chipBand<std::min(height,(j+1)*band);++c)
+                    size+=g.visible[c].size();
+            return size;
+        },[&](int j) {
             int first=j*band,last=std::min(height,first+band);
             int offset=first*width,area=(last-first)*width;
             if(!dirty[j]) {

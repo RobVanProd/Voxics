@@ -112,7 +112,7 @@ struct Search {
     }
     int query(sat::Patch& p,const Tree& a,const Tree& b,bool floor,
               std::vector<Limit>& out,detail::Neighborhood& list,
-              const detail::RunMotion& x,const detail::RunMotion& y,bool again) {
+              const detail::RunMotion& x,const detail::RunMotion& y) {
         pool.clear();
         out.clear();
         limits=&out;
@@ -122,7 +122,7 @@ struct Search {
         if(floor) {
             for(int i=0;i<int(b.boxes.size());++i)
                 if(b.boxes[i].bounds.min.y<margin) test(a,b,-1,i,margin);
-        } else list.query(a,b,x,y,margin,again,[&](int i,int j){test(a,b,i,j,margin);});
+        } else list.query(a,b,x,y,margin,[&](int i,int j){test(a,b,i,j,margin);});
         reduce(p);
         return queries;
     }
@@ -163,6 +163,10 @@ struct Rigid::Impl {
         // Retain exactly the old median splits and witness order. The fixed
         // tree can be sealed while a released member builds its own tree.
         bool fixedChanged=w.remesh;
+        // Body IDs are append-only. Fracture retires the parent's ID
+        // and each child has its own immutable local tree. Only ID zero
+        // can replace geometry under a surviving pair key.
+        if(fixedChanged) nearby.clear();
         w.run(w.live.size()+int(fixedChanged),[&](std::size_t slot) {
             if(fixedChanged && slot==0) {
                 auto& fixed=trees[0];
@@ -188,7 +192,7 @@ struct Rigid::Impl {
         prepared=true;
     }
 
-    void geometry(bool again) {
+    void geometry() {
         pairs.clear();
         sorted=w.live;
         // Refit all moving runs at the same frozen pose before finding
@@ -244,7 +248,7 @@ struct Rigid::Impl {
             k=pairs.size()-1-k;
             auto [a,b,floor]=pairs[k];
             counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k],
-                                  nearby[k],motion[a],motion[b],again);
+                                  nearby[k],motion[a],motion[b]);
         };
         w.run(pairs.size(),dispatch);
         w.stats.pairs+=std::accumulate(counts.begin(),counts.end(),0);
@@ -554,7 +558,6 @@ struct Rigid::Impl {
         if(!any) return;
         auto t=Clock::now();
         progress.assign(w.bodies.size(),{});
-        nearby.clear();
         double remaining=tickTime;
         while(remaining>1.e-12) {
             double speed=0;
@@ -565,7 +568,7 @@ struct Rigid::Impl {
             int count=std::max(1,int(std::ceil(remaining*std::max(240.,speed/.095)-1.e-10)));
             double prior=h;
             h=remaining/count;
-            geometry(count>1);
+            geometry();
             w.stats.collision_ms+=ms(t);
             t=Clock::now();
             // Retry the time interval on exactly the same frozen candidates,

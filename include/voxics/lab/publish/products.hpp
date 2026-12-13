@@ -25,6 +25,7 @@ class Products {
         std::span<const int> cells;
         Result* target;
         Result result;
+        bool whole{};
     };
     std::vector<Job> jobs;
     std::vector<std::size_t> cost;
@@ -33,6 +34,13 @@ public:
         if(count<0 || std::size_t(count)>cells.size()) throw std::logic_error("invalid owner count");
         jobs.push_back({id,count,count?cells:cells.first(0),&target,{}});
         cost.push_back(jobs.back().cells.size());
+    }
+    // Complete, unique material for one moving ID. A fixed tile can have
+    // neighbours of the same owner outside its span and must use add().
+    void addMember(int id,std::span<const int> cells,Result& target) {
+        if(id<=0) throw std::logic_error("expected a moving member");
+        add(id,int(cells.size()),cells,target);
+        jobs.back().whole=true;
     }
     // run(n,task) joins all n tasks, even on failure. Each task gets its
     // own scratch. No destination is replaced until every result passes.
@@ -59,7 +67,14 @@ public:
         prepare(work,lanes,run,independent,[&](std::size_t i,std::size_t lane) {
             if(i==jobs.size()) {
                 auto& j=jobs[split];
-                faces=detail::buildSkin<false,true>(field,owners,j.id,j.cells,scratch(lane));
+                if(j.whole) {
+                    // The parallel shape pass still checks every owner.
+                    // Check order before using the one-way neighbour scan.
+                    auto bad=[](int a,int b){return a>=b;};
+                    if(std::adjacent_find(j.cells.begin(),j.cells.end(),bad)!=j.cells.end())
+                        throw std::logic_error("unordered member cells");
+                    faces=detail::buildSkin<false,true,true>(field,owners,j.id,j.cells,scratch(lane));
+                } else faces=detail::buildSkin<false,true>(field,owners,j.id,j.cells,scratch(lane));
                 return;
             }
             auto& j=jobs[i];

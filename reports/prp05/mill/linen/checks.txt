@@ -1,0 +1,130 @@
+Software drawing, contacts and lattice products. See timings.txt for the frame definitions and machine.
+Commands and results. Time spent on correctness checks includes competing work.
+
+make -j2 && make test
+PASS math: full tensor, transforms, angular integration, invalid-normal rejection
+PASS brickmap: occupancy, summary, boundary surface, full inertia, O(k) edits, dirty reset, exact replay, validation
+PASS collision: distance, seams, physical face sampling, manifold cap, determinism, explicit degeneracy
+PASS world: gravity, full-inertia impulses, angular momentum, queued cuts, dirty reset/replay, motion failures, contacts, warm start, island sleep/wake
+PASS overlap oracle: 15-axis SAT, analytic depth, containment, rotated edge separation, sparse holes, dynamic-only, culling vs brute force
+PASS cycle2 local geometry: physical zero surface, planar support, frozen pair recovery, exact replay
+PASS manifold_priority one_penetration_three_speculative
+PASS manifold_priority exact_aliases_preserve_speculative_support
+PASS manifold_priority distinct_geometry_never_merges
+PASS manifold_priority equal_identity_signed_zero_determinism
+PASS manifold_priority far_separated_extremum
+PASS manifold_priority spare_slots
+PASS manifold_priority bucket_minima
+PASS manifold_priority zero_gap_classification
+PASS manifold_priority nine_penetrating_buckets
+PASS manifold_priority deterministic_ties
+PASS manifold_priority nearby_interface_before_far_shoulders
+PASS plane: frozen deepest corner, physical support area, finite-domain fallback, current-pose refresh, edit invalidation, exact reset
+PASS cycle3_floor initial_intrusion_m=0.037147117143759401 tick1_intrusion_m=0.0080024822067535917 maximum_after_tick1_m=0.0080024822067535917 tick60_intrusion_m=0.0014999999999999458 analytic_queries=36960 analytic_refresh_queries=0 sdf_queries=0 exact_reset=true replay_hashes=60/60 edit_reset=true
+PASS cycle3_cluster: captured incoming pair, independent SAT, fresh contacts, finite state, exact reset/replay
+PASS sdf_boundary: exact independent distances, planar normals, reentrant cones, field seams, frozen oblique support
+PASS cycle3_incoming scene=pair55_91 initial_sat_m=0 exact_reset=true replay_hashes=60/60
+PASS cycle3_incoming scene=pair72_108 initial_sat_m=0 exact_reset=true replay_hashes=60/60
+PASS cycle3_incoming scene=floor36_72_108 initial_sat_m=0.0053216614252325767 exact_reset=true replay_hashes=60/60
+PASS cycle3_incoming: both recorded cold pairs and four-body column, independent geometry, fixed motion/discovery budgets, exact reset and replay
+PASS candidate_pool sdf raw=123 reduced=4 sdf_queries=1112
+PASS candidate_pool analytic reverse=0 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool analytic reverse=1 raw=25 reduced=4 plane_queries=98
+PASS candidate_pool empty_sdf empty_plane ineligible_fallback
+PASS candidate_pool: exact output/work equivalence, raw reduction, source identities, empty and fallback semantics
+PASS infinite_plane: exact corners, full footprint, pair ordering, snapshot/edit contract, query budget, live motion guard
+PASS cycle4_solver: correction caps, common inertia scaling, fixed anchors, millimeter slop, finite rotation, exact reset/replay
+PASS projection_cache queries=1724 independent_interior_oracles=777 saved_probe_queries=795 runtime_field_probes=6017 reference_field_probes=40499 cached_tile_candidates=4225 reference_tiles_after_radius_filter=18602 statuses=1620,72,0,8,24, exact_outputs=true edits_and_reset=true ordered_errors=true
+PASS cycle4_wake
+PASS Cycle 5 normals: four flat supports, archived rotated coverage, first-zero anchors, edge/corner coverage, pair order and rigid covariance
+PASS cycle5_cache
+PASS cycle5_position
+PASS cycle5_persistence
+PASS cycle6_queries: scalar bits/availability, clamp fallback, explicit errors, full-probe exit equivalence, exact axes and accounting
+PASS cycle6_parallel
+PASS fixed_history rounds 8192 lookups 223548 prior 200098 stale 118793 retained 65419 empty 159239 equal 157867 beyond 157693 queried 153241 corruptions 7
+
+make -j2 build/voxics_mill build/mill_bench yard-check collapse-check mill-check && build/test_mill --full
+PASS: picking, mesh attachment, threaded draw, tape replay, branching, reset
+PASS: four-story collapse, local controls, geometry, reset and 1/4-worker replay
+PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges
+PASS intact, local edit, cut-through picking, mesh, render, replay and trim
+PASS intact, local edit, cut-through picking, mesh, render, replay and trim
+37 s hash 978272044109666142 moving chips 4
+workers 1 ticks 2700 cut 80139 missed 0 retained 0.3739 drop 0.5761 chips 11190 loose 43 awake 0 motion 889-2122 last moving chip 2586 fractures 191 rubble strikes 119 travel 0.0951 solver mm 8.7802 hash 5355057393628312585
+SAT tests 359838 moving/retained/floor mm 7.7971/3.2171/2.5906 peak at tick 1747 ids 82/83
+37 s hash 978272044109666142 moving chips 4
+workers 4 ticks 2700 cut 80139 missed 0 retained 0.3739 drop 0.5761 chips 11190 loose 43 awake 0 motion 889-2122 last moving chip 2586 fractures 191 rubble strikes 119 travel 0.0951 solver mm 8.7802 hash 5355057393628312585
+
+make publication-check including invalid owner, invalid order, retry and rollback
+PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges
+
+python3 scripts/verify_mill_reference.py
+reference 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers1 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers2 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers4 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+All rows match e93ee9248c17f85e46ebb29c20df11d5d9360915
+
+make -j2 build/mill_events && build/mill_events --record mill.vol --receipt live.receipts --workers 2
+Recorded 183 events from 2700 ticks and 348751 sources. Last revision 1930, world hash 5355057393628312585
+cmp against the reference volume and all receipts passed.
+
+build/mill_events --replay mill.vol --expect live.receipts --audit --workers 4
+183 updates, 4 workers, 1 runs, apply ms p50 1.001 p95 20.490 p99 28.018 max 31.901, above 16.667 ms 14. Excludes file I/O, simulation, drawing and audits.
+
+xvfb-run -a build/test_mill_gl
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+
+CMake release, CTest and Xvfb OpenGL window
+100% tests passed, 0 tests failed out of 2
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+
+CMake ASan and UBSan, CTest and Xvfb OpenGL window
+100% tests passed, 0 tests failed out of 3
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0 check buffers
+PASS GL panel order, orientation, stale storage, rollback, chip movement and removal
+
+Linux SDL on X11, tests/test_mill_desktop.py
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+Linux SDL on X11, tests/test_mill_desktop.py --gl
+SDL x11 GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+Windows x64 under Wine, tests/test_mill_desktop.py
+SDL windows SDL_PIXELFORMAT_RGB888 direct
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+Windows x64 under Wine, tests/test_mill_desktop.py --gl
+SDL windows GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 llvmpipe (LLVM 19.1.7, 256 bits) swap 0
+PASS exclusive save
+PASS Mill window, controls, orbit, pick, cut, single step, replay and reset
+
+Blake2b of all 2,700 frames, 1280 x 720, 32 bits per pixel, HUD off.
+Reference and candidate, CPU fixed 32ed15dddb43b562563bb396c3483265af138aea4f3d8c6c276088403280383f6adf9ebf057bbf917e0dafd8d088c6e2003fed88efca74dc265742cb03907ea2
+Reference and candidate, CPU orbit a106bb7a4841976bda63a576def7f8fe73db571e8f39d8af385172aa4c58aedf067cc18c966963dcb9bf9b4309e399d0855babc76e6b7f9444bfa9a189ba1870
+CPU --verify --workers 1 --physics-workers 1 complete 2700 32ed15dddb43b562563bb396c3483265af138aea4f3d8c6c276088403280383f6adf9ebf057bbf917e0dafd8d088c6e2003fed88efca74dc265742cb03907ea2
+GL --verify complete 2700 30ec5f665d99d45d2aca98a102e1b8cab2709bfb67ef15758100ca612c336ff50acd49b87d2194bf9e2265f58a89bbe6db4eee7b077e5b77cd3ae71d0cea433d
+python3 scripts/report_mill_frames.py --same-world with the published CPU run as first input
+lumen-glproof.csv matched 36 fields across 2700 ticks
+linen-cpu-glproof.csv matched 36 fields across 2700 ticks
+linen-glproof.csv matched 36 fields across 2700 ticks
+The OpenGL checks ran on software Mesa llvmpipe. No physical GPU timing.
+An initial Wine window search lost a transient before it could read the title (X11 BadWindow).
+Both desktop reruns passed after skipping expired windows during discovery. Losing the game window still fails.
+
+Isolated face comparison. Excludes worker dispatch, validation by the shape pass and swap.
+Serial face preparation on the largest moving body at four snapshots. Thread CPU in microseconds.
+160 measured pairs alternate which path runs first after one warm pair. Every panel checked.
+Tick cells median-owner median-member median-paired-ratio member-wins
+889 16415 118.7 96.4 0.8137 130
+1616 89373 1425.4 1158.7 0.8095 111
+1629 44473 808.7 680.3 0.8325 103
+1633 44473 787.5 641.8 0.8241 113

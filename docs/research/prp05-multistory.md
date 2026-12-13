@@ -1056,3 +1056,80 @@ The hardware hypothesis still needs a physical GPU measurement.
 The GL benchmark waits for submitted drawing to finish. It includes
 no monitor scanout measurement. Physics thresholds, simulation time
 and past gate status are unchanged.
+
+### Whole moving members and unchanged contact pairs
+
+The shape released at tick 1,616 contains 89,373 of the 92,746 cells
+changing owner. The serial builder reads six owner IDs per cell. A
+separate [moving surface pass](prp05-publication.md) now reads a sorted
+list of the whole member. It cancels a touching pair of faces in one
+visit. Greedy panel order and the distinction between a fracture and an
+original exterior remain intact. On that member, 160 alternating pairs
+gave 1.43 vs 1.16 ms median thread CPU for the face pass alone. Three
+other snapshots also took less CPU. Each pair checked every panel field.
+A single large fixed tile and many small fixed tiles force both paths
+in a new regression. It removes and restores a random subset and checks
+the order of all surviving panels, boxes and mass properties. A wrong
+owner or reordered input at the split threshold leaves both old output
+pointers in place.
+
+Two other costs were repeated collision searches and drawing debris.
+A candidate list can survive a tick boundary only while the local shapes
+remain immutable and a bound on translation plus rotation still covers
+every corner. ID zero can change shape and clears the saved lists on
+replacement. The additional 70 mm applies only to the initial search.
+Every candidate still needs the same current overlap test, contact
+margin, SAT and manifold selection. A larger allowance also admitted
+more work. The 70 mm variant beat the earlier 25 mm search on median
+paired discovery time in an eight-way diagnostic over 1,445 substeps.
+An attempted finer debris occupancy grid cost more than it saved.
+
+The software renderer now starts expensive strips first, checks up to
+four fragment depths together within a strip and can keep a prefix of
+resting parts with the standing structure. Both the exact pose and
+immutable surface have to match. The prefix preserves first-wins depth
+ties. Controls cover odd-sized strips, equal depth, a shared skin with
+different poses and waking a body. Projecting groups of panel corners
+together in a separate trial was slower and was dropped.
+
+[Four paced player runs](../../reports/prp05/mill/linen/timings.txt)
+used the same ten inputs, 60 warmup ticks, 2,700 measured frames, HUD,
+720p Linux X11 software drawing and three drawing plus two physics
+workers. Each completed with zero discarded simulation time. Reference
+is the published `e8c51b2` binary. The report includes both binary
+digests, full percentiles and the earlier 4.5 ms physics test.
+
+| Order | Work fps overall / moving / slowest 300 | Late commits / submissions out of 183 changes | Frame misses out of 2,700 | Cgroup CPU seconds |
+|---|---|---|---:|---:|
+| Candidate 1 | 86.94 / 70.89 / 51.25 | 3 / 106 | 306 | 58.57 |
+| Reference 2 | 81.75 / 67.32 / 50.64 | 2 / 127 | 548 | 65.48 |
+| Reference 3 | 83.65 / 66.34 / 51.91 | 1 / 98 | 469 | 64.67 |
+| Candidate 4 | 79.78 / 52.13 / 35.36 | 5 / 158 | 520 | 62.10 |
+
+The candidate consumed less aggregate CPU in both runs. The first
+comparison improved elapsed time and the repeat went the other way.
+The peak release in the last run took 51.38 ms to commit and 69.84 ms
+to submit. Busy periods still miss the requested 60 Hz. On this VM
+the comparison does not establish a consistent whole-frame improvement.
+
+Replaying the 183 decisions alone for 12 trials at each worker count
+produced a separate result. Every event with at least 10,000 transfers
+finished inside 16.67 ms, 288 at two workers and 288 at four. The two
+maxima were 10.67 and 14.71 ms. Across all sizes, two of 2,196 updates
+at two workers and four of 2,196 at four exceeded budget. The timer
+brackets application through the swap of the complete revision. It
+excludes the original support decision, integration and painting. The
+independent receipt check runs outside the timer. Recheck any of the
+compressed CSV files with `python3 scripts/report_mill_frames.py FILE`.
+
+[Correctness checks](../../reports/prp05/mill/linen/checks.txt) matched
+the frozen reference at all 2,700 steps and 238 sampled views at one,
+two and four workers. The full CPU output matched the previous release
+with a stationary and an orbiting camera. The OpenGL run on Mesa
+llvmpipe also matched its own previous readback. The two renderers
+matched on all 36 physical and publication fields, including every world
+hash. Recording again produced identical volume and receipt files. Each
+of the 183 changes passed independent expansion and material accounting.
+The checks include Linux, Windows under Wine, CMake, sanitizers and
+the existing core suite. Real GPU and native Windows performance remain
+unmeasured. No previous engine gate changed status.

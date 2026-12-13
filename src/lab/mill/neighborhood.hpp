@@ -8,7 +8,7 @@
 
 namespace voxics::lab::mill::detail {
 
-// One interval of rigid motion only. The radius encloses *all* corners
+// One unmodified pair of shapes. The radius encloses *all* corners
 // about the moving center, including corners well away from the origin.
 // The standing tree has a fixed center and orientation.
 struct RunMotion {
@@ -51,7 +51,7 @@ public:
     void reset() {range=-1;}
     template<class Tree,class Test>
     bool query(const Tree& a,const Tree& b,const RunMotion& x,const RunMotion& y,
-               double margin,bool again,Test test) {
+               double margin,Test test) {
         auto relative=y.center-x.center;
         auto consider=[&](int i,int j) {
             if(a.boxes[i].bounds.expanded(margin).overlaps(b.boxes[j].bounds)) test(i,j);
@@ -65,8 +65,10 @@ public:
         // margin, SAT, contact clipping and reduction decide every hit.
         // Filtering a wider tree walk preserves the smaller walk's order.
         reset();
-        if(again && bounded) {
-            constexpr double extra=.025;
+        if(bounded) {
+            // Enough spare travel for a fragment to reuse its search
+            // on the next tick. This does not expand the contact margin.
+            constexpr double extra=.070;
             constexpr std::size_t capacity=4096;
             const double search=margin+extra;
             leaves.clear();
@@ -85,9 +87,10 @@ public:
     }
 };
 
-// Merge the sorted pair keys between substeps. A retired or consumed
+// Merge the sorted pair keys between searches. A retired or consumed
 // slot must never re-enter the merge, even if its key happens to match
-// a later pair. No lists cross tick boundaries or ownership changes.
+// a later pair. A key must denote the same two immutable local trees
+// until clear() is called. Only motion may change between queries.
 class Neighborhoods {
     struct Slot {std::uint64_t key{};Neighborhood list;};
     std::vector<Slot> saved,scratch;

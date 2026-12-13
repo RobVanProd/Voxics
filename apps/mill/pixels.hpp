@@ -5,6 +5,34 @@
 #ifdef VOXICS_AVX2
 namespace voxics::millgame::scan {
 
+// Most fragment runs cover just one to four pixels. Test four depths at
+// once, keeping the same additions, source order and first-wins ties.
+// A masked pixel is still read. Never let a load or store reach the next
+// worker's strip, including at the bottom of an odd-sized viewport.
+template<class Runs>
+VOXICS_AVX2 inline void debris(const Runs& runs,float* depth,std::uint32_t* pixels,int limit) {
+    const auto lane=_mm_setr_epi32(0,1,2,3);
+    for(const auto& run:runs) {
+        float z=run.z;
+        int i=run.at;
+        for(;i<run.end && i<=limit-4;i+=4) {
+            float z1=z+run.dz,z2=z1+run.dz,z3=z2+run.dz;
+            auto now=_mm_setr_ps(z,z1,z2,z3);
+            z=z3+run.dz;
+            auto old=_mm_loadu_ps(depth+i);
+            auto valid=_mm_cmpgt_epi32(_mm_set1_epi32(run.end-i),lane);
+            auto wins=_mm_and_ps(_mm_cmpgt_ps(now,old),_mm_castsi128_ps(valid));
+            if(!_mm_movemask_ps(wins)) continue;
+            _mm_storeu_ps(depth+i,_mm_blendv_ps(old,now,wins));
+            auto* target=reinterpret_cast<__m128i*>(pixels+i);
+            auto color=_mm_set1_epi32(run.color);
+            _mm_storeu_si128(target,_mm_blendv_epi8(_mm_loadu_si128(target),color,_mm_castps_si128(wins)));
+        }
+        for(;i<run.end;++i,z+=run.dz)
+            if(depth[i]<z) {depth[i]=z;pixels[i]=run.color;}
+    }
+}
+
 VOXICS_AVX2 inline int compose(int begin,int end,float* depth,std::uint32_t* pixels,
                                 const float* layer,const std::uint32_t* paint) {
     int i=begin;

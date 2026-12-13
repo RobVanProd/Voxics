@@ -128,14 +128,15 @@ void randomized() {
         }
     }
 }
-void largeMember() {
+void largeMember(int tile) {
     // A single job exceeds a lane's small-work threshold. Preserve
     // floating-point reductions as well as the exact greedy runs, even
     // where a run crosses materials or returns to a partly empty tile.
     auto grid=layout();
     grid.extent={40,22,24};
     grid.origin={-181,61,-79};
-    grid.tile=48;
+    // At 48 the largest job is the fixed tile, at 8 the moving body.
+    grid.tile=tile;
     grid.pitch=.1;
     std::vector<pub::Source> sources;
     pub::Event release{0,4,{}},cut{4,9,{}};
@@ -170,13 +171,71 @@ void largeMember() {
         pub::audit(one);
         pub::audit(many);
         same(one.members().at(b)->skin,many.members().at(b)->skin);
-        same(one.tiles().front(),many.tiles().front());
+        for(std::size_t i=0;i<one.tiles().size();++i) {
+            if(!one.tiles()[i]) require(!many.tiles()[i]);
+            else same(one.tiles()[i],many.tiles()[i]);
+        }
     };
     apply(release);
     auto held=many.members().at(b);
     apply(cut);
     require(held->skin->count==28*440 && many.members().at(b)->skin->count==23*440 &&
             many.secondary().at(-2).count==440);
+    // Gaps, isolated cells, steps across both transverse axes, and a
+    // mixture of open air and newly exposed material on the same plane.
+    pub::Event holes{9,14,{}},back{14,15,{}};
+    for(int c:many.members().at(b)->cells) if(rng()%8==0) {
+        holes.runs.push_back({c,1,b,0});
+        back.runs.push_back({c,1,0,b});
+    }
+    std::shuffle(holes.runs.begin(),holes.runs.end(),rng);
+    auto intact=many.members().at(b);
+    apply(holes);
+    require(many.members().at(b)->skin->count>8192);
+    apply(back);
+    same(many.members().at(b)->skin,intact->skin);
+}
+void incompleteMember() {
+    // Exercise the exact split threshold. The face pass sees a dense
+    // list, but only the shape pass can validate it against the owner map.
+    struct Field {
+        using Tag=pub::Tag;
+        double spacing() const {return 1.;}
+        std::array<int,3> steps() const {return {1,34*34,34};}
+        voxics::IVec3 coordinates(int c) const {return {c%34,c/(34*34),c/34%34};}
+        Tag tag(int) const {return 1;}
+        double weight(int) const {return 2.;}
+    };
+    std::vector<int> owner(34*34*10,-1),cells;
+    for(int y=1;y<=8;++y) for(int z=1;z<=32;++z) for(int x=1;x<=32;++x) {
+        int c=x+34*(z+34*y);
+        owner[c]=b;
+        cells.push_back(c);
+    }
+    std::vector<unsigned char> marks(owner.size());
+    pub::Geometry body,other;
+    auto finish=[&] {
+        pub::Products<pub::Tag> jobs;
+        jobs.add(0,0,{},other);
+        jobs.addMember(b,cells,body);
+        return jobs.finish(Field{},owner,2,[](auto,auto run){run(0);},[]{},
+                           [&](auto){return std::span(marks);});
+    };
+    auto built=finish();
+    require(built.cells==8192 && built.boxes==1 && built.panels==6);
+    auto saved=other=body;
+    auto check=[&] {
+        rejected<std::logic_error>(finish);
+        require(saved==body && saved==other);
+        require(std::none_of(marks.begin(),marks.end(),[](auto m){return m!=0;}));
+    };
+    owner[cells[129]]=a;
+    check();
+    owner[cells[129]]=b;
+    std::swap(cells[39],cells[40]);
+    check();
+    std::swap(cells[39],cells[40]);
+    require(finish().panels==6 && !other);
 }
 void format() {
     pub::Initial initial{layout(),{{start,3,1,0}}};
@@ -486,7 +545,8 @@ void hierarchy() {
 }
 } // namespace
 int main() try {
-    malformed();randomized();largeMember();format();segments();bindings();changingNeighbors();hierarchy();
+    malformed();randomized();largeMember(48);largeMember(8);incompleteMember();
+    format();segments();bindings();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
 } catch(const std::exception& e) {
     std::cerr<<e.what()<<'\n';

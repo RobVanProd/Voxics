@@ -39,6 +39,22 @@ For a rigid split, the child inherits the parent's rotation and angular
 velocity. The velocity at the new center is the old center velocity plus
 the cross product of angular velocity with the center offset.
 
+For a large moving member, the parallel lattice builder can divide the
+work by product. One worker checks ownership and computes solids and
+mass properties in source order. The other visits the complete sorted
+cell list. Only the endpoints of a consecutive X run have X faces. A
+cell that meets its predecessor in Y or Z cancels the two touching faces.
+The remaining faces go through the usual material, fracture and greedy
+merge rules. Both workers must finish and agree on the count before the
+consumer can replace any skin.
+
+Use this shortcut only for a complete member on a padded lattice.
+In particular, a standing tile can touch another tile with the same
+owner. Keep the six owner lookups there or an internal seam will appear.
+The caller that assembles a member must account for every source cell.
+An omitted cell outside a list cannot be detected by checking just the
+entries in that list. Use the full volume audit below to check coverage.
+
 The volume path requires a uniform cubic rest lattice. Feeding it rounded
 oriented boxes or point counts would change the geometry. For an engine
 with its own primitives, keep those primitives and run native builders

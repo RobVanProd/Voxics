@@ -89,7 +89,7 @@ void Engine::refresh(bool rebalance) {
     publish::Products<Material> jobs;
     for(auto& birth:births) {
         auto& b=bodies[birth.id];
-        jobs.add(birth.id,int(b.cells.size()),b.cells,b.skin);
+        jobs.addMember(birth.id,b.cells,b.skin);
     }
     if(dirty) for(auto& batch:tiles) if(batch.dirty) {
         auto cells=std::span<const Cell>(batch.cells);

@@ -13,6 +13,7 @@ from test_yard_desktop import drop
 
 def run(options, folder):
     from Xlib import display, X, XK
+    from Xlib.error import BadWindow
     from Xlib.ext.xtest import fake_input
     from PIL import Image, ImageChops, ImageStat
     server = display.Display()
@@ -73,8 +74,15 @@ def run(options, folder):
         window = None
         while not window and time.monotonic() < end and process.poll() is None:
             for child in root.query_tree().children:
-                if str(child.get_wm_name()).startswith('Voxics'):
+                try:
+                    title = child.get_wm_name()
+                except BadWindow:
+                    # Wine can retire a helper between query_tree and the
+                    # property read. A lost game window still fails below.
+                    continue
+                if str(title).startswith('Voxics'):
                     window = child
+                    break
             time.sleep(.04)
         assert window is not None
         geometry = window.get_geometry()
