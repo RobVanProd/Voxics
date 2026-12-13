@@ -429,6 +429,30 @@ Those timings exclude the host's solve and the window.
 
 ### Measuring a cut from input to display
 
+For a 45 second test on a player machine, extract the package into a
+writable directory. On Windows, open `measure_mill.cmd` to run the demo
+or drop one saved `.mill` file on it. On Linux, run `./measure_mill.sh`
+with an optional take path. From the checkout, build the player first
+and run the corresponding file in `scripts`. Each run creates a new
+`Mill-measure-*` directory beside the Windows launcher or a
+`Mill-measure.*` directory in the Linux working directory. The player
+writes `report.txt` and `frames.csv` locally. The normal game and saves
+stay separate.
+
+Read the pending edit count at the end. A nonzero count means the first
+2,700 steps did not cover the whole take. Use `--bench --paced --plan
+path/to/take.mill --frames 5400 --csv longer.csv` for 90 simulated seconds,
+or choose the length you need. A run can take longer in real time. Closing
+the window early leaves a partial result and a nonzero exit code.
+
+The player reports all frames, frames with moving rigid bodies, the 300
+consecutive ticks with the largest total frame time, and separate costs
+for material changes. The rolling window follows your take. In the Python
+report, `high` still means the original demo's fixed ticks 1601–1900 and
+`slowest-A-B` is the window on this run, inclusive. The largest transfer
+is chosen by cell count. Compare both the full frame and submission with
+16.67 ms, including their misses. Work FPS excludes pacing sleep.
+
 The current display can work on a private projection of the new panels
 and fragments while the world finishes the collision trees. Only the
 completed physical revision may write to the framebuffer. A rejected
@@ -463,3 +487,12 @@ private projection handoff. Zero means that handoff did not run.
 time. The latter includes checking the display barrier, even if the
 collision index is already available. A measured submission ends at SDL
 and gives no information about hardware scanout.
+
+The renderer lights each band as soon as that band's structure and chips
+have set its depth. Contact shading needs neighboring depth, so it starts
+after the bands join. Each band can then finish its own contact shading
+and dust. The CSV records elapsed time up to the last band to finish
+painting, then up to the last band to finish contact, then through the
+end of drawing. These intervals are `paint_ms`, `light_ms` and `dust_ms`.
+Earlier bands may already be lighting or drawing dust during the preceding
+interval. A prepared chip layer counts toward paint as before.

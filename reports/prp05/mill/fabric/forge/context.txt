@@ -1,0 +1,68 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 virtual CPUs, quota 4. GCC 14.2, C++20 -O3 -DNDEBUG -ffp-contract=off, -march=x86-64-v3 -fno-math-errno -fno-semantic-interposition. SDL2 X11 on Xvfb 1600x1000, CPU only.
+Default Mill workload, 1280 x 720, HUD on, 60 warmup steps. Timing includes display submission and a fully integrated tick. See begin_ms and submitted_ms for latency. Pacing sleeps after each measured frame.
+Executable SHA-256 484c823e6ad190306ad464de479f3d9910f98446692d746548de63de0bafe15c
+Counter snapshots around each run from /proc/stat and /sys/fs/cgroup/cpu.stat. These cover the VM or control group, including Xvfb.
+---- forge23cc1  --bench --physics-workers 2 --workers 3 --csv forge23cc1.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 22346.9 ms
+all 2220 samples at 99.3514 work fps
+  whole median 8.47943 p95 20.9051 p99 27.7015 max 47.3572 above 16.6667 ms 267
+  physics median 0.805157 p95 14.5354 p99 23.6229 max 46.538 above 4.5 ms 533
+  render median 6.56177 p95 16.547 p99 22.8735 max 36.0658 above 16.6667 ms 106
+moving 880 samples at 71.6932 work fps
+  whole median 13.2282 p95 25.1297 p99 30.9593 max 47.3572 above 16.6667 ms 254
+  physics median 5.2317 p95 19.8216 p99 27.4423 max 46.538 above 4.5 ms 501
+  render median 10.9223 p95 21.2568 p99 25.2697 max 36.0658 above 16.6667 ms 103
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3600292 0 374514 17788507 1747 0 17049 798038 0 0
+usage_usec 45978075635
+user_usec 41895573313
+system_usec 4082502322
+nice_usec 7642
+nr_periods 416487
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+cpu  3603327 0 374730 17795506 1747 0 17118 800124 0 0
+usage_usec 46023244907
+user_usec 41937719564
+system_usec 4085525343
+nice_usec 7642
+nr_periods 416720
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+---- forge23cc2  --bench --physics-workers 2 --workers 3 --csv forge23cc2.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 24438.6 ms
+all 2220 samples at 90.8529 work fps
+  whole median 8.86805 p95 22.4271 p99 29.3235 max 113.913 above 16.6667 ms 420
+  physics median 0.627422 p95 12.7687 p99 23.0789 max 89.545 above 4.5 ms 460
+  render median 6.63587 p95 19.2805 p99 24.056 max 103.578 above 16.6667 ms 236
+moving 880 samples at 64.0534 work fps
+  whole median 15.4706 p95 26.1187 p99 33.8473 max 113.913 above 16.6667 ms 366
+  physics median 4.33162 p95 18.6486 p99 27.9958 max 89.545 above 4.5 ms 422
+  render median 12.9643 p95 22.0812 p99 25.9302 max 103.578 above 16.6667 ms 221
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3603339 0 374734 17795592 1747 0 17118 800132 0 0
+usage_usec 46023480052
+user_usec 41937896462
+system_usec 4085583590
+nice_usec 7642
+nr_periods 416722
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+cpu  3606469 0 374977 17803422 1747 0 17167 802403 0 0
+usage_usec 46071612983
+user_usec 41982575064
+system_usec 4089037919
+nice_usec 7642
+nr_periods 416977
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0

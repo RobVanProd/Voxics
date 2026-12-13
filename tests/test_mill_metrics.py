@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from report_mill_frames import enforce, presentation, FRAME
+from report_mill_frames import enforce, presentation, slowest_window, FRAME
 
 
 def record():
@@ -18,6 +18,16 @@ def record():
 
 
 class Timing(unittest.TestCase):
+    def test_window_on_custom_take(self):
+        rows = [dict(tick=i, frame_ms=t) for i, t in enumerate((1, 8, 9, 1, 8, 9), 1)]
+        self.assertEqual(slowest_window(rows), [])
+        self.assertEqual(slowest_window(rows, 2), rows[1:3])
+        self.assertEqual(slowest_window(rows, 6), rows)
+        rows[-1]["frame_ms"] = 10
+        self.assertEqual(slowest_window(rows, 2), rows[-2:])
+        with self.assertRaises(ValueError):
+            slowest_window(rows, 0)
+
     def validate(self, metric, **changes):
         row = record()
         row.update(changes)

@@ -1,0 +1,68 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 virtual CPUs, quota 4. Clang 22.0.0git 5243501cca02, C++20 -O3 -DNDEBUG -ffp-contract=off, -march=x86-64-v3 -fno-math-errno. SDL2 X11 on Xvfb 1600x1000, CPU only.
+Default Mill workload, 1280 x 720, HUD on, 60 warmup steps. Timing includes display submission and a fully integrated tick. See begin_ms and submitted_ms for latency. Pacing sleeps after each measured frame.
+Executable SHA-256 358571be198b90f32efab6bc21744c9fa1d905c0f7009e4de39fa88b9bce7ea6
+Counter snapshots around each run from /proc/stat and /sys/fs/cgroup/cpu.stat. These cover the VM or control group, including Xvfb.
+---- iron23cc1  --bench --physics-workers 2 --workers 3 --csv iron23cc1.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 23936.8 ms
+all 2220 samples at 92.7537 work fps
+  whole median 9.01141 p95 21.6717 p99 29.3862 max 48.3469 above 16.6667 ms 340
+  physics median 0.663128 p95 14.9149 p99 25.0816 max 34.7499 above 4.5 ms 564
+  render median 7.27435 p95 17.5714 p99 23.1347 max 40.1909 above 16.6667 ms 146
+moving 880 samples at 67.5377 work fps
+  whole median 14.1592 p95 25.6621 p99 34.2169 max 48.3469 above 16.6667 ms 315
+  physics median 5.31244 p95 21.1695 p99 29.0148 max 34.7499 above 4.5 ms 516
+  render median 11.5844 p95 19.7576 p99 27.7005 max 40.1909 above 16.6667 ms 139
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3597148 0 374267 17780733 1747 0 16984 795730 0 0
+usage_usec 45930102887
+user_usec 41851084797
+system_usec 4079018090
+nice_usec 7642
+nr_periods 416234
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+cpu  3600281 0 374511 17788427 1747 0 17049 798029 0 0
+usage_usec 45977874404
+user_usec 41895406662
+system_usec 4082467741
+nice_usec 7642
+nr_periods 416485
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+---- iron23cc2  --bench --physics-workers 2 --workers 3 --csv iron23cc2.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 20009.9 ms
+all 2220 samples at 110.953 work fps
+  whole median 7.55749 p95 19.1398 p99 25.7698 max 56.108 above 16.6667 ms 169
+  physics median 0.546686 p95 15.0914 p99 24.4293 max 33.3042 above 4.5 ms 557
+  render median 5.86429 p95 14.982 p99 20.1428 max 54.7785 above 16.6667 ms 59
+moving 880 samples at 77.2179 work fps
+  whole median 11.7242 p95 23.5459 p99 30.4706 max 56.108 above 16.6667 ms 164
+  physics median 5.42303 p95 19.8377 p99 28.0105 max 33.3042 above 4.5 ms 518
+  render median 9.92732 p95 17.9647 p99 21.5164 max 54.7785 above 16.6667 ms 59
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3606479 0 374979 17803493 1747 0 17167 802409 0 0
+usage_usec 46071795452
+user_usec 41982726496
+system_usec 4089068956
+nice_usec 7642
+nr_periods 416979
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0
+cpu  3609189 0 375159 17809825 1747 0 17238 804216 0 0
+usage_usec 46112131727
+user_usec 42020578363
+system_usec 4091553364
+nice_usec 7642
+nr_periods 417189
+nr_throttled 10920
+throttled_usec 529603408
+nr_bursts 0
+burst_usec 0

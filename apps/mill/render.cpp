@@ -445,6 +445,7 @@ struct Renderer::Impl {
     std::vector<Tile> fixed;
     std::vector<int> project;
     std::vector<char> dirty,cast;
+    std::vector<Clock::time_point> completed;
     // The background depth is constant across each row.
     std::vector<Color> pavement;
     std::vector<float> planeDepth;
@@ -821,6 +822,25 @@ struct Renderer::Impl {
             }
             times.wait=elapsed();
         }
+        // A band owns whole chip strips. Light its pixels while its
+        // depth, material and shadow lookups are still in cache. Contact
+        // reaches into neighboring depth bands and must wait for all.
+        completed.resize(n);
+        auto paintGravel=[&](int j) {
+            int first=j*chipBand,last=std::min(height,first+chipBand);
+            if(times.layer) {
+                if(!occupied[j]) return;
+                int i=first*width;
+#ifdef VOXICS_AVX2
+                if(fast) i=scan::compose(i,last*width,depth.data(),pixels.data(),chipDepth.data(),chipColor.data());
+#endif
+                for(;i<last*width;++i)
+                    if(depth[i]<chipDepth[i]) {
+                        depth[i]=chipDepth[i];
+                        pixels[i]=chipColor[i];
+                    }
+            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j);
+        };
         jobs(n,[&](int j) {
             int first=j*band,last=std::min(height,first+band);
             int offset=first*width,area=(last-first)*width;
@@ -845,30 +865,28 @@ struct Renderer::Impl {
                 }
             }
             for(auto& b:batches) raster<false>(b.screen,j,depth.data(),pixels.data());
+            if(!f.chips.empty())
+                for(int c=first/chipBand;c*chipBand<last;++c) paintGravel(c);
+            completed[j]=Clock::now();
+            lighting(view,first,last,pixels.data());
         });
-        if(!f.chips.empty()) jobs((height+chipBand-1)/chipBand,[&](int j) {
-            int first=j*chipBand,last=std::min(height,first+chipBand);
-            if(times.layer) {
-                if(!occupied[j]) return;
-                int i=first*width;
-#ifdef VOXICS_AVX2
-                if(fast) i=scan::compose(i,last*width,depth.data(),pixels.data(),chipDepth.data(),chipColor.data());
-#endif
-                for(;i<last*width;++i)
-                    if(depth[i]<chipDepth[i]) {
-                        depth[i]=chipDepth[i];
-                        pixels[i]=chipColor[i];
-                    }
-            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j);
-        });
-        times.paint=elapsed()+(ready?drawnMs:0);
+        // Wall times are deltas between the last bands to finish each
+        // stage. An earlier band's work may overlap the preceding stage.
+        auto milestone=[&] {
+            auto t=*std::max_element(completed.begin(),completed.end());
+            double dt=std::chrono::duration<double,std::milli>(t-start).count();
+            start=t;
+            return dt;
+        };
+        times.paint=milestone()+(ready?drawnMs:0);
+        static_assert(band%2==0); // contact writes whole 2 x 2 quads
         jobs(n,[&](int j) {
-            int first=j*band,end=std::min(height,first+band);
-            lighting(view,first,end,pixels.data());
+            int lo=j*band,hi=std::min(height,(j+1)*band);
+            contact(lo,hi,pixels.data());
+            completed[j]=Clock::now();
+            smoke(f,view,lo,hi,pixels.data());
         });
-        jobs(n,[&](int j) {contact(j*band,std::min(height,(j+1)*band),pixels.data());});
-        times.light=elapsed();
-        jobs(n,[&](int j) {smoke(f,view,j*band,std::min(height,(j+1)*band),pixels.data());});
+        times.light=milestone();
         times.dust=elapsed();
         return times;
     }

@@ -70,6 +70,48 @@ void fractureOrder() {
     }
 }
 
+void debrisSupports(const Site& site) {
+    using namespace lab::mill;
+    // An isolated bed outside the building. The first sleeper deposits
+    // second during this tick. Next tick both are asleep at the same
+    // height, so the higher source index must win the tie.
+    Engine sim(site,{});
+    auto& grains=sim.aggregate->grains;
+    Grain rest{};
+    rest.radius=.1;
+    rest.chip.position={21.3,5.1,.4};
+    rest.normal={0,1,0};
+    rest.support=-1;
+    rest.quiet=23;
+    grains.push_back(rest);
+    rest.support=0;
+    rest.asleep=true;
+    rest.quiet=24;
+    grains.push_back(rest);
+    Grain falling{};
+    falling.radius=.1;
+    falling.chip.position=rest.chip.position+Vec3{0,.19,0};
+    grains.push_back(falling);
+    sim.changed=false;
+    auto probe=[&](int expected) {
+        grains.back()=falling;
+        sim.aggregate->advance();
+        check(grains.back().support==-3-expected,"incorrect debris support order");
+        check(std::abs(grains.back().chip.position.y-5.3)<1.e-12,"debris bed height");
+    };
+    probe(0);
+    check(grains[0].asleep && grains[1].asleep,"support did not become stationary");
+    probe(1);
+    probe(1);
+    // Retiring a standing support wakes its chip. A fresh bed should
+    // now uncover the other sleeper, including in the old hashed cell.
+    sim.changed=true;
+    probe(0);
+    check(!grains[1].asleep && grains[1].chip.position.y<5.1,"obsolete debris support");
+    sim.changed=false;
+    probe(0);
+}
+
 void layers() {
 #ifdef VOXICS_AVX2
     if(!game::pixels::available()) return;
@@ -626,6 +668,7 @@ int main(int argc,char** argv) {
         movingNeighbors();
         separatingFeatures();
         Site site;
+        debrisSupports(site);
         controls(site);
         if(argc>1) {
             std::vector<std::uint64_t> hashes;

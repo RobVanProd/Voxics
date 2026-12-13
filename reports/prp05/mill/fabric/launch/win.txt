@@ -1,0 +1,50 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 vCPUs, quota 4. Xvfb 1600x1000. SDL2 2.32.4.
+Windows x64 under Wine, scripts/build_mill_win64.sh via measure_mill.cmd
+Executable SHA-256 eb963b65bd4670ee3918968cb020de57a1e7db15812f1b1ad75e76fb30a2ea62
+Paced with HUD. CPU counters from /proc/stat immediately around launcher including process startup and shutdown.
+---- demo
+SDL windows SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 50533.6 ms
+all 2700 samples at 64.5365 work fps
+  whole median 13.7565 p95 28.2298 p99 40.1831 max 81.4858 above 16.6667 ms 1036
+  physics median 1.5382 p95 21.2704 p99 32.8346 max 71.4383 above 4.5 ms 897
+  render median 10.2352 p95 20.8915 p99 26.5642 max 77.8151 above 16.6667 ms 502
+moving 880 samples at 51.8643 work fps
+  whole median 18.2971 p95 32.8661 p99 46.1884 max 73.5489 above 16.6667 ms 523
+  physics median 11.0754 p95 28.1482 p99 41.3785 max 71.4383 above 4.5 ms 801
+  render median 13.9641 p95 22.6122 p99 28.1655 max 46.3496 above 16.6667 ms 269
+slowest window ticks 1628-1927
+window 300 samples at 38.9124 work fps
+  whole median 24.4672 p95 39.2425 p99 47.6647 max 67.6888 above 16.6667 ms 290
+  physics median 19.6974 p95 36.1445 p99 44.5339 max 60.6862 above 4.5 ms 300
+  render median 17.5067 p95 25.4597 p99 29.2918 max 46.3496 above 16.6667 ms 183
+material updates 183
+  step to ready median 5.4657 p95 12.8417 p99 21.2463 max 31.1677 above 16.6667 ms 3
+  frame to commit median 7.3719 p95 14.5948 p99 24.7217 max 32.0946 above 16.6667 ms 6
+  frame to submission median 22.2222 p95 32.8652 p99 47.4095 max 55.7112 above 16.6667 ms 163
+  changed frame median 25.7093 p95 43.8928 p99 67.6888 max 73.5489 above 16.6667 ms 171
+largest transfer tick 1616 cells 92746 commit 32.0946 submit 41.3121 whole 41.3128 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+cpu  3642008 0 381131 17933837 2163 0 17612 834988 0 0
+cpu  3646827 0 382198 17953316 2179 0 17731 839514 0 0
+---- custom
+SDL windows SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 44999.7 ms
+all 2700 samples at 114.079 work fps
+  whole median 8.1373 p95 13.3239 p99 19.3696 max 81.2897 above 16.6667 ms 54
+  physics median 0.1438 p95 0.5947 p99 2.3974 max 10.7467 above 4.5 ms 7
+  render median 5.978 p95 10.2209 p99 14.9689 max 79.6313 above 16.6667 ms 17
+slowest window ticks 1876-2175
+window 300 samples at 95.3677 work fps
+  whole median 9.6553 p95 16.4575 p99 22.5574 max 56.6709 above 16.6667 ms 14
+  physics median 0.1392 p95 1.5693 p99 3.3162 max 9.4948 above 4.5 ms 2
+  render median 7.0992 p95 12.3648 p99 15.3221 max 32.3358 above 16.6667 ms 2
+material updates 1
+  step to ready median 9.078 p95 9.078 p99 9.078 max 9.078 above 16.6667 ms 0
+  frame to commit median 20.1557 p95 20.1557 p99 20.1557 max 20.1557 above 16.6667 ms 1
+  frame to submission median 33.6771 p95 33.6771 p99 33.6771 max 33.6771 above 16.6667 ms 1
+  changed frame median 33.6781 p95 33.6781 p99 33.6781 max 33.6781 above 16.6667 ms 1
+largest transfer tick 1 cells 5625 commit 20.1557 submit 33.6771 whole 33.6781 ms
+tick 2700 hash 4714515491351418793 edits 1 missed 0 pending 0
+cpu  3646839 0 382202 17953428 2179 0 17731 839531 0 0
+cpu  3649342 0 382843 17973079 2184 0 17841 841735 0 0

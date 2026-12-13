@@ -129,6 +129,20 @@ def enforce(metric, data, delays):
         raise ValueError(f"{metric} late on {late} of {len(values)} samples")
 
 
+def slowest_window(rows, width=300):
+    """Most elapsed work in a contiguous window, preferring the first tie."""
+    if width <= 0:
+        raise ValueError("invalid window length")
+    first, peak, running = 0, -1, 0.0
+    for i, row in enumerate(rows):
+        running += row["frame_ms"]
+        if i >= width:
+            running -= rows[i - width]["frame_ms"]
+        if i + 1 >= width and running > peak:
+            first, peak = i + 1 - width, running
+    return rows[first:first + width] if len(rows) >= width else []
+
+
 def report(path, metric=None):
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", newline="") as file:
@@ -154,6 +168,9 @@ def report(path, metric=None):
               "release": [r for r in data if r["released"] > 0],
               "large": [r for r in data if r.get("transfers", 0) >= 10000],
               "change": [r for r in data if r.get("transfers", 0) > 0]}
+    window = slowest_window(data)
+    if window:
+        groups[f"slowest-{window[0]['tick']:.0f}-{window[-1]['tick']:.0f}"] = window
     print(f"{path.name}  n  work_fps  whole  physics  ready")
     for name, rows in groups.items():
         if not rows:

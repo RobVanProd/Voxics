@@ -75,11 +75,18 @@ struct Aggregate::Data {
     std::array<int,bins> slots{};
     std::vector<Arrival> first;
     std::vector<Cluster> batch;
-    std::array<int,hashSize> bed;
-    std::array<std::vector<Zone>,columns*columns> zones;
+    // Only sleepers survive in settled. Copy it into bed before the first
+    // active arrival, which can then change the current tick's bed only.
+    std::array<int,hashSize> bed,settled;
+    std::vector<unsigned char> deposited;
+    std::vector<int> additions;
+    double settledTop=-1.e5;
+    std::array<std::vector<unsigned>,columns*columns> zones;
+    std::vector<Zone> shapes;
     std::array<std::uint64_t,mx*my*mz> occupied{};
     size_t marked{};
     double highest{};
+    Data() {settled.fill(-1);}
     void include(int id,std::span<const Cell> cells) {
         auto bit=flag(id);
         int previous=-1;
@@ -90,6 +97,7 @@ struct Aggregate::Data {
             previous=k;
         }
     }
+    template<bool stable=false>
     void add(std::span<Grain> grains,int i) {
         auto& g=grains[i];
         auto p=g.chip.position;
@@ -100,10 +108,18 @@ struct Aggregate::Data {
         for(int x=left;x<=right;++x) for(int z=back;z<=front;++z) {
             double dx=(x+.5)*grid-p.x,dz=(z+.5)*grid-p.z;
             if(dx*dx+dz*dz>r*r && (x!=b.x||z!=b.z)) continue;
-            auto& head=bed[hashBin({x,b.y,z})];
-            if(head<0 || grains[head].chip.position.y+grains[head].radius<=p.y+g.radius) head=i;
+            // On a fresh bed, equal heights go to the later deposit.
+            // Sleepers used to be deposited in ascending grain order.
+            // A newly settled grain might precede a cached one.
+            auto& head=(stable?settled:bed)[hashBin({x,b.y,z})];
+            if(head<0) head=i;
+            else {
+                auto h=grains[head].chip.position.y+grains[head].radius;
+                if(h<p.y+g.radius || (h==p.y+g.radius && (!stable || i>head))) head=i;
+            }
         }
-        highest=std::max(highest,g.chip.position.y+g.radius);
+        auto& high=stable?settledTop:highest;
+        high=std::max(high,g.chip.position.y+g.radius);
     }
 };
 
@@ -282,6 +298,12 @@ struct Fall : Contact {
         // Every occupied cell is inside a one-cell air apron. A ray
         // starting in this body must stop at or before that apron.
         // An exterior probe can start farther out and enter the grid.
+        // Below two pitches the ray cannot reach a third neighbor.
+        // Leave clearance for roundoff when computing sub. Check one
+        // extra cell of margin so even the second read stays in the
+        // grid (possibly in the empty apron).
+        const bool interior=r<1.99*pitch && inside({mid.x-1,mid.y-1,mid.z-1}) &&
+                            inside({mid.x+1,mid.y+1,mid.z+1});
         auto probe=[&]<int k>() {
             constexpr int axis=k/2,sign=k&1?-1:1;
             double distance=(k&1)?sub[axis]:pitch-sub[axis];
@@ -292,6 +314,15 @@ struct Fall : Contact {
                     distance+=pitch;
                 }
                 if(distance+r<depth) {face=k;depth=distance+r;}
+            } else if(interior) {
+                bool near=w.owner[c+adj[k]]==id;
+                if(near | (w.owner[c+2*adj[k]]==id)) {
+                    if(!near) distance+=pitch;
+                    if(distance<r-depth) {
+                        face=k^1;
+                        depth=r-distance;
+                    }
+                }
             } else {
                 for(int n=1;distance<r-depth;++n,distance+=pitch) {
                     next[axis]+=sign;
@@ -355,16 +386,19 @@ void Aggregate::advance() {
     if(!w.changed && std::all_of(w.live.begin(),w.live.end(),[&](int i){return w.bodies[i].sleeping;})
        && std::all_of(grains.begin(),grains.end(),[](auto& g){return g.asleep;})) return;
     auto& a=*data;
-    a.bed.fill(-1);
-    a.highest=-1.e5;
+    a.deposited.resize(grains.size());
+    a.additions.clear();
     for(auto& v:a.zones) v.clear();
+    a.shapes.clear();
     for(int id:w.live) {
         auto& b=w.bodies[id];
         Transform t=b.pose();
         auto box=transformed(b.skin->bounds,t).expanded(.30);
+        auto index=unsigned(a.shapes.size());
+        a.shapes.push_back({id,box,t,b.skin->bounds});
         for(int x=region(box.min.x);x<=region(box.max.x);++x)
             for(int z=region(box.min.z);z<=region(box.max.z);++z)
-                a.zones[region(x,z)].push_back({id,box,t,b.skin->bounds});
+                a.zones[region(x,z)].push_back(index);
     }
     constexpr Aabb siteBox{{-sx*pitch*.5-.4,-.4,-sz*pitch*.5-.4},
                            { sx*pitch*.5+.4,sy*pitch+.4,sz*pitch*.5+.4}};
@@ -377,13 +411,30 @@ void Aggregate::advance() {
     auto anchored=[&](const Grain& g) {
         return supported(g.support) && (g.second==-2 || supported(g.second));
     };
+    // Grains are appended, and an asleep grain cannot move until
+    // this source-ordered support walk wakes it. Any such removal can
+    // expose a lower chip whose ID was hidden by the departing one.
+    bool rebuild=false;
     for(int i=0;i<int(grains.size());++i) {
         auto& g=grains[i];
         if(!g.asleep) continue;
-        if(!anchored(g)) g.asleep=false;
-        if(g.asleep) a.add(grains,i);
-        else g.quiet=0;
+        if(!anchored(g)) {
+            g.asleep=false;
+            g.quiet=0;
+            rebuild|=a.deposited[i]!=0;
+            a.deposited[i]=0;
+        } else if(!a.deposited[i]) {
+            a.deposited[i]=1;
+            a.additions.push_back(i);
+        }
     }
+    if(rebuild) {
+        a.settled.fill(-1);
+        a.settledTop=-1.e5;
+        for(int i=0;i<int(grains.size());++i) if(grains[i].asleep) a.add<true>(grains,i);
+    } else for(int i:a.additions) a.add<true>(grains,i);
+    a.bed=a.settled;
+    a.highest=a.settledTop;
     auto stepsFor=[](const Grain& g) {
         double speed=length(g.velocity);
         if(!(speed<200)) throw std::runtime_error("invalid secondary speed");
@@ -399,7 +450,12 @@ void Aggregate::advance() {
         q=normalized(Quat{1,angle.x,angle.y,angle.z}*q);
         f.support=f.second=f.side=-2;
         if(siteBox.contains(p)) f.sample(w,0,p,{});
-        for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p)) {
+        for(auto i:a.zones[region(region(p.x),region(p.z))]) {
+            const auto& zone=a.shapes[i];
+            const auto& box=zone.bounds;
+            // A column already narrows X and Z. Reject height first.
+            if(!(p.y>=box.min.y && p.y<=box.max.y && p.x>=box.min.x &&
+                 p.x<=box.max.x && p.z>=box.min.z && p.z<=box.max.z)) continue;
             // A tilted slab can occupy very little of its world AABB.
             // Every axial probe ends within a radius of its start in
             // local coordinates. Include a rounding allowance at faces.

@@ -1,0 +1,50 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 vCPUs, quota 4. Xvfb 1600x1000. SDL2 2.32.4.
+Native Linux GCC 14.2 build/voxics_mill via measure_mill.sh
+Executable SHA-256 bffd5d458449e060b09ebfa237136f91836f141d173077952c7a27b2763cfebd
+Paced with HUD. CPU counters from /proc/stat immediately around launcher including process startup and shutdown.
+---- demo
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 45162.8 ms
+all 2700 samples at 84.8776 work fps
+  whole median 10.5179 p95 20.7255 p99 30.1672 max 114.31 above 16.6667 ms 364
+  physics median 0.546826 p95 13.5627 p99 23.082 max 43.6243 above 4.5 ms 537
+  render median 8.27871 p95 16.5818 p99 22.236 max 110.888 above 16.6667 ms 131
+moving 880 samples at 70.4947 work fps
+  whole median 12.9229 p95 23.9752 p99 34.6042 max 114.31 above 16.6667 ms 213
+  physics median 5.28305 p95 19.1132 p99 28.5677 max 43.6243 above 4.5 ms 505
+  render median 10.6104 p95 18.0874 p99 25.9644 max 110.888 above 16.6667 ms 75
+slowest window ticks 1638-1937
+window 300 samples at 53.9884 work fps
+  whole median 17.4954 p95 28.8437 p99 34.6042 max 71.4992 above 16.6667 ms 174
+  physics median 12.2048 p95 25.1908 p99 31.0816 max 37.4043 above 4.5 ms 300
+  render median 14.1514 p95 19.7994 p99 28.6792 max 63.3704 above 16.6667 ms 65
+material updates 183
+  step to ready median 2.90267 p95 8.10273 p99 22.7743 max 29.091 above 16.6667 ms 3
+  frame to commit median 3.04441 p95 8.18476 p99 22.8595 max 29.2817 above 16.6667 ms 3
+  frame to submission median 17.7846 p95 24.4027 p99 32.3512 max 44.9982 above 16.6667 ms 105
+  changed frame median 18.6207 p95 28.9249 p99 32.8878 max 44.999 above 16.6667 ms 115
+largest transfer tick 1616 cells 92746 commit 22.8595 submit 32.3512 whole 32.3517 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+cpu  3649355 0 382856 17973203 2184 0 17841 841759 0 0
+cpu  3653903 0 383221 17989405 2185 0 17940 845033 0 0
+---- custom
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 45000.1 ms
+all 2700 samples at 150.414 work fps
+  whole median 6.18667 p95 9.93203 p99 15.8765 max 86.7235 above 16.6667 ms 26
+  physics median 0.070587 p95 0.208114 p99 0.853203 max 16.2574 above 4.5 ms 2
+  render median 4.60543 p95 7.99522 p99 12.3151 max 80.7389 above 16.6667 ms 9
+slowest window ticks 811-1110
+window 300 samples at 126.58 work fps
+  whole median 7.21103 p95 10.6317 p99 27.1118 max 86.7235 above 16.6667 ms 4
+  physics median 0.068993 p95 0.156549 p99 0.853203 max 2.41988 above 4.5 ms 0
+  render median 5.35672 p95 8.60825 p99 12.2476 max 80.7389 above 16.6667 ms 2
+material updates 1
+  step to ready median 15.2485 p95 15.2485 p99 15.2485 max 15.2485 above 16.6667 ms 0
+  frame to commit median 16.5564 p95 16.5564 p99 16.5564 max 16.5564 above 16.6667 ms 0
+  frame to submission median 23.9599 p95 23.9599 p99 23.9599 max 23.9599 above 16.6667 ms 1
+  changed frame median 23.9605 p95 23.9605 p99 23.9605 max 23.9605 above 16.6667 ms 1
+largest transfer tick 1 cells 5625 commit 16.5564 submit 23.9599 whole 23.9605 ms
+tick 2700 hash 4714515491351418793 edits 1 missed 0 pending 0
+cpu  3653917 0 383226 17989502 2185 0 17940 845044 0 0
+cpu  3655956 0 383514 18009519 2185 0 17986 846293 0 0

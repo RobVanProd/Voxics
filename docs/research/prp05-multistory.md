@@ -928,3 +928,84 @@ without orbit, match the previous build in full. The demo generated
 the same event file and receipts for all 183 changes. The separate
 four-worker correctness run with audit saw three apply times above
 budget under concurrent load. See the [checks](../../reports/prp05/mill/ribbon/checks.txt).
+
+### Keep settled debris and measure a player's own cut sequence
+
+When 11,190 chips have accumulated, a small active fraction still used to
+reinsert every sleeper into the contact grid. Keep their highest entry in
+each bin and its source ID. Recheck support in the original order every
+active step. On a wake, rebuild the settled layer so even previously hidden
+entries can support an incoming piece. A newly settled grain can have a
+lower ID than one already present. An equal height must still select the
+later source. Active arrivals only change a per-step copy. Added a tie,
+wakeup and uncovering control for this case. The interior contact shortcut
+checks two cells only where the radius bounds the ray and the empty apron
+makes both reads safe. All other probes use the old walk.
+
+Each draw band now shades its own surfaces before contact shadows read
+neighboring depths. Once depth is complete, contact and airborne dust can
+share the second pass. In the timing columns, paint ends when the last
+band finishes rasterization. Light ends when the last band completes
+contact shading. Some shading overlaps rasterization and some dust work
+overlaps contact. Total render includes all three stages.
+
+#### Comparisons
+
+[Frame data, commands, machine counters and exact reference](../../reports/prp05/mill/fabric/).
+Debian 13, Xeon Platinum 8573C, 5 vCPUs, quota 4, GCC 14.2
+`-O3 -DNDEBUG -ffp-contract=off`, SDL2 X11 on Xvfb, 1280 × 720 CPU
+with HUD. Two physics and three drawing participants. 60 warmup steps,
+2,220 measured with no world time discarded. Compare the same high-motion
+ticks 1601–1900. Each pair alternates old and new. The last two use
+60 Hz pacing outside the measured interval. Work fps is count over
+summed busy time. Table medians average the middle pair, while the raw
+reports use nearest ranks. Columns before and after refer to `7d97eab` and
+the settled-layer change respectively.
+
+| Order | Old / new chip median ms | Old / new physics median ms | Old / new work fps |
+|---|---:|---:|---:|
+| old, new | 5.53 / 4.28 | 14.44 / 12.42 | 43.62 / 44.31 |
+| new, old | 5.63 / 4.05 | 15.04 / 13.14 | 38.33 / 49.52 |
+| new, old paced | 4.96 / 2.63 | 15.26 / 8.71 | 47.05 / 44.31 |
+| old, new paced | 6.01 / 4.19 | 15.61 / 13.72 | 46.28 / 46.06 |
+
+The chip stage improved in all four pairs. Whole-frame improvement
+was inconsistent. The VM reported 12.8–18.7% CPU steal over these
+runs. Of 732 changes, 718 committed within 16.67 ms, 135 made submission
+by that time. The old build managed 720 and 140 respectively. A separate
+reversed compiler comparison kept all 2,700 physical hashes. The high
+window ran at 53.18 / 54.38 work fps on the portable build, 53.17 / 48.15
+with GCC x86-64-v3 and 50.43 / 56.08 with Clang x86-64-v3. There is no
+clear case to require newer CPU features. No alternate build ships.
+
+#### Player entry points
+
+Both launchers used 2,700 measured steps with pacing, 60 warmup and
+zero discarded steps. The same [one-cut input and four runs](../../reports/prp05/mill/fabric/launch/)
+exercise a filename with a space and a demo whose main failure happens
+much later. Both platforms end at hash `4714515491351418793` on the
+5,625-cell custom cut and `5355057393628312585` on the ten-edit demo.
+The player reports the most expensive contiguous 300 steps. The CSV
+report independently found all four windows, all changes, their painted
+revisions and the peak transfer ticks. Reporting runs after measurement.
+
+| Demo | Work fps, full / slowest 300 | Full frame ms p50 / p95 / p99 / max (misses) | Physics ms p50 / p95 / p99 / max (misses above 4.5 ms) |
+|---|---:|---|---|
+| Linux X11 | 84.88 / 53.99 | 10.52 / 20.73 / 30.17 / 114.31 (364) | 0.55 / 13.56 / 23.08 / 43.62 (537) |
+| Windows x64 under Wine | 64.54 / 38.91 | 13.76 / 28.23 / 40.18 / 81.49 (1036) | 1.54 / 21.27 / 32.83 / 71.44 (897) |
+
+Linux saw 180 of 183 changes commit on time, 78 submit and 68 complete
+within budget. The largest release changed 92,746 cells at tick 1616.
+That frame committed at 22.86 ms and completed in 32.35 ms. Frame-rate
+averages alone would hide the failure. Wine checks execution of the
+Windows player and launcher. Native Windows and monitor scanout remain
+unmeasured. The independent four-worker event replay applied all 183
+updates in budget with a maximum of 9.275 ms. This excludes simulation,
+file reads, drawing and the independent audits.
+
+The [checks](../../reports/prp05/mill/fabric/checks.txt) include every
+tick and 238 sampled views at one, two and four workers and full-stream
+byte comparisons of 2,220 fixed and 2,220 orbiting 720p frames against
+`7d97eab`. The latter exclude the HUD because it shows live timing.
+The demo event file and all receipts stayed byte-identical. Existing
+simulation targets and the game's timestep remain unchanged.

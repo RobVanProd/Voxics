@@ -310,28 +310,71 @@ struct Sample {
 void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
     std::cerr<<o.w<<'x'<<o.h<<" workers "<<o.draw<<'+'<<o.physics<<(o.direct?" direct":" before motion")<<" warmup "<<warm
              <<" steps "<<data.size()<<" discarded 0 elapsed "<<elapsed<<" ms\n";
-    auto summarize=[&](bool motion) {
+    auto report=[](const char* name,auto& v,double limit) {
+        if(v.empty()) return;
+        std::sort(v.begin(),v.end());
+        auto q=[&](double p){return v[size_t(std::ceil(v.size()*p))-1];};
+        std::cerr<<"  "<<name<<" median "<<q(.5)<<" p95 "<<q(.95)<<" p99 "<<q(.99)
+                 <<" max "<<v.back()<<" above "<<limit<<" ms "
+                 <<std::count_if(v.begin(),v.end(),[&](double x){return x>limit;})<<'\n';
+    };
+    auto summarize=[&](std::span<const Sample> rows,const char* label,bool motion=false) {
         std::vector<double> total,physics,render;
         double sum=0;
-        for(auto& f:data) if(!motion || f.step.metrics.awake) {
+        for(auto& f:rows) if(!motion || f.step.metrics.awake) {
             total.push_back(f.frame);
             sum+=f.frame;
             physics.push_back(f.step.physics);
             render.push_back(f.render);
         }
         if(total.empty()) return;
-        std::cerr<<(motion?"moving ":"all ")<<total.size()<<" samples at "
+        std::cerr<<label<<' '<<total.size()<<" samples at "
                  <<total.size()*1000/sum<<" work fps\n";
-        auto report=[](const char* name,auto& v,double limit) {
-            std::sort(v.begin(),v.end());
-            auto q=[&](double p){return v[size_t(std::ceil(v.size()*p))-1];};
-            std::cerr<<"  "<<name<<" median "<<q(.5)<<" p95 "<<q(.95)<<" p99 "<<q(.99)
-                     <<" max "<<v.back()<<" above "<<limit<<" ms "
-                     <<std::count_if(v.begin(),v.end(),[&](double x){return x>limit;})<<'\n';
-        };
         report("whole",total,budget);report("physics",physics,4.5);report("render",render,budget);
     };
-    summarize(false);summarize(true);
+    summarize(data,"all");
+    summarize(data,"moving",true);
+    // The most expensive five seconds of a player's own take need not
+    // coincide with the main release in the demonstration.
+    constexpr size_t window=300;
+    size_t first=0,peak=0,revision=0;
+    double sum=0,worst=0;
+    std::vector<double> ready,commit,submit,frame;
+    for(size_t i=0;i<data.size();++i) {
+        auto& row=data[i];
+        sum+=row.frame;
+        if(i>=window) sum-=data[i-window].frame;
+        if(i+1>=window && sum>worst) {
+            first=i+1-window;
+            worst=sum;
+        }
+        auto& m=row.step.metrics;
+        if(m.transfers) {
+            revision=i+1;
+            if(m.transfers>data[peak].step.metrics.transfers) peak=i;
+            ready.push_back(m.ready_ms);
+            commit.push_back(row.commit);
+            submit.push_back(row.submitted-row.begin);
+            frame.push_back(row.frame);
+        }
+        if(row.revision!=revision || row.paintedRevision!=revision || row.paintedTick!=i+1)
+            throw std::logic_error("benchmark displayed a stale material revision at tick "+std::to_string(i+1));
+    }
+    if(data.size()>=window) {
+        std::cerr<<"slowest window ticks "<<first+1<<'-'<<first+window<<"\n";
+        summarize(std::span(data).subspan(first,window),"window");
+    }
+    std::cerr<<"material updates "<<ready.size()<<'\n';
+    if(!ready.empty()) {
+        report("step to ready",ready,budget);
+        report("frame to commit",commit,budget);
+        report("frame to submission",submit,budget);
+        report("changed frame",frame,budget);
+        auto& row=data[peak];
+        std::cerr<<"largest transfer tick "<<peak+1<<" cells "<<row.step.metrics.transfers
+                 <<" commit "<<row.commit<<" submit "<<row.submitted-row.begin
+                 <<" whole "<<row.frame<<" ms\n";
+    }
     if(o.csv.empty()) return;
     std::ofstream out(o.csv);
     out.precision(12);
