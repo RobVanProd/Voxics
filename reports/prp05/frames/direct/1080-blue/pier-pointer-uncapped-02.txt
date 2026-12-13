@@ -1,0 +1,7 @@
+Loaded 2164 triangles on 26 pieces
+SDL x11, SDL_PIXELFORMAT_RGB888
+CPU pixels AVX2, direct surface
+1920x1080  render workers 3  physics workers 1  warmup 60  steps 600  discarded ticks 0  elapsed 6289.36 ms, 95.3992 presented or produced per second
+all 600 frames, 95.4177 FPS throughput, frame p50/95/99/max 9.54777/16.5913/20.8689/108.159 ms, 29 over 16.6667 ms, physics 4.73274/7.7279/10.2007/15.1899 ms, 337 over 4.5 ms
+active 466 frames, 91.3606 FPS throughput, frame p50/95/99/max 9.8151/16.8653/22.623/108.159 ms, 27 over 16.6667 ms, physics 5.02271/7.94085/11.845/15.1899 ms, 336 over 4.5 ms
+Drop 80.4495%, inside zone 83.9766%, sleeping 172/172

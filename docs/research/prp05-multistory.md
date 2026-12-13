@@ -462,3 +462,32 @@ five native vs WebAssembly traces with custom mesh replays passed. GCC
 UndefinedBehaviorSanitizer passed the two lab tests plus an odd-size
 216-frame blue orbit and a complete GLB export. That export matched the
 release GLB byte for byte. The Linux and Wine desktop input tests passed.
+
+### Whole-window results at `9f18fdc`
+
+Same host, 60 warm-up frames, 600 measured, 466 moving, three rendering
+threads and one simulation thread. Each series used the same GCC 14.2
+Make release executable in SDL2/X11 under Xvfb with dummy audio.
+Only the final series used a different OBJ. Every invocation checked in
+the raw data used the direct AVX2 path. The throughput column counts
+active frames divided by their total work time. Each miss is one moving
+frame over 16.67 ms. Follow the links for the complete frame and physics
+distributions, binary hash, machine counters and individual compressed CSVs.
+
+| View | Moving work rate (frames/s) | Frame P95 (ms) | Frame P99 (ms) | Moving misses |
+|---|---|---|---|---|
+| [720p picking](../../reports/prp05/frames/direct/720-pointer/summary.json) | 157.2 / 139.82 / 157.59 | 8.96 / 9.5 / 8.85 | 12.76 / 12.25 / 13.5 | 2 / 2 / 2 |
+| [720p orbit](../../reports/prp05/frames/direct/720-orbit/summary.json) | 125.01 / 132.1 / 123.45 | 10.44 / 10.08 / 10.45 | 18.74 / 13.33 / 17.74 | 5 / 3 / 5 |
+| [1080p picking](../../reports/prp05/frames/direct/1080-pointer/summary.json) | 102.85 / 92.92 / 112.46 | 12.29 / 18.57 / 11.53 | 15.31 / 24.36 / 26.73 | 4 / 36 / 8 |
+| [1080p orbit](../../reports/prp05/frames/direct/1080-orbit/summary.json) | 81.8 / 73.07 / 76.69 | 15.94 / 16.93 / 15.92 | 27.56 / 21.1 / 20.92 | 19 / 28 / 10 |
+| [1080p paced picking](../../reports/prp05/frames/direct/1080-paced/summary.json) | 84.6 / 84.5 / 93.09 | 13.93 / 24.95 / 13.87 | 18.16 / 29.33 / 17.25 | 7 / 82 / 7 |
+| [1080p blue picking](../../reports/prp05/frames/direct/1080-blue/summary.json) | 88.67 / 91.36 / 75.25 | 16.41 / 16.87 / 22.55 | 25.63 / 22.62 / 37.54 | 23 / 27 / 52 |
+
+The three paced runs each submitted 600 frames in 10.0001 s. Accumulated
+delay made 31, 177 and 12 submissions late against the absolute deadline.
+No simulation ticks were discarded. These results exceed 60 frames/s on
+average at both resolutions, including continuous camera movement. There
+are late frames, including a 125.30 ms worst full-frame stall on the first
+1080p orbit. The 4.5 ms physics limit still fails. The desktop figures do
+not measure a physical monitor, hardware GPU, browser or native Windows.
+The blue trial used the 26-part sample at this measured commit.

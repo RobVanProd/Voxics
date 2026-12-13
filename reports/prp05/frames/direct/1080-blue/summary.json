@@ -1,0 +1,448 @@
+{
+  "host": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 5,
+    "system": "Linux",
+    "architecture": "x86_64",
+    "kernel": "6.18.64",
+    "cpu_max": "400000 100000",
+    "binary": "voxics_collapse",
+    "binary_sha256": "0a35515f41a30a025d63e2236f4f213df899d679e57cb4c856e5c1cde855819b",
+    "commit": "9f18fdcaa98919d979e827f21f6e3c43c57dd3be",
+    "code_changes": "",
+    "build": "GCC 14.2.0, Make default x86-64 -O3 -DNDEBUG -std=c++20 -ffp-contract=off -pthread",
+    "skin": "Yard-Blue.obj",
+    "skin_sha256": "84e9fdb118cbbfd61976c47ed5e0c15c0b3f85afbd7aede2c57c2b027a20ec64"
+  },
+  "runs": [
+    {
+      "run": "pier-pointer-uncapped-01",
+      "mode": "xvfb",
+      "csv_sha256": "51fbf28dab4cf514f754a8c4f0e6b46faee79fea58554b292c01ddca4912d0de",
+      "warmup": 60,
+      "discarded_ticks": 0,
+      "command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 2048x1208x24 -nolisten tcp",
+        "voxics_collapse",
+        "--bench",
+        "--scenario",
+        "pier",
+        "--frames",
+        "600",
+        "--width",
+        "1920",
+        "--height",
+        "1080",
+        "--edit-at",
+        "30",
+        "--render-workers",
+        "3",
+        "--physics-workers",
+        "1",
+        "--pointer",
+        "--skin",
+        "build/Yard-Blue.obj",
+        "--window"
+      ],
+      "counters": {
+        "cpu_ticks": 3732,
+        "steal_ticks": 268,
+        "usage_usec": 18143396,
+        "user_usec": 17657292,
+        "system_usec": 486104,
+        "nice_usec": 0,
+        "nr_periods": 73,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0,
+        "child_cpu_s": 17.173727,
+        "involuntary_context_switches": 366,
+        "vm_steal_fraction": 0.071811
+      },
+      "elapsed_ms": 6577.53,
+      "wall_fps": 91.2197,
+      "full": {
+        "frame": {
+          "p50": 10.313876,
+          "p95": 16.224182,
+          "p99": 25.340503,
+          "max": 57.483557,
+          "count": 600,
+          "over": 29,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.960037
+        },
+        "physics": {
+          "p50": 4.753187,
+          "p95": 8.186089,
+          "p99": 11.234585,
+          "max": 18.484008,
+          "count": 600,
+          "over": 332,
+          "limit_ms": 4.5,
+          "mean_ms": 4.038418
+        },
+        "submit_interval": {
+          "p50": 10.314751,
+          "p95": 16.414346,
+          "p99": 25.628384,
+          "max": 57.456619,
+          "count": 599,
+          "over": 29,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.966
+        },
+        "render": {
+          "p50": 8.807303,
+          "p95": 14.239826,
+          "p99": 22.483094,
+          "max": 51.492571,
+          "count": 600,
+          "over": 19,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 9.390026
+        },
+        "throughput_fps": 91.2406
+      },
+      "moving": {
+        "frame": {
+          "p50": 10.724936,
+          "p95": 16.412827,
+          "p99": 25.630513,
+          "max": 32.489762,
+          "count": 466,
+          "over": 23,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 11.277877
+        },
+        "physics": {
+          "p50": 5.104776,
+          "p95": 8.348194,
+          "p99": 12.436422,
+          "max": 18.484008,
+          "count": 466,
+          "over": 331,
+          "limit_ms": 4.5,
+          "mean_ms": 5.186021
+        },
+        "submit_interval": {
+          "p50": 10.745629,
+          "p95": 16.414346,
+          "p99": 25.628384,
+          "max": 32.489728,
+          "count": 466,
+          "over": 23,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 11.279906
+        },
+        "render": {
+          "p50": 9.206721,
+          "p95": 14.239826,
+          "p99": 23.004125,
+          "max": 29.282342,
+          "count": 466,
+          "over": 18,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 9.699408
+        },
+        "throughput_fps": 88.6692
+      },
+      "final": {
+        "loose": 172.0,
+        "sleeping": 172.0,
+        "drop": 0.8044948819,
+        "contained": 0.8397656143
+      }
+    },
+    {
+      "run": "pier-pointer-uncapped-02",
+      "mode": "xvfb",
+      "csv_sha256": "26f5bb1c01aaa665ab20c4d59a7e5a1a30024d0d4245c4ab7f383de649a7cf56",
+      "warmup": 60,
+      "discarded_ticks": 0,
+      "command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 2048x1208x24 -nolisten tcp",
+        "voxics_collapse",
+        "--bench",
+        "--scenario",
+        "pier",
+        "--frames",
+        "600",
+        "--width",
+        "1920",
+        "--height",
+        "1080",
+        "--edit-at",
+        "30",
+        "--render-workers",
+        "3",
+        "--physics-workers",
+        "1",
+        "--pointer",
+        "--skin",
+        "build/Yard-Blue.obj",
+        "--window"
+      ],
+      "counters": {
+        "cpu_ticks": 3676,
+        "steal_ticks": 263,
+        "usage_usec": 17177247,
+        "user_usec": 16686839,
+        "system_usec": 490407,
+        "nice_usec": 0,
+        "nr_periods": 72,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0,
+        "child_cpu_s": 15.969052000000001,
+        "involuntary_context_switches": 333,
+        "vm_steal_fraction": 0.071545
+      },
+      "elapsed_ms": 6289.36,
+      "wall_fps": 95.3992,
+      "full": {
+        "frame": {
+          "p50": 9.547773,
+          "p95": 16.591259,
+          "p99": 20.868925,
+          "max": 108.158872,
+          "count": 600,
+          "over": 29,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.480234
+        },
+        "physics": {
+          "p50": 4.732744,
+          "p95": 7.727904,
+          "p99": 10.200729,
+          "max": 15.189896,
+          "count": 600,
+          "over": 337,
+          "limit_ms": 4.5,
+          "mean_ms": 3.965813
+        },
+        "submit_interval": {
+          "p50": 9.57279,
+          "p95": 16.652731,
+          "p99": 21.201294,
+          "max": 108.13046,
+          "count": 599,
+          "over": 29,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.484688
+        },
+        "render": {
+          "p50": 8.098485,
+          "p95": 14.04106,
+          "p99": 17.718619,
+          "max": 56.544515,
+          "count": 600,
+          "over": 10,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 8.736955
+        },
+        "throughput_fps": 95.4177
+      },
+      "moving": {
+        "frame": {
+          "p50": 9.8151,
+          "p95": 16.865262,
+          "p99": 22.622964,
+          "max": 108.158872,
+          "count": 466,
+          "over": 27,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.945643
+        },
+        "physics": {
+          "p50": 5.022706,
+          "p95": 7.940848,
+          "p99": 11.844979,
+          "max": 15.189896,
+          "count": 466,
+          "over": 336,
+          "limit_ms": 4.5,
+          "mean_ms": 5.09362
+        },
+        "submit_interval": {
+          "p50": 9.813687,
+          "p95": 16.986333,
+          "p99": 22.61099,
+          "max": 108.13046,
+          "count": 466,
+          "over": 27,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.947639
+        },
+        "render": {
+          "p50": 8.350408,
+          "p95": 14.61884,
+          "p99": 18.497055,
+          "max": 56.544515,
+          "count": 466,
+          "over": 9,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 9.182706
+        },
+        "throughput_fps": 91.3606
+      },
+      "final": {
+        "loose": 172.0,
+        "sleeping": 172.0,
+        "drop": 0.8044948819,
+        "contained": 0.8397656143
+      }
+    },
+    {
+      "run": "pier-pointer-uncapped-03",
+      "mode": "xvfb",
+      "csv_sha256": "ebb15999b218a4567a0cbdc5a288b00b6f2244ee50843b5bc68e0dc772e95d67",
+      "warmup": 60,
+      "discarded_ticks": 0,
+      "command": [
+        "xvfb-run",
+        "-a",
+        "-s",
+        "-screen 0 2048x1208x24 -nolisten tcp",
+        "voxics_collapse",
+        "--bench",
+        "--scenario",
+        "pier",
+        "--frames",
+        "600",
+        "--width",
+        "1920",
+        "--height",
+        "1080",
+        "--edit-at",
+        "30",
+        "--render-workers",
+        "3",
+        "--physics-workers",
+        "1",
+        "--pointer",
+        "--skin",
+        "build/Yard-Blue.obj",
+        "--window"
+      ],
+      "counters": {
+        "cpu_ticks": 4198,
+        "steal_ticks": 344,
+        "usage_usec": 19300642,
+        "user_usec": 18828522,
+        "system_usec": 472119,
+        "nice_usec": 0,
+        "nr_periods": 82,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0,
+        "child_cpu_s": 18.135143,
+        "involuntary_context_switches": 433,
+        "vm_steal_fraction": 0.081944
+      },
+      "elapsed_ms": 7381.55,
+      "wall_fps": 81.2837,
+      "full": {
+        "frame": {
+          "p50": 11.350573,
+          "p95": 21.053908,
+          "p99": 34.833474,
+          "max": 73.183901,
+          "count": 600,
+          "over": 53,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 12.29908
+        },
+        "physics": {
+          "p50": 3.302826,
+          "p95": 7.419039,
+          "p99": 10.557027,
+          "max": 51.348052,
+          "count": 600,
+          "over": 140,
+          "limit_ms": 4.5,
+          "mean_ms": 3.22398
+        },
+        "submit_interval": {
+          "p50": 11.330417,
+          "p95": 21.0532,
+          "p99": 37.544304,
+          "max": 73.675218,
+          "count": 599,
+          "over": 53,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 12.306297
+        },
+        "render": {
+          "p50": 9.598743,
+          "p95": 17.687064,
+          "p99": 31.276815,
+          "max": 70.344384,
+          "count": 600,
+          "over": 33,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 10.387011
+        },
+        "throughput_fps": 81.3069
+      },
+      "moving": {
+        "frame": {
+          "p50": 12.027862,
+          "p95": 22.546908,
+          "p99": 37.540409,
+          "max": 73.183901,
+          "count": 466,
+          "over": 52,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 13.288808
+        },
+        "physics": {
+          "p50": 3.545529,
+          "p95": 8.195011,
+          "p99": 13.179247,
+          "max": 51.348052,
+          "count": 466,
+          "over": 140,
+          "limit_ms": 4.5,
+          "mean_ms": 4.143158
+        },
+        "submit_interval": {
+          "p50": 12.035237,
+          "p95": 22.582355,
+          "p99": 38.920171,
+          "max": 73.675218,
+          "count": 466,
+          "over": 52,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 13.29249
+        },
+        "render": {
+          "p50": 10.200517,
+          "p95": 19.819111,
+          "p99": 33.22136,
+          "max": 70.344384,
+          "count": 466,
+          "over": 33,
+          "limit_ms": 16.666666666666668,
+          "mean_ms": 11.237723
+        },
+        "throughput_fps": 75.2513
+      },
+      "final": {
+        "loose": 172.0,
+        "sleeping": 172.0,
+        "drop": 0.8044948819,
+        "contained": 0.8397656143
+      }
+    }
+  ]
+}
