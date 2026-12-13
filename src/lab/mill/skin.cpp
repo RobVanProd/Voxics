@@ -44,7 +44,11 @@ std::vector<std::vector<Cell>> Baker::islands(std::span<const Cell> cells,bool o
             }
             part.reserve(count);
             if(count>=chipLimit) {
-                for(auto [begin,end]:strips) for(int c=begin;c<end;++c) part.push_back(c);
+                // Emit directly in source order. A footprint needs
+                // no intermediate list of unsorted individual cells.
+                for(auto [begin,end]:strips) order.insert(begin,end);
+                order.drain([&](auto c){part.push_back(Cell(c));});
+                if(int(part.size())!=count) throw std::logic_error("duplicate mill span");
                 continue;
             }
             for(auto [begin,end]:strips) std::fill_n(marks.data()+begin,end-begin,side);

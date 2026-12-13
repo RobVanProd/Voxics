@@ -155,7 +155,6 @@ Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
     auto& b=bodies.emplace_back();
     b.cells=std::move(cells);
     stats.transfers+=int(b.cells.size());
-    baker.canonicalize(b.cells);
     if(parent) {
         // Both owners are mobile. No standing voxel or bond changes.
         for(Cell c:b.cells) owner[c]=id;

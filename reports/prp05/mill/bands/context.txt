@@ -1,0 +1,98 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 virtual CPUs, quota 4. GCC 14.2, C++20 -O3 -DNDEBUG -ffp-contract=off, GNU make. SDL2 X11 on Xvfb 1600x1000, CPU only.
+Each unpaced run uses --bench --physics-workers A --workers B --csv ABrun.csv. The two digits identify A and B.
+---- paired23a
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 16333.7 ms
+all 2220 samples at 135.932 work fps
+  whole median 5.61034 p95 16.6019 p99 23.9382 max 87.3122 above 16.6667 ms 110
+  physics median 1.31225 p95 9.07908 p99 15.9048 max 23.0674 above 4.5 ms 430
+  render median 4.13058 p95 13.0156 p99 17.9836 max 49.468 above 16.6667 ms 30
+moving 880 samples at 98.9382 work fps
+  whole median 9.53935 p95 17.9806 p99 25.9258 max 64.3925 above 16.6667 ms 78
+  physics median 4.13938 p95 13.1239 p99 17.5173 max 23.0674 above 4.5 ms 403
+  render median 7.88684 p95 14.5641 p99 19.891 max 49.468 above 16.6667 ms 19
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2539724 0 234100 13399788 1303 0 11382 449174 0 0
+usage_usec 31213256408
+user_usec 28750262938
+system_usec 2462993470
+nice_usec 7642
+nr_periods 301528
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0
+cpu  2543000 0 234273 13404440 1303 0 11435 449876 0 0
+usage_usec 31252073914
+user_usec 28787258271
+system_usec 2464815643
+nice_usec 7642
+nr_periods 301700
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0
+---- paired23b
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 15223.9 ms
+all 2220 samples at 145.841 work fps
+  whole median 5.61245 p95 14.1526 p99 20.5966 max 93.3925 above 16.6667 ms 59
+  physics median 1.33454 p95 9.39357 p99 16.728 max 39.7293 above 4.5 ms 473
+  render median 4.20988 p95 10.7188 p99 14.5628 max 80.77 above 16.6667 ms 10
+moving 880 samples at 106.579 work fps
+  whole median 8.66571 p95 17.1229 p99 22.5358 max 40.4964 above 16.6667 ms 50
+  physics median 4.63882 p95 13.3945 p99 20.7754 max 39.7293 above 4.5 ms 459
+  render median 7.09678 p95 12.3083 p99 15.9359 max 28.1315 above 16.6667 ms 5
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2543014 0 234279 13404517 1303 0 11435 449880 0 0
+usage_usec 31252274813
+user_usec 28787409413
+system_usec 2464865399
+nice_usec 7642
+nr_periods 301702
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0
+cpu  2546176 0 234488 13408783 1303 0 11484 450442 0 0
+usage_usec 31289242706
+user_usec 28822310074
+system_usec 2466932631
+nice_usec 7642
+nr_periods 301862
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0
+---- paired33a
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+3 before motion warmup 60 steps 2220 discarded 0 elapsed 15819.1 ms
+all 2220 samples at 140.345 work fps
+  whole median 5.59286 p95 16.8403 p99 25.1875 max 41.5541 above 16.6667 ms 115
+  physics median 1.22922 p95 10.4841 p99 20.169 max 36.1064 above 4.5 ms 430
+  render median 4.28906 p95 12.9867 p99 19.1636 max 39.9914 above 16.6667 ms 43
+moving 880 samples at 97.9358 work fps
+  whole median 8.64521 p95 21.5324 p99 28.3946 max 41.5541 above 16.6667 ms 110
+  physics median 4.27571 p95 16.3213 p99 24.0127 max 36.1064 above 4.5 ms 415
+  render median 7.23861 p95 16.4761 p99 22.6491 max 39.9914 above 16.6667 ms 43
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2546185 0 234491 13408834 1303 0 11485 450444 0 0
+usage_usec 31289374008
+user_usec 28822419996
+system_usec 2466954011
+nice_usec 7642
+nr_periods 301864
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0
+cpu  2549264 0 234670 13413314 1303 0 11558 451134 0 0
+usage_usec 31326302521
+user_usec 28857391830
+system_usec 2468910690
+nice_usec 7642
+nr_periods 302028
+nr_throttled 9936
+throttled_usec 499515684
+nr_bursts 0
+burst_usec 0

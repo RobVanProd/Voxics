@@ -128,6 +128,7 @@ struct Engine {
     void capture(Frame&,bool beforeMotion=false) const;
     std::uint64_t hash() const;
     void edit(const Edit&);
+    // Rigid islands arrive in source order, small fragments in flood order.
     Birth* release(std::vector<Cell>&&,const Body* parent=nullptr);
     void disperse(std::span<const Cell> cells,const Body* parent,Origin,Edit edit={});
     void puff(Vec3 point,Vec3 velocity,double amount,unsigned seed);

@@ -48,26 +48,31 @@ auto bake(const Field& site,std::span<const int> owner,int id,
     auto stride=site.steps();
     int sx=stride[2],plane=stride[1];
     auto neighbor=[&](int n){return n&1?-stride[n/2]:stride[n/2];};
-    auto center=[&](int c) {
-        auto p=site.coordinates(c);
-        return Vec3{p.x*pitch+pitch*.5,p.y*pitch+pitch*.5,p.z*pitch+pitch*.5};
-    };
     auto corner=[&](IVec3 p){return Vec3{p.x*pitch,p.y*pitch,p.z*pitch};};
     auto skin=std::make_shared<Skin<Material>>();
     auto& s=*skin;
     Mat3 second;
     Vec3 origin{};
+    IVec3 voxel{};
+    int previous=-2;
     for(int c:cells) {
         if(owner[c]!=id) continue;
-        if(s.count==0) origin=center(c);
+        // The empty apron separates rows. Reuse the integer coordinates
+        // on each X run, keeping the original floating point operations
+        // and source order for mass, center and inertia.
+        if(c==previous+1) ++voxel.x;
+        else voxel=site.coordinates(c);
+        previous=c;
+        Vec3 p{voxel.x*pitch+pitch*.5,voxel.y*pitch+pitch*.5,voxel.z*pitch+pitch*.5};
+        if(!s.count) origin=p;
         ++s.count;
+        p-=origin;
         double m=site.weight(c);
-        Vec3 p=center(c)-origin;
         s.mass+=m;
         s.center+=p*m;
         second+=outer(p,p)*m;
         int bits=64;
-        for(int i=0;i<6;++i) if(owner[c+neighbor(i)]!=id) bits|=1<<i;
+        for(int i=0;i<6;++i) bits|=int(owner[c+neighbor(i)]!=id)<<i;
         marks[c]=static_cast<unsigned char>(bits);
     }
     if(!s.count) return {};

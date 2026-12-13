@@ -2,6 +2,7 @@
 #include "pipeline.hpp"
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
+#include "../src/lab/mill/broadphase.hpp"
 
 #include <algorithm>
 #include <array>
@@ -15,6 +16,63 @@ using namespace voxics;
 using namespace voxics::millgame;
 namespace {
 void check(bool condition,const char* text) {if(!condition) throw std::runtime_error(text);}
+
+void candidateOrder() {
+    // Brute force all leaves, in the required traversal order. No
+    // interior node or approximate bound participates in the reference.
+    using Tree=lab::mill::detail::RunTree<lab::publish::Proxy>;
+    unsigned seed=501;
+    auto real=[&] {return 2*variation(seed++)-1;};
+    auto point=[&] {return Vec3{real(),real(),real()};};
+    std::size_t count=0;
+    auto compare=[&](const Tree& a,const Tree& b,double margin) {
+        std::vector<std::pair<int,int>> expected,observed;
+        auto walk=[&](auto self,int i,int j)->void {
+            const auto& x=a.nodes.at(i);
+            const auto& y=b.nodes.at(j);
+            if(x.leaf>=0 && y.leaf>=0) {
+                if(a.boxes[x.leaf].bounds.expanded(margin).overlaps(b.boxes[y.leaf].bounds))
+                    expected.emplace_back(x.leaf,y.leaf);
+            } else if(x.size>=y.size) {
+                self(self,x.left,j);self(self,x.right,j);
+            } else {
+                self(self,i,y.left);self(self,i,y.right);
+            }
+        };
+        if(!a.boxes.empty() && !b.boxes.empty()) walk(walk,0,0);
+        a.pairs(b,margin,[&](int i,int j){observed.emplace_back(i,j);});
+        check(expected==observed,"missing, extra or reordered collision candidate");
+        count+=expected.size();
+    };
+    for(int rep=0;rep<64;++rep) {
+        Tree a,b;
+        for(auto* t:{&a,&b}) {
+            int n=t==&a?rep%41:1+(rep*17)%51;
+            for(int j=0;j<n;++j)
+                t->local.push_back({point(),abs(point())*.25+Vec3{.01,.01,.01}});
+            t->seal();
+        }
+        for(double offset:{0.,31.9999,-32.,1.e6,-1.e7}) {
+            Vec3 p{offset,offset,-offset};
+            a.transform({p,normalized(Quat{1,real(),real(),real()})});
+            b.transform({p+point()*.2,normalized(Quat{1,real(),real(),real()})});
+            for(double m:{0.,1./1024,.002,.184,.402,40.}) compare(a,b,m);
+        }
+    }
+    // Exact touch and one representable value on either side of it.
+    for(double x:{.125,.125+1./1024,.125+.002,.125+.402}) {
+        Tree a,b;
+        for(int i=0;i<8;++i) {
+            a.local.push_back({{0.,double(i),0.},{.0625,.0625,.0625}});
+            b.local.push_back({{x,double(i),0.},{.0625,.0625,.0625}});
+        }
+        a.seal();b.seal();
+        a.transform({});b.transform({});
+        double gap=x-.125;
+        for(double m:{std::nextafter(gap,0.),gap,std::nextafter(gap,1.)}) compare(a,b,m);
+    }
+    check(count>80000,"insufficient intersecting run coverage");
+}
 
 void separatingFeatures() {
     // Compare the shared-rotation cache with the original one-run path,
@@ -174,6 +232,20 @@ void controls(const Site& s) {
     };
     compare();
     auto saved=f;
+    // Same camera, no new skin allocations. Remove a tile, move
+    // another across bands, then restore the previous view verbatim.
+    check(f.parts.size()>2,"missing standing render tiles");
+    f.parts.erase(f.parts.begin()+f.parts.size()/2);
+    compare();
+    f.parts.front().pose.position={1.37,3.,.1};
+    compare();
+    f=saved;
+    compare();
+    compare();
+    f.chips.front().material=lab::mill::Material::Copper;
+    f.chips.front().half*=1.5;
+    compare();
+    f=saved;
     f.chips.front().position.y+=1;
     compare();
     ui.orbit(88.,-42.);
@@ -296,6 +368,7 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
 
 int main(int argc,char** argv) {
     try {
+        candidateOrder();
         separatingFeatures();
         Site site;
         controls(site);

@@ -148,9 +148,9 @@ public:
             auto& n=nodes[i];
             if(n.leaf>=0) n.bounds=boxes[n.leaf].bounds;
             else {
-                n.bounds=nodes[n.left].bounds;
-                n.bounds.include(nodes[n.right].bounds.min);
-                n.bounds.include(nodes[n.right].bounds.max);
+                const auto& a=nodes[n.left].bounds;
+                const auto& b=nodes[n.right].bounds;
+                n.bounds={min(a.min,b.min),max(a.max,b.max)};
             }
         }
         bounds=nodes.empty()?Aabb{}:nodes.front().bounds;

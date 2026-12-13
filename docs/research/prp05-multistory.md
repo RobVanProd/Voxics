@@ -746,3 +746,34 @@ pieces. They do not establish that a historical release contained a fault.
 
 The same tests exercise inserting contiguous source spans into the dense
 ordinal set, including repeats and crossings of 64-bit word boundaries.
+
+### Rebuild the affected screen and light bands
+
+A local edit can expose a deeper surface on either the screen or the
+shadow map. Keep the fixed geometry of each tile and invalidate every
+band touched by the old **or** the new projection. Redraw all candidates
+there in the original order. Continue to depth test moving pieces and
+compute lighting, contact shadows and dust on each frame. Tests compare
+a warm renderer to a new renderer after removing a tile, moving another,
+changing fragment material and size, restoring the scene and orbiting.
+
+Large releases emit contiguous runs in source order. The struck member
+still sums its impulse in flood order first. The collision search can test
+both children with conservative integer bounds on SSE2. Only the original
+double bounds admit a leaf. The portable search and a separate exhaustive
+enumerator check the same ordered leaves, including exact contact,
+rotations and out-of-range coordinates. The [reference replay](../../reports/prp05/mill/bands/reference.txt)
+matches `e93ee92` at one, two and four workers over 2,700 ticks and 238
+sampled images per run.
+
+[Raw traces](../../reports/prp05/mill/bands) and [distributions](../../reports/prp05/mill/bands/results.txt)
+use 1280×720 SDL software rendering, 60 warmup steps, then 2,220 steps
+with no discarded world time. On the four-CPU quota the two runs with
+two physics and three rendering workers completed all 366 material
+updates within 16.67 ms. At the largest transfer, 92,746 cells changed
+owner and 132,383 were rebuilt. Ready time was 8.65 and 9.76 ms.
+The complete frame took 21.38 and 32.05 ms. The busy 300 ticks delivered
+72.72 and 74.70 work frames/s with 51 and 46 late frames. Giving physics
+a third worker increased those misses to 103 and one material update
+also ran late. The earlier 4.5 ms physics target and sustained whole-frame
+60 Hz remain open.

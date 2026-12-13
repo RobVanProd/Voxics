@@ -249,6 +249,9 @@ struct Support::Impl {
                     moment+=cross(p,j);
                 }
             }
+            // Only the directly struck pieces kept flood order until
+            // this point, for the unmodified impulse reduction above.
+            if(e.radius>0 && int(cells.size())>=Baker::chipLimit) w.baker.canonicalize(cells);
             if(auto* b=w.release(std::move(cells)); b && mass>0) {
                 b->velocity+=impulse/mass;
                 b->angularImpulse=moment-cross(com/mass,impulse);

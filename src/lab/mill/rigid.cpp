@@ -1,5 +1,5 @@
 #include "state.hpp"
-#include "voxics/lab/publish/hierarchy.hpp"
+#include "broadphase.hpp"
 #include "features.hpp"
 #include "../collapse/contact.hpp"
 #include "../collapse/constraints.hpp"
@@ -17,7 +17,7 @@ using collapse::detail::rotateStep;
 constexpr double border=.002,slop=.0015;
 constexpr int quietTicks=24;
 
-using Tree=publish::Hierarchy<sat::Shape>;
+using Tree=detail::RunTree<sat::Shape>;
 
 struct Pair {
     int a,b;
@@ -84,20 +84,6 @@ struct Search {
         ++queries;
         for(int k=0;k<patch.count;++k) pool.push_back({patch.hits[k]});
     }
-    void visit(const Tree& a,const Tree& b,int i,int j,double margin) {
-        const auto& x=a.nodes[i];
-        const auto& y=b.nodes[j];
-        if(!x.bounds.expanded(margin).overlaps(y.bounds)) return;
-        if(x.leaf>=0 && y.leaf>=0) test(a,b,x.leaf,y.leaf,margin);
-        else if(x.size>=y.size) {
-            visit(a,b,x.left,j,margin);
-            visit(a,b,x.right,j,margin);
-        } else {
-            visit(a,b,i,y.left,margin);
-            visit(a,b,i,y.right,margin);
-        }
-    }
-
     // Deepest first, then unrepresented penetrating normals, then span
     // the footprint. Reduce the union, not just the first run in a tree.
     void reduce(sat::Patch& p) {
@@ -135,7 +121,7 @@ struct Search {
         if(floor) {
             for(int i=0;i<int(b.boxes.size());++i)
                 if(b.boxes[i].bounds.min.y<margin) test(a,b,-1,i,margin);
-        } else visit(a,b,0,0,margin);
+        } else a.pairs(b,margin,[&](int i,int j){test(a,b,i,j,margin);});
         reduce(p);
         return queries;
     }

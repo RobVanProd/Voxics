@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <optional>
 #include <cmath>
 #include <stdexcept>
@@ -47,6 +48,13 @@ constexpr int band=48;
 constexpr int chipBand=12;
 static_assert(band%chipBand==0);
 
+// Projected coordinates are in the signed pixel range. Convert once.
+// Truncation already rounds up negative positions at the viewport edge.
+template<class T> int pixelCeil(T f) {
+    int n=int(f);
+    return n+int(T(n)<f);
+}
+
 struct Point {float x,y,z;};
 Point point(Vec3 p) {return {float(p.x),float(p.y),float(p.z)};}
 struct Map {
@@ -80,7 +88,7 @@ struct DrawList {
         if(p[other].y<p[top].y) top=other;
         float y0=p[top].y,y1=std::max({p[0].y,p[1].y,p[2].y,p[3].y});
         if(y1<=0 || y0>=h) return;
-        int lo=std::max(0,int(std::ceil(y0))),hi=std::min(h,int(std::ceil(y1)));
+        int lo=std::max(0,pixelCeil(y0)),hi=std::min(h,pixelCeil(y1));
         if(lo>=hi) return;
         if(std::min({p[0].x,p[1].x,p[2].x,p[3].x})>=w ||
            std::max({p[0].x,p[1].x,p[2].x,p[3].x})<=0) return;
@@ -107,7 +115,7 @@ struct Edge {
             dz=(q.z-p.z)*scale;
             x=p.x+dx*(y-p.y);
             z=p.z+dz*(y-p.y);
-            end=int(std::ceil(q.y));
+            end=pixelCeil(q.y);
             return;
         }
         throw std::logic_error("nonconvex mill face");
@@ -125,8 +133,8 @@ void raster(const DrawList& list,int section,float* depth,Color* pixels) {
         for(int y=std::max(y0,poly.top);y<std::min(y1,poly.bottom);++y,a.next(),b.next()) {
             if(a.end<=y) a.setup(poly,y,1);
             if(b.end<=y) b.setup(poly,y,3);
-            int l=std::max(0,int(std::ceil(std::min(a.x,b.x))));
-            int r=std::min(list.w,int(std::ceil(std::max(a.x,b.x))));
+            int l=std::max(0,pixelCeil(std::min(a.x,b.x)));
+            int r=std::min(list.w,pixelCeil(std::max(a.x,b.x)));
             if(l>=r) continue;
             float dz=(b.z-a.z)/(b.x-a.x);
             float z=a.z+dz*(l-a.x);
@@ -216,10 +224,17 @@ void structure(Batch& dst,const View& view,const Instance& instance,bool cast=tr
     }
 }
 
+// A chip triangle shares each scanline boundary with its neighbors.
+struct Vertex {
+    float x,y,z;
+    int row;
+    Vertex()=default;
+    Vertex(Point p):x(p.x),y(p.y),z(p.z),row(pixelCeil(p.y)){}
+};
 struct Spall {
     // Small crushed pieces are six-vertex wedges. They share the parent
     // frame orientation on separation and keep turning after impact.
-    Point a,b,c,d,e,f;
+    Vertex a,b,c,d,e,f;
     Color stone;
     std::array<Color,3> sides;
     std::array<bool,3> front;
@@ -227,19 +242,41 @@ struct Spall {
     int lo,hi;
 };
 struct PebbleShadow { float x,y,r,z; };
+// A settled chip can be uncovered again by a moving piece. Keep its own
+// covered pixels before depth testing or lighting, never the pixels that
+// happened to win a previous frame. The camera must be identical too.
+struct Stamp {
+    struct Texel {int at;float z;Color color;};
+    std::vector<Texel> samples;
+    Chip key{};
+    int first{},last{};
+    bool ready=false,seen=false;
+    bool same(const Chip& c) {
+        if(seen && key.seed==c.seed && key.material==c.material &&
+           !std::memcmp(&key.position,&c.position,sizeof(Vec3)) &&
+           !std::memcmp(&key.rotation,&c.rotation,sizeof(Quat)) &&
+           !std::memcmp(&key.half,&c.half,sizeof(Vec3))) return true;
+        key=c;
+        ready=false;
+        seen=true;
+        return false;
+    }
+};
 struct Gravel {
     std::vector<Spall> pieces;
     std::vector<PebbleShadow> spots;
     std::vector<std::vector<int>> visible;
     std::array<std::vector<int>,(sunSize+band-1)/band> occluders;
+    int reused{};
     void clear(int height) {
+        reused=0;
         pieces.clear();
         spots.clear();
         visible.resize((height+chipBand-1)/chipBand);
         for(auto& bin:visible) bin.clear();
         for(auto& bin:occluders) bin.clear();
     }
-    void add(const View& view,const Chip& chip) {
+    void add(const View& view,const Chip& chip,int indexInFrame,Stamp& cache,int width,int height) {
         Vec3 delta=chip.position-view.eye;
         double depth=dot(view.forward,delta);
         if(depth<=.35) return;
@@ -249,12 +286,18 @@ struct Gravel {
             auto s=lit(chip.position);
             spots.push_back({s.x,s.y,float(size*sunScale),s.z+.73f*size});
             auto& c=spots.back();
-            int low=std::max(0,int(std::ceil(c.y-c.r))),high=std::min(sunSize,int(std::ceil(c.y+c.r)));
+            int low=std::max(0,pixelCeil(c.y-c.r)),high=std::min(sunSize,pixelCeil(c.y+c.r));
             for(int j=low/band;j*band<high && low<high;++j)
                 occluders[j].push_back(int(spots.size())-1);
         }
         if(p.x<-4*size*p.z || p.x>2*view.cx+4*size*p.z || p.y<-4*size*p.z ||
            p.y>2*view.cy+4*size*p.z) return;
+        bool repeat=cache.same(chip);
+        if(repeat && cache.ready) {
+            for(int j=cache.first;j<cache.last;++j) visible[j].push_back(~indexInFrame);
+            ++reused;
+            return;
+        }
         auto color=properties(chip.material).albedo;
         auto base=tint(color,.88,.85,.80);
         double brightness=.82+.34*variation(chip.seed+6);
@@ -276,13 +319,13 @@ struct Gravel {
         g.a=point(a-nz);g.b=point(b-nz);g.c=point(c-nz);
         g.d=point(a+nz);g.e=point(b+nz);g.f=point(c+nz);
         double pad=std::abs(nz.y);
-        g.lo=int(std::ceil(std::min({a.y,b.y,c.y})-pad));
-        g.hi=int(std::ceil(std::max({a.y,b.y,c.y})+pad));
+        g.lo=pixelCeil(std::min({a.y,b.y,c.y})-pad);
+        g.hi=pixelCeil(std::max({a.y,b.y,c.y})+pad);
         // Projected vertices round to float. Bin by the actual rounded
         // triangles and keep the original coarse range test at draw.
-        auto low=std::min({g.a.y,g.b.y,g.c.y,g.d.y,g.e.y,g.f.y});
-        auto high=std::max({g.a.y,g.b.y,g.c.y,g.d.y,g.e.y,g.f.y});
-        int first=std::max(0,int(std::ceil(low)))/chipBand;
+        int low=std::min({g.a.row,g.b.row,g.c.row,g.d.row,g.e.row,g.f.row});
+        int high=std::max({g.a.row,g.b.row,g.c.row,g.d.row,g.e.row,g.f.row});
+        int first=std::max(0,low)/chipBand;
         for(int j=first;j<int(visible.size()) && j*chipBand<high;++j)
             visible[j].push_back(int(pieces.size())-1);
         g.top=dot(delta,z)<0;
@@ -294,75 +337,95 @@ struct Gravel {
         side(0,-m);
         side(1,normalized(n*(1.90*chip.half[v])+m*((1-lean)*chip.half[u])));
         side(2,normalized(-n*(1.90*chip.half[v])+m*((1+lean)*chip.half[u])));
+        if(repeat && size*p.z<=6 && low<height && high>0) {
+            cache.samples.clear();
+            cache.first=first;
+            cache.last=(std::min(height,high)+chipBand-1)/chipBand;
+            // Identical scanline starts keep the incremental rounding of
+            // every vertex depth. Fragments are recorded in face order.
+            for(int j=first;j<cache.last;++j) {
+                auto row=j*chipBand;
+                triangles(g,width,height,row,std::min(height,row+chipBand),
+                    [&](int at,float z,Color ink){cache.samples.push_back({at,z,ink});});
+            }
+            cache.ready=true;
+        }
     }
 
     void shadow(float* map,int first,int last) const {
         for(int i:occluders[first/band]) {
             const auto& c=spots[i];
-            int y0=std::max(first,int(std::ceil(c.y-c.r)));
-            int y1=std::min(last,int(std::ceil(c.y+c.r)));
+            int y0=std::max(first,pixelCeil(c.y-c.r));
+            int y1=std::min(last,pixelCeil(c.y+c.r));
             for(int y=y0;y<y1;++y) {
                 float dy=y-c.y;
                 float dx=std::sqrt(std::max(0.f,c.r*c.r-dy*dy));
-                int x0=std::max(0,int(std::ceil(c.x-dx)));
-                int x1=std::min(sunSize,int(std::ceil(c.x+dx)));
+                int x0=std::max(0,pixelCeil(c.x-dx));
+                int x1=std::min(sunSize,pixelCeil(c.x+dx));
                 float* row=map+y*sunSize;
                 for(int x=x0;x<x1;++x) row[x]=std::max(row[x],c.z);
             }
         }
     }
 
-    static void tri(Point a,Point b,Point c,Color ink,float* depth,Color* pixels,int w,int first,int last) {
+    template<class Emit>
+    static void tri(Vertex a,Vertex b,Vertex c,Color ink,int w,int first,int last,Emit emit) {
         if(a.y>b.y) std::swap(a,b);
         if(b.y>c.y) std::swap(b,c);
         if(a.y>b.y) std::swap(a,b);
         // Start interpolation at the original band boundary even if the
         // raster task draws only a few lines. Rounding stays identical.
-        int low=std::max(first/band*band,int(std::ceil(a.y)));
-        int high=std::min(last,int(std::ceil(c.y)));
+        int low=std::max(first/band*band,a.row);
+        int high=std::min(last,c.row);
         if(low>=high || high<=first) return;
-        int mid=int(std::ceil(b.y));
+        int mid=b.row;
         float f=1/(c.y-a.y);
         float dx=(c.x-a.x)*f,dz=(c.z-a.z)*f;
-        auto strip=[&](int y0,int y1,Point p,Point q) {
+        auto strip=[&](int y0,int y1,Vertex p,Vertex q) {
             if(y0>=y1 || y1<=first) return;
             float h=1/(q.y-p.y),s=(q.x-p.x)*h,t=(q.z-p.z)*h;
             float u=a.x+(y0-a.y)*dx,v=a.z+(y0-a.y)*dz,
                   r=p.x+(y0-p.y)*s,k=p.z+(y0-p.y)*t;
             for(int y=y0;y<y1;++y,u+=dx,v+=dz,r+=s,k+=t) {
                 if(y<first) continue;
-                int begin=std::max(0,int(std::ceil(std::min(u,r))));
-                int end=std::min(w,int(std::ceil(std::max(u,r))));
+                int begin=std::max(0,pixelCeil(std::min(u,r)));
+                int end=std::min(w,pixelCeil(std::max(u,r)));
                 if(begin>=end) continue;
                 float step=(v-k)/(u-r);
                 float z=v+(begin-u)*step;
                 int off=y*w;
-                for(int x=begin;x<end;++x,z+=step) if(depth[off+x]<z) {
-                    depth[off+x]=z;
-                    pixels[off+x]=ink;
-                }
+                for(int x=begin;x<end;++x,z+=step) emit(off+x,z,ink);
             }
         };
         strip(low,std::min(high,mid),a,b);
         strip(std::max(low,mid),high,b,c);
     }
 
-    void draw(float* depth,Color* pixels,int w,int height,int first,int last) const {
+    template<class Emit>
+    static void triangles(const Spall& g,int w,int height,int first,int last,Emit emit) {
         int base=first/band*band;
+        if(g.lo>=std::min(height,base+band) || g.hi<=base) return;
+        auto face=[&](Vertex a,Vertex b,Vertex c,Color color) {
+            tri(a,b,c,color,w,first,last,emit);
+        };
+        if(g.top) face(g.d,g.e,g.f,g.stone);
+        else face(g.a,g.b,g.c,g.stone);
+        auto side=[&](int i,Vertex a,Vertex b,Vertex c,Vertex d) {
+            if(!g.front[i]) return;
+            face(a,b,c,g.sides[i]);
+            face(a,c,d,g.sides[i]);
+        };
+        side(0,g.a,g.b,g.e,g.d);side(1,g.b,g.c,g.f,g.e);side(2,g.c,g.a,g.d,g.f);
+    }
+
+    void draw(float* depth,Color* pixels,int w,int height,int first,int last,std::span<const Stamp> cache) const {
+        auto write=[&](int at,float z,Color ink) {
+            if(depth[at]<z) {depth[at]=z;pixels[at]=ink;}
+        };
         for(int j:visible[first/chipBand]) {
-            const auto& g=pieces[j];
-            if(g.lo>=std::min(height,base+band) || g.hi<=base) continue;
-            auto face=[&](Point a,Point b,Point c,Color color) {
-                tri(a,b,c,color,depth,pixels,w,first,last);
-            };
-            if(g.top) face(g.d,g.e,g.f,g.stone);
-            else face(g.a,g.b,g.c,g.stone);
-            auto side=[&](int i,Point a,Point b,Point c,Point d) {
-                if(!g.front[i]) return;
-                face(a,b,c,g.sides[i]);
-                face(a,c,d,g.sides[i]);
-            };
-            side(0,g.a,g.b,g.e,g.d);side(1,g.b,g.c,g.f,g.e);side(2,g.c,g.a,g.d,g.f);
+            if(j>=0) triangles(pieces[j],w,height,first,last,write);
+            else for(auto& p:cache[~j].samples)
+                if(p.at>=first*w && p.at<last*w) write(p.at,p.z,p.color);
         }
     }
 };
@@ -374,13 +437,29 @@ struct Renderer::Impl {
     std::vector<float> depth,shadows;
     std::vector<Color> baseColor;
     std::vector<float> baseDepth,baseShadows;
-    std::vector<std::shared_ptr<const Skin>> fixed;
+    struct Tile {
+        std::shared_ptr<const Skin> skin;
+        Transform pose;
+        Batch geometry;
+        bool update;
+        bool matches(const Instance& p) const {
+            return skin==p.skin && !std::memcmp(&pose.position,&p.pose.position,sizeof(Vec3)) &&
+                   !std::memcmp(&pose.rotation,&p.pose.rotation,sizeof(Quat));
+        }
+    };
+    std::vector<Tile> fixed;
+    std::vector<int> project;
+    std::vector<char> dirty,cast;
+    // The background depth is constant across each row.
+    std::vector<Color> pavement;
+    std::vector<float> planeDepth;
     std::optional<Camera> previous,cached;
-    std::vector<Batch> batches,background;
+    std::vector<Batch> batches;
     int visibleFixed{},castingFixed{};
     struct Ridge { float far,mid,near; };
     std::vector<Ridge> horizon;
     std::vector<Gravel> gravel;
+    std::vector<Stamp> chipCoverage;
     std::vector<int> ends;
 #ifndef __EMSCRIPTEN__
     std::unique_ptr<DeterministicPairExecutor> pool;
@@ -393,7 +472,6 @@ struct Renderer::Impl {
         workers=1;
 #endif
         batches.resize(workers*4);
-        background.resize(batches.size());
         gravel.resize(batches.size());
         baseShadows.resize(shadows.size(),-1000.f);
         (void)palette::atlas();
@@ -557,63 +635,81 @@ struct Renderer::Impl {
         };
         View view(camera,width,height);
         int groups=int(batches.size());
-        // Cache just the opaque, unlit depth/color and sun depth of
-        // unchanged structural tiles. Moving pieces can shadow those
-        // tiles and expose new wall sections on the very next draw.
-        int split=0;
-        bool changed=false;
-        while(split<int(f.parts.size()) && !f.parts[split].id) {
-            if(split>=int(fixed.size()) || fixed[split]!=f.parts[split].skin) changed=true;
-            ++split;
-        }
-        changed|=split!=int(fixed.size());
-        if(changed) {
+        // Keep unlit structural surfaces, never a composited frame.
+        // Each changed part invalidates both its old and new bands.
+        // Rasterize *all* candidates there, in original frame order,
+        // so removing the nearest face can expose any previous layer.
+        int n=(height+band-1)/band;
+        int ns=(sunSize+band-1)/band;
+        bool remember=previous && *previous==camera;
+        bool reuse=remember && cached && *cached==camera;
+        if(!remember) {
+            skyline(view);
             cached.reset();
-            fixed.resize(split);
-            for(int i=0;i<split;++i) fixed[i]=f.parts[i].skin;
-        }
-        bool reuse=cached && *cached==camera;
-        // Update the horizon even when returning to a cached view.
-        // A cut can invalidate the opaque pass on the very next frame.
-        if(!previous || *previous!=camera) skyline(view);
-        bool remember=!reuse && previous && *previous==camera;
-        if(remember) {
+            chipCoverage.clear();
+        } else if(!reuse) {
             baseColor.resize(pixels.size());
             baseDepth.resize(pixels.size());
+            planeDepth.resize(height);
+            pavement.resize(pixels.size());
             cached=camera;
         }
         previous=camera;
-        ends.clear();
-        int fixedCount=0,count=0;
-        for(int i=0;i<int(f.parts.size());++i) {
-            int& size=i<split?fixedCount:count;
-            size+=int(f.parts[i].skin->panels.size());
-            ends.push_back(size);
+        chipCoverage.resize(f.chips.size());
+        dirty.assign(n,!reuse);
+        cast.assign(ns,false);
+        project.clear();
+        auto invalidate=[&](const Batch& batch) {
+            if(reuse) for(int j=0;j<int(batch.screen.rows.size());++j)
+                dirty[j]|=!batch.screen.rows[j].empty();
+            for(int j=0;j<int(batch.sun.rows.size());++j) cast[j]|=!batch.sun.rows[j].empty();
+        };
+        int split=0;
+        while(split<int(f.parts.size()) && !f.parts[split].id) ++split;
+        for(int i=split;i<int(fixed.size());++i) invalidate(fixed[i].geometry);
+        fixed.resize(split);
+        for(int i=0;i<split;++i) {
+            auto& t=fixed[i];
+            const auto& instance=f.parts[i];
+            t.update=!t.matches(instance);
+            if(t.update) {
+                invalidate(t.geometry);
+                t.skin=instance.skin;
+                t.pose=instance.pose;
+            }
+            if(t.update || !reuse) project.push_back(i);
         }
-        jobs(reuse?groups:2*groups,[&](int task) {
-            bool standing=task>=groups;
-            int k=task%groups;
-            auto& b=standing?background[k]:batches[k];
+        ends.clear();
+        int count=0;
+        for(int i=split;i<int(f.parts.size());++i) {
+            count+=int(f.parts[i].skin->panels.size());
+            ends.push_back(count);
+        }
+        jobs(groups+int(project.size()),[&](int k) {
+            if(k>=groups) {
+                int i=project[k-groups];
+                auto& t=fixed[i];
+                t.geometry.screen.clear(width,height);
+                if(t.update) t.geometry.sun.clear(sunSize,sunSize);
+                structure(t.geometry,view,f.parts[i],t.update);
+                return;
+            }
+            auto& b=batches[k];
             b.screen.clear(width,height);
             b.sun.clear(sunSize,sunSize);
-            auto first=standing?ends.begin():ends.begin()+split;
-            auto last=standing?ends.begin()+split:ends.end();
-            int panels=standing?fixedCount:count;
-            auto it=k?std::lower_bound(first,last,k*panels/groups):first;
-            auto end=k+1==groups?last:std::lower_bound(first,last,(k+1)*panels/groups);
-            for(;it!=end;++it) structure(b,view,f.parts[it-ends.begin()],!standing||changed);
-            if(standing) return;
+            auto first=ends.begin(),last=ends.end();
+            auto it=k?std::lower_bound(first,last,k*count/groups):first;
+            auto end=k+1==groups?last:std::lower_bound(first,last,(k+1)*count/groups);
+            for(;it!=end;++it) structure(b,view,f.parts[split+(it-first)]);
             gravel[k].clear(height);
             for(int i=int(f.chips.size())*k/groups;i<int(f.chips.size())*(k+1)/groups;++i)
-                gravel[k].add(view,f.chips[i]);
+                gravel[k].add(view,f.chips[i],i,chipCoverage[i],width,height);
         });
-        if(!reuse) {
-            visibleFixed=0;
-            for(auto& b:background) visibleFixed+=int(b.screen.polygons.size());
-        }
-        if(changed) {
-            castingFixed=0;
-            for(auto& b:background) castingFixed+=int(b.sun.polygons.size());
+        visibleFixed=castingFixed=0;
+        for(auto& t:fixed) {
+            if(t.update) invalidate(t.geometry);
+            visibleFixed+=int(t.geometry.screen.polygons.size());
+            castingFixed+=int(t.geometry.sun.polygons.size());
         }
         times.faces=visibleFixed;
         times.casters=castingFixed;
@@ -621,38 +717,47 @@ struct Renderer::Impl {
             times.faces+=int(b.screen.polygons.size());
             times.casters+=int(b.sun.polygons.size());
         }
-        for(auto& g:gravel) {times.faces+=int(g.pieces.size());times.casters+=int(g.spots.size());}
+        for(auto& g:gravel) {times.faces+=int(g.pieces.size())+g.reused;times.casters+=int(g.spots.size());}
         times.project=elapsed();
-        jobs((sunSize+band-1)/band,[&](int j) {
+        jobs(ns,[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
-            if(changed) {
+            if(cast[j]) {
                 std::fill(baseShadows.begin()+first*sunSize,baseShadows.begin()+end*sunSize,-1000.f);
-                for(auto& b:background) raster<true>(b.sun,j,baseShadows.data(),nullptr);
+                for(auto& t:fixed) raster<true>(t.geometry.sun,j,baseShadows.data(),nullptr);
             }
             std::copy_n(baseShadows.data()+first*sunSize,(end-first)*sunSize,shadows.data()+first*sunSize);
             for(auto& b:batches) raster<true>(b.sun,j,shadows.data(),nullptr);
             for(auto& g:gravel) g.shadow(shadows.data(),first,end);
         });
         times.shadow=elapsed();
-        int n=(height+band-1)/band;
         jobs(n,[&](int j) {
             int first=j*band,last=std::min(height,first+band);
-            if(reuse) {
-                std::copy_n(baseColor.data()+first*width,(last-first)*width,pixels.data()+first*width);
-                std::copy_n(baseDepth.data()+first*width,(last-first)*width,depth.data()+first*width);
+            int offset=first*width,area=(last-first)*width;
+            if(!dirty[j]) {
+                std::copy_n(baseColor.data()+offset,area,pixels.data()+offset);
+                std::copy_n(baseDepth.data()+offset,area,depth.data()+offset);
             } else {
-                ground(view,first,last,pixels.data());
-                for(auto& b:background) raster<false>(b.screen,j,depth.data(),pixels.data());
+                if(reuse) {
+                    std::copy_n(pavement.data()+offset,area,pixels.data()+offset);
+                    for(int y=first;y<last;++y) std::fill_n(depth.data()+y*width,width,planeDepth[y]);
+                } else {
+                    ground(view,first,last,pixels.data());
+                    if(remember) {
+                        std::copy_n(pixels.data()+offset,area,pavement.data()+offset);
+                        for(int y=first;y<last;++y) planeDepth[y]=depth[y*width];
+                    }
+                }
+                for(auto& t:fixed) raster<false>(t.geometry.screen,j,depth.data(),pixels.data());
                 if(remember) {
-                    std::copy_n(pixels.data()+first*width,(last-first)*width,baseColor.data()+first*width);
-                    std::copy_n(depth.data()+first*width,(last-first)*width,baseDepth.data()+first*width);
+                    std::copy_n(pixels.data()+offset,area,baseColor.data()+offset);
+                    std::copy_n(depth.data()+offset,area,baseDepth.data()+offset);
                 }
             }
             for(auto& b:batches) raster<false>(b.screen,j,depth.data(),pixels.data());
         });
         if(!f.chips.empty()) jobs((height+chipBand-1)/chipBand,[&](int j) {
             int first=j*chipBand,last=std::min(height,first+chipBand);
-            for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last);
+            for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last,chipCoverage);
         });
         times.paint=elapsed();
         jobs(n,[&](int j) {
