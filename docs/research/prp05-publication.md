@@ -241,6 +241,10 @@ and release of old resources. Ownership, products and collision index clocks
 cover subintervals. Disk I/O, initial construction, audits, further simulation,
 transforms to a later time, uploads and rendering are excluded. Inspect
 [the measured live run](prp05-mill.md#material-ownership) for the wider cost.
+Use `python3 scripts/report_mill_frames.py --enforce ready build/update.csv`
+to require every recorded volume transaction to finish within 1000/60 ms.
+For an interactive host, also [measure from input through the physical
+commit and display](prp05-mill.md#measuring-a-cut-from-input-to-display).
 
 To compare the physics against the earlier playable implementation, run
 `python3 scripts/verify_mill_reference.py` with Git history present. It

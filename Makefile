@@ -270,6 +270,7 @@ build/test_mill: tests/test_mill.cpp tests/mill_oracle.hpp $(wildcard apps/mill/
 	$(CXX) $(CPPFLAGS) -Iapps/mill $(CXXFLAGS) $(THREADFLAGS) $< $(MILL_LIB) $(LDFLAGS) -o $@
 mill-check: build/test_mill
 	./build/test_mill
+	python3 -B tests/test_mill_metrics.py
 
 # Capture replay. The volume implementation needs only the worker pool.
 PUBLISH_OBJ := build/lab/publish/volume.o build/lab/publish/audit.o build/lab/publish/capture.o

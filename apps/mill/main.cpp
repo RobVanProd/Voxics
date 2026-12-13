@@ -302,7 +302,7 @@ struct Input {
 
 
 struct Sample {
-    double frame,render,present,submitted,begin;
+    double frame,render,present,submitted,begin,commit;
     Step step;
     Timings draw;
     std::uint64_t hash,revision,paintedTick,paintedRevision,poseTick;
@@ -341,7 +341,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
          "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,transfers,rebuilt_cells,"
          "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,"
-         "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,early_render_ms,hash\n";
+         "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,early_render_ms,"
+         "surfaces_ms,commit_wait_ms,frame_to_commit_ms,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -358,7 +359,7 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<m.active_chips<<','<<m.transfers<<','<<m.rebuilt_cells<<','<<m.rebuilt_tiles<<','
            <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<','
            <<row.begin<<','<<row.revision<<','<<row.paintedTick<<','<<row.paintedRevision<<','<<row.poseTick<<','
-           <<v.early<<',';
+           <<v.early<<','<<m.surfaces_ms<<','<<v.wait<<','<<row.commit<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }
@@ -382,9 +383,13 @@ int run(const Options& o) {
 #ifdef _WIN32
     if(o.raw=="-") _setmode(_fileno(stdout),_O_BINARY);
 #endif
-    auto paint=[&](const Frame& frame) {
+    auto paint=[&](const Frame& frame,bool staged=false) {
         window.begin();
-        auto v=renderer.draw(frame,ui.camera,window.pixels);
+        std::function<void()> wait;
+        if(staged) wait=[&] {
+            if(&pipe.published()!=&frame) throw std::logic_error("changed surface snapshot");
+        };
+        auto v=renderer.draw(frame,ui.camera,window.pixels,wait);
         overlay(window.pixels,o.w,o.h,frame,ui);
         return v;
     };
@@ -435,8 +440,9 @@ int run(const Options& o) {
         bool direct=o.direct || (!o.bench && ui.paused);
         if(!steps && ui.paused && pipe.frame().poseTick!=pipe.frame().tick) pipe.sync();
         Step result{};
+        Time committed=begin;
         auto finish=[&] {
-            result=pipe.finish();
+            result=pipe.finish(&committed);
             ui.edits=player.played();
             ui.misses+=result.misses;
             ui.demo=player.pending();
@@ -449,7 +455,7 @@ int run(const Options& o) {
             else if(auto chips=pipe.fragments();!chips.empty())
                 renderer.prepare(chips,ui.camera,[&]{return pipe.building();});
         }
-        const auto& view=steps && !direct?pipe.published():pipe.frame();
+        const auto& view=steps && !direct?pipe.surfaces():pipe.frame();
         if(steps && !direct) {
             // The edit cursor is final before publication. Integration
             // touches only the world, while the HUD reads the tape.
@@ -459,7 +465,7 @@ int run(const Options& o) {
         ui.aim(view,in.x,in.y,o.w,o.h);
         auto paintedTick=view.tick,paintedRevision=view.revision,poseTick=view.poseTick;
         auto before=Clock::now();
-        auto timing=paint(view);
+        auto timing=paint(view,steps && !direct);
         auto after=Clock::now();
         if(!o.raw.empty()) {
             auto& s=o.raw=="-"?std::cout:raw;
@@ -471,7 +477,7 @@ int run(const Options& o) {
         if(steps && !direct) finish();
         auto stop=Clock::now();
         if(o.bench) data.push_back({ms(begin,stop),ms(before,after)+timing.early,ms(after,shown),ms(start,shown),
-                                    ms(start,begin),result,timing,o.hash?player.simulation().hash():0,
+                                    ms(start,begin),ms(begin,committed),result,timing,o.hash?player.simulation().hash():0,
                                     pipe.frame().revision,paintedTick,paintedRevision,poseTick});
         ++n;
         if(++count>=20) {

@@ -28,6 +28,8 @@ def presentation(data):
     gaps, delays, lag, poses = [], [], [], []
     submitted = 0
     for i, row in enumerate(data, 1):
+        if not (row["transfers"] >= 0 and int(row["transfers"]) == row["transfers"]):
+            raise ValueError(f"invalid transfer count at tick {i}")
         revisions.append(i if row["transfers"] else revisions[-1])
         tick = int(row["painted_tick"])
         if (row["world_revision"] != revisions[i] or tick != row["painted_tick"]
@@ -68,9 +70,66 @@ def presentation(data):
             if t:
                 early.append(t)
         print("fragment preparation included in render time", len(early), summary(early))
+    if "surfaces_ms" in data[0]:
+        available, waits = [], []
+        for row in data:
+            start, finish = row["surfaces_ms"], row["ready_ms"]
+            wait = row["commit_wait_ms"]
+            if not 0 <= start <= finish or not 0 <= wait <= row["render_ms"]:
+                raise ValueError(f"invalid display barrier at tick {row['tick']}")
+            if start:
+                if not row["transfers"] or start < row["ownership_ms"]:
+                    raise ValueError(f"invalid private projection at tick {row['tick']}")
+                if start + row["tree_ms"] > finish + 1e-6:
+                    raise ValueError(f"collision work after commit at tick {row['tick']}")
+                available.append(finish - start)
+                waits.append(wait)
+        print("private projection window", len(available), summary(available),
+              "wait before framebuffer write", summary(waits))
+    if "frame_to_commit_ms" in data[0]:
+        commits, tails = [], []
+        for row in data:
+            commit = row["frame_to_commit_ms"]
+            submitted = row["submitted_ms"] - row["begin_ms"]
+            if not (0 <= row["ready_ms"] <= commit + 1e-6 and
+                    commit <= submitted + 1e-6 and submitted <= row["frame_ms"] + 1e-6):
+                raise ValueError(f"out of order commit at tick {row['tick']}")
+            if row["transfers"]:
+                commits.append(commit)
+                tails.append(max(0, submitted - commit))
+        print("changed frame start to commit", len(commits), summary(commits),
+              "commit to submission", summary(tails))
+    return delays
 
 
-def report(path):
+def enforce(metric, data, delays):
+    """Fail closed when the requested boundary is absent from an older capture."""
+    if not metric:
+        return
+    if metric == "commit" and delays is None:
+        raise ValueError("incomplete commit history")
+    changed = [r for r in data if r.get("transfers", 0) > 0]
+    if metric == "submit":
+        if delays is None or len(delays) != len(changed):
+            raise ValueError("incomplete submission history")
+        values = delays
+    else:
+        field = {"ready": "total_ms" if "revision" in data[0] else "ready_ms",
+                 "commit": "frame_to_commit_ms", "frame": "frame_ms",
+                 "physics": "physics_ms"}[metric]
+        samples = data if metric in ("frame", "physics") or field == "total_ms" else changed
+        if any(field not in r for r in samples):
+            raise ValueError(f"capture lacks {field}")
+        values = [r[field] for r in samples]
+    if not values or not all(math.isfinite(v) and v >= 0 for v in values):
+        raise ValueError(f"empty or invalid {metric} timing")
+    limit = 4.5 if metric == "physics" else FRAME
+    late = sum(v > limit for v in values)
+    if late:
+        raise ValueError(f"{metric} late on {late} of {len(values)} samples")
+
+
+def report(path, metric=None):
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", newline="") as file:
         data = [{k: float(v) for k, v in row.items() if v and k != "hash"}
@@ -82,12 +141,12 @@ def report(path):
         for name, rows in [("all", data), ("large", [r for r in data if r["transfers"] >= 10000])]:
             print(name, len(rows), *(summary([r[k] for r in rows]) for k in
                                     ("ownership_ms", "products_ms", "index_ms", "total_ms")))
+        enforce(metric, data, None)
         return
 
     if any(r["tick"] != i for i, r in enumerate(data, 1)):
         raise ValueError("missing or reordered tick")
-    if "painted_tick" in data[0]:
-        presentation(data)
+    delays = presentation(data) if "painted_tick" in data[0] else None
     groups = {"all": data,
               "moving": [r for r in data if r["awake"] > 0],
               "high": [r for r in data if 1601 <= r["tick"] <= 1900],
@@ -111,12 +170,22 @@ def report(path):
                 print(" ", *(f"{k}={r[k]:g}" for k in
                              ("tick", "transfers", "rebuilt_cells", "ownership_ms", "ready_ms",
                               "tree_ms", "tree_caller_cpu_ms", "physics_ms", "frame_ms") if k in r))
+    enforce(metric, data, delays)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="+", type=Path)
+    parser.add_argument("--enforce", choices=("ready", "commit", "submit", "frame", "physics"),
+                        help="fail on a single late sample or missing timing at this boundary")
     print("Nearest-rank p50/p95/p99/max milliseconds (misses). "
           "Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.")
-    for source in parser.parse_args().csv:
-        report(source)
+    args = parser.parse_args()
+    failures = []
+    for source in args.csv:
+        try:
+            report(source, args.enforce)
+        except (ValueError, KeyError) as error:
+            failures.append(f"{source.name} {error}")
+    if failures:
+        raise SystemExit("\n".join(failures))

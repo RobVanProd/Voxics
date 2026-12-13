@@ -426,3 +426,40 @@ An audited replay checked all 183 receipts. Applying those inputs five
 times at two workers took 0.524 / 1.934 / 4.527 / 7.597 ms. All 915
 transactions fit, including the 120 with at least 10,000 transfers.
 Those timings exclude the host's solve and the window.
+
+### Measuring a cut from input to display
+
+The current display can work on a private projection of the new panels
+and fragments while the world finishes the collision trees. Only the
+completed physical revision may write to the framebuffer. A rejected
+commit leaves the destination untouched and invalidates the affected
+cache. Use the following to measure the same edit timeline at 60 Hz.
+
+```sh
+make -j3 build/voxics_mill
+build/voxics_mill --bench --paced --csv build/display.csv
+python3 scripts/report_mill_frames.py build/display.csv
+python3 scripts/report_mill_frames.py --enforce commit build/display.csv
+```
+
+The optional `--enforce` check exits with a failure for **any** miss
+at the selected boundary. Run it once for each boundary of interest.
+It also rejects missing measurements. Earlier CSVs can be read without
+requiring a column that was added later.
+
+| Boundary | Start | Finish | Samples |
+| --- | --- | --- | --- |
+| `ready` | World step | Surface, collider and ownership work is complete | Changed ticks |
+| `commit` | Frame before input polling | World and display snapshot available together | Changed ticks |
+| `submit` | Frame before input polling | First window submission showing that revision | Changed ticks |
+| `frame` | Frame before input polling | Submission and integration both complete | All frames |
+| `physics` | Simulation request on the worker | Simulation complete, excluding the snapshot | All steps, 4.5 ms |
+
+The first four limits are 1000/60 ms. `frame_to_commit_ms` includes
+input handling and queueing. In `--direct` it also includes integration
+and final capture. `surfaces_ms` is elapsed time from step entry to the
+private projection handoff. Zero means that handoff did not run.
+`early_render_ms` and `commit_wait_ms` are already included in drawing
+time. The latter includes checking the display barrier, even if the
+collision index is already available. A measured submission ends at SDL
+and gives no information about hardware scanout.

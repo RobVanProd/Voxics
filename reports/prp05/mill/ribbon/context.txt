@@ -1,0 +1,228 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 virtual CPUs, quota 4. GCC 14.2, C++20 -O3 -DNDEBUG -ffp-contract=off, GNU make. SDL2 X11 on Xvfb 1600x1000, CPU only.
+Default Mill workload, 1280 x 720, HUD on, 60 warmup steps. Timing includes display submission and a fully integrated tick. See begin_ms and submitted_ms for latency. Pacing sleeps after each measured frame.
+Executable SHA-256 9d588ea61596abbe49bbc4912d1e61b4e42ea3d38b66cb053b78f720c4549b40
+Counter snapshots around each run from /proc/stat and /sys/fs/cgroup/cpu.stat. These cover the VM or control group, including Xvfb.
+---- ribbon23a  --bench --physics-workers 2 --workers 3 --csv ribbon23a.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 16739.4 ms
+all 2220 samples at 132.635 work fps
+  whole median 5.88938 p95 15.1417 p99 24.0554 max 79.7953 above 16.6667 ms 82
+  physics median 1.14382 p95 10.0817 p99 18.5566 max 79.4501 above 4.5 ms 441
+  render median 4.45211 p95 11.6761 p99 17.5053 max 59.0781 above 16.6667 ms 27
+moving 880 samples at 100.504 work fps
+  whole median 9.36342 p95 18.8704 p99 29.1546 max 79.7953 above 16.6667 ms 67
+  physics median 4.127 p95 14.1067 p99 23.1955 max 79.4501 above 4.5 ms 413
+  render median 7.64138 p95 14.4025 p99 20.8662 max 59.0781 above 16.6667 ms 21
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3358030 0 350164 16901391 1586 0 14772 610409 0 0
+usage_usec 41806650690
+user_usec 38086946401
+system_usec 3719704289
+nice_usec 7642
+nr_periods 390542
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3361223 0 350414 16906402 1586 0 14814 611252 0 0
+usage_usec 41846305417
+user_usec 38123837680
+system_usec 3722467737
+nice_usec 7642
+nr_periods 390723
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23b  --bench --physics-workers 2 --workers 3 --csv ribbon23b.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 17452.9 ms
+all 2220 samples at 127.215 work fps
+  whole median 6.57439 p95 16.2121 p99 23.8949 max 76.5206 above 16.6667 ms 97
+  physics median 1.0869 p95 10.3001 p99 17.3466 max 42.3107 above 4.5 ms 472
+  render median 4.99854 p95 12.4229 p99 18.6151 max 40.784 above 16.6667 ms 40
+moving 880 samples at 89.4135 work fps
+  whole median 10.0974 p95 20.3394 p99 30.6076 max 56.0349 above 16.6667 ms 91
+  physics median 4.6418 p95 14.3723 p99 19.6226 max 42.3107 above 4.5 ms 451
+  render median 8.19473 p95 16.1521 p99 24.7715 max 40.784 above 16.6667 ms 38
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3361233 0 350417 16906456 1586 0 14814 611254 0 0
+usage_usec 41846454458
+user_usec 38123960728
+system_usec 3722493730
+nice_usec 7642
+nr_periods 390724
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3364419 0 350625 16911554 1586 0 14868 612224 0 0
+usage_usec 41886271251
+user_usec 38161431366
+system_usec 3724839885
+nice_usec 7642
+nr_periods 390907
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23p  --bench --physics-workers 2 --workers 3 --csv ribbon23p.csv --paced
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 37870.1 ms
+all 2220 samples at 89.766 work fps
+  whole median 9.06012 p95 24.5691 p99 34.5846 max 134.282 above 16.6667 ms 374
+  physics median 1.5436 p95 18.2208 p99 28.3486 max 48.4187 above 4.5 ms 565
+  render median 6.91134 p95 19.0053 p99 25.6372 max 130.501 above 16.6667 ms 178
+moving 880 samples at 65.0185 work fps
+  whole median 13.2639 p95 29.0431 p99 38.9132 max 134.282 above 16.6667 ms 293
+  physics median 5.65504 p95 24.6957 p99 33.7682 max 48.4187 above 4.5 ms 530
+  render median 10.7616 p95 21.9087 p99 29.3644 max 130.501 above 16.6667 ms 144
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3364430 0 350627 16911618 1586 0 14868 612228 0 0
+usage_usec 41886437806
+user_usec 38161572958
+system_usec 3724864847
+nice_usec 7642
+nr_periods 390909
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3367969 0 350901 16925773 1586 0 14932 614329 0 0
+usage_usec 41936869456
+user_usec 38208509243
+system_usec 3728360212
+nice_usec 7642
+nr_periods 391296
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23u1vs  --bench --physics-workers 2 --workers 3 --csv ribbon23u1vs.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 16538.9 ms
+all 2220 samples at 134.24 work fps
+  whole median 5.7964 p95 15.5037 p99 27.3234 max 85.8203 above 16.6667 ms 79
+  physics median 1.47396 p95 9.06776 p99 16.1916 max 37.5139 above 4.5 ms 420
+  render median 4.42952 p95 12.5676 p99 22.3364 max 84.3725 above 16.6667 ms 41
+moving 880 samples at 97.0232 work fps
+  whole median 9.83068 p95 18.2771 p99 29.6982 max 47.1895 above 16.6667 ms 58
+  physics median 4.0597 p95 13.2908 p99 22.4427 max 37.5139 above 4.5 ms 387
+  render median 8.12176 p95 14.5775 p99 24.6213 max 42.0887 above 16.6667 ms 26
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3374734 0 351632 16949848 1586 0 14989 616414 0 0
+usage_usec 42026130114
+user_usec 38289718957
+system_usec 3736411156
+nice_usec 7642
+nr_periods 391960
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3377832 0 351812 16954612 1586 0 15027 617303 0 0
+usage_usec 42063972069
+user_usec 38325566946
+system_usec 3738405122
+nice_usec 7642
+nr_periods 392133
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23u2vs  --bench --physics-workers 2 --workers 3 --csv ribbon23u2vs.csv
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 26990.8 ms
+all 2220 samples at 82.2598 work fps
+  whole median 5.95499 p95 38.6041 p99 51.5682 max 164.204 above 16.6667 ms 546
+  physics median 1.44811 p95 32.9763 p99 45.584 max 162.041 above 4.5 ms 561
+  render median 4.60092 p95 27.7757 p99 40.3367 max 56.9376 above 16.6667 ms 390
+moving 880 samples at 49.6824 work fps
+  whole median 17.4695 p95 46.7232 p99 63.1573 max 164.204 above 16.6667 ms 459
+  physics median 10.1947 p95 40.9749 p99 56.6018 max 162.041 above 4.5 ms 530
+  render median 12.7818 p95 34.1918 p99 42.5148 max 56.9376 above 16.6667 ms 350
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3377844 0 351814 16954676 1586 0 15027 617308 0 0
+usage_usec 42064145205
+user_usec 38325715736
+system_usec 3738429468
+nice_usec 7642
+nr_periods 392134
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3381316 0 352041 16962965 1586 0 15079 620323 0 0
+usage_usec 42118802044
+user_usec 38376875706
+system_usec 3741926338
+nice_usec 7642
+nr_periods 392413
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23p3vs  --bench --physics-workers 2 --workers 3 --csv ribbon23p3vs.csv --paced
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 39868.1 ms
+all 2220 samples at 70.16 work fps
+  whole median 12.4672 p95 27.2833 p99 38.22 max 109.68 above 16.6667 ms 584
+  physics median 1.76942 p95 18.0335 p99 32.1822 max 87.6452 above 4.5 ms 666
+  render median 10.0286 p95 22.0177 p99 28.517 max 105.767 above 16.6667 ms 352
+moving 880 samples at 54.5654 work fps
+  whole median 16.8173 p95 31.6726 p99 39.73 max 91.0446 above 16.6667 ms 448
+  physics median 8.11575 p95 25.9076 p99 36.6906 max 87.6452 above 4.5 ms 618
+  render median 13.8573 p95 25.2877 p99 30.285 max 37.0259 above 16.6667 ms 279
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3384710 0 352262 16969883 1586 0 15151 621968 0 0
+usage_usec 42164099609
+user_usec 38419425100
+system_usec 3744674509
+nice_usec 7642
+nr_periods 392644
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3388599 0 352583 16983980 1586 0 15221 625383 0 0
+usage_usec 42226231192
+user_usec 38476942317
+system_usec 3749288874
+nice_usec 7642
+nr_periods 393055
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+---- ribbon23p4vs  --bench --physics-workers 2 --workers 3 --csv ribbon23p4vs.csv --paced
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 41150.4 ms
+all 2220 samples at 69.1447 work fps
+  whole median 12.4008 p95 27.2267 p99 32.2507 max 68.2931 above 16.6667 ms 710
+  physics median 1.40163 p95 10.5431 p99 17.5223 max 32.8384 above 4.5 ms 579
+  render median 9.39139 p95 24.0987 p99 27.7242 max 37.1329 above 16.6667 ms 550
+moving 880 samples at 50.6424 work fps
+  whole median 20.3368 p95 29.9667 p99 34.0604 max 41.402 above 16.6667 ms 561
+  physics median 5.04514 p95 14.3848 p99 20.6979 max 32.8384 above 4.5 ms 507
+  render median 17.4805 p95 26.3368 p99 29.368 max 37.1329 above 16.6667 ms 472
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  3396963 0 353306 17012619 1586 0 15451 632554 0 0
+usage_usec 42359959362
+user_usec 38600425694
+system_usec 3759533668
+nice_usec 7642
+nr_periods 393904
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0
+cpu  3400938 0 353651 17027320 1586 0 15550 635702 0 0
+usage_usec 42421590384
+user_usec 38657279911
+system_usec 3764310472
+nice_usec 7642
+nr_periods 394324
+nr_throttled 10467
+throttled_usec 513944225
+nr_bursts 0
+burst_usec 0

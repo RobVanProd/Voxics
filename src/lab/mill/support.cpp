@@ -202,10 +202,9 @@ struct Support::Impl {
         rebalance=true;
     }
 
-    void separate(std::vector<Cell> piece,std::span<const int> patches,const Edit& e) {
+    std::vector<Cell> seam(std::span<const int> patches) {
         auto& mask=w.baker.marks;
         std::vector<Cell> crushed;
-        constexpr int span=2;
         // The first failed interface can only meet another patch. A
         // neighboring patch can lose cells, never gain a new adjacency.
         // Preserve patch order, then cell order, for fragment creation.
@@ -219,6 +218,11 @@ struct Support::Impl {
                 crushed.push_back(c);
             }
         }
+        return crushed;
+    }
+    void separate(std::vector<Cell> piece,std::vector<Cell> crushed,const Edit& e) {
+        auto& mask=w.baker.marks;
+        constexpr int span=2;
         for(size_t j=0;j<crushed.size();++j) {
             Cell c=crushed[j];
             if(mask[c]>span) continue;
@@ -299,7 +303,22 @@ struct Support::Impl {
                 patch.cells.clear();
                 touch(n);
             }
-            separate(std::move(piece),queue,e);
+            auto crushed=seam(queue);
+            if(count>=4096 && w.cfg.workers>1 &&
+               std::none_of(nodes.begin()+i+1,nodes.end(),[](const Patch& p) {
+                   return !p.held && !p.cells.empty();
+               })) {
+                // The remaining support graph is complete. Solve its
+                // loads alongside the last large release. The seam and
+                // all tile debits were captured before retiring the arcs.
+                rebuild();
+                w.run(2,[&](std::size_t job) {
+                    if(job) balance();
+                    else separate(std::move(piece),std::move(crushed),e);
+                });
+                return;
+            }
+            separate(std::move(piece),std::move(crushed),e);
         }
         if(!dirty.empty()) rebuild();
     }

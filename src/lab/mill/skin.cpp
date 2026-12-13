@@ -1,9 +1,88 @@
 #include "state.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 
 namespace voxics::lab::mill {
+namespace {
+using Islands=std::vector<std::vector<Cell>>;
+
+void flood(std::span<unsigned char> marks,Cell seed,std::vector<Cell>& part) {
+    auto side=marks[seed];
+    marks[seed]=0;
+    part.push_back(seed);
+    for(std::size_t k=0;k<part.size();++k) for(int d:adj) {
+        Cell c=part[k]+d;
+        if(marks[c]==side) {
+            marks[c]=0;
+            part.push_back(c);
+        }
+    }
+}
+
+// An existing body stores cells in source order, even after a new cut.
+// Follow both preceding rows once, joining overlapping X intervals of
+// the same fracture side. The empty apron separates consecutive rows.
+Islands splitRuns(std::span<const Cell> cells,std::span<unsigned char> marks) {
+    struct Range {
+        Cell begin,end;
+        int parent,count;
+        int island=-1;
+    };
+    std::vector<Range> runs;
+    runs.reserve(cells.size()/4);
+    int y=0,z=0;
+    for(std::size_t i=0;i<cells.size();) {
+        Cell begin=cells[i++];
+        auto side=marks[begin];
+        if(!side) continue;
+        Cell end=begin+1;
+        while(i<cells.size() && cells[i]==end && marks[end]==side) {++i;++end;}
+        int id=int(runs.size()),root=id;
+        runs.push_back({begin,end,id,end-begin});
+        auto join=[&](int& first,int step) {
+            while(first<id && runs[first].end<=begin-step) ++first;
+            for(int k=first;k<id && runs[k].begin<end-step;++k) {
+                if(marks[runs[k].begin]!=side) continue;
+                int p=k;
+                while(runs[p].parent!=p) {
+                    runs[p].parent=runs[runs[p].parent].parent;
+                    p=runs[p].parent;
+                }
+                if(p==root) continue;
+                // The earliest seed always survives the union, even if
+                // the current span bridges two previously separate runs.
+                if(p<root) std::swap(root,p);
+                runs[p].parent=root;
+                runs[root].count+=runs[p].count;
+            }
+        };
+        join(z,sx);
+        join(y,plane);
+    }
+    Islands parts;
+    for(auto& run:runs) {
+        // Each parent precedes its children, so one forward pass suffices.
+        run.parent=runs[run.parent].parent;
+        auto& root=runs[run.parent];
+        if(root.island<0) {
+            root.island=int(parts.size());
+            auto& part=parts.emplace_back();
+            part.reserve(root.count);
+            if(root.count<Baker::chipLimit) {
+                flood(marks,run.begin,part);
+                if(int(part.size())!=root.count) throw std::logic_error("inconsistent mill component");
+            }
+        }
+        if(root.count>=Baker::chipLimit) {
+            auto& part=parts[root.island];
+            for(Cell c=run.begin;c<run.end;++c) {part.push_back(c);marks[c]=0;}
+        }
+    }
+    return parts;
+}
+} // namespace
 
 void Baker::canonicalize(std::span<Cell> cells) {
     for(Cell c:cells) order.insert(c);
@@ -17,6 +96,8 @@ void Baker::canonicalize(std::span<Cell> cells) {
 // island and therefore its ID. Small pieces and directly struck members
 // need the original flood order for chip formation and impulse sums.
 std::vector<std::vector<Cell>> Baker::islands(std::span<const Cell> cells,bool ordered) {
+    if(!ordered && cells.size()>=chipLimit && std::is_sorted(cells.begin(),cells.end()))
+        return splitRuns(cells,marks);
     std::vector<std::vector<Cell>> parts;
     for(Cell seed:cells) if(auto side=marks[seed]) {
         auto& part=parts.emplace_back();
@@ -53,15 +134,7 @@ std::vector<std::vector<Cell>> Baker::islands(std::span<const Cell> cells,bool o
             }
             for(auto [begin,end]:strips) std::fill_n(marks.data()+begin,end-begin,side);
         }
-        marks[seed]=0;
-        part.push_back(seed);
-        for(std::size_t k=0;k<part.size();++k) for(int d:adj) {
-            Cell c=part[k]+d;
-            if(marks[c]==side) {
-                marks[c]=0;
-                part.push_back(c);
-            }
-        }
+        flood(marks,seed,part);
     }
     return parts;
 }

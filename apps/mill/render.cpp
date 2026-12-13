@@ -46,7 +46,7 @@ const Vec3 east=normalized(cross(axes[1],light));
 const Vec3 south=cross(east,light);
 constexpr Vec3 target{0,5.,0};
 constexpr int band=48;
-constexpr int chipBand=12;
+constexpr int chipBand=24;
 static_assert(band%chipBand==0);
 
 // Projected coordinates are in the signed pixel range. Convert once.
@@ -248,10 +248,9 @@ struct PebbleShadow { float x,y,r,z; };
 // covered pixels before depth testing or lighting, never the pixels that
 // happened to win a previous frame. The camera must be identical too.
 struct Stamp {
-    struct Texel {int at;float z;Color color;};
-    std::vector<Texel> samples;
+    struct Run {int at,end;float z,dz;Color color;};
+    std::vector<Run> samples;
     Chip key{};
-    int first{},last{};
     bool ready=false,seen=false;
     bool matches(const Chip& c) const {
         return seen && key.seed==c.seed && key.material==c.material &&
@@ -268,20 +267,18 @@ struct Stamp {
     }
 };
 struct Gravel {
-    std::vector<Spall> pieces;
+    int pieces{};
     std::vector<PebbleShadow> spots;
-    std::vector<std::vector<int>> visible;
+    std::vector<std::vector<Stamp::Run>> visible;
     std::array<std::vector<int>,(sunSize+band-1)/band> occluders;
-    int reused{};
     void clear(int height) {
-        reused=0;
-        pieces.clear();
+        pieces=0;
         spots.clear();
         visible.resize((height+chipBand-1)/chipBand);
         for(auto& bin:visible) bin.clear();
         for(auto& bin:occluders) bin.clear();
     }
-    void add(const View& view,const Chip& chip,int indexInFrame,Stamp& cache,int width,int height) {
+    void add(const View& view,const Chip& chip,Stamp& cache,int width,int height) {
         bool repeat=cache.same(chip);
         Vec3 delta=chip.position-view.eye;
         double depth=dot(view.forward,delta);
@@ -298,9 +295,10 @@ struct Gravel {
         }
         if(p.x<-4*size*p.z || p.x>2*view.cx+4*size*p.z || p.y<-4*size*p.z ||
            p.y>2*view.cy+4*size*p.z) return;
+        ++pieces;
         if(repeat && cache.ready) {
-            for(int j=cache.first;j<cache.last;++j) visible[j].push_back(~indexInFrame);
-            ++reused;
+            for(auto& span:cache.samples)
+                visible[span.at/(width*chipBand)].push_back(span);
             return;
         }
         auto color=properties(chip.material).albedo;
@@ -320,7 +318,7 @@ struct Gravel {
         p.z=1/depth;
         double lean=variation(chip.seed+9)-.5;
         auto a=p-nx-ny*.72,b=p+nx-ny*.72,c=p+nx*lean+ny*1.18;
-        auto& g=pieces.emplace_back();
+        Spall g;
         g.a=point(a-nz);g.b=point(b-nz);g.c=point(c-nz);
         g.d=point(a+nz);g.e=point(b+nz);g.f=point(c+nz);
         double pad=std::abs(nz.y);
@@ -330,9 +328,6 @@ struct Gravel {
         // triangles and keep the original coarse range test at draw.
         int low=std::min({g.a.row,g.b.row,g.c.row,g.d.row,g.e.row,g.f.row});
         int high=std::max({g.a.row,g.b.row,g.c.row,g.d.row,g.e.row,g.f.row});
-        int first=std::max(0,low)/chipBand;
-        for(int j=first;j<int(visible.size()) && j*chipBand<high;++j)
-            visible[j].push_back(int(pieces.size())-1);
         g.top=dot(delta,z)<0;
         g.stone=illuminate(base,g.top?z:-z,brightness);
         auto side=[&](int i,Vec3 normal) {
@@ -342,19 +337,21 @@ struct Gravel {
         side(0,-m);
         side(1,normalized(n*(1.90*chip.half[v])+m*((1-lean)*chip.half[u])));
         side(2,normalized(-n*(1.90*chip.half[v])+m*((1+lean)*chip.half[u])));
-        if(repeat && size*p.z<=6 && low<height && high>0) {
-            cache.samples.clear();
-            cache.first=first;
-            cache.last=(std::min(height,high)+chipBand-1)/chipBand;
-            // Identical scanline starts keep the incremental rounding of
-            // every vertex depth. Fragments are recorded in face order.
-            for(int j=first;j<cache.last;++j) {
-                auto row=j*chipBand;
-                triangles(g,width,height,row,std::min(height,row+chipBand),
-                    [&](int at,float z,Color ink){cache.samples.push_back({at,z,ink});});
-            }
-            cache.ready=true;
+        // Interpolate each face once in the original 48-line bands.
+        // Queue exact horizontal runs in face order. Independent paint
+        // jobs can then share a busy band without restarting the edges.
+        // Depth stays incremental, including on a cache hit.
+        bool save=repeat && size*p.z<=6;
+        if(save) cache.samples.clear();
+        for(int first=std::max(0,low)/band*band;first<height && first<high;first+=band) {
+            triangles(g,width,first,std::min(height,first+band),
+                [&](int y,int a,int b,float z,float dz,Color ink) {
+                    Stamp::Run span{a,b,z,dz,ink};
+                    visible[y/chipBand].push_back(span);
+                    if(save)cache.samples.push_back(span);
+                });
         }
+        cache.ready=save;
     }
 
     void shadow(float* map,int first,int last) const {
@@ -378,28 +375,25 @@ struct Gravel {
         if(a.y>b.y) std::swap(a,b);
         if(b.y>c.y) std::swap(b,c);
         if(a.y>b.y) std::swap(a,b);
-        // Start interpolation at the original band boundary even if the
-        // raster task draws only a few lines. Rounding stays identical.
-        int low=std::max(first/band*band,a.row);
+        int low=std::max(first,a.row);
         int high=std::min(last,c.row);
-        if(low>=high || high<=first) return;
+        if(low>=high) return;
         int mid=b.row;
         float f=1/(c.y-a.y);
         float dx=(c.x-a.x)*f,dz=(c.z-a.z)*f;
         auto strip=[&](int y0,int y1,Vertex p,Vertex q) {
-            if(y0>=y1 || y1<=first) return;
+            if(y0>=y1) return;
             float h=1/(q.y-p.y),s=(q.x-p.x)*h,t=(q.z-p.z)*h;
             float u=a.x+(y0-a.y)*dx,v=a.z+(y0-a.y)*dz,
                   r=p.x+(y0-p.y)*s,k=p.z+(y0-p.y)*t;
             for(int y=y0;y<y1;++y,u+=dx,v+=dz,r+=s,k+=t) {
-                if(y<first) continue;
                 int begin=std::max(0,pixelCeil(std::min(u,r)));
                 int end=std::min(w,pixelCeil(std::max(u,r)));
                 if(begin>=end) continue;
                 float step=(v-k)/(u-r);
                 float z=v+(begin-u)*step;
                 int off=y*w;
-                for(int x=begin;x<end;++x,z+=step) emit(off+x,z,ink);
+                emit(y,off+begin,off+end,z,step,ink);
             }
         };
         strip(low,std::min(high,mid),a,b);
@@ -407,9 +401,8 @@ struct Gravel {
     }
 
     template<class Emit>
-    static void triangles(const Spall& g,int w,int height,int first,int last,Emit emit) {
-        int base=first/band*band;
-        if(g.lo>=std::min(height,base+band) || g.hi<=base) return;
+    static void triangles(const Spall& g,int w,int first,int last,Emit emit) {
+        if(g.lo>=last || g.hi<=first) return;
         auto face=[&](Vertex a,Vertex b,Vertex c,Color color) {
             tri(a,b,c,color,w,first,last,emit);
         };
@@ -423,14 +416,11 @@ struct Gravel {
         side(0,g.a,g.b,g.e,g.d);side(1,g.b,g.c,g.f,g.e);side(2,g.c,g.a,g.d,g.f);
     }
 
-    void draw(float* depth,Color* pixels,int w,int height,int first,int last,std::span<const Stamp> cache) const {
-        auto write=[&](int at,float z,Color ink) {
-            if(depth[at]<z) {depth[at]=z;pixels[at]=ink;}
-        };
-        for(int j:visible[first/chipBand]) {
-            if(j>=0) triangles(pieces[j],w,height,first,last,write);
-            else for(auto& p:cache[~j].samples)
-                if(p.at>=first*w && p.at<last*w) write(p.at,p.z,p.color);
+    void draw(float* depth,Color* pixels,int section) const {
+        for(auto& row:visible[section]) {
+            float z=row.z;
+            for(int j=row.at;j<row.end;++j,z+=row.dz)
+                if(depth[j]<z) {depth[j]=z;pixels[j]=row.color;}
         }
     }
 };
@@ -653,7 +643,7 @@ struct Renderer::Impl {
         int n=int(gravel.size());
         gravel[k].clear(height);
         for(int i=int(chips.size())*k/n;i<int(chips.size())*(k+1)/n;++i)
-            gravel[k].add(view,chips[i],i,chipCoverage[i],width,height);
+            gravel[k].add(view,chips[i],chipCoverage[i],width,height);
     }
     void prepare(std::span<const Chip> chips,Camera camera,const std::function<bool()>& building) {
         prepared=false;
@@ -678,12 +668,13 @@ struct Renderer::Impl {
             if(!occupied[j]) return;
             int first=j*chipBand,last=std::min(height,first+chipBand);
             std::fill_n(chipDepth.data()+first*width,(last-first)*width,-std::numeric_limits<float>::infinity());
-            for(auto& g:gravel) g.draw(chipDepth.data(),chipColor.data(),width,height,first,last,chipCoverage);
+            for(auto& g:gravel) g.draw(chipDepth.data(),chipColor.data(),j);
         });
         drawnMs=std::chrono::duration<double,std::milli>(Clock::now()-projected).count();
         prepared=true;
     }
-    Timings draw(const Frame& f,Camera camera,std::span<Color> pixels) {
+    Timings draw(const Frame& f,Camera camera,std::span<Color> pixels,
+                 const std::function<void()>& beforePaint) {
         if(pixels.size()!=depth.size()) throw std::invalid_argument("mill frame dimensions");
         Timings times{};
         auto start=Clock::now();
@@ -806,7 +797,7 @@ struct Renderer::Impl {
             times.faces+=int(b.screen.polygons.size());
             times.casters+=int(b.sun.polygons.size());
         }
-        for(auto& g:gravel) {times.faces+=int(g.pieces.size())+g.reused;times.casters+=int(g.spots.size());}
+        for(auto& g:gravel) {times.faces+=g.pieces;times.casters+=int(g.spots.size());}
         times.project=elapsed()+(ready?projectedMs:0);
         jobs(ns,[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
@@ -819,6 +810,17 @@ struct Renderer::Impl {
             for(auto& g:gravel) g.shadow(shadows.data(),first,end);
         });
         times.shadow=elapsed();
+        if(beforePaint) {
+            try {beforePaint();}
+            catch(...) {
+                // The old color/depth bands still describe the old
+                // geometry. Start the next attempt with a fresh base.
+                previous.reset();
+                cached.reset();
+                throw;
+            }
+            times.wait=elapsed();
+        }
         jobs(n,[&](int j) {
             int first=j*band,last=std::min(height,first+band);
             int offset=first*width,area=(last-first)*width;
@@ -857,7 +859,7 @@ struct Renderer::Impl {
                         depth[i]=chipDepth[i];
                         pixels[i]=chipColor[i];
                     }
-            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last,chipCoverage);
+            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j);
         });
         times.paint=elapsed()+(ready?drawnMs:0);
         jobs(n,[&](int j) {
@@ -877,7 +879,8 @@ Renderer::~Renderer()=default;
 void Renderer::prepare(std::span<const Chip> chips,Camera camera,const std::function<bool()>& building) {
     renderer_->prepare(chips,camera,building);
 }
-Timings Renderer::draw(const Frame& frame,Camera camera,std::span<Color> pixels) {
-    return renderer_->draw(frame,camera,pixels);
+Timings Renderer::draw(const Frame& frame,Camera camera,std::span<Color> pixels,
+                       const std::function<void()>& beforePaint) {
+    return renderer_->draw(frame,camera,pixels,beforePaint);
 }
 } // namespace voxics::millgame

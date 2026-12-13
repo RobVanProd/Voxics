@@ -305,9 +305,24 @@ Metrics Engine::step(Edit action,Publication* publication) {
     refresh(rebalance);
     graph->advance();
     stats.structure_ms=ms(t)-(stats.build_ms-before)-copied;
+    if(stats.transfers) revision=tick+1;
+    auto snapshot=[&] {
+        auto copy=Clock::now();
+        capture(publication->frame,true,early);
+        publication->snapshotMs=ms(copy)+copied;
+    };
+    bool stage=changed && publication && publication->surfacesReady;
     if(changed) {
         std::erase_if(live,[&](int id){return !bodies[id].skin;});
         dynamics->wake();
+        // Skins now contain both the draw panels and the exact occupied
+        // runs. The following acceleration structures read those skins
+        // and cannot alter the frame, including its wake state.
+        if(stage) {
+            snapshot();
+            stats.surfaces_ms=ms(start);
+            publication->surfacesReady();
+        }
         auto cpu=callerCpu();
         auto treeStart=Clock::now();
         dynamics->publish();
@@ -318,11 +333,8 @@ Metrics Engine::step(Edit action,Publication* publication) {
         stats.collision_ms+=stats.tree_ms;
     }
     stats.ready_ms=ms(start);
-    if(stats.transfers) revision=tick+1;
     if(publication) {
-        auto copy=Clock::now();
-        capture(publication->frame,true,early);
-        publication->snapshotMs=ms(copy)+copied;
+        if(!stage) snapshot();
         if(publication->ready) publication->ready();
     }
     dynamics->advance();

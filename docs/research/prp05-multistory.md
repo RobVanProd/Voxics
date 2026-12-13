@@ -848,3 +848,83 @@ missed the whole-frame deadline five times. See the
 [distributions](../../reports/prp05/mill/sweep/results.txt) for the full
 tails including the variable unpaced run and the separate 4.5 ms
 physics target. Neither target is met on every frame.
+
+### Split the largest material update and check the display boundary
+
+A large fracture can leave one job with nearly all the mass, runs and
+panels while the other worker finishes small tiles. On two or more
+lanes the largest list of at least 8,192 entries gets separate jobs for
+solid geometry and exposed faces. The two results must agree on survivor
+count before any slot changes. The inertia reduction, greedy run boundaries
+and face order stay intact. A trial that changed the mass origin failed
+the transformed-geometry check and was discarded. The new test changes
+a slotted member in two waves, holds the prior reader and compares the
+complete outputs with one lane.
+
+Other changes tested on the same scene include the following.
+
+* Connect sorted fracture cells in contiguous rows. Join overlapping
+  intervals on neighboring rows, retaining the first source as the seed.
+  Small fragments still follow the source flood order for chip formation.
+  Unsorted releases keep the original flood. In an isolated pass, median
+  total time for 127 sorted partitions fell from 9.19 to 5.55 ms. The
+  89,373-cell partition alone went from 1.03 to 0.75 ms.
+* Solve the final standing graph alongside the last large separation when
+  no other unsupported component remains. In an alternating trial the
+  median edit, structure and build sum at tick 1616 fell from 10.32 to
+  7.94 ms. In a further seven-pair trial the split geometry stage alone
+  took 4.29 vs 5.38 ms. These trials measure different builds and overlap.
+  Do not add the savings.
+* Prepare projection and shadows from a frozen surface snapshot while
+  the collision indexes finish. The renderer must pass the publication
+  barrier before painting. A failed barrier leaves the destination
+  untouched and invalidates the affected caches. Retain horizontal depth
+  runs for unchanged chips, preserving the scalar depth increments.
+* Record frame start to commit and check it separately from the start of
+  the material step, first display submission and whole frame. The
+  [commands](prp05-mill.md) include gates for single late or missing
+  samples. The earlier executable lacks the frame start to commit clock.
+
+[Raw results](../../reports/prp05/mill/ribbon/results.txt) and the
+[alternating baseline runs](../../reports/prp05/mill/ribbon/baseline/results.txt)
+use the same settings as the preceding 720p X11 runs. In chronological
+order below, the first three are repeat runs. The last eight alternate
+the prior executable (sweep, `6ef864a`) and this revision (ribbon).
+`p` denotes pacing. Steal is the difference in /proc/stat CPU steal ticks
+divided by the difference in total ticks across the entire VM. This
+describes conditions during the run. No sample is corrected or dropped.
+
+Work FPS and frame misses cover the 300 ticks from 1601 through 1900.
+Ready, commit and first submit misses each cover 183 material changes.
+The final column gives step to ready and whole frame at tick 1616 in ms.
+
+| Run | Steal | Work FPS | Frame misses | Ready | Commit | Submit | 1616 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ribbon23a | 9.03% | 76.71 | 48 | 1 | 1 | 28 | 19.62 / 28.11 |
+| ribbon23b | 10.19% | 75.99 | 55 | 1 | 1 | 27 | 13.02 / 23.82 |
+| ribbon23p | 10.44% | 46.48 | 205 | 5 | 5 | 106 | 34.73 / 49.02 |
+| sweep23u1vs | 8.87% | 76.04 | 27 | 0 | - | 15 | 12.88 / 24.10 |
+| ribbon23u1vs | 9.91% | 76.13 | 36 | 1 | 1 | 29 | 12.96 / 21.66 |
+| ribbon23u2vs | 20.03% | 30.79 | 269 | 11 | 13 | 141 | 50.98 / 65.71 |
+| sweep23u2vs | 13.49% | 70.10 | 53 | 2 | - | 41 | 12.13 / 21.43 |
+| ribbon23p3vs | 15.67% | 39.96 | 279 | 3 | 3 | 156 | 15.33 / 40.50 |
+| sweep23p3vs | 15.75% | 37.10 | 292 | 2 | - | 168 | 19.00 / 44.49 |
+| sweep23p4vs | 16.15% | 38.69 | 267 | 4 | - | 167 | 24.39 / 40.52 |
+| ribbon23p4vs | 14.14% | 40.07 | 288 | 1 | 1 | 165 | 17.56 / 37.46 |
+
+All seven ribbon runs painted each material revision at its source tick
+and discarded zero simulation time. Of 1,281 changes, 1,258 reached
+step readiness on time, 1,256 committed within budget from the start of
+the frame, and 629 reached display submission within budget. All seven
+missed the whole-frame limit at tick 1616. The host varied markedly
+even across adjacent runs. Both builds fell below 41 busy work FPS in
+the last two pairs. The isolated gains do not establish a sustained
+end-to-end win. The 4.5 ms physics target still fails as well.
+
+[Reference comparison](../../reports/prp05/mill/ribbon/reference.txt)
+matches all 2,700 ticks and 238 sampled images at one, two and four
+workers. Additionally both 2,220-frame X11 pixel streams, with and
+without orbit, match the previous build in full. The demo generated
+the same event file and receipts for all 183 changes. The separate
+four-worker correctness run with audit saw three apply times above
+budget under concurrent load. See the [checks](../../reports/prp05/mill/ribbon/checks.txt).

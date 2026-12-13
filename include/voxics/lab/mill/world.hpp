@@ -56,16 +56,19 @@ struct Frame {
 };
 
 // Optional synchronous handoff on the stepping thread. The frame holds
-// the new material and the poses at which integration starts. Only read
-// the frame after ready() signals. Do not reenter the stepping world.
+// the new material and the poses at which integration starts. Readers
+// wait for ready(). Do not reenter the stepping world.
 struct Publication {
     Frame& frame;
     std::function<void()> ready;
     double snapshotMs{};
     // Optional early handoff of frame.chips alone. This immutable span
     // may be projected while the rest of the SAME frame is being built.
-    // Display and all other reads still wait for ready().
     std::function<void()> chipsReady{};
+    // Optional renderer-only barrier. The entire snapshot is immutable
+    // now. Projecting into private buffers may overlap the collision
+    // index build. Display and capture output still wait for ready().
+    std::function<void()> surfacesReady{};
 };
 
 struct Metrics {
@@ -73,6 +76,7 @@ struct Metrics {
     // Cumulative from step entry, through ownership and all new shapes
     // respectively. ready_ms includes building collision hierarchies.
     double ownership_ms{},ready_ms{},tree_ms{},tree_caller_cpu_ms{-1};
+    double surfaces_ms{}; // optional time to start private projection
     int transfers{},rebuilt_cells{},rebuilt_tiles{},new_boxes{},new_panels{};
     int removed{},crushed{},shed{},released{},fractures{},bonds_failed{},bodies{},awake{},debris{};
     int fixed{},detached{},grains{},patches{},pairs{},witnesses{},rubble_hits{},impacts{};

@@ -128,6 +128,56 @@ void randomized() {
         }
     }
 }
+void largeMember() {
+    // A single job exceeds a lane's small-work threshold. Preserve
+    // floating-point reductions as well as the exact greedy runs, even
+    // where a run crosses materials or returns to a partly empty tile.
+    auto grid=layout();
+    grid.extent={40,22,24};
+    grid.origin={-181,61,-79};
+    grid.tile=48;
+    grid.pitch=.1;
+    std::vector<pub::Source> sources;
+    pub::Event release{0,4,{}},cut{4,9,{}};
+    for(int y=1;y<=20;++y) for(int z=1;z<=22;++z) {
+        auto first=1+40*(z+24*y);
+        sources.push_back({first,16,1,0});
+        sources.push_back({first+16,16+(y+z)%6,255,0});
+        release.runs.push_back({first+3,28,0,b});
+        cut.runs.push_back({first+6,4,b,0});
+        cut.runs.push_back({first+12,1,b,-2,3});
+    }
+    std::reverse(release.runs.begin(),release.runs.end());
+    std::mt19937 rng(531);
+    std::shuffle(cut.runs.begin(),cut.runs.end(),rng);
+    pub::Volume one(grid,sources,1),many(grid,sources,4);
+    auto same=[](const auto& x,const auto& y) {
+        require(x && y && x->count==y->count && x->mass==y->mass && x->radius==y->radius &&
+                x->center==y->center && x->inertia==y->inertia && x->inverse==y->inverse);
+        require(std::equal(x->solids.begin(),x->solids.end(),y->solids.begin(),y->solids.end(),
+                           [](auto p,auto q) {return p.center==q.center && p.half==q.half;}));
+        require(std::equal(x->panels.begin(),x->panels.end(),y->panels.begin(),y->panels.end(),
+                           [](auto p,auto q) {
+                               return p.origin==q.origin && p.width==q.width && p.height==q.height &&
+                                      p.normal==q.normal && p.material==q.material && p.scar==q.scar;
+                           }));
+    };
+    same(one.tiles().front(),many.tiles().front());
+    auto apply=[&](const pub::Event& event) {
+        auto serial=one.apply(event);
+        auto parallel=many.apply(event);
+        require(serial.transfers==parallel.transfers && one.inventory()==many.inventory());
+        pub::audit(one);
+        pub::audit(many);
+        same(one.members().at(b)->skin,many.members().at(b)->skin);
+        same(one.tiles().front(),many.tiles().front());
+    };
+    apply(release);
+    auto held=many.members().at(b);
+    apply(cut);
+    require(held->skin->count==28*440 && many.members().at(b)->skin->count==23*440 &&
+            many.secondary().at(-2).count==440);
+}
 void format() {
     pub::Initial initial{layout(),{{start,3,1,0}}};
     pub::Event e{0,94,{{start,2,0,a}}},copy{};
@@ -436,7 +486,7 @@ void hierarchy() {
 }
 } // namespace
 int main() try {
-    malformed();randomized();format();segments();bindings();changingNeighbors();hierarchy();
+    malformed();randomized();largeMember();format();segments();bindings();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
 } catch(const std::exception& e) {
     std::cerr<<e.what()<<'\n';

@@ -3,6 +3,7 @@
 #include "voxics/lab/publish/batch.hpp"
 #include "voxics/lab/publish/geometry.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -38,10 +39,40 @@ public:
     template<class Field,class Run,class Group,class Scratch>
     Totals finish(const Field& field,std::span<const int> owners,std::size_t lanes,
                   Run run,Group independent,Scratch scratch) {
-        prepare(cost,lanes,run,independent,[&](std::size_t i,std::size_t lane) {
+        // Splitting one large job by output avoids a serial tail without
+        // dividing the member, its greedy runs or its inertia reduction.
+        // Small jobs retain the single traversal and allocation.
+        auto split=jobs.size();
+        std::span<const std::size_t> work=cost;
+        std::vector<std::size_t> weights;
+        if(lanes>1 && !jobs.empty()) {
+            auto largest=std::max_element(cost.begin(),cost.end());
+            if(*largest>=8192) {
+                split=std::size_t(largest-cost.begin());
+                weights=cost;
+                weights[split]=(*largest+1)/2;
+                weights.push_back(*largest/2);
+                work=weights;
+            }
+        }
+        std::shared_ptr<Skin<Tag>> shape,faces;
+        prepare(work,lanes,run,independent,[&](std::size_t i,std::size_t lane) {
+            if(i==jobs.size()) {
+                auto& j=jobs[split];
+                faces=detail::buildSkin<false,true>(field,owners,j.id,j.cells,scratch(lane));
+                return;
+            }
             auto& j=jobs[i];
-            if(j.count) j.result=bake(field,owners,j.id,j.cells,scratch(lane));
+            if(i==split) shape=detail::buildSkin<true,false>(field,owners,j.id,j.cells,scratch(lane));
+            else if(j.count) j.result=bake(field,owners,j.id,j.cells,scratch(lane));
         });
+        if(split!=jobs.size()) {
+            auto& j=jobs[split];
+            if(!shape || !faces || faces->count!=j.count)
+                throw std::logic_error("incomplete surface product");
+            shape->panels=std::move(faces->panels);
+            j.result=std::move(shape);
+        }
         Totals sum;
         for(auto& j:jobs) {
             if((j.result?j.result->count:0)!=j.count)

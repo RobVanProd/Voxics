@@ -31,18 +31,14 @@ template<class Material> struct Skin {
     Mat3 inertia{},inverse{};
     double radius{};
 };
-// Destructive edits can change both sides of an interface. Emit faces only
-// against a different owner. Greedy merging happens in the rest grid, before
-// applying a piece's free rotation. A collision run may span materials, but
-// never an unoccupied voxel. The visible mesh also preserves wounded faces.
-//
-// Inputs have a one-cell empty apron and strides {1, width*depth, width}.
-// The scratch array is zero on entry and exit. Cells are unique, in
-// canonical order, with no other owner's marks active on this lane.
-template<class Field>
-auto bake(const Field& site,std::span<const int> owner,int id,
-          std::span<const int> cells,std::span<unsigned char> marks)
-          ->std::shared_ptr<const Skin<typename Field::Tag>> {
+
+namespace detail {
+// A large skin can be built by two independent readers of a single
+// owner map. Both keep the same cell order and have private marks.
+template<bool physical,bool visible,class Field>
+auto buildSkin(const Field& site,std::span<const int> owner,int id,
+               std::span<const int> cells,std::span<unsigned char> marks)
+               ->std::shared_ptr<Skin<typename Field::Tag>> {
     using Material=typename Field::Tag;
     auto pitch=site.spacing();
     auto stride=site.steps();
@@ -57,36 +53,41 @@ auto bake(const Field& site,std::span<const int> owner,int id,
     int previous=-2;
     for(int c:cells) {
         if(owner[c]!=id) continue;
-        // The empty apron separates rows. Reuse the integer coordinates
-        // on each X run, keeping the original floating point operations
-        // and source order for mass, center and inertia.
-        if(c==previous+1) ++voxel.x;
-        else voxel=site.coordinates(c);
-        previous=c;
-        Vec3 p{voxel.x*pitch+pitch*.5,voxel.y*pitch+pitch*.5,voxel.z*pitch+pitch*.5};
-        if(!s.count) origin=p;
+        if constexpr(physical) {
+            // The empty apron separates rows. Reuse the integer coordinates
+            // on each X run, keeping the original floating point operations
+            // and source order for mass, center and inertia.
+            if(c==previous+1) ++voxel.x;
+            else voxel=site.coordinates(c);
+            previous=c;
+            Vec3 p{voxel.x*pitch+pitch*.5,voxel.y*pitch+pitch*.5,voxel.z*pitch+pitch*.5};
+            if(!s.count) origin=p;
+            p-=origin;
+            double m=site.weight(c);
+            s.mass+=m;
+            s.center+=p*m;
+            second+=outer(p,p)*m;
+        }
         ++s.count;
-        p-=origin;
-        double m=site.weight(c);
-        s.mass+=m;
-        s.center+=p*m;
-        second+=outer(p,p)*m;
-        int bits=64;
-        for(int i=0;i<6;++i) bits|=int(owner[c+neighbor(i)]!=id)<<i;
+        int bits=physical?64:0;
+        if constexpr(visible)
+            for(int i=0;i<6;++i) bits|=int(owner[c+neighbor(i)]!=id)<<i;
         marks[c]=static_cast<unsigned char>(bits);
     }
     if(!s.count) return {};
-    s.center/=s.mass;
-    second-=outer(s.center,s.center)*s.mass;
-    s.inertia=Mat3::identity()*(trace(second)+s.mass*pitch*pitch/6)-second;
-    s.inverse=inverse(s.inertia);
-    s.center+=origin;
-    s.solids.reserve(16);
-    s.panels.reserve(32);
+    if constexpr(physical) {
+        s.center/=s.mass;
+        second-=outer(s.center,s.center)*s.mass;
+        s.inertia=Mat3::identity()*(trace(second)+s.mass*pitch*pitch/6)-second;
+        s.inverse=inverse(s.inertia);
+        s.center+=origin;
+        s.solids.reserve(16);
+    }
+    if constexpr(visible) s.panels.reserve(32);
     for(int c:cells) {
         if(!marks[c]) continue;
         const auto p=site.coordinates(c);
-        if(marks[c]&64) {
+        if(physical && (marks[c]&64)) {
             int w=1,d=1,h=1;
             while(marks[c+w]&64) ++w;
             auto full=[&](int offset,int rows) {
@@ -103,7 +104,7 @@ auto bake(const Field& site,std::span<const int> owner,int id,
             s.bounds.include(lo);s.bounds.include(hi);
             s.radius=std::max(s.radius,lengthSquared(max(abs(lo-s.center),abs(hi-s.center))));
         }
-        while(marks[c]) {
+        while(visible && marks[c]) {
             int n=std::countr_zero(unsigned(marks[c])),bit=1<<n;
             int axis=n/2,u=stride[(axis+1)%3],v=stride[(axis+2)%3];
             Material m=site.tag(c);
@@ -127,9 +128,27 @@ auto bake(const Field& site,std::span<const int> owner,int id,
             s.panels.push_back({lo,w,h,n,m,scar});
         }
     }
-    s.radius=std::sqrt(s.radius);
-    if(!finite(s.center)||!finite(s.inertia)||!finite(s.inverse)||!std::isfinite(s.radius))
-        throw std::domain_error("nonfinite material geometry");
+    if constexpr(physical) {
+        s.radius=std::sqrt(s.radius);
+        if(!finite(s.center)||!finite(s.inertia)||!finite(s.inverse)||!std::isfinite(s.radius))
+            throw std::domain_error("nonfinite material geometry");
+    }
     return skin;
+}
+} // namespace detail
+
+// Destructive edits can change both sides of an interface. Emit faces only
+// against a different owner. Greedy merging happens in the rest grid, before
+// applying a piece's free rotation. A collision run may span materials, but
+// never an unoccupied voxel. The visible mesh also preserves wounded faces.
+//
+// Inputs have a one-cell empty apron and strides {1, width*depth, width}.
+// The scratch array is zero on entry and exit. Cells are unique, in
+// canonical order, with no other owner's marks active on this lane.
+template<class Field>
+auto bake(const Field& site,std::span<const int> owner,int id,
+          std::span<const int> cells,std::span<unsigned char> marks)
+          ->std::shared_ptr<const Skin<typename Field::Tag>> {
+    return detail::buildSkin<true,true>(site,owner,id,cells,marks);
 }
 } // namespace voxics::lab::publish

@@ -5,9 +5,11 @@
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
 #include "../src/lab/mill/neighborhood.hpp"
+#include "../src/lab/mill/state.hpp"
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -18,6 +20,55 @@ using namespace voxics;
 using namespace voxics::millgame;
 namespace {
 void check(bool condition,const char* text) {if(!condition) throw std::runtime_error(text);}
+
+void fractureOrder() {
+    // Direct six-neighbor walk, independent of the run and strip searches.
+    // Check cell order inside every member, including the small components
+    // whose flood order determines which grains they become.
+    lab::mill::Baker baker;
+    auto work=baker.marks;
+    std::vector<Cell> cells;
+    auto add=[&](int x,int y,int z,int side) {
+        auto c=lab::mill::key(x,y,z);
+        cells.push_back(c);
+        baker.marks[c]=static_cast<unsigned char>(side);
+    };
+    auto compare=[&](bool ordered) {
+        for(Cell c:cells) work[c]=baker.marks[c];
+        std::vector<std::vector<Cell>> expected;
+        for(Cell c:cells) if(auto side=work[c]) {
+            work[c]=0;
+            auto& part=expected.emplace_back();
+            part.push_back(c);
+            for(size_t i=0;i<part.size();++i) for(int d:lab::mill::adj) {
+                Cell other=part[i]+d;
+                if(work[other]==side) {work[other]=0;part.push_back(other);}
+            }
+            if(!ordered && int(part.size())>=lab::mill::Baker::chipLimit)
+                std::sort(part.begin(),part.end());
+        }
+        check(baker.islands(cells,ordered)==expected,"fracture changed component or source order");
+        for(Cell c:cells) check(!baker.marks[c],"stale fracture mark");
+        cells.clear();
+    };
+    for(int count:{559,560,561}) {
+        for(int i=0;i<count;++i) add(i%40,i/40,0,1);
+        add(41,14,0,2);
+        compare(false);
+    }
+    for(unsigned trial=0;trial<80;++trial) {
+        for(int y=0;y<9;++y) for(int z=0;z<11;++z) for(int x=0;x<36;++x) {
+            auto r=scatter(unsigned(lab::mill::key(x,y,z))+trial*17);
+            // Narrow bridges to a common back wall, adjacent fracture
+            // sides and interrupted rows with varying amounts of damage.
+            int side=trial<4?(z==10 || x%3==0?1:0):
+                r%10<trial%6?0:((r>>8)%7<trial%7?1:2);
+            add(x,y,z,side);
+        }
+        if(trial%4==1) std::reverse(cells.begin(),cells.end());
+        compare(trial%9==1);
+    }
+}
 
 void layers() {
 #ifdef VOXICS_AVX2
@@ -317,7 +368,16 @@ void controls(const Site& s) {
     auto ray=[&] {return f.pick({1.5,8.,20.},{0,0,-1});};
     auto front=ray();
     check(front.valid&&std::abs(front.point.z-3.8)<1.e-6,"wall pick");
-    auto cut=player.advance(1,front.brush(1.2),f);
+    Step cut;
+    {
+        Pipeline direct(player);
+        auto request=std::chrono::steady_clock::now();
+        direct.begin(1,front.brush(1.2));
+        std::chrono::steady_clock::time_point posted;
+        cut=direct.finish(&posted);
+        check(request<=posted && posted<=std::chrono::steady_clock::now(),"late direct publication");
+        f=direct.frame();
+    }
     check(cut.metrics.removed>=900 && f.retained>.98 && !f.chips.empty(),"local cut");
     auto rear=ray();
     check(rear.valid&&std::abs(rear.point.z-.2)<1.e-6,"ray through cut");
@@ -338,6 +398,21 @@ void controls(const Site& s) {
     };
     compare();
     auto saved=f;
+    // Reject the new snapshot after projection. No pixel may reach the
+    // caller and the next draw must rebuild the affected cached bands.
+    f.parts.erase(f.parts.begin()+f.parts.size()/2);
+    bool refused=false;
+    std::fill(y.begin(),y.end(),0xf037ae47u);
+    try {
+        b.draw(f,ui.camera,y,[]{throw std::logic_error("index failed");});
+    } catch(const std::logic_error& error) {
+        refused=std::string_view(error.what())=="index failed";
+    }
+    check(refused && std::all_of(y.begin(),y.end(),[](Color c){return c==0xf037ae47u;}),
+          "destination changed before the collision index committed");
+    compare();
+    f=saved;
+    compare();
     // Keep the early layer private until the frame is complete. A
     // different key, camera, count or order must force a fresh draw.
     b.prepare(f.chips,ui.camera);
@@ -441,9 +516,10 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     for(int i=0;i<2700;++i) {
         Step result;
         if(pipe) {
+            auto request=std::chrono::steady_clock::now();
             pipe->begin(1,{},true);
             auto early=pipe->fragments();
-            const Frame& visible=pipe->published();
+            const Frame& visible=pipe->surfaces();
             if(!early.empty())
                 check(early.data()==visible.chips.data() && early.size()==visible.chips.size(),
                       "fragment buffer changed before the material commit");
@@ -453,14 +529,26 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
                 Camera camera;
                 if(i%5==0) camera.yaw+=1.75*std::sin(.1*i);
                 staged->prepare(visible.chips,camera,[i]{return i%2==0;});
-                auto draw=staged->draw(visible,camera,combined);
+                bool committed=false;
+                auto draw=staged->draw(visible,camera,combined,[&] {
+                    committed=&pipe->published()==&visible;
+                });
+                check(committed,"draft painted without collision commit");
                 Renderer cold(renderWidth,renderHeight,1);
                 cold.draw(visible,camera,reference);
                 check(draw.prepared==!visible.chips.empty() && draw.layer==(draw.prepared && i%2==0)
                           && combined==reference,
                       "staged release differs from fresh rendering");
             }
-            result=pipe->finish();
+            check(&pipe->published()==&visible,"snapshot replaced before commit");
+            auto seen=std::chrono::steady_clock::now();
+            std::chrono::steady_clock::time_point posted;
+            result=pipe->finish(&posted);
+            check(request<=posted && posted<=seen,"staged publication outside request");
+            auto& m=result.metrics;
+            if(visible.revision!=revision)
+                check(m.surfaces_ms>0 && m.surfaces_ms+m.tree_ms<=m.ready_ms+1.e-6,
+                      "invalid surface handoff order");
             world.capture(f);
             check(visible.revision==f.revision && visible.inventory==f.inventory &&
                   visible.parts.size()==f.parts.size() && visible.chips.size()==f.chips.size(),
@@ -532,6 +620,7 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
 
 int main(int argc,char** argv) {
     try {
+        fractureOrder();
         layers();
         candidateOrder();
         movingNeighbors();

@@ -23,7 +23,7 @@ struct View {
 struct Timings {
     double project{},shadow{},paint{},light{},dust{};
     int faces{},casters{};
-    double early{};
+    double early{},wait{};
     bool prepared{},layer{};
 };
 class Renderer {
@@ -34,7 +34,9 @@ public:
     // building, also rasterize an unlit layer. draw() rechecks all
     // inputs and displays only the complete material revision.
     void prepare(std::span<const Chip>,Camera,const std::function<bool()>& building={});
-    Timings draw(const Frame&,Camera,std::span<Color>);
+    // Wait for the collision index after private projection and shadow
+    // work, before writing the first pixel to the destination.
+    Timings draw(const Frame&,Camera,std::span<Color>,const std::function<void()>& beforePaint={});
 private:
     struct Impl;
     std::unique_ptr<Impl> renderer_;

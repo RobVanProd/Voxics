@@ -33,7 +33,7 @@ public:
     int played() const {return int(cursor_);}
     bool pending() const {return cursor_<tape_.size();}
     Step advance(int steps,std::optional<Edit>,Frame& out,std::function<void()> onPublication={},
-                 std::function<void()> onChips={});
+                 std::function<void()> onChips={},std::function<void()> onSurfaces={});
 private:
     World world_;
     Tape tape_;
