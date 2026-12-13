@@ -121,6 +121,13 @@ void patchOrder() {
             patch.neighbors=std::move(adjacent);
         }
         // Ignore all saved edges, labels and graph components for the oracle.
+        check(group.sameCells(order),"release rejected its source");
+        if(order.size()>=2) {
+            std::swap(order[0],order[1]);
+            check(!group.sameCells(order),"release accepted a permutation");
+            std::swap(order[0],order[1]);
+            check(!group.sameCells(std::span(order).subspan(1)),"release accepted a subset");
+        }
         std::vector<std::vector<Cell>> expected;
         for(Cell c:order) if(alive[c]) {
             alive[c]=0;
@@ -891,6 +898,78 @@ void controls(const Site& s) {
     std::cout<<"PASS intact, local edit, cut-through picking, mesh, render, replay and trim\n";
 }
 
+#ifndef __EMSCRIPTEN__
+void prepareControls(const Site& site) {
+    using namespace lab::mill;
+    // Compress the input times to exercise both a standing release and
+    // the impact of a moving piece without hard-coding either decision.
+    auto tape=demonstration();
+    for(size_t i=0;i<tape.size();++i) tape[i].tick=15+8*i;
+    enum Trial { Ordinary, CutStanding, CutMoving, Member, Source, Split };
+    for(auto test:{Ordinary,CutStanding,CutMoving,Member,Source,Split}) {
+        lab::mill::Engine fast(site,{.workers=2});
+        lab::mill::World cold(site,{.workers=2,.prepareReleases=false});
+        size_t next=0;
+        bool standing=false,done=false;
+        for(int i=0;i<240 && !done;++i) {
+            Edit edit{};
+            if(next<tape.size() && tape[next].tick==fast.tick) edit=tape[next++].edit;
+            auto& plan=fast.plan;
+            bool proposed=!plan.members.empty(),intervene=false,stale=false;
+            int prepared=fast.stats.prepared_cells;
+            if(proposed) {
+                bool moving=plan.parent>0;
+                check(!moving || standing,"missing standing proposal");
+                standing=true;
+                check(!edit.radius && prepared>0,"overlapping test input");
+                intervene=(test==CutStanding && !moving) || (test==CutMoving && moving);
+                stale=test==Member;
+                if(intervene) {
+                    // Target a real source voxel in the proposed member
+                    // using its current pose, before the predicted split.
+                    auto& cells=plan.members.front().cells;
+                    auto point=center(cells[cells.size()/2]);
+                    if(moving) point=fast.bodies[plan.parent].pose().apply(point);
+                    edit={point,{},.41};
+                }
+                if(stale)
+                    for(auto& p:plan.members) std::swap(p.cells[0],p.cells[1]);
+                if(test==Source || test==Split) {
+                    // Exercise each grouping guard separately. Poison the
+                    // proposed partition so consuming it would lose mass.
+                    // A matching product can still pass its own check
+                    // after an independent regroup of the same cells.
+                    plan.groups.clear();
+                    if(test==Source) std::swap(plan.source.front(),plan.source.back());
+                    else if(moving) plan.axis=-plan.axis;
+                    else {
+                        check(plan.crushed.size()>1,"no seam to perturb");
+                        std::swap(plan.crushed.front(),plan.crushed.back());
+                    }
+                }
+                done=intervene || moving;
+            }
+            auto actual=fast.step(edit);
+            auto ordinary=cold.step(edit);
+            check(actual.transfers==ordinary.transfers && fast.hash()==cold.hash() &&
+                  fast.stock==cold.inventory(),"prepared release changed physics or inventory");
+            check(!ordinary.prepared_cells && !ordinary.reused_cells,"control reused preparation");
+            check(actual.reused_cells==(proposed && !intervene && !stale?prepared:0),
+                  "incorrect prepared member acceptance");
+            if(!proposed) continue;
+            check(!intervene || actual.removed>0,"intervention missed actual material");
+            Frame frame;
+            fast.capture(frame);
+            // Use the independent ordinary world's claims as the oracle
+            // for every run, exposed face, scar, material and chip.
+            auditSkin(site,cold,frame);
+        }
+        check(done,"did not exercise a release");
+    }
+    std::cout<<"PASS standing and moving preparation, intervening cuts and stale member rejection\n";
+}
+#endif
+
 void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_t>& hashes) {
     Player p(s,workers);
     p.reset(demonstration());
@@ -1038,6 +1117,10 @@ int main(int argc,char** argv) {
 #endif
         controls(site);
         if(argc>1) {
+#ifndef __EMSCRIPTEN__
+            prepareControls(site);
+            if(std::string_view(argv[1])=="--prepare") return 0;
+#endif
             std::vector<std::uint64_t> hashes;
             longTake(site,true,1,hashes);
             if(std::string_view(argv[1])=="--full") longTake(site,false,4,hashes);

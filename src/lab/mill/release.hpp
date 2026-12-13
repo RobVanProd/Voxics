@@ -6,18 +6,24 @@
 
 namespace voxics::lab::mill {
 
-// A release owns all of its patch lists, in support discovery order.
+// A release takes its patch lists in support discovery order. An earlier
+// read-only pass may borrow them while the standing graph is immutable.
 // Uncut patches are connected by construction. Only patches that lose
 // cells at the seam need another cell-level connectivity search.
 class ReleasedPatches {
 public:
     struct Edge {Cell here,there;};
     struct Part {
-        std::vector<Cell> cells;
-        std::vector<Edge> boundary;
+        std::vector<Cell> storage;
+        std::vector<Edge> edges;
+        std::span<const Cell> cells;
+        std::span<const Edge> boundary;
         std::vector<int> neighbors;
         std::vector<Edge> contacts;
         bool damaged{},visited{};
+        Part()=default;
+        Part(Part&&)=default;
+        Part& operator=(Part&&)=default;
     };
 
     void reserve(std::size_t labels,std::size_t count) {
@@ -27,13 +33,28 @@ public:
     bool active() const {return !slot_.empty();}
     bool contains(int id) const {return slot_[id]>=0;}
 
-    Part& take(int id,std::vector<Cell>& cells,std::vector<Edge>& boundary) {
+    Part& view(int id,std::span<const Cell> cells,std::span<const Edge> boundary) {
         slot_[id]=int(parts_.size());
         auto& part=parts_.emplace_back();
-        part.cells.swap(cells);
-        part.boundary.swap(boundary);
+        part.cells=cells;
+        part.boundary=boundary;
         count_+=part.cells.size();
         return part;
+    }
+    Part& take(int id,std::vector<Cell>& cells,std::vector<Edge>& boundary) {
+        auto& part=view(id,cells,boundary);
+        // The spans follow the allocations through the swap.
+        part.storage.swap(cells);
+        part.edges.swap(boundary);
+        return part;
+    }
+    bool sameCells(std::span<const Cell> expected) const {
+        if(count_!=expected.size()) return false;
+        for(const auto& p:parts_) {
+            if(!std::equal(p.cells.begin(),p.cells.end(),expected.begin())) return false;
+            expected=expected.subspan(p.cells.size());
+        }
+        return true;
     }
     const auto& boundary(int id) const {return parts_[slot_[id]].boundary;}
 

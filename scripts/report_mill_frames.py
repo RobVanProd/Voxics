@@ -21,6 +21,37 @@ def summary(values, limit=FRAME):
     return "/".join(f"{x:.3f}" for x in q) + f" ({sum(v > limit for v in values)})"
 
 
+def preparation(data):
+    """Check one-step reuse and report the cost on both sides of the split."""
+    keys = {"prepare_ms", "prepared_cells", "reused_cells"}
+    if not any(keys.intersection(r) for r in data):
+        return
+    previous = prepared = reused = 0
+    costs, pairs = [], []
+    for i, row in enumerate(data):
+        if not keys.issubset(row):
+            raise ValueError(f"incomplete preparation at tick {i+1}")
+        count, used, cost = (row[k] for k in ("prepared_cells", "reused_cells", "prepare_ms"))
+        if not (0 <= cost <= row["physics_ms"] + 1e-6 and
+                cost + row["ready_ms"] <= row["physics_ms"] + row["snapshot_ms"] + 1e-6):
+            raise ValueError(f"unaccounted preparation at tick {i+1}")
+        if (not all(math.isfinite(c) and c >= 0 and int(c) == c for c in (count, used))
+                or used > min(previous, row["transfers"], row["rebuilt_cells"])
+                or (used and (row["cut"] or not row["released"]))):
+            raise ValueError(f"invalid reuse at tick {i+1}")
+        if count:
+            costs.append(cost)
+        if previous:
+            pairs.append(max(data[i-1]["frame_ms"], row["frame_ms"]))
+        previous = count
+        prepared += count
+        reused += used
+    print("early geometry cells", int(prepared), "reused", int(reused),
+          "discarded", int(prepared - reused - previous), "pending", int(previous))
+    print("preparation on proposing tick", len(costs), summary(costs),
+          "slower frame of each pair", len(pairs), summary(pairs))
+
+
 def presentation(data):
     # Reconstruct the revision solely from the ownership changes.
     # Verify that every painted tick got exactly that tick's skin.
@@ -47,6 +78,7 @@ def presentation(data):
         lag.append(i-tick)
     if min(lag) != max(lag):
         raise ValueError("overlap changed during the benchmark")
+    preparation(data)
     for i, row in enumerate(data):
         if row["transfers"] and i + lag[i] < len(data):
             shown = data[i + lag[i]]

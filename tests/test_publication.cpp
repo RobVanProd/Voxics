@@ -420,6 +420,43 @@ void incompleteMember() {
     check();
     std::swap(cells[39],cells[40]);
     require(finish().panels==6 && !other);
+
+    // The split passes through a full solid. Using the current owner's
+    // neighbour flags would omit the entire new face across that split.
+    auto current=body;
+    auto half=std::span(cells).first(4096);
+    auto scratch=marks;
+    auto proposal=[&] {
+        return pub::prepareMember(Field{},owner,b,half,
+            [](auto n,auto task){require(n==2);task(1);task(0);},
+            [&](auto lane){return std::span(lane?scratch:marks);});
+    };
+    auto prepared=proposal();
+    require(prepared->count==4096 && current==body && prepared->panels.size()==6);
+    std::swap(half[1],half[2]);
+    rejected<std::logic_error>(proposal);
+    std::swap(half[1],half[2]);
+    half[1]=half[0];
+    rejected<std::logic_error>(proposal);
+    half[1]=half[0]+1;
+    owner[half[17]]=a;
+    rejected<std::logic_error>(proposal);
+    require(std::none_of(marks.begin(),marks.end(),[](auto m){return m!=0;}) &&
+            std::none_of(scratch.begin(),scratch.end(),[](auto m){return m!=0;}));
+    for(int c:half) owner[c]=a;
+    auto fresh=pub::bake(Field{},owner,a,half,marks);
+    require(fresh->center==prepared->center && fresh->mass==prepared->mass &&
+            fresh->inverse==prepared->inverse && fresh->inertia==prepared->inertia);
+    require(fresh->solids.size()==1 && prepared->solids.size()==1 &&
+            fresh->solids[0].center==prepared->solids[0].center &&
+            fresh->solids[0].half==prepared->solids[0].half);
+    require(fresh->panels.size()==prepared->panels.size());
+    for(size_t i=0;i<fresh->panels.size();++i) {
+        const auto& x=fresh->panels[i];
+        const auto& y=prepared->panels[i];
+        require(x.origin==y.origin && x.width==y.width && x.height==y.height &&
+                x.material==y.material && x.scar==y.scar && x.normal==y.normal);
+    }
 }
 void format() {
     pub::Initial initial{layout(),{{start,3,1,0}}};

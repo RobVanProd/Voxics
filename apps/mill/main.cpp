@@ -34,6 +34,7 @@ constexpr int warm=60;
 struct Options {
     int w=1280,h=720,frames=2220;
     unsigned draw=3,physics=2;
+    bool prepareReleases=true;
     bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{},direct{},gl{};
     std::string csv,raw,plan;
 };
@@ -61,6 +62,7 @@ Options parse(int argc,char** argv) {
         else if(arg=="--no-hud") o.bare=true;
         else if(arg=="--paced") o.paced=true;
         else if(arg=="--direct") o.direct=true;
+        else if(arg=="--no-prepare") o.prepareReleases=false;
         else if(arg=="--verify") o.hash=true;
         else if(arg=="--orbit") o.orbit=true;
         else if(arg=="--frames") o.frames=number(1,216000);
@@ -79,6 +81,7 @@ Options parse(int argc,char** argv) {
 #endif
                         "  --width N --height N --workers N --physics-workers N --no-hud\n"
                         "  --direct    Paint each completed tick without overlapping physics\n"
+                        "  --no-prepare    Build release products only when the split occurs\n"
                         "  --bench [--headless] [--none] [--orbit] [--paced] [--verify]\n"
                         "          [--frames N] [--csv path] [--raw path-or-dash]\n";
             std::exit(0);
@@ -404,7 +407,7 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,transfers,rebuilt_cells,"
          "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,"
          "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,early_render_ms,"
-         "surfaces_ms,commit_wait_ms,frame_to_commit_ms,hash\n";
+         "surfaces_ms,commit_wait_ms,frame_to_commit_ms,prepare_ms,prepared_cells,reused_cells,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -421,7 +424,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<m.active_chips<<','<<m.transfers<<','<<m.rebuilt_cells<<','<<m.rebuilt_tiles<<','
            <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<','
            <<row.begin<<','<<row.revision<<','<<row.paintedTick<<','<<row.paintedRevision<<','<<row.poseTick<<','
-           <<v.early<<','<<m.surfaces_ms<<','<<v.wait<<','<<row.commit<<',';
+           <<v.early<<','<<m.surfaces_ms<<','<<v.wait<<','<<row.commit<<','
+           <<m.prepare_ms<<','<<m.prepared_cells<<','<<m.reused_cells<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }
@@ -433,7 +437,7 @@ int run(const Options& o) {
     Window window(o);
     std::unique_ptr<Renderer> renderer;
     if(!o.gl) renderer=std::make_unique<Renderer>(o.w,o.h,o.draw);
-    Player player(site,o.physics);
+    Player player(site,o.physics,o.prepareReleases);
     Pipeline pipe(player);
     Input in;
     auto& ui=in.ui;

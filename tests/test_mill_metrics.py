@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from report_mill_frames import compare_world, enforce, presentation, slowest_window, FRAME, WORLD_FIELDS
+from report_mill_frames import compare_world, enforce, preparation, presentation, slowest_window, FRAME, WORLD_FIELDS
 
 
 def record():
@@ -18,6 +18,27 @@ def record():
 
 
 class Timing(unittest.TestCase):
+    def test_preparation(self):
+        first = dict(record(), frame_ms=18, physics_ms=12, snapshot_ms=.1, cut=0, released=0,
+                     rebuilt_cells=62, prepare_ms=5, prepared_cells=50, reused_cells=0)
+        next_row = dict(first, tick=2, released=1, prepared_cells=0, prepare_ms=0,
+                        reused_cells=50, frame_ms=10)
+        report = io.StringIO()
+        with contextlib.redirect_stdout(report):
+            preparation([first, next_row])
+            preparation([first, dict(next_row, cut=5, reused_cells=0)])
+        self.assertIn("slower frame of each pair 1 18.000", report.getvalue())
+        self.assertIn("discarded 50 pending 0", report.getvalue())
+        for change in (dict(transfers=49), dict(reused_cells=51), dict(reused_cells=48.5),
+                       dict(rebuilt_cells=49), dict(released=0), dict(cut=1),
+                       dict(prepare_ms=6), dict(prepare_ms=-1)):
+            with self.assertRaises(ValueError):
+                preparation([first, dict(next_row, **change)])
+        with self.assertRaises(ValueError):
+            preparation([first, record()])
+        with self.assertRaises(ValueError):
+            preparation([first, dict(next_row, reused_cells=0), next_row])
+
     def test_world_comparison(self):
         row = {key: "0" for key in WORLD_FIELDS}
         row.update(tick="1", hash=str(2**63), polygons="7", render_ms="4")

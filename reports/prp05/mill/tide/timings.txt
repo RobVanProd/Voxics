@@ -1,0 +1,86 @@
+GCC 14.2, C++20 -O3 -DNDEBUG -ffp-contract=off, Debian 13 x86-64. Xeon Platinum 8573C, 5 vCPU, cpu.max 400000 100000.
+SDL 2.32.4 software window 1280x720 with HUD, Xvfb 1600x1000x24. 3 render and 2 physics workers. No concurrent builds.
+ref is e4a535a. new has compact solver vectors and early preparation. cold uses the new executable with --no-prepare.
+Standard: voxics_mill --bench --paced --frames 2700 --csv PATH
+Dense: voxics_mill --bench --paced --plan reports/prp05/mill/harbor/dense.mill --frames 176 --csv PATH
+64-bit world hashes are kept as text. These timed runs only check the final hash and 35 non-hash fields at each tick.
+Standard hash 5355057393628312585. Dense hash 15905401537720752231. All edits landed and no pending input.
+The original raw CSVs are compressed beside this file. Use scripts/report_mill_frames.py on individual files to inspect the slowest cases.
+VM steal is the fraction of total CPU ticks taken by the host from /proc/stat. Throttling is the cgroup counter difference.
+Work fps excludes pacing. The 16.667 ms target uses 1000/60, physics 4.5 ms. Submission includes window copy but cannot measure scanout.
+Work is through the end of both motion and window submission. Commit starts at frame start. Ready starts on the physics thread.
+The previous-work column includes all preparation. Some of it overlaps rendering. Zero preparation on ref means this pass was absent.
+SHA-256 ref 1695423964ff3da4ac0050d4aea77228961a327f0677c128e9ff0ce65b8b9b53
+SHA-256 new bab5ed3dbd1853e300c2c8a8ac7982ddd788424250d180121f79286f8601165d
+
+Standard route
+Playback order, VM steal, throttled ms, fps, slowest rolling 300 fps, changed, misses to ready, commit, submission, changed whole, whole, physics
+ref-1 2.4% 0.0 180.22 108.68 183 0 0 3 5 42 242
+new-2 1.4% 0.0 207.34 112.05 183 1 1 6 8 18 240
+new-3 1.9% 0.0 195.57 110.74 183 0 1 3 4 22 231
+ref-4 1.6% 0.0 198.38 116.61 183 0 0 0 0 5 233
+Each distribution uses all individual samples. Nearest rank median / p95 / p99 / maximum ms and misses in parentheses.
+ref 5400 frames 366 changes. Misses by the same columns 0 0 3 5 47 475
+ref ready_ms 366 1.880/6.322/10.794/14.265 (0)
+ref frame_to_commit_ms 366 1.941/6.496/10.848/14.372 (0)
+ref submit 366 8.777/12.663/16.475/22.790 (3)
+ref frame_ms 366 8.880/13.947/17.828/106.127 (5)
+ref frame_ms 5400 4.424/9.509/15.753/156.380 (47)
+ref physics_ms 5400 0.388/6.299/11.331/113.707 (475)
+new 5400 frames 366 changes. Misses by the same columns 1 2 9 12 40 471
+new ready_ms 366 1.678/6.007/12.202/17.322 (1)
+new frame_to_commit_ms 366 1.742/6.125/15.080/18.276 (2)
+new submit 366 8.795/14.036/20.122/26.799 (9)
+new frame_ms 366 8.931/15.781/21.645/26.799 (12)
+new frame_ms 5400 4.204/9.376/15.104/75.030 (40)
+new physics_ms 5400 0.394/5.920/11.652/73.007 (471)
+Two-frame medians, middle pair averaged. Sums and maxima computed per run before taking the median.
+tick arm transfers reused previous-work-ms preparation-ms commit-ms submit-ms event-work-ms peak-ms pair-ms both-on-time / pairs
+1616 ref 92746 0 9.496 0.000 13.077 19.555 19.555 19.555 29.051 1 / 2
+1616 new 92746 89373 14.537 7.419 5.642 13.853 13.853 15.006 28.390 2 / 2
+1629 ref 89373 0 5.732 0.000 6.883 14.323 14.323 14.323 20.055 2 / 2
+1629 new 89373 87445 8.204 6.293 1.843 7.847 7.847 8.204 16.051 2 / 2
+1633 ref 42972 0 5.938 0.000 6.830 12.075 12.076 12.076 18.013 2 / 2
+1633 new 42972 42691 6.134 2.404 3.619 8.942 8.943 8.943 15.076 2 / 2
+1635 ref 44473 0 6.297 0.000 4.796 11.003 11.003 11.003 17.300 2 / 2
+1635 new 44473 43411 6.774 3.640 1.652 8.237 8.237 8.237 15.010 2 / 2
+
+Dense route
+Playback order, VM steal, throttled ms, fps, slowest rolling 300 fps, changed, misses to ready, commit, submission, changed whole, whole, physics
+cold-1 1.5% 0.0 166.18 - 39 0 0 1 1 1 34
+new-2 4.3% 0.0 140.80 - 39 1 1 2 2 4 47
+new-3 1.5% 0.0 153.44 - 39 0 0 2 2 3 40
+cold-4 1.6% 0.0 169.88 - 39 0 0 0 0 0 39
+cold-5 4.1% 0.0 141.61 - 39 0 0 3 3 5 45
+new-6 2.8% 0.0 144.31 - 39 0 0 1 1 3 29
+new-7 3.1% 0.0 142.27 - 39 0 0 0 0 3 36
+cold-8 3.3% 0.0 138.01 - 39 0 0 5 5 8 31
+cold-9 2.1% 0.0 150.18 - 39 0 0 0 0 2 29
+new-10 2.0% 0.0 161.69 - 39 0 0 0 0 0 34
+new-11 2.8% 0.0 147.91 - 39 0 0 3 3 4 44
+cold-12 5.2% 0.0 130.63 - 39 1 1 4 4 6 37
+cold-13 1.8% 0.0 156.64 - 39 0 0 1 1 2 22
+new-14 2.0% 0.0 150.84 - 39 0 0 0 0 1 33
+new-15 2.5% 0.0 146.52 - 39 0 0 3 3 4 36
+cold-16 6.4% 0.0 111.48 - 39 2 2 7 7 13 68
+Each distribution uses all individual samples. Nearest rank median / p95 / p99 / maximum ms and misses in parentheses.
+cold 1408 frames 312 changes. Misses by the same columns 3 3 21 21 37 305
+cold ready_ms 312 4.370/10.029/15.566/22.150 (3)
+cold frame_to_commit_ms 312 4.441/10.917/15.648/22.216 (3)
+cold submit 312 9.245/17.632/24.078/29.890 (21)
+cold frame_ms 312 9.245/17.632/24.079/29.890 (21)
+cold frame_ms 1408 6.400/13.199/20.530/51.353 (37)
+cold physics_ms 1408 2.388/8.151/13.366/45.403 (305)
+new 1408 frames 312 changes. Misses by the same columns 1 1 11 11 22 299
+new ready_ms 312 4.247/7.213/11.083/23.597 (1)
+new frame_to_commit_ms 312 4.319/7.304/12.060/27.347 (1)
+new submit 312 9.090/14.823/21.033/80.217 (11)
+new frame_ms 312 9.091/14.824/21.034/80.217 (11)
+new frame_ms 1408 6.368/11.682/19.699/80.217 (22)
+new physics_ms 1408 2.496/7.062/11.003/39.185 (299)
+Two-frame medians, middle pair averaged. Sums and maxima computed per run before taking the median.
+tick arm transfers reused previous-work-ms preparation-ms commit-ms submit-ms event-work-ms peak-ms pair-ms both-on-time / pairs
+165 cold 98038 0 9.573 0.000 8.485 15.136 15.137 15.753 25.805 5 / 8
+165 new 98038 92520 11.024 4.846 4.919 12.259 12.260 12.446 23.415 8 / 8
+169 cold 92520 0 7.044 0.000 6.442 12.687 12.687 12.687 20.016 8 / 8
+169 new 92520 87636 7.401 5.167 2.568 8.933 8.934 8.934 16.433 8 / 8

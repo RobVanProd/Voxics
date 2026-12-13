@@ -1342,3 +1342,71 @@ and intermediate worker comparisons on the
 [recut](../../reports/prp05/mill/harbor/workers/recut.txt) plans are
 retained separately. The default stays at two physics workers and
 three drawing workers. No engine limits or gates changed.
+
+## Preparing a possible large release
+
+The lab can use the interval after motion to prepare one large group
+for the next tick. This is a local option in the interactive player.
+No core setting or gate changed. There is no input read ahead. At
+least two physics workers are required. Use `--no-prepare` for the
+control on the same executable.
+
+1. After a support failure, borrow the patch lists and run the
+   unsupported search with the existing bond states. Otherwise check
+   current loads and shocks on moving members. A source must have at
+   least 32,768 cells. Use the original seam order or the body's actual
+   impact plane. Do not change the source's pose, material or ownership.
+2. A candidate member of at least 8,192 cells gets a private skin.
+   The shape pass checks every source owner. The face pass checks
+   neighbors against the proposed member, including the newly exposed
+   interface. Both use the same immutable material field. The pass
+   never decides how the future member will move.
+3. Any intervening edit discards the work. On the next tick the normal
+   support and damage decisions run again. A standing group must match
+   its full ordered source and crushed list. A moving body must match
+   its ID, full ordered source and computed plane. Otherwise repeat the
+   grouping. The product has its own check against the actual released
+   member and every live owner. A match still gets its own pose and
+   collision hierarchy. Unmatched pieces take the ordinary path.
+4. Finish all current geometry, update the physical acceleration
+   structures and publish at the usual barrier. Discard everything
+   unused. Charge preparation to physics on the proposing tick. A
+   proposal cannot extend the publication deadline.
+
+The support solve also stores the free displacements in contiguous
+slots in the same order. The warm displacement stays on its original
+patch. The fixed boundary occupies slot zero. Spring order and the
+order of the floating point reductions are unchanged.
+
+[Controls](../../reports/prp05/mill/tide/checks.txt) compare every
+step with e4a535a and the same player with preparation disabled. A
+second world checks cuts into the proposed standing group or moving
+member, permuted members, invalid sources and changed fracture inputs.
+A rejected partition is deliberately emptied to expose any use after
+rejection. The independent geometry audit reconstructs every occupied
+run and exposed face and checks debris as well as intact sources.
+
+[Timing and raw runs](../../reports/prp05/mill/tide/timings.txt) include
+the preceding frame and the release frame. The standard 1,280 × 720
+paced desktop route alternated the previous build and the candidate in
+ABBA order. All four preparation pairs met the whole-frame limit on both
+passes. The 92,746-cell transfer committed in 5.67 and 5.61 ms versus
+14.37 and 11.78 ms. It included 3,370 crushed cells. The candidate reused
+89,373 cells of geometry on that tick. All remaining material was handled
+by the live path. The median total work over those two frames was 28.39
+versus 29.05 ms.
+
+For the dense route four ABBA groups used the same executable, toggling
+only preparation. The 98,038-cell transfer committed in a median 4.92
+versus 8.49 ms. The prior frame took 11.02 versus 9.57 ms. The median
+two-frame sum was 23.42 versus 25.81 ms. Across 312 changed ticks the
+candidate missed one commit and 11 submissions. The control missed
+three commits and 21 submissions.
+
+**There are still deadline misses.** On the standard route two of 366
+changed ticks missed commit and nine missed submission. The previous
+build missed zero and three respectively. Whole-frame misses were 40
+versus 47 of 5,400. The 4.5 ms physics limit was exceeded 471 times on
+the candidate. The slowest 300-tick windows averaged 112.05 and 110.74
+work fps. This is CPU work on a shared VM, including submission.
+Display scanout and hardware graphics performance remain unmeasured.

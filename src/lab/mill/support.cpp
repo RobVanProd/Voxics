@@ -35,7 +35,7 @@ struct Patch {
     std::vector<Arc> arcs;
     double mass{};
     Vec3 firstMoment{};
-    bool ground{},changed{},held{};
+    bool ground{},changed{};
     int source{};
 };
 struct FaceSet {
@@ -65,9 +65,10 @@ struct Support::Impl {
     std::vector<Patch> nodes;
     std::vector<Joint> links;
     std::vector<int> dirty;
-    std::vector<int> queue,group,active;
+    std::vector<int> queue,slot,active;
+    std::vector<unsigned char> state;
     std::vector<Spring> springs;
-    std::vector<double> sag,r,z,p,ap,diag;
+    std::vector<double> sag,packed,r,z,p,ap,diag;
     bool rebalance=true;
     double peak{};
 
@@ -211,19 +212,27 @@ struct Support::Impl {
         rebalance=true;
     }
 
-    std::vector<Cell> seam(std::span<const int> patches,const ReleasedPatches& release) {
+    std::vector<Cell> seam(std::span<const int> patches,const ReleasedPatches& release,bool preview=false) {
         auto& mask=w.baker.marks;
         std::vector<Cell> crushed;
         // The first failed interface can only meet another patch. A
         // neighboring patch can lose cells, never gain a new adjacency.
         // Preserve patch order, then cell order, for fragment creation.
         for(int n:patches) {
-            const auto& edges=release.active()?release.boundary(n):nodes[n].boundary;
+            // A broken joint still has faces. Only patches with at
+            // least one interface to standing material need a walk.
+            const auto& arcs=nodes[n].arcs;
+            if(std::none_of(arcs.begin(),arcs.end(),[&](Arc a) {
+                return state[a.other]<2 && links[a.joint].faces.count;
+            })) continue;
+            auto edges=release.active()?release.boundary(n):
+                std::span<const ReleasedPatches::Edge>(nodes[n].boundary);
             for(auto [c,other]:edges) {
-                // The whole group has already left the standing structure.
-                // Consult the current label in case a neighbor split or left.
-                if(!neighbor(other)) continue;
-                w.tiles[tile(other)].dirty=true;
+                // Consult the current label in case a neighbor split or
+                // left. During preparation the patches still have cells.
+                int k=neighbor(other);
+                if(!k || state[k]==2) continue;
+                if(!preview) w.tiles[tile(other)].dirty=true;
                 if(mask[c]<2) {
                     mask[c]=2;
                     crushed.push_back(c);
@@ -232,8 +241,7 @@ struct Support::Impl {
         }
         return crushed;
     }
-    void separate(std::vector<Cell> piece,std::vector<Cell> crushed,const Edit& e,
-                  ReleasedPatches& release) {
+    void widen(std::vector<Cell>& crushed,const ReleasedPatches& release) {
         auto& mask=w.baker.marks;
         constexpr int span=2;
         auto unbroken=[&](Cell c) {
@@ -247,13 +255,24 @@ struct Support::Impl {
                 crushed.push_back(c+d);
             }
         }
+    }
+    void separate(std::vector<Cell> piece,std::vector<Cell> crushed,const Edit& e,
+                  ReleasedPatches& release) {
+        auto& mask=w.baker.marks;
+        widen(crushed,release);
         if(!release.active()) for(Cell c:crushed) mask[c]=0;
         if(!crushed.empty()) {
             w.stats.crushed+=int(crushed.size());
             w.disperse(crushed,nullptr,Origin::Seam);
         }
-        auto parts=release.active()?release.islands(w.baker,label,crushed)
-                                   :w.baker.islands(piece,e.radius>0);
+        std::vector<std::vector<Cell>> parts;
+        if(!release.active()) parts=w.baker.islands(piece,e.radius>0);
+        else if(w.plan.parent==0 && w.plan.crushed==crushed && release.sameCells(w.plan.source)) {
+            // The ordered domain and the full list of lost cells define
+            // the same six-neighbour flood, including small-chip order.
+            for(Cell c:crushed) mask[c]=0;
+            parts=std::move(w.plan.groups);
+        } else parts=release.islands(w.baker,label,crushed);
         for(auto& cells:parts) {
             Vec3 impulse{},moment{};
             double mass=0;
@@ -279,32 +298,74 @@ struct Support::Impl {
             }
         }
     }
-    void connected(const Edit& e) {
+    // State 1 is grounded. State 2 includes the current unsupported
+    // group and every previous group, in discovery order. The private
+    // walk can stop early. The live walk always starts over.
+    template<class Visit> void unsupported(Visit handle) {
+        state.assign(nodes.size(),0);
         queue.clear();
         for(int i=1;i<int(nodes.size());++i) {
-            auto& node=nodes[i];
-            node.held=node.ground && !node.cells.empty();
-            if(node.held) queue.push_back(i);
+            const auto& node=nodes[i];
+            if(node.ground && !node.cells.empty()) {
+                state[i]=1;
+                queue.push_back(i);
+            }
         }
-        auto visit=[&] {
+        auto visit=[&](unsigned char value) {
             for(size_t i=0;i<queue.size();++i) for(auto t:nodes[queue[i]].arcs) {
-                if(nodes[t.other].held || !links[t.joint].joined()) continue;
-                nodes[t.other].held=true;
+                if(state[t.other] || !links[t.joint].joined()) continue;
+                state[t.other]=value;
                 queue.push_back(t.other);
             }
         };
-        visit();
-        for(int i=1;i<int(nodes.size());++i) if(!nodes[i].held && !nodes[i].cells.empty()) {
+        visit(1);
+        for(int i=1;i<int(nodes.size());++i) if(!state[i] && !nodes[i].cells.empty()) {
             queue={i};
-            nodes[i].held=true;
-            visit();
-            std::vector<Cell> piece;
+            state[i]=2;
+            visit(2);
             size_t count=0;
             for(int n:queue) count+=nodes[n].cells.size();
+            if(handle(count,i)) return;
+        }
+    }
+    void neighbors(ReleasedPatches::Part& part,const Patch& patch) const {
+        part.neighbors.reserve(patch.arcs.size());
+        // A failed joint still has touching cells. Save every physical
+        // adjacency before rebuild retires the links.
+        for(auto a:patch.arcs) if(links[a.joint].faces.count)
+            part.neighbors.push_back(a.other);
+    }
+    void propose(ReleasePlan& plan) {
+        if(!rebalance || !dirty.empty()) return;
+        unsupported([&](size_t count,int) {
+            if(count<ReleasePlan::minimum) return false;
+            ReleasedPatches preview;
+            preview.reserve(nodes.size(),queue.size());
+            plan.parent=0;
+            plan.source.reserve(count);
+            for(int n:queue) {
+                const auto& patch=nodes[n];
+                neighbors(preview.view(n,patch.cells,patch.boundary),patch);
+                plan.source.insert(plan.source.end(),patch.cells.begin(),patch.cells.end());
+            }
+            plan.crushed=seam(queue,preview,true);
+            widen(plan.crushed,preview);
+            plan.groups=preview.islands(w.baker,label,plan.crushed);
+            return true;
+        });
+    }
+    void connected(const Edit& e) {
+        auto lastGroup=[&](int seed) {
+            for(int i=seed+1;i<int(nodes.size());++i)
+                if(!state[i] && !nodes[i].cells.empty()) return false;
+            return true;
+        };
+        unsupported([&](size_t count,int i) {
+            std::vector<Cell> piece;
             // Direct impulses need the original per-cell discovery order.
             // Small pieces are cheaper to walk than to index as a graph.
             ReleasedPatches release;
-            if(e.radius<=0 && count>=32768) release.reserve(nodes.size(),queue.size());
+            if(e.radius<=0 && count>=ReleasePlan::minimum) release.reserve(nodes.size(),queue.size());
             else piece.reserve(count);
             // Every surviving cell of these patches leaves the structure,
             // including the chips at the failed interface. Retire each
@@ -317,12 +378,7 @@ struct Support::Impl {
                     w.tiles[id].dirty=true;
                 }
                 if(release.active()) {
-                    auto& part=release.take(n,patch.cells,patch.boundary);
-                    part.neighbors.reserve(patch.arcs.size());
-                    // A failed joint still has touching cells. Save every
-                    // physical adjacency before rebuild retires the links.
-                    for(auto a:patch.arcs) if(links[a.joint].faces.count)
-                        part.neighbors.push_back(a.other);
+                    neighbors(release.take(n,patch.cells,patch.boundary),patch);
                 } else {
                     for(Cell c:patch.cells) w.baker.marks[c]=1;
                     piece.insert(piece.end(),patch.cells.begin(),patch.cells.end());
@@ -331,10 +387,7 @@ struct Support::Impl {
                 touch(n);
             }
             auto crushed=seam(queue,release);
-            if(count>=4096 && w.cfg.workers>1 &&
-               std::none_of(nodes.begin()+i+1,nodes.end(),[](const Patch& p) {
-                   return !p.held && !p.cells.empty();
-               })) {
+            if(count>=4096 && w.cfg.workers>1 && lastGroup(i)) {
                 // The remaining support graph is complete. Solve its
                 // loads alongside the last large release. The seam and
                 // all tile debits were captured before retiring the arcs.
@@ -343,10 +396,11 @@ struct Support::Impl {
                     if(job) balance();
                     else separate(std::move(piece),std::move(crushed),e,release);
                 });
-                return;
+                return true;
             }
             separate(std::move(piece),std::move(crushed),e,release);
-        }
+            return false;
+        });
         if(!dirty.empty()) rebuild();
     }
 
@@ -402,27 +456,36 @@ struct Support::Impl {
         springs.clear();
         active.clear();
         sag.resize(n);
-        r.assign(n,0);p.assign(n,0);diag.assign(n,0);
-        ap.resize(n);z.resize(n);
+        // Keep the warm displacement on the stable patch ID. Pack only
+        // live free nodes in that same order for the inner iterations.
+        // Slot zero is the fixed boundary. Spring order stays unchanged.
+        slot.assign(n,0);
+        for(int i=1;i<int(n);++i) {
+            if(nodes[i].ground || nodes[i].cells.empty()) {
+                sag[i]=0;
+                continue;
+            }
+            active.push_back(i);
+            slot[i]=int(active.size());
+        }
+        const int end=int(active.size())+1;
+        packed.resize(end);
+        packed[0]=0;
+        r.resize(end);p.assign(end,0);diag.assign(end,0);
+        ap.resize(end);z.resize(end);
         for(auto& l:links) if(l.joined()) {
-            int a=l.a,b=l.b;
+            int a=slot[l.a],b=slot[l.b];
             double k=l.faces.k;
-            if(nodes[a].ground) a=0;
-            if(nodes[b].ground) b=0;
             if(a!=b) {
                 springs.push_back({a,b,k});
                 diag[a]+=k;
                 diag[b]+=k;
             }
         }
-        for(int i=1;i<int(n);++i) {
-            if(nodes[i].ground || nodes[i].cells.empty()) {
-                sag[i]=0;
-                continue;
-            }
+        for(int i=1;i<end;++i) {
             if(!(diag[i]>0)) throw std::logic_error("unconnected support patch");
-            active.push_back(i);
             diag[i]=1/diag[i];
+            packed[i]=sag[active[i-1]];
         }
         auto apply=[&](const std::vector<double>& x) {
             std::fill(ap.begin(),ap.end(),0);
@@ -432,10 +495,10 @@ struct Support::Impl {
                 ap[s.b]-=f;
             }
         };
-        apply(sag);
+        apply(packed);
         double rho=0,scale=0;
-        for(int i:active) {
-            double load=nodes[i].mass*(-w.cfg.gravity.y/9.81);
+        for(int i=1;i<end;++i) {
+            double load=nodes[active[i-1]].mass*(-w.cfg.gravity.y/9.81);
             r[i]=load-ap[i];
             p[i]=r[i]*diag[i];
             scale+=load*load*diag[i];
@@ -445,20 +508,21 @@ struct Support::Impl {
         for(size_t k=0;rho>limit && k<n+20;++k) {
             apply(p);
             double sum=0;
-            for(int i:active) sum+=ap[i]*p[i];
+            for(int i=1;i<end;++i) sum+=ap[i]*p[i];
             if(!(sum>0)) throw std::runtime_error("singular support response");
             double alpha=rho/sum,next=0;
-            for(int i:active) {
-                sag[i]+=p[i]*alpha;
+            for(int i=1;i<end;++i) {
+                packed[i]+=p[i]*alpha;
                 r[i]-=ap[i]*alpha;
                 z[i]=diag[i]*r[i];
                 next+=r[i]*z[i];
             }
             double beta=next/rho;
-            for(int i:active) p[i]=z[i]+beta*p[i];
+            for(int i=1;i<end;++i) p[i]=z[i]+beta*p[i];
             rho=next;
         }
         if(!(rho<=limit)) throw std::runtime_error("support did not converge");
+        for(int i=1;i<end;++i) sag[active[i-1]]=packed[i];
         peak=0;
         for(auto& l:links) if(l.joined()) {
             double force=l.faces.k*(sag[l.b]-sag[l.a]);
@@ -499,6 +563,7 @@ void Support::detach(Cell c) {
     s.label[c]=0;
 }
 bool Support::connect(const Edit& edit) {return impl->connect(edit);}
+void Support::propose(ReleasePlan& plan) {impl->propose(plan);}
 void Support::balance() {impl->balance();}
 void Support::advance() {impl->advance();}
 void Support::stress(Vec3 point,double impulse,double speed) {

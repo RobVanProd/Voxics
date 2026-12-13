@@ -542,6 +542,38 @@ time. The latter includes checking the display barrier, even if the
 collision index is already available. A measured submission ends at SDL
 and gives no information about hardware scanout.
 
+### How early preparation is charged
+
+With at least two physics workers, the Mill can prepare one possible
+large split at the end of the current tick. It uses only completed
+stress, load and motion results. A new edit discards the proposal.
+The next tick still decides which material leaves and where it goes.
+The collision index and visible surfaces must commit for the current
+tick even when a proposal misses.
+
+Use `--no-prepare` with the same player and input tape to turn this
+off. In the CSV, `prepare_ms` is part of the current `physics_ms`,
+including the search and grouping even when no member qualifies.
+`prepared_cells` counts the future member geometry built this tick.
+`reused_cells` counts geometry accepted from the preceding tick.
+It is included in `rebuilt_cells`, the amount published, including
+replacement tiles. A proposed cell is never an extra physical cell.
+The report shows any unused work and the slower **whole** frame of
+each proposal and consumption pair. See the
+[measurements](../../reports/prp05/mill/tide/timings.txt) for both
+frames and their combined cost.
+
+For an equivalence check use a different output file per run. Hashing
+is expensive, so collect timing separately without `--verify`.
+
+```sh
+build/voxics_mill --bench --verify --frames 2700 --csv build/early.csv
+build/voxics_mill --bench --verify --frames 2700 --no-prepare --csv build/late.csv
+python3 scripts/report_mill_frames.py --same-world build/late.csv build/early.csv
+```
+
+### Drawing and lighting
+
 The CPU renderer builds the shadow map and paints the unlit scene in
 parallel after the collision index commits. Each worker owns complete
 bands and respects the original order of panels and fragments. Lighting

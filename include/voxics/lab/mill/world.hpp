@@ -77,6 +77,10 @@ struct Metrics {
     // respectively. ready_ms includes building collision hierarchies.
     double ownership_ms{},ready_ms{},tree_ms{},tree_caller_cpu_ms{-1};
     double surfaces_ms{}; // optional time to start private projection
+    // Private preparation near the end of this step is charged to this
+    // step. Reuse is counted only on the subsequent live publication.
+    double prepare_ms{};
+    int prepared_cells{},reused_cells{};
     int transfers{},rebuilt_cells{},rebuilt_tiles{},new_boxes{},new_panels{};
     int removed{},crushed{},shed{},released{},fractures{},bonds_failed{},bodies{},awake{},debris{};
     int fixed{},detached{},grains{},patches{},pairs{},witnesses{},rubble_hits{},impacts{};
@@ -88,6 +92,7 @@ struct Settings {
     double strength{1};
     Vec3 gravity{0,-9.81,0};
     bool sleep{true};
+    bool prepareReleases{true};
 };
 struct Engine;
 

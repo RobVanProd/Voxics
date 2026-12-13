@@ -63,9 +63,25 @@ struct Body {
 // retire before the new centers and inertia tensors finish building.
 struct Birth {
     int id{};
-    bool inherited{};
+    int parent{};
     Transform pose{};
     Vec3 position{},velocity{},omega{},angularImpulse{};
+    std::shared_ptr<const Skin> prepared;
+};
+
+// One possible next-step split. No owner, support, inventory or published
+// skin changes until the ordinary edit and damage decisions have run.
+struct ReleasePlan {
+    static constexpr std::size_t minimum=32768;
+    struct Member {
+        std::vector<Cell> cells;
+        std::shared_ptr<const Skin> skin;
+    };
+    int parent=-1;
+    Vec3 point{},axis{};
+    std::vector<Cell> source,crushed;
+    std::vector<std::vector<Cell>> groups;
+    std::vector<Member> members;
 };
 
 struct Grain {
@@ -97,6 +113,7 @@ struct Engine {
     Baker baker;
     std::vector<Baker> helpers;
     std::vector<Birth> births;
+    ReleasePlan plan;
 #ifndef __EMSCRIPTEN__
     std::unique_ptr<DeterministicPairExecutor> workers;
 #endif
@@ -128,10 +145,11 @@ struct Engine {
     std::uint64_t hash() const;
     void edit(const Edit&);
     // Rigid islands arrive in source order, small fragments in flood order.
-    Birth* release(std::vector<Cell>&&,const Body* parent=nullptr);
+    Birth* release(std::vector<Cell>&&,int parent=0);
     void disperse(std::span<const Cell> cells,const Body* parent,Origin,Edit edit={});
     void puff(Vec3 point,Vec3 velocity,double amount,unsigned seed);
     void damage();
+    void prepareRelease();
     void breakUp(int id,std::vector<Cell> remainder,const Edit* tool);
 };
 
@@ -142,6 +160,7 @@ struct Support {
     ~Support();
     void detach(Cell c);
     bool connect(const Edit&);
+    void propose(ReleasePlan&);
     void balance();
     void advance();
     void stress(Vec3 point,double impulse,double speed);

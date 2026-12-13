@@ -89,7 +89,17 @@ void Engine::refresh(bool rebalance) {
     publish::Products<Material> jobs;
     for(auto& birth:births) {
         auto& b=bodies[birth.id];
-        jobs.addMember(birth.id,b.cells,b.skin);
+        // Compare the entire ordered member and each live assignment.
+        // Its rest material comes from the same immutable Site. A pose,
+        // velocity and collision index are always installed per new ID.
+        if(birth.parent==plan.parent) for(auto& m:plan.members) {
+            if(!m.skin || m.cells!=b.cells) continue;
+            for(Cell c:b.cells) if(owner[c]!=birth.id)
+                throw std::logic_error("prepared member owner mismatch");
+            birth.prepared=std::move(m.skin);
+            break;
+        }
+        if(!birth.prepared) jobs.addMember(birth.id,b.cells,b.skin);
     }
     if(dirty) for(auto& batch:tiles) if(batch.dirty) {
         auto cells=std::span<const Cell>(batch.cells);
@@ -105,8 +115,15 @@ void Engine::refresh(bool rebalance) {
     stats.new_panels+=int(total.panels);
     for(auto& birth:births) {
         auto& b=bodies[birth.id];
+        if(birth.prepared) {
+            b.skin=std::move(birth.prepared);
+            stats.reused_cells+=b.skin->count;
+            stats.rebuilt_cells+=b.skin->count;
+            stats.new_boxes+=int(b.skin->solids.size());
+            stats.new_panels+=int(b.skin->panels.size());
+        }
         b.position=b.skin->center;
-        if(birth.inherited) {
+        if(birth.parent) {
             b.position=birth.pose.apply(b.position);
             b.rotation=birth.pose.rotation;
             b.omega=birth.omega;
@@ -126,8 +143,9 @@ void Engine::refresh(bool rebalance) {
     stats.build_ms+=ms(start);
 }
 
-Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
+Birth* Engine::release(std::vector<Cell>&& cells,int source) {
     if(cells.empty()) return nullptr;
+    const Body* parent=source?&bodies[source]:nullptr;
     if(!parent) stats.shed+=int(cells.size());
     changed=true;
     if(int(cells.size())<Baker::chipLimit) {
@@ -164,7 +182,7 @@ Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
     auto& birth=births.emplace_back();
     birth.id=id;
     if(parent) {
-        birth.inherited=true;
+        birth.parent=source;
         birth.pose=parent->pose();
         birth.position=parent->position;
         birth.velocity=parent->velocity;
@@ -177,27 +195,20 @@ Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
     return &birth;
 }
 
-// Split at material that actually took an impact. Cut pieces also go
-// through the connectivity check, so no invisible bonds span a new hole.
-void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
-    auto& b=bodies[id];
-    Vec3 point=b.pose().inverse(tool?tool->point:b.stressPoint);
-    Vec3 axis{};
-    if(!tool) {
-        auto size=b.skin->bounds.max-b.skin->bounds.min;
-        unsigned seed=scatter(unsigned(id));
-        Vec3 bias=(point-b.skin->center)*.4;
-        Vec3 axis0{size.x*(variation(seed)-.5),size.y*(variation(seed+1)-.5),
-                   size.z*(variation(seed+2)-.5)};
-        axis=normalized(bias+axis0);
-        point=b.skin->center+bias*.55;
-        ++stats.fractures;
-    }
-    auto& mask=baker.marks;
-    std::vector<Cell> splinters;
-    if(tool) {
-        for(Cell c:cells) mask[c]=1;
-    } else for(std::size_t i=0;i<cells.size();) {
+namespace {
+struct ImpactPlane {Vec3 point,axis;};
+ImpactPlane impactPlane(const Body& b,int id,Vec3 hit) {
+    auto size=b.skin->bounds.max-b.skin->bounds.min;
+    unsigned seed=scatter(unsigned(id));
+    Vec3 bias=(b.pose().inverse(hit)-b.skin->center)*.4;
+    Vec3 axis0{size.x*(variation(seed)-.5),size.y*(variation(seed+1)-.5),
+               size.z*(variation(seed+2)-.5)};
+    return {b.skin->center+bias*.55,normalized(bias+axis0)};
+}
+void splitImpact(std::span<const Cell> cells,ImpactPlane cut,std::span<unsigned char> mask,
+                 std::vector<Cell>& splinters) {
+    auto [point,axis]=cut;
+    for(std::size_t i=0;i<cells.size();) {
         Cell first=cells[i++],end=first+1;
         // The empty apron separates X runs. Keep the dot product in
         // X,Y,Z order while sharing the two constant terms in a run.
@@ -217,12 +228,30 @@ void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
             else mask[c]=d+edge<0?1:2;
         }
     }
+}
+} // namespace
+
+// Split at material that actually took an impact. Cut pieces also go
+// through the connectivity check, so no invisible bonds span a new hole.
+void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
+    auto& b=bodies[id];
+    std::vector<Cell> splinters;
+    bool reuse=false;
+    if(tool) {
+        for(Cell c:cells) baker.marks[c]=1;
+    } else {
+        ++stats.fractures;
+        auto cut=impactPlane(b,id,b.stressPoint);
+        reuse=plan.parent==id && plan.point==cut.point && plan.axis==cut.axis && plan.source==cells;
+        if(reuse) splinters=std::move(plan.crushed);
+        else splitImpact(cells,cut,baker.marks,splinters);
+    }
     if(!splinters.empty()) {
         stats.crushed+=int(splinters.size());
         disperse(splinters,&b,Origin::Impact);
     }
-    auto pieces=baker.islands(cells,false);
-    for(auto& p:pieces) release(std::move(p),&b);
+    auto pieces=reuse?std::move(plan.groups):baker.islands(cells,false);
+    for(auto& p:pieces) release(std::move(p),id);
     b.cells={};
     b.skin.reset();
     changed=true;
@@ -268,37 +297,86 @@ void Engine::edit(const Edit& e) {
     }
 }
 
+namespace {
+struct Damage {
+    double strain;
+    bool loaded,fracture;
+    Vec3 hit;
+};
+Damage assess(const Body& b,double strength) {
+    constexpr double extent=1200.,limit=2.65,energy=34.;
+    double resistance=strength*b.skin->mass*(1.+extent/b.cells.size());
+    double strain=b.strain;
+    bool loaded=false;
+    if(b.load>0) {
+        double factor=b.load/(resistance*tickTime*9.81*limit);
+        if(factor>1.) {
+            strain+=std::min(.32,(factor-1)*tickTime*9.);
+            loaded=true;
+        }
+    }
+    bool impact=b.shock>resistance*energy;
+    return {strain,loaded,impact || strain>=1,impact?b.stressPoint:b.fulcrum};
+}
+} // namespace
+
 void Engine::damage() {
     size_t n=live.size();
     for(size_t i=0;i<n;++i) {
         int id=live[i];
         auto& b=bodies[id];
         if(!b.skin) continue;
-        constexpr double extent=1200.;
-        double resistance=cfg.strength*b.skin->mass*(1.+extent/b.cells.size());
-        if(b.load>0) {
-            constexpr double strength=2.65;
-            double factor=b.load/(resistance*tickTime*9.81*strength);
-            if(factor>1.) {
-                b.strain+=std::min(.32,(factor-1)*tickTime*9.);
-                b.quiet=0;
-            }
-            b.load=b.peakLoad=0;
-        }
-        constexpr double energy=34.;
-        if(b.shock>resistance*energy || b.strain>=1) {
-            if(b.shock<=resistance*energy) b.stressPoint=b.fulcrum;
+        auto next=assess(b,cfg.strength);
+        b.strain=next.strain;
+        if(next.loaded) b.quiet=0;
+        if(b.load>0) b.load=b.peakLoad=0;
+        if(next.fracture) {
+            b.stressPoint=next.hit;
             breakUp(id,std::move(b.cells),nullptr);
         }
         b.shock=0;
     }
 }
 
+void Engine::prepareRelease() {
+    if(!cfg.prepareReleases || cfg.workers<2) return;
+    auto start=Clock::now();
+    // At most one source. Only the just-completed tick's bonds, loads
+    // and shocks are available here. User edits always take priority.
+    if(stats.bonds_failed) graph->propose(plan);
+    if(plan.parent<0) for(int id:live) {
+        const auto& b=bodies[id];
+        if(b.cells.size()<ReleasePlan::minimum) continue;
+        auto next=assess(b,cfg.strength);
+        if(!next.fracture) continue;
+        auto cut=impactPlane(b,id,next.hit);
+        plan.parent=id;
+        plan.point=cut.point;
+        plan.axis=cut.axis;
+        plan.source=b.cells;
+        splitImpact(b.cells,cut,baker.marks,plan.crushed);
+        plan.groups=baker.islands(b.cells,false);
+        break;
+    }
+    for(const auto& group:plan.groups) if(group.size()>=8192) {
+        auto& m=plan.members.emplace_back();
+        m.cells=group;
+        m.skin=publish::prepareMember(Field{site},owner,plan.parent,m.cells,
+            [&](auto n,auto fn){run(n,fn);},
+            [&](std::size_t lane){return std::span((lane?helpers[lane-1]:baker).marks);});
+        stats.prepared_cells+=m.skin->count;
+    }
+    stats.prepare_ms=ms(start);
+}
+
 Metrics Engine::step(Edit action,Publication* publication) {
     stats={};
     auto t=Clock::now();
     auto start=t;
-    if(action.radius!=0) edit(action);
+    if(action.radius!=0) {
+        plan={};
+        edit(action);
+    }
     damage();
     stats.edit_ms=ms(t)-stats.build_ms;
     t=Clock::now();
@@ -319,6 +397,7 @@ Metrics Engine::step(Edit action,Publication* publication) {
         publication->chipsReady();
     }
     refresh(rebalance);
+    plan={};
     graph->advance();
     stats.structure_ms=ms(t)-(stats.build_ms-before)-copied;
     if(stats.transfers) revision=tick+1;
@@ -376,6 +455,7 @@ Metrics Engine::step(Edit action,Publication* publication) {
     stats.vertical_loss=1-total/(site.mass*site.com.y);
     if(stats.fixed+stats.grains+stats.detached!=int(site.cells.size()))
         throw std::logic_error("mill voxel accounting mismatch");
+    prepareRelease();
     ++tick;
     return stats;
 }

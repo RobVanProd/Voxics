@@ -25,7 +25,7 @@ struct Step {
 };
 class Player {
 public:
-    explicit Player(const Site&,unsigned workers=1);
+    explicit Player(const Site&,unsigned workers=1,bool prepareReleases=true);
     void reset(Tape plan={});
     void replay();
     const Tape& actions() const {return tape_;}
