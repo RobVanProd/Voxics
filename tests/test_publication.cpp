@@ -1,7 +1,11 @@
 #include "voxics/lab/publish/capture.hpp"
 #include "voxics/lab/publish/ordinals.hpp"
+#include "voxics/lab/publish/partition.hpp"
+#include "voxics/lab/publish/surface_ranges.hpp"
 
 #include <algorithm>
+#include <array>
+#include <optional>
 #include <iostream>
 #include <random>
 #include <sstream>
@@ -148,10 +152,106 @@ void format() {
     ordinal.drain([&](int c){keys.push_back(c);});
     require((keys==std::vector<int>{0,64,101,4095,4096,8194}) && ordinal.insert(8194));
 }
+void segments() {
+    constexpr std::uint64_t sparse=1ull<<52;
+    const std::size_t sizes[]{2,0,1,1};
+    pub::Key keys[]={{sparse,3},{7,0},{sparse,0},{7,2}};
+    auto order=[&] {
+        return pub::selected(sizes,[&](auto member,auto slot) {
+            return keys[member?member:slot];
+        });
+    };
+    auto entries=order();
+    auto count=[](auto id){return id==sparse?5:3;};
+    std::vector<int> dest;
+    pub::partition(entries,count,[&](auto key,auto to){
+        dest.push_back(to?int(to->member):-1);
+        if(to) require(keys[to->member?to->member:to->slot]==key);
+    });
+    require((dest==std::vector<int>{0,-1,3,2,-1,-1,0,-1}));
+    pub::SurfaceRanges page;
+    page.append(1);
+    page.append(4,keys[0]);
+    page.append(3,keys[0]);
+    page.append(5,keys[2]);
+    page.append(2,pub::Key{sparse,4});
+    page.append(1);
+    require(page.size()==16 && page.runs().size()==5);
+    using Spans=std::vector<std::pair<std::size_t,std::size_t>>;
+    auto shown=[&](std::size_t m) {
+        Spans draw;
+        page.visible(entries,m,[&](auto start,auto n){draw.emplace_back(start,n);});
+        return draw;
+    };
+    require(shown(0)==Spans{{0,1},{8,8}});
+    require(shown(1)==Spans{{0,16}});
+    require(shown(2)==Spans{{0,8},{13,3}});
+    auto discard=[](auto,auto){};
+    rejected([&]{pub::partition(entries,[](auto){return 3;},discard);});
+    rejected([&]{pub::partition(entries,[](auto){return -1;},discard);});
+    std::reverse(entries.begin(),entries.end());
+    rejected([&]{pub::partition(entries,count,discard);});
+    keys[3]=keys[0];
+    rejected(order);
+}
+void changingNeighbors() {
+    constexpr std::size_t owners=19,parts=8,members=6;
+    constexpr std::uint64_t stride=1ull<<46;
+    std::mt19937 rng(821);
+    std::vector<std::optional<pub::Key>> blocker;
+    pub::SurfaceRanges page;
+    for(unsigned int i=0;i<240;++i) {
+        std::optional<pub::Key> key;
+        if(rng()%4) key=pub::Key{stride*(rng()%owners),std::uint32_t(rng()%parts)};
+        auto n=rng()%9;
+        page.append(n,key);
+        blocker.insert(blocker.end(),n,key);
+    }
+    for(int generation=0;generation<100;++generation) {
+        std::array<std::vector<pub::Key>,members> group;
+        std::array<std::size_t,members> sizes;
+        std::size_t assigned[owners][parts];
+        bool touched[owners]{};
+        for(std::size_t id=0;id<owners;++id) for(unsigned k=0;k<parts;++k) {
+            auto m=rng()%(members+5);
+            assigned[id][k]=m;
+            if(m<members) {
+                group[m].push_back({stride*id,k});
+                touched[id]=true;
+            }
+        }
+        for(std::size_t m=0;m<members;++m) {
+            std::shuffle(group[m].begin(),group[m].end(),rng);
+            sizes[m]=group[m].size();
+        }
+        auto index=pub::selected(sizes,[&](auto m,auto k){return group[m][k];});
+        bool seen[owners][parts]{};
+        pub::partition(index,[](auto){return parts;},[&](pub::Key key,auto to) {
+            auto id=key.source/stride;
+            auto m=assigned[id][key.part];
+            require(!seen[id][key.part] && (to!=nullptr)==(m<members));
+            if(to) require(to->member==m && group[m].at(to->slot)==key);
+            seen[id][key.part]=true;
+        });
+        for(std::size_t id=0;id<owners;++id) for(bool routed:seen[id]) require(touched[id]==routed);
+        for(std::size_t m=0;m<members;++m) {
+            std::vector<std::size_t> shown,expected;
+            auto count=page.visible(index,m,[&](auto start,auto n) {
+                require(n && (shown.empty() || shown.back()+1<start));
+                for(std::size_t k=0;k<n;++k) shown.push_back(start+k);
+            });
+            for(std::size_t i=0;i<blocker.size();++i) {
+                auto key=blocker[i];
+                if(!key || assigned[key->source/stride][key->part]!=m) expected.push_back(i);
+            }
+            require(count==expected.size() && shown==expected);
+        }
+    }
+}
 } // namespace
 int main() try {
-    malformed();randomized();format();
-    std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits\n";
+    malformed();randomized();format();segments();changingNeighbors();
+    std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
 } catch(const std::exception& e) {
     std::cerr<<e.what()<<'\n';
     return 1;

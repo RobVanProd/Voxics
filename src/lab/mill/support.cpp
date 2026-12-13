@@ -28,8 +28,9 @@ bool sameRegion(const Site& s,Cell a,Cell b) {
 struct Arc { int other,joint; };
 struct Patch {
     struct Cover {int tile,count;};
+    struct Edge {Cell here,there;};
     std::vector<Cell> cells;
-    std::vector<Cell> boundary;
+    std::vector<Edge> boundary;
     std::vector<Cover> cover;
     std::vector<Arc> arcs;
     double mass{};
@@ -163,12 +164,11 @@ struct Support::Impl {
             node.mass+=properties(here.material).mass;
             node.firstMoment+=center(c)*properties(here.material).mass;
             node.ground=node.ground || c<2*plane;
-            bool edge=false;
             for(int i=0;i<6;++i) {
                 Cell n=c+adj[i];
                 int b=label[n];
                 if(!b || b==a) continue;
-                edge=true;
+                node.boundary.push_back({c,n});
                 if(nodes[b].changed && b<a) continue;
                 auto& l=find(a,b);
                 auto& f=l.faces;
@@ -186,7 +186,6 @@ struct Support::Impl {
                 f.centroid+=(center(c)+center(n))*.5;
                 ++f.count;
             }
-            if(edge) node.boundary.push_back(c);
         }
     }
 
@@ -205,19 +204,19 @@ struct Support::Impl {
 
     void separate(std::vector<Cell> piece,std::span<const int> patches,const Edit& e) {
         auto& mask=w.baker.marks;
-        for(int c:piece) mask[c]=1;
         std::vector<Cell> crushed;
         constexpr int span=2;
         // The first failed interface can only meet another patch. A
         // neighboring patch can lose cells, never gain a new adjacency.
         // Preserve patch order, then cell order, for fragment creation.
-        for(int n:patches) for(Cell c:nodes[n].boundary) {
-            for(int d:adj) if(!mask[c+d] && w.owner[c+d]==0) {
-                w.tiles[tile(c+d)].dirty=true;
-                if(mask[c]==1) {
-                    mask[c]=2;
-                    crushed.push_back(c);
-                }
+        for(int n:patches) for(auto [c,other]:nodes[n].boundary) {
+            // The current component has already retired all its labels.
+            // Test the cell again because its neighbor may have split.
+            if(!label[other]) continue;
+            w.tiles[tile(other)].dirty=true;
+            if(mask[c]==1) {
+                mask[c]=2;
+                crushed.push_back(c);
             }
         }
         for(size_t j=0;j<crushed.size();++j) {
@@ -289,7 +288,10 @@ struct Support::Impl {
                     w.tiles[id].count-=quantity;
                     w.tiles[id].dirty=true;
                 }
-                for(Cell c:patch.cells) label[c]=0;
+                for(Cell c:patch.cells) {
+                    label[c]=0;
+                    w.baker.marks[c]=1;
+                }
                 piece.insert(piece.end(),patch.cells.begin(),patch.cells.end());
                 patch.cells.clear();
                 touch(n);

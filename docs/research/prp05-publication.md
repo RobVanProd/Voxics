@@ -52,6 +52,56 @@ for dense source indices, never for arbitrary external identifiers.
 The host must supply any native surface classification, history, spatial
 index and admission decisions that its own builders need.
 
+## Native primitives and resident surfaces
+
+For cuts that leave several intervals of a single primitive, use the
+header-only [partition](../../include/voxics/lab/publish/partition.hpp)
+helper. The host keeps its own oriented or curved shapes, units, interval
+endpoints and materials. A sparse 64-bit source ID can recur across
+members. A source and its zero-based post-cut interval together must be
+unique. The following describes an update after a solver has decided
+which pieces move.
+
+```cpp
+namespace pub = voxics::lab::publish;
+auto index = pub::selected(memberSizes, [&](std::size_t m, std::size_t k) {
+    return pub::Key{groups[m][k].source, groups[m][k].interval};
+});
+pub::partition(index, [&](auto id) { return surviving.at(id).size(); },
+    [&](pub::Key key, const pub::Destination* to) {
+        const auto& piece = surviving.at(key.source).at(key.part);
+        if (to) stageTransfer(key, piece, to->member, to->slot);
+        else stageRemainder(key, piece);
+    });
+```
+
+The callbacks run in increasing source and interval order. The original
+member and traversal slot remain available for surface enumeration,
+classification, pose dependencies and host-specific append order. Preserve
+an entry even for a piece that emits zero vertices or shares a collider.
+Only affected sources named in the selection are enumerated. Account for
+pure cuts and their remainders separately if they have no selected part.
+Track completely removed material separately from surviving intervals.
+
+For a renderer that accepts ranges of immutable samples, record them in
+authored order in a [SurfaceRanges](../../include/voxics/lab/publish/surface_ranges.hpp)
+per part. Use `append(n)` for unconditional spans. Use
+`append(n, blockerKey)` when exactly one other part would hide that span
+if both were assigned to the same moving member. Then
+`page.visible(index, member, draw)` calls `draw(first,count)` for the
+coalesced visible ranges, keeping sample order. A sibling moving away
+exposes the interface immediately. This helper does not determine
+visibility against the standing set. Keep a separate index for that set.
+
+Resolve blockers using the original engine query, including its tie
+rules. Invalidate a page if its sampling lattice, material, neighboring
+intervals, occlusion candidates or cut queries could have changed.
+Regenerate any surfaces depending on the final group, including fresh
+interiors. Keep backing buffers alive through the last read of both
+generations. If the host requires packed trees, account for producing
+them as well. Timing a list of ranges alone only measures a consumer
+that can actually draw them.
+
 ## Version 1 exchange
 
 ASCII whitespace separates fields. Use decimal numbers and a period for

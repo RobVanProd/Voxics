@@ -283,8 +283,8 @@ build/mill_events: apps/mill/events.cpp $(wildcard apps/mill/*.hpp) $(MILL_LIB) 
 mill-events: build/mill_events
 	./build/mill_events $(ARGS)
 
-build/test_publication: tests/test_publication.cpp $(PUBLISH_OBJ) build/narrowphase_executor.o
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $^ $(LDFLAGS) -o $@
+build/test_publication: tests/test_publication.cpp $(PUBLISH_OBJ) build/narrowphase_executor.o $(wildcard include/voxics/lab/publish/*.hpp)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(PUBLISH_OBJ) build/narrowphase_executor.o $(LDFLAGS) -o $@
 .PHONY: publication-check
 publication-check: build/test_publication
 	./build/test_publication

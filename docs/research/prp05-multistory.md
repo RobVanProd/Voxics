@@ -680,3 +680,22 @@ parallel hierarchies met the update budget on 547 of 549 changes and
 averaged 72.74–83.05 work fps in the busiest five seconds. Whole-frame
 tails and the 4.5 ms physics target still need work. No production or
 earlier research gate has changed.
+
+### Sparse sources and surface reuse
+
+An alternative to voxelizing another engine's geometry is to keep the
+native interval catalogue, visit every remainder and derive draw ranges
+from the original surface pages. The [native interface](prp05-publication.md#native-primitives-and-resident-surfaces)
+uses a separate index so a traversal job never changes physical grouping.
+The tests include owners split between multiple destinations and 100
+randomized neighbor assignments checked against single-sample visibility.
+
+In the Mill the former patch boundary search rescanned six neighboring
+labels for every boundary cell and marked an entire released component
+twice. Cache the possible cross-patch edges at construction or patch
+repair, and recheck their labels on separation. A newly exposed face
+cannot create an adjacency. The generated input capture and revision
+receipts remain byte-identical across all 183 updates. All 2,700 reference
+states, collision shapes, ordered visible surfaces and 238 sampled images
+match. The independent 359,838 contact checks still peak at 7.7971 mm.
+The broader frame and physics targets stay open.
