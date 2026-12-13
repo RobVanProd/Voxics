@@ -78,7 +78,9 @@ pub::partition(index, [&](auto id) { return surviving.at(id).size(); },
 The callbacks run in increasing source and interval order. The original
 member and traversal slot remain available for surface enumeration,
 classification, pose dependencies and host-specific append order. Preserve
-an entry even for a piece that emits zero vertices or shares a collider.
+an entry even for a piece that emits zero vertices. A repeated encounter
+of the same key can refer to the same shape. Distinct surviving intervals
+need distinct coverage, even when their centres and local dimensions agree.
 Only sources named in the selection are enumerated in this fast path.
 
 For pure cuts or a complete snapshot, supply the full catalogue in
@@ -103,6 +105,36 @@ cut volume, inactive sources and prior moving pieces in the host ledger.
 For heterogeneous shapes, counts alone cannot establish mass or volume.
 An empty selection is valid. Unknown or repeated keys fail. Use private
 outputs until all callbacks have succeeded.
+
+### Binding the outputs to the solver
+
+The [binding helpers](../../include/voxics/lab/publish/binding.hpp) are
+for hosts that supply another draw list, an authored mesh map or a set of
+oriented shape slots. Validate a frozen revision before scheduling work.
+Compare each output to the physical input, keeping the reference builder
+independent of the proposed drawing data.
+
+* `verifyDrawing(revision, physical, drawRevision, drawing)` checks the
+  ordered keys in every group. This includes empty groups. A separate
+  allocation with identical entries is valid. The underlying geometry,
+  history and subdivision must also belong to that immutable revision.
+* `verifyParents(index, assignments, resolve)` checks one sorted parent
+  assignment per distinct moving source. Resolve from the original asset
+  and the source's ancestry. Reject ambiguous or missing origins. Several
+  split children can legitimately have the same original.
+* `verifyColliders(keys, links, shapeCount, matches)` checks a one-shape
+  per interval representation. Build the sorted keys independently from
+  the physical complement. Links are sorted by key and point to slots in
+  the host's collision array. Inside `matches(key, slot)` reconstruct the
+  exact oriented interval and compare all axes, history and properties.
+  Run this for each collision array that uses that representation.
+
+Keep the old revision live on a mismatch or worker failure. An independent
+test should also regenerate the ordered samples from the physical groups
+and the original asset. Equal aggregate counts can hide an exchanged
+parent, a missing patch or a reorder. `make publication-check` includes
+negative controls for these bindings and two boards whose interior probes
+require different colliders.
 
 For a renderer that accepts ranges of immutable samples, record them in
 authored order in a [SurfaceRanges](../../include/voxics/lab/publish/surface_ranges.hpp)

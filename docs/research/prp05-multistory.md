@@ -731,3 +731,18 @@ The host still builds exposed caps, validates the physical result and pays
 for any new vertices. The tests expand masked ranges sample by sample on
 100 randomized memberships and check the complete standing complement
 against independent assignments.
+
+### Checking host-supplied drawing and collision lists
+
+The [host binding checks](prp05-publication.md#binding-the-outputs-to-the-solver)
+treat the physical groups and surviving catalogue as the reference.
+A caller can supply a list of the right length with a different interval,
+swap two entries, or associate an intact mesh with the wrong split part.
+The oriented-board control also places two pieces at one centre with
+equal local dimensions. Changing a rotation leaves the counts unchanged
+and drops coverage at an interior probe. All of these substitutions
+are rejected by `make publication-check`. The controls use generated
+pieces. They do not establish that a historical release contained a fault.
+
+The same tests exercise inserting contiguous source spans into the dense
+ordinal set, including repeats and crossings of 64-bit word boundaries.

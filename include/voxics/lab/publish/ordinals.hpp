@@ -23,6 +23,25 @@ public:
         word|=mask;
         return fresh;
     }
+    // Union a half-open span. The host already checked both bounds.
+    // As for a single insertion, false signals a duplicate source.
+    bool insert(std::size_t first,std::size_t end) noexcept {
+        constexpr auto full=~std::uint64_t(0);
+        bool fresh=true;
+        while(first<end) {
+            auto j=first>>6,offset=first&63;
+            auto mask=full<<offset;
+            auto left=end-first;
+            if(left<64-offset) mask&=full>>(64-offset-left);
+            auto& word=bits_[j];
+            fresh&=!(word&mask);
+            if(!word) used_[j>>6]|=std::uint64_t(1)<<(j&63);
+            word|=mask;
+            if(left<=64-offset) break;
+            first+=64-offset;
+        }
+        return fresh;
+    }
     template<class Visit> void drain(Visit visit) {
         for(std::size_t k=0;k<used_.size();++k) {
             auto group=used_[k];

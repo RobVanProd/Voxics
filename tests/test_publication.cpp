@@ -1,4 +1,5 @@
 #include "voxics/lab/publish/capture.hpp"
+#include "voxics/lab/publish/binding.hpp"
 #include "voxics/lab/publish/ordinals.hpp"
 #include "voxics/lab/publish/partition.hpp"
 #include "voxics/lab/publish/surface_ranges.hpp"
@@ -153,6 +154,101 @@ void format() {
     require(!ordinal.insert(8194));
     ordinal.drain([&](int c){keys.push_back(c);});
     require((keys==std::vector<int>{0,64,101,4095,4096,8194}) && ordinal.insert(8194));
+    require(ordinal.insert(0,0) && ordinal.insert(0,64) && ordinal.insert(64,65));
+    require(ordinal.insert(4031,4240) && ordinal.insert(8189,8194));
+    require(!ordinal.insert(60,100) && !ordinal.insert(4090,4128));
+    int position=0;
+    ordinal.drain([&](std::size_t i) {
+        if(position==100) position=4031;
+        if(position==4240) position=8189;
+        require(int(i)==position++);
+    });
+    require(position==8195);
+}
+void bindings() {
+    using List=std::vector<std::vector<pub::Key>>;
+    const List body={{{91,0},{44,2}},{{44,0}},{}};
+    auto copy=body;
+    auto check=[&]{pub::verifyDrawing(7,body,7,copy);};
+    check();
+    rejected([&]{pub::verifyDrawing(6,body,7,copy);});
+    copy[0][1].part=1;
+    rejected(check);
+    copy=body;
+    std::swap(copy[0][0],copy[0][1]);
+    rejected(check);
+    copy=body;
+    copy.pop_back();
+    rejected(check);
+    copy=body;
+    copy[1].clear();
+    rejected(check);
+    constexpr std::size_t sizes[]{2,1,0};
+    auto index=pub::selected(sizes,[&](auto m,auto k){return body[m][k];});
+    std::vector<pub::Parent> parents={{44,8},{91,8}};
+    auto authors=[&] {
+        pub::verifyParents(index,parents,[](std::uint64_t id) {
+            require(id==44 || id==91);
+            return std::uint64_t(8);
+        });
+    };
+    authors();
+    parents.front().original=7;
+    rejected(authors);
+    parents.front().original=8;
+    parents.push_back({101,9});
+    rejected(authors);
+    parents.resize(1);
+    rejected(authors);
+
+    // Two thin boards at a common centre have equal local dimensions.
+    // Their long axes differ. A probe near the tip of either one is
+    // strictly inside only its own collider.
+    struct Board {
+        int centre[2]{},half[2]{9,1};
+        bool turned{};
+        int material=5,history=12;
+        bool operator==(const Board&) const=default;
+        bool inside(int x,int z) const {
+            if(turned) std::swap(x,z);
+            return std::abs(x)<half[0] && std::abs(z)<half[1];
+        }
+    };
+    std::vector<pub::Key> retained;
+    pub::partition(index,[](auto id){return id==44?3:2;},[&](auto key,auto to){
+        if(!to) retained.push_back(key);
+    });
+    require(retained==std::vector<pub::Key>{{44,1},{91,1}});
+    auto original=[](pub::Key key){ Board b; b.turned=key.source==91;return b; };
+    std::vector<Board> shapes{original(retained[1]),original(retained[0])};
+    std::vector<pub::Collider> links{{retained[0],1},{retained[1],0}};
+    auto cover=[&] {
+        pub::verifyColliders(retained,links,shapes.size(),[&](auto key,auto slot) {
+            return shapes.at(slot)==original(key);
+        });
+    };
+    cover();
+    require(shapes[0].inside(0,8) && !shapes[1].inside(0,8));
+    require(shapes[1].inside(8,0) && !shapes[0].inside(8,0));
+    shapes[0].turned=false;
+    rejected(cover);
+    shapes[0].turned=true;
+    ++shapes[0].history;
+    rejected(cover);
+    --shapes[0].history;
+    ++shapes[1].material;
+    rejected(cover);
+    --shapes[1].material;
+    links[1].slot=1;
+    rejected(cover);
+    links[1].slot=2;
+    rejected(cover);
+    links[1].slot=0;
+    links[1].key=retained[0];
+    rejected(cover);
+    links.pop_back();
+    shapes.pop_back();
+    rejected(cover);
 }
 void segments() {
     constexpr std::uint64_t sparse=1ull<<52;
@@ -340,7 +436,7 @@ void hierarchy() {
 }
 } // namespace
 int main() try {
-    malformed();randomized();format();segments();changingNeighbors();hierarchy();
+    malformed();randomized();format();segments();bindings();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
 } catch(const std::exception& e) {
     std::cerr<<e.what()<<'\n';
