@@ -195,11 +195,27 @@ void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
     }
     auto& mask=baker.marks;
     std::vector<Cell> splinters;
-    double gap=.064;
-    for(Cell c:cells) {
-        double d=dot(center(c)-point,axis);
-        if(!tool && std::abs(d+.53*roughness(c))<gap) splinters.push_back(c);
-        else mask[c]=tool?1:(d+roughness(c)<0?1:2);
+    if(tool) {
+        for(Cell c:cells) mask[c]=1;
+    } else for(std::size_t i=0;i<cells.size();) {
+        Cell first=cells[i++],end=first+1;
+        // The empty apron separates X runs. Keep the dot product in
+        // X,Y,Z order while sharing the two constant terms in a run.
+        while(i<cells.size() && cells[i]==end) {++i;++end;}
+        auto p=center(first)-point;
+        double dy=p.y*axis.y,dz=p.z*axis.z;
+        for(Cell c=first;c<end;++c) {
+            double d=(center(c).x-point.x)*axis.x+dy+dz;
+            // Both variations lie in [0,1). The largest perturbation
+            // is .225 m, and .064 + .53 * .225 is inside that bound.
+            if(std::abs(d)>.23) {
+                mask[c]=d<0?1:2;
+                continue;
+            }
+            double edge=roughness(c);
+            if(std::abs(d+.53*edge)<.064) splinters.push_back(c);
+            else mask[c]=d+edge<0?1:2;
+        }
     }
     if(!splinters.empty()) {
         stats.crushed+=int(splinters.size());

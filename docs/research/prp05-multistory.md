@@ -1133,3 +1133,47 @@ of the 183 changes passed independent expansion and material accounting.
 The checks include Linux, Windows under Wine, CMake, sanitizers and
 the existing core suite. Real GPU and native Windows performance remain
 unmeasured. No previous engine gate changed status.
+
+### Keep fracture, contact and drawing order during a large fall
+
+The Mill now visits consecutive cells on each X run in order. It shares
+the Y and Z terms of the fracture plane and skips roughness only when
+even the maximum perturbation cannot change the side or make a chip.
+The AVX2 contact path projects four axes at a time in double precision.
+It applies the scalar face and edge tie rules in their original order.
+The fallback and packet paths agree bit for bit in the axis controls,
+including the two sides of a contact threshold.
+
+During a flight the workers can deposit each finished prefix of loose
+pieces while later flights continue. Only one worker writes the bed, in
+source order. The render workers can share the screen and shadow bands
+after the material commit. On supported CPUs they also test sixteen
+bilinear shadow footprints together. Each footprint uses its own four
+depths. The odd-width tests cover the end of the buffer.
+
+[Frame and update measurements](../../reports/prp05/mill/twill/timings.txt)
+compare this revision with `16ac35d` in candidate, reference, reference,
+candidate order. Both use the same paced 1,280 × 720 SDL software path,
+HUD and 2,700 inputs on the four-CPU quota VM. Work rate excludes the
+intentional wait. The slowest 300-tick windows improved from 54.97 and
+49.07 to 57.86 and 55.53 work fps. **The 60 fps target remains open.**
+Of 366 changed frames, seven missed 16.67 ms through material commit,
+up from two. Through window submission 206 missed, down from 232.
+At tick 1,616 the 92,746 transferred cells committed in 28.18 and
+11.78 ms and reached window submission in 38.31 and 21.35 ms.
+
+Cold file input and independent checks sit outside the isolated replay
+timer. Reapplying the same 183 edits and releases twelve times each at
+two and four workers gave 4.97 and 4.53 ms P99. Twelve of 4,392
+applications exceeded budget, including six of 576 with at least
+10,000 transfers. The longest took 104.86 ms, including 100.96 ms
+in product construction. The records retain all outliers.
+
+[Reproduction checks](../../reports/prp05/mill/twill/checks.txt) match
+the earlier physical state and every one of the 238 sampled views at
+one, two and four workers. Both complete software views and the full
+OpenGL readback matched their own reference frames. The two renderers
+agreed on all 36 simulation and publication fields every tick. The
+volume and receipt files remained byte-identical. The GUI runs used
+Linux and Wine with software Mesa. Native Windows, display scanout and
+hardware GPU timings are unmeasured. No engine gate changes.

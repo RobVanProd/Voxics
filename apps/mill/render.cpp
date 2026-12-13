@@ -37,6 +37,7 @@ namespace {
 #ifdef VOXICS_AVX2
 namespace wide=voxics::game::pixels;
 const bool fast=wide::available();
+const auto shadowRow=__builtin_cpu_supports("avx512f")?scan::sunlight:wide::shadows;
 #endif
 using Clock=std::chrono::steady_clock;
 constexpr int sunSize=896;
@@ -566,7 +567,7 @@ struct Renderer::Impl {
             auto p=project(view.down*((y-view.cy)/view.focal)+view.forward-view.right*(view.cx/view.focal));
             int x=0;
 #ifdef VOXICS_AVX2
-            if(fast) x=wide::shadows(0,width,pixels+offset,depth.data()+offset,shadows.data(),sunSize,
+            if(fast) x=shadowRow(0,width,pixels+offset,depth.data()+offset,shadows.data(),sunSize,
                                      origin.x,origin.y,origin.z,p.x,p.y,p.z,step.x,step.y,step.z);
 #endif
             for(;x<width;++x) {
@@ -816,13 +817,16 @@ struct Renderer::Impl {
         }
         for(auto& g:gravel) {times.faces+=g.pieces;times.casters+=int(g.spots.size());}
         times.project=elapsed()+(ready?projectedMs:0);
-        costFirst(ns,[&](int j) {
+        completed.resize(n);
+        std::array<Clock::time_point,(sunSize+band-1)/band> shadowDone;
+        auto occludeCost=[&](int j) {
             std::size_t size=0;
             for(auto& b:batches) size+=b.sun.rows[j].size();
             if(cast[j]) for(auto& t:fixed) size+=t.geometry.sun.rows[j].size();
             for(auto& g:gravel)size+=g.occluders[j].size();
             return size;
-        },[&](int j) {
+        };
+        auto occlude=[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
             if(cast[j]) {
                 std::fill(baseShadows.begin()+first*sunSize,baseShadows.begin()+end*sunSize,-1000.f);
@@ -831,23 +835,8 @@ struct Renderer::Impl {
             std::copy_n(baseShadows.data()+first*sunSize,(end-first)*sunSize,shadows.data()+first*sunSize);
             for(auto& b:batches) raster<true>(b.sun,j,shadows.data(),nullptr);
             for(auto& g:gravel) g.shadow(shadows.data(),first,end);
-        });
-        times.shadow=elapsed();
-        if(beforePaint) {
-            try {beforePaint();}
-            catch(...) {
-                // The old color/depth bands still describe the old
-                // geometry. Start the next attempt with a fresh base.
-                previous.reset();
-                cached.reset();
-                throw;
-            }
-            times.wait=elapsed();
-        }
-        // A band owns whole chip strips. Light its pixels while its
-        // depth, material and shadow lookups are still in cache. Contact
-        // reaches into neighboring depth bands and must wait for all.
-        completed.resize(n);
+            shadowDone[j]=Clock::now();
+        };
         auto paintGravel=[&](int j) {
             int first=j*chipBand,last=std::min(height,first+chipBand);
             if(times.layer) {
@@ -863,7 +852,7 @@ struct Renderer::Impl {
                     }
             } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),j,last*width);
         };
-        costFirst(n,[&](int j) {
+        auto paintCost=[&](int j) {
             std::size_t size=0;
             if(dirty[j])for(auto& t:fixed)size+=t.geometry.screen.rows[j].size();
             for(auto& b:batches) size+=b.screen.rows[j].size();
@@ -874,7 +863,8 @@ struct Renderer::Impl {
                 for(int c=j*band/chipBand;c*chipBand<std::min(height,(j+1)*band);++c)
                     size+=g.visible[c].size();
             return size;
-        },[&](int j) {
+        };
+        auto paint=[&](int j) {
             int first=j*band,last=std::min(height,first+band);
             int offset=first*width,area=(last-first)*width;
             if(!dirty[j]) {
@@ -900,26 +890,50 @@ struct Renderer::Impl {
             for(auto& b:batches) raster<false>(b.screen,j,depth.data(),pixels.data());
             if(!f.chips.empty())
                 for(int c=first/chipBand;c*chipBand<last;++c) paintGravel(c);
-            completed[j]=Clock::now();
-            lighting(view,first,last,pixels.data());
+        };
+        if(beforePaint) {
+            try {beforePaint();}
+            catch(...) {
+                // The fixed list has changed, but no shadow or screen
+                // bands have been updated. Invalidate both layers even
+                // when the next visible list is empty.
+                fixed.clear();
+                std::fill(baseShadows.begin(),baseShadows.end(),-1000.f);
+                previous.reset();
+                cached.reset();
+                throw;
+            }
+            times.wait=elapsed();
+        }
+        // A shadow band and a screen band write disjoint buffers.
+        // Let idle workers help the other pass. Neither reads the
+        // other's output until the barrier before lighting.
+        costFirst(n+ns,[&](int j) {
+            return j<ns?occludeCost(j)*8:paintCost(j-ns);
+        },[&](int j) {
+            if(j<ns) occlude(j);
+            else paint(j-ns);
         });
+
         // Wall times are deltas between the last bands to finish each
         // stage. An earlier band's work may overlap the preceding stage.
-        auto milestone=[&] {
-            auto t=*std::max_element(completed.begin(),completed.end());
+        auto milestone=[&](const auto& bands) {
+            auto t=*std::max_element(bands.begin(),bands.end());
             double dt=std::chrono::duration<double,std::milli>(t-start).count();
             start=t;
             return dt;
         };
-        times.paint=milestone()+(ready?drawnMs:0);
+        times.shadow=milestone(shadowDone);
+        times.paint=elapsed()+(ready?drawnMs:0);
         static_assert(band%2==0); // contact writes whole 2 x 2 quads
         jobs(n,[&](int j) {
             int lo=j*band,hi=std::min(height,(j+1)*band);
+            lighting(view,lo,hi,pixels.data());
             contact(lo,hi,pixels.data());
             completed[j]=Clock::now();
             smoke(f,view,lo,hi,pixels.data());
         });
-        times.light=milestone();
+        times.light=milestone(completed);
         times.dust=elapsed();
         return times;
     }

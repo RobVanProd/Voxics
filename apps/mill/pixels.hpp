@@ -5,6 +5,57 @@
 #ifdef VOXICS_AVX2
 namespace voxics::millgame::scan {
 
+// Sixteen independent bilinear shadow tests. Mask the memory reads
+// themselves at the edge of the map. Zero power, empty shadows and
+// the row tail leave the caller's original pixels untouched.
+__attribute__((target("avx512f"))) inline int sunlight(
+        int x,int end,std::uint32_t* pixels,const float* depth,const float* map,int stride,
+        float ex,float ey,float ez,float sx,float sy,float sz,float dx,float dy,float dz) {
+    const auto one=_mm512_set1_ps(1.f),zero=_mm512_setzero_ps();
+    const auto hi=_mm512_set1_ps(float(stride-1));
+    for(;x+16<=end;x+=16) {
+        auto* target=pixels+x;
+        const auto src=_mm512_loadu_si512(target);
+        const auto power=_mm512_maskz_srli_epi32(0xffff,src,24);
+        auto valid=_mm512_cmpneq_epi32_mask(power,_mm512_setzero_si512());
+        if(!valid) continue;
+        const auto offset=_mm512_add_ps(_mm512_set1_ps(float(x)),
+                                        _mm512_setr_ps(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15));
+        const auto z=_mm512_div_ps(one,_mm512_maskz_max_ps(0xffff,_mm512_loadu_ps(depth+x),_mm512_set1_ps(1e-20f)));
+        const auto u=_mm512_set1_ps(ex)+(_mm512_set1_ps(sx)+offset*_mm512_set1_ps(dx))*z;
+        const auto v=_mm512_set1_ps(ey)+(_mm512_set1_ps(sy)+offset*_mm512_set1_ps(dy))*z;
+        valid&=_mm512_cmp_ps_mask(u,zero,_CMP_GE_OQ);
+        valid&=_mm512_cmp_ps_mask(v,zero,_CMP_GE_OQ);
+        valid&=_mm512_cmp_ps_mask(u,hi,_CMP_LT_OQ);
+        valid&=_mm512_cmp_ps_mask(v,hi,_CMP_LT_OQ);
+        if(!valid) continue;
+        auto a=_mm512_maskz_cvttps_epi32(0xffff,u),b=_mm512_maskz_cvttps_epi32(0xffff,v);
+        auto index=_mm512_add_epi32(a,_mm512_mullo_epi32(b,_mm512_set1_epi32(stride)));
+        const auto d=(_mm512_set1_ps(ez)+(_mm512_set1_ps(sz)+offset*_mm512_set1_ps(dz))*z)+_mm512_set1_ps(.068f);
+        const auto fx=u-_mm512_maskz_cvtepi32_ps(0xffff,a),fy=v-_mm512_maskz_cvtepi32_ps(0xffff,b);
+        auto s00=_mm512_cmp_ps_mask(d,_mm512_mask_i32gather_ps(zero,valid,index,map,4),_CMP_LT_OQ);
+        auto s10=_mm512_cmp_ps_mask(d,_mm512_mask_i32gather_ps(zero,valid,index,map+1,4),_CMP_LT_OQ);
+        auto s01=_mm512_cmp_ps_mask(d,_mm512_mask_i32gather_ps(zero,valid,index,map+stride,4),_CMP_LT_OQ);
+        auto s11=_mm512_cmp_ps_mask(d,_mm512_mask_i32gather_ps(zero,valid,index,map+stride+1,4),_CMP_LT_OQ);
+        auto lo_y=_mm512_maskz_mov_ps(s00,one-fx)+_mm512_maskz_mov_ps(s10,fx);
+        auto hi_y=_mm512_maskz_mov_ps(s01,one-fx)+_mm512_maskz_mov_ps(s11,fx);
+        const auto cover=lo_y*(one-fy)+hi_y*fy;
+        valid&=_mm512_cmp_ps_mask(cover,zero,_CMP_GT_OQ);
+        if(!valid) continue;
+        auto amount=_mm512_maskz_cvttps_epi32(0xffff,_mm512_maskz_cvtepi32_ps(0xffff,power)*cover);
+        auto dark=_mm512_maskz_srli_epi32(0xffff,_mm512_mullo_epi32(amount,_mm512_set1_epi32(23*5243)),17);
+        auto bias=_mm512_mullo_epi32(_mm512_maskz_srli_epi32(0xffff,amount,4),_mm512_set1_epi32(0x010203));
+        const auto rb=_mm512_set1_epi32(0xff00ff);
+        const auto gg=_mm512_set1_epi32(0xff00);
+        auto k=_mm512_sub_epi32(_mm512_set1_epi32(256),dark);
+        auto r=_mm512_maskz_srli_epi32(0xffff,_mm512_mullo_epi32(_mm512_and_si512(src,rb),k),8);
+        auto g=_mm512_maskz_srli_epi32(0xffff,_mm512_mullo_epi32(_mm512_and_si512(src,gg),k),8);
+        auto out=_mm512_add_epi32(_mm512_or_si512(_mm512_and_si512(r,rb),_mm512_and_si512(g,gg)),bias);
+        _mm512_mask_storeu_epi32(target,valid,out);
+    }
+    return x;
+}
+
 // Most fragment runs cover just one to four pixels. Test four depths at
 // once, keeping the same additions, source order and first-wins ties.
 // A masked pixel is still read. Never let a load or store reach the next

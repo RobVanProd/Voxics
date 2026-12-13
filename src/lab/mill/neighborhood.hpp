@@ -54,7 +54,7 @@ public:
                double margin,Test test) {
         auto relative=y.center-x.center;
         auto consider=[&](int i,int j) {
-            if(a.boxes[i].bounds.expanded(margin).overlaps(b.boxes[j].bounds)) test(i,j);
+            if(runOverlap(a.boxes[i].bounds,b.boxes[j].bounds,margin)) test(i,j);
         };
         bool bounded=x.bounded() && y.bounded();
         if(bounded && range>=margin && contains(x,y,relative,margin)) {

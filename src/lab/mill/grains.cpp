@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
+#include <mutex>
 
 namespace voxics::lab::mill {
 namespace {
@@ -468,59 +470,82 @@ void Aggregate::advance() {
     // independent. All bed reads, support checks and deposits keep
     // their original source order, even between different workers.
     const bool parallel=w.cfg.workers>1 && grains.size()>=512;
-    if(parallel) {
-        a.first.resize(grains.size());
-        constexpr int group=96;
-        w.run((grains.size()+group-1)/group,[&](std::size_t j){
-            auto end=std::min(grains.size(),(j+1)*group);
-            for(std::size_t i=j*group;i<end;++i) {
-                auto& g=grains[i];
-                if(g.asleep || g.quiet>0) continue;
-                auto& item=a.first[i];
-                item.steps=stepsFor(g);
-                Fall f(g);
-                fly(f,tickTime/item.steps);
-                item.result=f;
+    auto settle=[&](int begin,int end) {
+        for(int i=begin;i<end;++i) {
+            auto& g=grains[i];
+            if(g.asleep) continue;
+            auto& p=g.chip.position;
+            Fall f{g};
+            // Retain a static contact while its supports and friction cone
+            // still carry the load. Integrating through it anew every tick
+            // can push a trapped piece back and forth between nearby faces.
+            if(g.quiet>0 && anchored(g) && f.sticks(g.normal,g.velocity+w.cfg.gravity*tickTime)) {
+                g.velocity=g.omega={};
+                if(++g.quiet>=24) g.asleep=true;
+                a.add(grains,i);
+                continue;
             }
-        });
+            bool arrived=parallel && !g.quiet;
+            int steps=arrived?a.first[i].steps:stepsFor(g);
+            double h=tickTime/steps;
+            if(arrived) static_cast<Contact&>(f)=a.first[i].result;
+            for(int step=0;step<steps;++step) {
+                if(!arrived || step) fly(f,h);
+                f.bed(*this);
+                if(p.y<g.radius) f.resolve(axes[1],g.radius-p.y,{},-1,true);
+            }
+            if(f.impact>5 && g.count>12 && g.chip.seed%4==0)
+                w.puff(p,g.velocity,.32,g.chip.seed);
+            g.support=f.support;
+            g.second=f.second;
+            g.normal=f.normalAxis;
+            bool stable=f.still && f.support!=-2 && lengthSquared(g.velocity)<.05*.05 &&
+                        lengthSquared(g.omega)<.05*.05;
+            g.quiet=stable?g.quiet+1:0;
+            if(g.quiet>=24) {
+                g.asleep=true;g.velocity={};g.omega={};
+            }
+            if(f.support!=-2 && f.still && lengthSquared(g.velocity)<.25*.25) a.add(grains,i);
+            if(!finite(p) || !finite(g.omega) || !finite(g.velocity))
+                throw std::runtime_error("nonfinite secondary debris");
+        }
+    };
+    if(!parallel) {
+        settle(0,int(grains.size()));
+        return;
     }
-    for(int i=0;i<int(grains.size());++i) {
-        auto& g=grains[i];
-        if(g.asleep) continue;
-        auto& p=g.chip.position;
-        Fall f{g};
-        // Retain a static contact while its supports and friction cone
-        // still carry the load. Integrating through it anew every tick
-        // can push a trapped piece back and forth between nearby faces.
-        if(g.quiet>0 && anchored(g) && f.sticks(g.normal,g.velocity+w.cfg.gravity*tickTime)) {
-            g.velocity=g.omega={};
-            if(++g.quiet>=24) g.asleep=true;
-            a.add(grains,i);
-            continue;
+    a.first.resize(grains.size());
+    constexpr size_t group=96;
+    const size_t jobs=(grains.size()+group-1)/group;
+    auto ready=std::make_unique<std::atomic<bool>[]>(jobs);
+    std::mutex bed;
+    size_t next=0;
+    // Only the contiguous prefix of finished flights can see the bed.
+    // It contains pre-existing sleepers and earlier deposits. A support
+    // may also name a later grain, but only its asleep flag is consulted,
+    // and only this ordered pass can change that flag.
+    auto drain=[&] {
+        size_t first=next;
+        while(next<jobs && ready[next].load(std::memory_order_acquire)) ++next;
+        if(first<next) settle(int(first*group),int(std::min(grains.size(),next*group)));
+    };
+    w.run(jobs,[&](size_t j) {
+        auto end=std::min(grains.size(),(j+1)*group);
+        for(std::size_t i=j*group;i<end;++i) {
+            auto& g=grains[i];
+            if(g.asleep || g.quiet>0) continue;
+            auto& item=a.first[i];
+            item.steps=stepsFor(g);
+            Fall f(g);
+            fly(f,tickTime/item.steps);
+            item.result=f;
         }
-        bool arrived=parallel && !g.quiet;
-        int steps=arrived?a.first[i].steps:stepsFor(g);
-        double h=tickTime/steps;
-        if(arrived) static_cast<Contact&>(f)=a.first[i].result;
-        for(int step=0;step<steps;++step) {
-            if(!arrived || step) fly(f,h);
-            f.bed(*this);
-            if(p.y<g.radius) f.resolve(axes[1],g.radius-p.y,{},-1,true);
-        }
-        if(f.impact>5 && g.count>12 && g.chip.seed%4==0)
-            w.puff(p,g.velocity,.32,g.chip.seed);
-        g.support=f.support;
-        g.second=f.second;
-        g.normal=f.normalAxis;
-        bool stable=f.still && f.support!=-2 && lengthSquared(g.velocity)<.05*.05 &&
-                    lengthSquared(g.omega)<.05*.05;
-        g.quiet=stable?g.quiet+1:0;
-        if(g.quiet>=24) {
-            g.asleep=true;g.velocity={};g.omega={};
-        }
-        if(f.support!=-2 && f.still && lengthSquared(g.velocity)<.25*.25) a.add(grains,i);
-        if(!finite(p) || !finite(g.omega) || !finite(g.velocity))
-            throw std::runtime_error("nonfinite secondary debris");
-    }
+        ready[j].store(true,std::memory_order_release);
+        // Other workers can keep preparing flights while one settles
+        // the available prefix. No worker waits for a lower job index.
+        std::unique_lock lock(bed,std::try_to_lock);
+        if(lock.owns_lock()) drain();
+    });
+    drain();
 }
 } // namespace voxics::lab::mill

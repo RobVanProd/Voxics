@@ -542,11 +542,18 @@ time. The latter includes checking the display barrier, even if the
 collision index is already available. A measured submission ends at SDL
 and gives no information about hardware scanout.
 
-The renderer lights each band as soon as that band's structure and chips
-have set its depth. Contact shading needs neighboring depth, so it starts
-after the bands join. Each band can then finish its own contact shading
-and dust. The CSV records elapsed time up to the last band to finish
-painting, then up to the last band to finish contact, then through the
-end of drawing. These intervals are `paint_ms`, `light_ms` and `dust_ms`.
-Earlier bands may already be lighting or drawing dust during the preceding
-interval. A prepared chip layer counts toward paint as before.
+The CPU renderer builds the shadow map and paints the unlit scene in
+parallel after the collision index commits. Each worker owns complete
+bands and respects the original order of panels and fragments. Lighting
+begins after all shadow samples and neighboring depths are available.
+Each band finishes its own contact shading and dust. On supported x86-64
+processors the renderer tests up to 16 pixels at a time. The existing
+eight-pixel and scalar paths remain available.
+
+The CSV records elapsed time until the last shadow band finishes in
+`shadow_ms`, including any concurrent painting. The remaining time until
+both passes join is in `paint_ms`, along with any earlier preparation of
+a private chip layer. The next two intervals end with the last contact
+shading pass (`light_ms`) and the end of drawing (`dust_ms`). Some dust may
+already have been drawn during lighting. These are wall-clock intervals.
+For comparisons with older schedules use total drawing and frame times.

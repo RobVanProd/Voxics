@@ -9,6 +9,16 @@
 
 namespace voxics::lab::mill::detail {
 
+// Leaf tests are frequent and the rejecting axis varies with the pose.
+// Test all six endpoints together. Round the first box's expansion on
+// the same side as Aabb::expanded, including at exact contact.
+inline bool runOverlap(const Aabb& a,const Aabb& b,double d) {
+    unsigned x=(a.min.x-d<=b.max.x) & unsigned(a.max.x+d>=b.min.x);
+    unsigned y=(a.min.y-d<=b.max.y) & unsigned(a.max.y+d>=b.min.y);
+    unsigned z=(a.min.z-d<=b.max.z) & unsigned(a.max.z+d>=b.min.z);
+    return (x & y & z)!=0;
+}
+
 // A conservative index into the exact tree. Both implementations enumerate
 // the same intersecting leaves in the original longest-subtree order. The
 // exact run boxes, rotations and support points remain double precision.
@@ -43,7 +53,7 @@ class RunTree : public publish::Hierarchy<Shape> {
             const auto& y=b.compact[j];
             if(x.size>=y.size) {
                 if(x.size==1) {
-                    if(this->nodes[i].bounds.expanded(margin).overlaps(b.nodes[j].bounds))
+                    if(runOverlap(this->nodes[i].bounds,b.nodes[j].bounds,margin))
                         test(x.leaf,y.leaf);
                     return;
                 }

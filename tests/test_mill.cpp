@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
@@ -70,51 +71,98 @@ void fractureOrder() {
     }
 }
 
-void debrisSupports(const Site& site) {
+void debrisSupports(const Site& site,unsigned workers,int n) {
     using namespace lab::mill;
     // An isolated bed outside the building. The first sleeper deposits
     // second during this tick. Next tick both are asleep at the same
     // height, so the higher source index must win the tie.
-    Engine sim(site,{});
+    Engine sim(site,{workers});
     auto& grains=sim.aggregate->grains;
+    Grain airborne{};
+    airborne.radius=.1;
+    airborne.chip.position={25,32,0};
+    grains.assign(n,airborne);
+    // A support on one side of a flight batch, its dependent in the
+    // next batch and a pre-existing sleeper at the far end of the list.
+    bool small=n==3;
+    int first=small?0:95,dependent=small?2:96,last=small?1:n-2;
     Grain rest{};
     rest.radius=.1;
     rest.chip.position={21.3,5.1,.4};
     rest.normal={0,1,0};
     rest.support=-1;
     rest.quiet=23;
-    grains.push_back(rest);
+    grains[first]=rest;
+    // The later support will fall asleep during this step, too late
+    // to hold a dependent that precedes it in the source list.
+    if(!small) {
+        grains.back()=rest;
+        grains.back().chip.position={24,11.8,0};
+        grains[0]=rest;
+        grains[0].support=-3-(n-1);
+        grains[0].chip.position={24,12,0};
+    }
     rest.support=0;
     rest.asleep=true;
     rest.quiet=24;
-    grains.push_back(rest);
+    grains[last]=rest;
     Grain falling{};
     falling.radius=.1;
     falling.chip.position=rest.chip.position+Vec3{0,.19,0};
-    grains.push_back(falling);
     sim.changed=false;
     auto probe=[&](int expected) {
-        grains.back()=falling;
+        grains[dependent]=falling;
         sim.aggregate->advance();
-        check(grains.back().support==-3-expected,"incorrect debris support order");
-        check(std::abs(grains.back().chip.position.y-5.3)<1.e-12,"debris bed height");
+        check(grains[dependent].support==-3-expected,"incorrect debris support order");
+        check(std::abs(grains[dependent].chip.position.y-5.3)<1.e-12,"debris bed height");
     };
-    probe(0);
-    check(grains[0].asleep && grains[1].asleep,"support did not become stationary");
-    probe(1);
-    probe(1);
+    probe(first);
+    check(grains[first].asleep && grains[last].asleep,"support did not become stationary");
+    if(!small) check(grains.back().asleep && !grains[0].asleep && grains[0].chip.position.y<12,
+                     "later settlement applied too soon");
+    probe(last);
+    probe(last);
     // Retiring a standing support wakes its chip. A fresh bed should
     // now uncover the other sleeper, including in the old hashed cell.
     sim.changed=true;
-    probe(0);
-    check(!grains[1].asleep && grains[1].chip.position.y<5.1,"obsolete debris support");
+    probe(first);
+    check(!grains[last].asleep && grains[last].chip.position.y<5.1,"obsolete debris support");
     sim.changed=false;
-    probe(0);
+    probe(first);
 }
 
 void layers() {
 #ifdef VOXICS_AVX2
     if(!game::pixels::available()) return;
+    if(__builtin_cpu_supports("avx512f")) {
+        // Use odd pitches, unaligned starts and exact texel boundaries.
+        // Invalid lanes must not read the map, even for a 2x2 allocation.
+        int shaded=0;
+        for(int stride:{2,7,16,39}) {
+            std::vector<float> map(stride*stride);
+            for(int i=0;i<stride*stride;++i) map[i]=float((i%7)-2);
+            for(int j=0;j<96;++j) {
+                int x=j%3,last=x+48,end=last+j%16;
+                std::vector<Color> pixels(end);
+                std::vector<float> z(end);
+                for(int i=0;i<end;++i) {
+                    pixels[i]=scatter(i+256*j);
+                    if(i%11==0) pixels[i]&=0xffffff;
+                    z[i]=i%13?.25f*(1+i%5):0;
+                }
+                auto raw=pixels,reference=pixels;
+                float u=(j%4)*.5f-.5f,v=j%2?float(stride-1):0.f;
+                float dx=(j%6-2)*.03125f,dy=(j%9-4)*.015625f;
+                int done=game::pixels::shadows(x,last,reference.data(),z.data(),map.data(),stride,
+                                              u,v,-.068f,0,0,0,dx,dy,0);
+                int stop=scan::sunlight(x,end,pixels.data(),z.data(),map.data(),stride,
+                                        u,v,-.068f,0,0,0,dx,dy,0);
+                check(done==last && stop==last && pixels==reference,"wide lighting, map edge or tail changed");
+                for(int i=x;i<last;++i) shaded+=pixels[i]!=raw[i];
+            }
+        }
+        check(shaded>1000,"wide shadow coverage");
+    }
     // Repeated depth increments can round differently from z + k*dz.
     // Place the same run twice with different colours to test ties, and
     // let the last run end against the actual allocation for ASan.
@@ -378,6 +426,42 @@ void separatingFeatures() {
     // including parallel edges, shallow tilt and edge-on-edge cases.
     namespace sat=lab::collapse::collision;
     lab::mill::detail::Features axes;
+    lab::mill::detail::ScalarFeatures scalar;
+    auto tested=[&](const sat::Shape& a,const sat::Shape& b,double margin,sat::Feature& feature) {
+        sat::Feature original;
+        bool hit=axes.closest(a,b,margin,feature);
+        check(hit==scalar.closest(a,b,margin,original),"run separation mismatch");
+        auto same=[](double a,double b) {
+            return std::bit_cast<std::uint64_t>(a)==std::bit_cast<std::uint64_t>(b);
+        };
+        if(hit) check(feature.axis==original.axis && same(feature.gap,original.gap) &&
+                      same(feature.normal.x,original.normal.x) && same(feature.normal.y,original.normal.y) &&
+                      same(feature.normal.z,original.normal.z),"run axis or signed distance mismatch");
+        check(lab::mill::detail::runOverlap(a.bounds,b.bounds,margin)==
+              a.bounds.expanded(margin).overlaps(b.bounds),"run expansion changed rounding");
+        return hit;
+    };
+    // Reuse these axes through exact contact, the neighboring doubles
+    // on both sides and the face preference threshold. Parallel edges
+    // also leave unused lanes in the final group of projections.
+    for(int k=0;k<3;++k) for(double sign:{-1.,1.}) for(double margin:{0.,.125}) {
+        double contact=1+margin;
+        auto a=sat::transform({{},{.5,.5,.5}},{},{});
+        for(double x:{std::nextafter(contact,0.),contact,std::nextafter(contact,2.)}) {
+            Vec3 p{};
+            p[k]=x*sign;
+            auto b=sat::transform({{},{.5,.5,.5}},p,{});
+            sat::Feature result;
+            check(tested(a,b,margin,result)==(x<=contact),"run contact boundary");
+            if(x==contact) check(result.axis==k && result.gap==margin,"padding selected as witness");
+        }
+    }
+    for(double y:{std::nextafter(1.+1.e-8,0.),1.+1.e-8,std::nextafter(1.+1.e-8,2.)}) {
+        auto a=sat::transform({{},{.5,.5,.5}},{},{});
+        auto b=sat::transform({{},{.5,.5,.5}},{1,y,0},{});
+        sat::Feature result;
+        check(tested(a,b,.1,result) && result.axis==int(y-1>1.e-8),"face preference threshold");
+    }
     unsigned seed=74;
     auto random=[&] {return 2*variation(seed++)-1;};
     auto v=[&] {return Vec3{random(),random(),random()};};
@@ -387,6 +471,7 @@ void separatingFeatures() {
         Quat r=pair==0?q:pair==1?normalized(Quat{1,1.e-7,0,0}*q):
             normalized(Quat{1,random(),random(),random()});
         axes.reset();
+        scalar.reset();
         for(int run=0;run<200;++run) {
             auto size=[&]{return abs(v())*.4+Vec3{.05,.05,.05};};
             auto a=sat::transform({{},size()},{},q);
@@ -396,7 +481,7 @@ void separatingFeatures() {
             sat::Hints hints{};
             sat::discover(reference,{&a,1},{&b,1},margin,hints);
             sat::Feature feature{};
-            if(a.bounds.expanded(margin).overlaps(b.bounds) && axes.closest(a,b,margin,feature)) {
+            if(tested(a,b,margin,feature) && a.bounds.expanded(margin).overlaps(b.bounds)) {
                 sat::clipFeature(cached,a,b,margin,feature);
                 edges+=feature.axis>=6;
             }
@@ -544,17 +629,27 @@ void controls(const Site& s) {
     auto saved=f;
     // Reject the new snapshot after projection. No pixel may reach the
     // caller and the next draw must rebuild the affected cached bands.
+    auto reject=[&] {
+        bool refused=false;
+        std::fill(y.begin(),y.end(),0xf037ae47u);
+        try {
+            b.draw(f,ui.camera,y,[]{throw std::logic_error("index failed");});
+        } catch(const std::logic_error& error) {
+            refused=std::string_view(error.what())=="index failed";
+        }
+        check(refused && std::all_of(y.begin(),y.end(),[](Color c){return c==0xf037ae47u;}),
+              "destination changed before the collision index committed");
+        compare();
+    };
     f.parts.erase(f.parts.begin()+f.parts.size()/2);
-    bool refused=false;
-    std::fill(y.begin(),y.end(),0xf037ae47u);
-    try {
-        b.draw(f,ui.camera,y,[]{throw std::logic_error("index failed");});
-    } catch(const std::logic_error& error) {
-        refused=std::string_view(error.what())=="index failed";
-    }
-    check(refused && std::all_of(y.begin(),y.end(),[](Color c){return c==0xf037ae47u;}),
-          "destination changed before the collision index committed");
+    reject();
+    f=saved;
     compare();
+    // With no surviving tile to mark a dirty band, old shadows must
+    // still disappear. Reject after preparing the fragment layer too.
+    b.prepare(f.chips,ui.camera);
+    f.parts.clear();
+    reject();
     f=saved;
     compare();
     // Keep the early layer private until the frame is complete. A
@@ -771,7 +866,13 @@ int main(int argc,char** argv) {
         movingNeighbors();
         separatingFeatures();
         Site site;
-        debrisSupports(site);
+        debrisSupports(site,1,3);
+        debrisSupports(site,1,673);
+#ifndef __EMSCRIPTEN__
+        debrisSupports(site,2,511);
+        debrisSupports(site,2,512);
+        debrisSupports(site,4,673);
+#endif
         controls(site);
         if(argc>1) {
             std::vector<std::uint64_t> hashes;

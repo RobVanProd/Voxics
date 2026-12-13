@@ -34,8 +34,8 @@ public:
     // building, also rasterize an unlit layer. draw() rechecks all
     // inputs and displays only the complete material revision.
     void prepare(std::span<const Chip>,Camera,const std::function<bool()>& building={});
-    // Wait for the collision index after private projection and shadow
-    // work, before writing the first pixel to the destination.
+    // Wait for the collision index after private projection and before
+    // starting the parallel shadow and screen passes.
     Timings draw(const Frame&,Camera,std::span<Color>,const std::function<void()>& beforePaint={});
 private:
     struct Impl;
