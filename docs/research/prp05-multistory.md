@@ -1215,3 +1215,58 @@ The test separately rejects overlapping writes, repeated ranges,
 missing reader IDs and inconsistent visibility. The example runs
 offline. The playable renderer, physics, timing thresholds and
 engine gates are unchanged.
+
+## Ordered contact footprint
+
+The Mill still takes the deepest contact first, retains distinct
+penetrating normals and then spreads witnesses over the contact area.
+When a pair supplies at least eight candidates, an AVX2 worker scores
+four at a time. A lane keeps its first positive maximum. Choosing the
+earliest source index across tied lanes restores the scalar order.
+The last group excludes padding using the same negative distance as
+an already selected witness. Short lists and other CPUs retain the
+scalar loop. Face clipping also stops at the first empty polygon.
+No time step, admissible motion, fracture rule or solver work changed.
+
+[Checks and matched query records](../../reports/prp05/mill/footprint/checks.txt)
+cover both sides of the normal, distance and speculative thresholds,
+ties across lanes, coincident points and reused storage. In ticks
+1,601–1,900 the two policies saw the same 183,018 pair slots, ordered
+witnesses and retry limits. Across 289 ticks with queries the median
+ratio of packed to scalar time was 0.909 with one worker and 0.956
+with two. That comparison times the complete contact search, including
+dispatch. It measures neither the impulse solver nor a whole frame.
+
+[Window and replay measurements](../../reports/prp05/mill/footprint/timings.txt)
+use two paced 1,280 × 720 runs per player with the same software display
+and visible HUD, in candidate, 6106916, 6106916, candidate order. On
+the candidate, the fixed heavy interval averaged 98.57 and 87.64 work
+fps. The slowest rolling 300 ticks averaged 93.62 and 86.50 versus
+93.78 and 97.61 on the reference. The VM had much less stolen CPU
+time than in the preceding series. There is no demonstrated gain in
+whole-game speed in these runs.
+
+All 366 edited or released frames committed in 16.67 ms or less on
+the candidate. Through window submission, 21 were late. The reference
+missed once through commit and 16 times through submission. At tick
+1,616 the 92,746 transfers committed in 16.46 and 9.47 ms, with
+submission at 23.77 and 17.72 ms. Across all 5,400 frames, including
+the unchanged ones, 64 exceeded 16.67 ms of work. **Sustained 60 fps
+without late frames remains open.** The 4.5 ms physics target also
+remains open. Work rate excludes intentional pacing and measures no
+display scanout.
+
+The isolated volume test applied 4,392 updates with six overruns,
+including two of the 576 updates with at least 10,000 transfers. A
+separate instrumented 8,784-update pass found 17 overruns with zero
+minor page faults during those events. Four used less than 12 ms of
+process CPU. Wall and CPU clocks alone cannot assign all overruns to
+a specific cause. The records include every miss. The capture and
+receipts stayed byte-identical, including all secondary material.
+The engine gates remain unchanged.
+
+Each of the two HUD-free readback streams matched the corresponding
+6106916 stream across all 2,700 images. The software and OpenGL players
+also agreed on all 36 checked world fields at every tick. Desktop
+controls passed on Linux and Win64 under Wine. Mesa used software
+rendering. Hardware GPU and native Windows performance are unmeasured.

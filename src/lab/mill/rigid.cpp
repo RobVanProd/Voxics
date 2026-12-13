@@ -1,6 +1,7 @@
 #include "state.hpp"
 #include "neighborhood.hpp"
 #include "features.hpp"
+#include "footprint.hpp"
 #include "../collapse/contact.hpp"
 #include "../collapse/constraints.hpp"
 #include "../collapse/dynamics.hpp"
@@ -44,12 +45,6 @@ struct Progress {
     double shift{},turn{},overlap{};
 };
 
-struct Candidate {
-    sat::Hit h;
-    double distance=1.e20;
-    bool covered=false;
-};
-
 // A frozen separating feature for each near run pair, including
 // transitions where face clipping has produced no active solver row.
 struct Limit {
@@ -64,7 +59,7 @@ struct Drift {
 struct Search {
     detail::Features features;
     std::vector<Limit>* limits{};
-    std::vector<Candidate> pool;
+    detail::Footprint pool;
     sat::Patch patch{};
     int queries{};
 
@@ -82,33 +77,7 @@ struct Search {
             sat::discover(patch,{},{&y,1},margin,hint);
         }
         ++queries;
-        for(int k=0;k<patch.count;++k) pool.push_back({patch.hits[k]});
-    }
-    // Deepest first, then unrepresented penetrating normals, then span
-    // the footprint. Reduce the union, not just the first run in a tree.
-    void reduce(sat::Patch& p) {
-        p.count=0;
-        if(pool.empty()) return;
-        int best=0;
-        for(int i=1;i<int(pool.size());++i)
-            if(pool[i].h.gap<pool[best].h.gap) best=i;
-        while(best>=0 && p.count<8) {
-            sat::Hit h=p.hits[p.count++]=pool[best].h;
-            if(p.count==8) break;
-            pool[best].distance=-1;
-            double score=0;
-            best=-1;
-            for(int i=0;i<int(pool.size());++i) {
-                auto& x=pool[i];
-                if(x.distance<0) continue;
-                x.covered=x.covered || dot(x.h.normal,h.normal)>.94;
-                x.distance=std::min(x.distance,lengthSquared(x.h.point-h.point));
-                if(x.covered && x.distance<1.e-10) continue;
-                double s=x.h.gap<0 && !x.covered?1.e6-x.h.gap:
-                         x.distance*(x.h.gap>border?.14:1.);
-                if(s>score) {score=s;best=i;}
-            }
-        }
+        for(int k=0;k<patch.count;++k) pool.add(patch.hits[k]);
     }
     int query(sat::Patch& p,const Tree& a,const Tree& b,bool floor,
               std::vector<Limit>& out,detail::Neighborhood& list,
@@ -123,7 +92,7 @@ struct Search {
             for(int i=0;i<int(b.boxes.size());++i)
                 if(b.boxes[i].bounds.min.y<margin) test(a,b,-1,i,margin);
         } else list.query(a,b,x,y,margin,[&](int i,int j){test(a,b,i,j,margin);});
-        reduce(p);
+        pool.reduce(p,border);
         return queries;
     }
 };

@@ -136,12 +136,16 @@ void face(const Shape& ref,const Shape& other,int normal_axis,Vec3 toward,Vec3 n
         other.axis[k]*std::copysign(other.half[k],dot(other.axis[k],toward));
     int u=(k+1)%3,v=(k+2)%3;
     Vec3 du=other.axis[u]*other.half[u],dv=other.axis[v]*other.half[v];
-    Polygon p,q;
+    // The four incident vertices and each clip overwrite the entire
+    // live prefix. Retain storage per worker across adjacent run pairs.
+    thread_local Polygon p,q;
     p[0]=a+du+dv;p[1]=a-du+dv;p[2]=a-du-dv;p[3]=a+du-dv;
     int count=4;
     for(int i=0;i<3;++i) if(i!=normal_axis) {
         count=clip(p,count,ref.axis[i],ref.half[i],q);
+        if(!count) return;
         count=clip(q,count,-ref.axis[i],ref.half[i],p);
+        if(!count) return;
     }
     for(int i=0;i<count;++i) {
         double gap=dot(toward,p[i])-ref.half[normal_axis];

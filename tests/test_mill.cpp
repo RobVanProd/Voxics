@@ -4,6 +4,7 @@
 #include "pixels.hpp"
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
+#include "../src/lab/mill/footprint.hpp"
 #include "../src/lab/mill/neighborhood.hpp"
 #include "../src/lab/mill/state.hpp"
 
@@ -428,7 +429,7 @@ void separatingFeatures() {
     lab::mill::detail::Features axes;
     lab::mill::detail::ScalarFeatures scalar;
     auto tested=[&](const sat::Shape& a,const sat::Shape& b,double margin,sat::Feature& feature) {
-        sat::Feature original;
+        sat::Feature original{};
         bool hit=axes.closest(a,b,margin,feature);
         check(hit==scalar.closest(a,b,margin,original),"run separation mismatch");
         auto same=[](double a,double b) {
@@ -495,6 +496,62 @@ void separatingFeatures() {
         }
     }
     check(hits>1000 && edges>100,"run sample coverage");
+}
+
+void contactFootprint() {
+    namespace sat=lab::collapse::collision;
+    lab::mill::detail::Footprint scalar,active;
+    constexpr double border=.002;
+    sat::Patch a{},b{};
+    auto same=[](double x,double y) {
+        return std::bit_cast<std::uint64_t>(x)==std::bit_cast<std::uint64_t>(y);
+    };
+    auto compare=[&](const std::vector<sat::Hit>& points) {
+        scalar.clear();
+        active.clear();
+        for(auto h:points) {scalar.add(h);active.add(h);}
+        scalar.scalar(a,border);
+        active.reduce(b,border);
+        check(a.count==b.count && b.count<=8,"contact footprint count");
+        for(int i=0;i<b.count;++i) {
+            check(same(a.hits[i].gap,b.hits[i].gap),"contact footprint gap");
+            for(int j=0;j<3;++j)
+                check(same(a.hits[i].point[j],b.hits[i].point[j]) &&
+                      same(a.hits[i].normal[j],b.hits[i].normal[j]),"contact footprint order");
+        }
+    };
+    // Lane three has the earlier witness. Lane zero has the same
+    // score in a later group. No duplicate can consume another slot.
+    std::vector<sat::Hit> points(13,sat::Hit{{},{0,1,0},-.1});
+    points[3].point.x=-1;
+    points[4].point.x=1;
+    compare(points);
+    check(b.count==3 && b.hits[1].point.x==-1 && b.hits[2].point.x==1,"contact tie order");
+    points[12].normal={0,-1,0};
+    compare(points);
+    check(b.count==4 && b.hits[1].normal.y==-1,"unrepresented contact normal");
+    points.assign(131,sat::Hit{{},{0,1,0},-0.});
+    compare(points);
+    check(b.count==1 && std::signbit(b.hits[0].gap),"coincident contacts");
+
+    std::uint32_t state=13371337;
+    auto draw=[&](){state=state*1664525u+1013904223u;return state>>8;};
+    for(int trial=0;trial<1536;++trial) {
+        points.clear();
+        const int n=trial<260?trial:int(draw()%97);
+        for(int j=0;j<n;++j) {
+            if(j && draw()%5==0) {points.push_back(points[draw()%j]);continue;}
+            Vec3 p{};
+            for(int k=0;k<3;++k) p[k]=double(int(draw()%11)-5)*(trial%3?.125:.00001);
+            double q=std::nextafter(.94,draw()%2?0.:1.);
+            if(j%3==0) q=.94;
+            Vec3 normal{q,0,std::sqrt(1-q*q)};
+            if(j%4) {normal={}; normal[draw()%3]=draw()%2?1.:-1.;}
+            double gap[]={-.125,-0.,0.,border,std::nextafter(border,1.),.1};
+            points.push_back({p,normal,gap[draw()%6]});
+        }
+        compare(points);
+    }
 }
 
 void auditMaterial(const Site& site,const lab::mill::World& world,const Frame& frame) {
@@ -865,6 +922,7 @@ int main(int argc,char** argv) {
         candidateOrder();
         movingNeighbors();
         separatingFeatures();
+        contactFootprint();
         Site site;
         debrisSupports(site,1,3);
         debrisSupports(site,1,673);
