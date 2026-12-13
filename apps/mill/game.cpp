@@ -108,13 +108,15 @@ void Controls::zoom(double amount) {
 void Controls::pan(double dx,double dy,int h) {
     View view(camera,h,h);
     Vec3 focus=camera.focus-(view.right*dx+view.down*dy)*(camera.distance/view.focal);
-    camera.focus=min({8.5,14.,5.},max({-8.5,1.4,-5.},focus));
+    camera.focus=min({10.5,14.,5.},max({-8.5,1.4,-5.},focus));
 }
 void Controls::home() {camera=Controls{}.camera;}
 void Controls::aim(const Frame& frame,double x,double y,int w,int h) {
     hit={};
-    if(help || x<0 || x>=w || y<0 || y>=h ||
-       (visible && toolAt(int(x),int(y),w,h)!=Tool::None)) return;
+    hover=Tool::None;
+    if(help || x<0 || x>=w || y<0 || y>=h) return;
+    if(visible) hover=toolAt(int(x),int(y),w,h);
+    if(hover!=Tool::None) return;
     View v(camera,w,h);
     hit=frame.pick(v.eye,v.ray(x,y));
 }

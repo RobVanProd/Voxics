@@ -32,7 +32,10 @@ constexpr double signedNoise(unsigned i) {return 2*variation(i)-1;}
 constexpr Vec3 random3(unsigned i) {return {signedNoise(i),signedNoise(i+1),signedNoise(i+2)};}
 constexpr int hashSize=65536;
 constexpr double grid=.19;
-int floorInt(double x) {return int(std::floor(x));}
+int floorInt(double x) {
+    int k=int(x);
+    return k-(x<k);
+}
 IVec3 bucket(Vec3 v) {return {floorInt(v.x/grid),floorInt(v.y),floorInt(v.z/grid)};}
 int hashBin(IVec3 p) {
     return (unsigned(p.x)*73856093u ^ unsigned(p.y)*19349663u ^ unsigned(p.z)*83492791u)&(hashSize-1);
@@ -45,6 +48,16 @@ struct Zone {
 constexpr int columns=64;
 int region(double a) {return std::clamp(floorInt(a)+columns/2,0,columns-1);}
 constexpr int region(int x,int z) {return x+columns*z;}
+
+// Every axial probe shorter than four cells stays within the central
+// block or one of its six neighbors. A set bit only requests an exact
+// test. Reusing a bit for several owners, or retaining an old bit after
+// a split, cannot turn an occupied point into a miss.
+constexpr int mx=sx/4+2,my=sy/4+2,mz=sz/4+2;
+constexpr int coarse(IVec3 p) {
+    return (p.x+sx/2+4)/4+mx*((p.z+sz/2+4)/4+mz*((p.y+4)/4));
+}
+constexpr std::uint64_t flag(int id) {return 1ull<<(id?1+(id%63):0);}
 } // namespace
 
 struct Aggregate::Data {
@@ -52,7 +65,19 @@ struct Aggregate::Data {
     std::vector<Cluster> batch;
     std::array<int,hashSize> bed;
     std::array<std::vector<Zone>,columns*columns> zones;
+    std::array<std::uint64_t,mx*my*mz> occupied{};
+    size_t marked{};
     double highest{};
+    void include(int id,std::span<const Cell> cells) {
+        auto bit=flag(id);
+        int previous=-1;
+        for(auto c:cells) {
+            int k=coarse(index(c));
+            if(k==previous) continue;
+            for(int d:{0,-1,1,-mx,mx,-mx*mz,mx*mz}) occupied[k+d]|=bit;
+            previous=k;
+        }
+    }
     void add(std::span<Grain> grains,int i) {
         auto& g=grains[i];
         auto p=g.chip.position;
@@ -139,69 +164,117 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Edit edit,d
 namespace {
 struct Fall {
     Grain& g;
+    static constexpr double sliding=.90,rolling=.80;
     double impact{};
-    int support=-2;
+    int support=-2,second=-2,side=-2;
     bool still=true;
+    Vec3 normalAxis{},sideAxis{};
+
+    // Test whether the contact can cancel both the tangential velocity
+    // and the remaining spin. This uses the sphere's I/(m r²) = 2/5.
+    // A contact without sufficient normal impulse cannot hold the chip.
+    bool sticks(Vec3 n,Vec3 trial) const {
+        double approach=-dot(n,trial);
+        if(approach<=0) return false;
+        Vec3 tangent=-trial-n*approach;
+        double cap=sliding*approach;
+        if(lengthSquared(tangent)>cap*cap) return false;
+        Vec3 torque=g.omega*(.4*g.radius)+cross(-n,tangent);
+        double limit=approach*rolling;
+        return lengthSquared(torque)<=limit*limit;
+    }
     void resolve(Vec3 n,double depth,Vec3 surface,int id,bool stationary) {
         if(depth<0) return;
         Vec3 arm=-n*g.radius;
         g.chip.position+=n*depth;
         Vec3 relative=g.velocity+cross(g.omega,arm)-surface;
         double approach=-dot(relative,n);
-        if(n.y>.32) {support=id;still&=stationary;}
+        if(n.y>.32) {
+            support=id;second=-2;
+            normalAxis=n;
+            still&=stationary;
+        }
         if(approach<=0) return;
         impact=std::max(impact,approach);
-        double normal=(approach>1.05?1.22:1.)*approach;
+        // A large correction in a crevice is not new impact energy.
+        bool bounce=approach>1.05 && depth<approach*tickTime+.006;
+        if(!bounce && stationary) {
+            if(sticks(n,g.velocity-surface)) {
+                g.velocity=surface;g.omega={};
+                return;
+            }
+            // A resting wedge may need both sides to carry its weight.
+            // Test the upward reaction in the cone of the two normals.
+            if(side!=-2) {
+                Vec3 diff=sideAxis-n;
+                diff.y=0;
+                double span=lengthSquared(diff);
+                if(span>1.e-8) {
+                    double t=-dot(n,diff)/span;
+                    if(t>0 && t<1) {
+                        Vec3 up=n*(1-t)+sideAxis*t;
+                        if(up.y>.06 && sticks(normalized(up),g.velocity)) {
+                            support=id;second=side;normalAxis=normalized(up);
+                            g.velocity={};g.omega={};
+                            return;
+                        }
+                    }
+                }
+            }
+            side=id;
+            sideAxis=n;
+        }
+        double normal=(bounce?1.22:1.)*approach;
         Vec3 friction=-(relative+n*approach)*(2./7);
         double bound=normal*.65;
         if(lengthSquared(friction)>bound*bound) friction*=bound/length(friction);
         g.velocity+=n*normal+friction;
         g.omega+=cross(arm,friction)*(2.5/(g.radius*g.radius));
-        double rolling=.62*normal/g.radius;
+        double resist=2.5*rolling*normal/g.radius;
         double w2=lengthSquared(g.omega);
-        if(w2<=rolling*rolling) g.omega={};
-        else g.omega*=1-rolling/std::sqrt(w2);
+        if(w2<=resist*resist) g.omega={};
+        else g.omega*=1-resist/std::sqrt(w2);
     }
 
-    // Sample the original occupied volume, even when it is rotating.
-    // These are inexpensive sphere probes for non-load-bearing debris.
+    // Axial sphere probes in the moving run's rest coordinates. Visit
+    // intervening cells as well as the tips so that a chip wider than a
+    // pane cannot repeatedly fall partway through it and bounce back.
     void sample(Engine& w,int id,Vec3 p,const Transform& pose) {
         double r=g.radius;
-        Cell closest=-1;
-        Vec3 offset{};
-        double best=r*r;
-        auto axis=[](double v){return floorInt(v*10.);};
-        IVec3 mid{axis(p.x),axis(p.y),axis(p.z)};
-        for(int i=-1;i<6;++i) {
-            IVec3 q=mid;
-            if(i>=0) q[i/2]=axis(p[i/2]+((i&1)?-r:r));
-            if(!inside(q)) continue;
-            Cell c=key(q);
-            if(w.owner[c]!=id) continue;
-            Vec3 a=corner(q);
-            Vec3 d=p-min(a+Vec3{pitch,pitch,pitch},max(a,p));
-            double t=lengthSquared(d);
-            if(t<best) {closest=c;best=t;offset=d;}
-            if(best<1.e-15) break;
+        IVec3 mid{floorInt(p.x*10),floorInt(p.y*10),floorInt(p.z*10)};
+        if(r<.4) {
+            if(mid.x< -sx/2-4||mid.x>=sx/2+4||mid.y< -4||mid.y>=sy+4||
+               mid.z< -sz/2-4||mid.z>=sz/2+4) return;
+            if(!(w.aggregate->data->occupied[coarse(mid)]&flag(id))) return;
         }
-        if(closest<0) return;
-        double depth=0;
-        if(best>1.e-15) {
-            auto distance=std::sqrt(best);
-            depth=r-distance;
-            offset/=distance;
-        } else {
-            auto q=p-center(closest);
-            double nearest=1.e10;
-            for(int k=0;k<6;++k) {
-                int count=1;
-                while(count<8 && w.owner[closest+adj[k]*count]==id) ++count;
-                double sign=(k&1)?-1.:1.;
-                double d=pitch*(count-.5)-sign*q[k/2];
-                if(d<nearest) {nearest=d;offset=axes[k/2]*sign;}
+        int c=key(mid),face=-1;
+        bool within=inside(mid) && w.owner[c]==id;
+        double depth=within?1.e10:0;
+        Vec3 sub=p-corner(mid);
+        for(int k=0;k<6;++k) {
+            int axis=k/2,sign=k&1?-1:1;
+            double distance=(k&1)?sub[axis]:pitch-sub[axis];
+            IVec3 next=mid;
+            if(within) {
+                for(int n=1;n<10;++n) {
+                    next[axis]+=sign;
+                    if(!inside(next)||w.owner[c+n*adj[k]]!=id) break;
+                    distance+=pitch;
+                }
+                if(distance+r<depth) {face=k;depth=distance+r;}
+            } else {
+                for(int n=1;distance<r-depth;++n,distance+=pitch) {
+                    next[axis]+=sign;
+                    if(inside(next) && w.owner[c+n*adj[k]]==id) {
+                        face=k^1;
+                        depth=r-distance;
+                        break;
+                    }
+                }
             }
-            depth=r+nearest;
         }
+        if(face<0) return;
+        Vec3 offset=axes[face/2]*(face&1?-1.:1.);
         Vec3 surface=id?w.bodies[id].at(g.chip.position):Vec3{};
         resolve(rotate(pose.rotation,offset),depth,surface,id,!id||w.bodies[id].sleeping);
     }
@@ -221,7 +294,7 @@ struct Fall {
             if(d2>=span*span || d.y<0 || d2<1.e-15) continue;
             double l=std::sqrt(d2);
             if(d.y>.85*l) resolve(d/l,span-l,{},-3-i,true);
-            else if(d.y>.12*l) resolve(normalized(Vec3{d.x,.92*l,d.z}),span-l,{},-3-i,true);
+            else if(d.y>.12*l) resolve(normalized(Vec3{d.x,1.5*l,d.z}),span-l,{},-3-i,true);
         }
     }
 };
@@ -237,7 +310,14 @@ void Aggregate::advance() {
     }
     std::erase_if(w.dust,[](auto& d){return d.age>=d.life;});
     if(grains.empty()) return;
+    // No change in the supports and no free motion. Skip rebuilding the
+    // bed until another edit, a new fragment, or a moving body needs it.
+    if(!w.changed && std::all_of(w.live.begin(),w.live.end(),[&](int i){return w.bodies[i].sleeping;})
+       && std::all_of(grains.begin(),grains.end(),[](auto& g){return g.asleep;})) return;
     auto& a=*data;
+    if(!a.marked) a.include(0,w.site.cells);
+    for(;a.marked<w.bodies.size();++a.marked) if(a.marked)
+        a.include(int(a.marked),w.bodies[a.marked].cells);
     a.bed.fill(-1);
     a.highest=-1.e5;
     for(auto& v:a.zones) v.clear();
@@ -249,12 +329,21 @@ void Aggregate::advance() {
             for(int z=region(box.min.z);z<=region(box.max.z);++z)
                 a.zones[region(x,z)].push_back({id,box,t});
     }
-    constexpr Aabb siteBox{{-9.1,-.30,-4.6},{9.1,16.7,4.6}};
+    constexpr Aabb siteBox{{-sx*pitch*.5-.4,-.4,-sz*pitch*.5-.4},
+                           { sx*pitch*.5+.4,sy*pitch+.4,sz*pitch*.5+.4}};
+    auto supported=[&](int id) {
+        if(id==-1) return true;
+        if(id==0) return !w.changed;
+        if(id>0) return w.bodies[id].skin && w.bodies[id].sleeping;
+        return id<=-3 && grains[-3-id].asleep;
+    };
+    auto anchored=[&](const Grain& g) {
+        return supported(g.support) && (g.second==-2 || supported(g.second));
+    };
     for(int i=0;i<int(grains.size());++i) {
         auto& g=grains[i];
         if(!g.asleep) continue;
-        if((w.changed && g.support==0) || (g.support>0 && (!w.bodies[g.support].skin || !w.bodies[g.support].sleeping)) || (g.support<=-3 && !grains[-3-g.support].asleep))
-            g.asleep=false;
+        if(!anchored(g)) g.asleep=false;
         if(g.asleep) a.add(grains,i);
         else g.quiet=0;
     }
@@ -263,6 +352,15 @@ void Aggregate::advance() {
         if(g.asleep) continue;
         auto& p=g.chip.position;
         Fall f{g};
+        // Retain a static contact while its supports and friction cone
+        // still carry the load. Integrating through it anew every tick
+        // can push a trapped piece back and forth between nearby faces.
+        if(g.quiet>0 && anchored(g) && f.sticks(g.normal,g.velocity+w.cfg.gravity*tickTime)) {
+            g.velocity=g.omega={};
+            if(++g.quiet>=24) g.asleep=true;
+            a.add(grains,i);
+            continue;
+        }
         double speed=length(g.velocity);
         if(!(speed<200)) throw std::runtime_error("invalid secondary speed");
         int steps=std::max(1,int(std::ceil(speed*tickTime/.14)));
@@ -273,7 +371,7 @@ void Aggregate::advance() {
             auto& q=g.chip.rotation;
             auto angle=g.omega*(h*.5);
             q=normalized(Quat{1,angle.x,angle.y,angle.z}*q);
-            f.support=-2;
+            f.support=f.second=f.side=-2;
             if(siteBox.contains(p)) f.sample(w,0,p,{});
             for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p))
                 f.sample(w,zone.id,zone.transform.inverse(p),zone.transform);
@@ -283,6 +381,8 @@ void Aggregate::advance() {
         if(f.impact>5 && g.count>12 && g.chip.seed%4==0)
             w.puff(p,g.velocity,.32,g.chip.seed);
         g.support=f.support;
+        g.second=f.second;
+        g.normal=f.normalAxis;
         bool stable=f.still && f.support!=-2 && lengthSquared(g.velocity)<.05*.05 &&
                     lengthSquared(g.omega)<.05*.05;
         g.quiet=stable?g.quiet+1:0;

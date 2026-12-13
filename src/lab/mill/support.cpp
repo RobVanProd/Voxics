@@ -19,6 +19,8 @@ bool sameRegion(const Site& s,Cell a,Cell b) {
             return (p.x+88+(p.y/8%2)*6)/12==(q.x+88+(q.y/8%2)*6)/12 && p.y/8==q.y/8;
         case Part::East: case Part::West: case Part::Gable:
             return (p.z+44+(p.y/8%2)*6)/12==(q.z+44+(q.y/8%2)*6)/12 && p.y/8==q.y/8;
+        case Part::Landing: return (p.y+3)/storey==(q.y+3)/storey;
+        case Part::Stair: return (p.z+18)/6==(q.z+18)/6;
         default:
             return (p.x+88)/12==(q.x+88)/12 && (p.z+44)/12==(q.z+44)/12 && p.y/8==q.y/8;
     }
@@ -28,6 +30,7 @@ struct Patch {
     std::vector<Cell> cells;
     std::vector<Arc> arcs;
     double mass{};
+    Vec3 firstMoment{};
     bool ground{},changed{},held{};
     int source{};
 };
@@ -144,10 +147,12 @@ struct Support::Impl {
     void stitch(int a) {
         auto& node=nodes[a];
         node.mass=0;
+        node.firstMoment={};
         node.ground=false;
         for(Cell c:node.cells) {
             auto here=w.site[c];
             node.mass+=properties(here.material).mass;
+            node.firstMoment+=center(c)*properties(here.material).mass;
             node.ground=node.ground || c<2*plane;
             for(int i=0;i<6;++i) {
                 Cell n=c+adj[i];
@@ -270,6 +275,49 @@ struct Support::Impl {
     }
 
 
+    // Each positive reaction goes from greater to lesser sag. Accumulate
+    // the horizontal first moment down that acyclic graph. A cantilever
+    // transfers both its weight and the residual lever arm left after
+    // accounting for the actual positions of the supporting faces.
+    void bending() {
+        transfer.assign(nodes.size(),{});
+        queue=active;
+        std::sort(queue.begin(),queue.end(),[&](int a,int b) {
+            return sag[a]>sag[b] || (sag[a]==sag[b] && a<b);
+        });
+        for(int i:queue) {
+            auto& node=nodes[i];
+            Vec3 net=node.firstMoment*(-w.cfg.gravity.y/9.81)+transfer[i];
+            double out=0;
+            auto eachSupport=[&](auto visit) {
+                for(auto [other,k]:node.arcs) if(sag[other]<sag[i] && links[k].joined()) {
+                    auto& l=links[k];
+                    visit(other,l,l.faces.k*(sag[i]-sag[other]));
+                }
+            };
+            eachSupport([&](int,const Joint& l,double force) {
+                net-=l.faces.centroid*(force/l.faces.count);
+                out+=force;
+            });
+            if(!(out>0)) continue;
+            net.y=0;
+            Vec3 arm=net/out;
+            // Inverse lever lengths of the fictional assemblies. Thin
+            // roof runs carry less bending than a full masonry return.
+            auto part=w.site[node.cells[0]].part;
+            eachSupport([&](int other,Joint& l,double force) {
+                transfer[other]+=(l.faces.centroid/l.faces.count+arm)*force;
+                auto to=w.site[nodes[other].cells[0]].part;
+                double scale=part==Part::Roof?1.38:part==Part::Deck?.40:.18;
+                if(part==Part::Gable) scale=to==Part::Roof?.35:1.25;
+                double b=length(arm)*scale;
+                l.tension*=std::sqrt(1+b*b);
+                peak=std::max(peak,l.tension);
+            });
+        }
+    }
+    std::vector<Vec3> transfer;
+
     // Quasi-static weight transfer. Solve the scalar elastic network only
     // when its topology changes. Ground nodes impose zero vertical motion.
     // Sag is an internal force coordinate and never animates the building.
@@ -342,6 +390,7 @@ struct Support::Impl {
             l.tension=std::abs(force)/(w.cfg.strength*capacity);
             peak=std::max(peak,l.tension);
         }
+        bending();
         rebalance=false;
     }
 

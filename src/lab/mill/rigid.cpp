@@ -1,4 +1,5 @@
 #include "state.hpp"
+#include "features.hpp"
 #include "../collapse/contact.hpp"
 #include "../collapse/constraints.hpp"
 #include "../collapse/dynamics.hpp"
@@ -114,37 +115,45 @@ struct Candidate {
     bool covered=false;
 };
 
+// A frozen separating feature for each near run pair, including
+// transitions where face clipping has produced no active solver row.
+struct Limit {
+    Vec3 normal;
+    double gap;
+    int i,j;
+};
+struct Drift {
+    Vec3 dx,turn,momentum;
+    double travel{},remainder{};
+};
 struct Search {
+    detail::Features features;
+    std::vector<Limit>* limits{};
     std::vector<Candidate> pool;
     sat::Patch patch{};
     int queries{};
 
-    Vec3 normals[3];
-    bool set{};
-    bool possible(const sat::Shape& a,const sat::Shape& b,double margin) {
-        if(!set) {
-            for(int i=0;i<3;++i) normals[i]=abs({dot(a.axis[i],b.axis[0]),dot(a.axis[i],b.axis[1]),dot(a.axis[i],b.axis[2])});
-            set=true;
+    void test(const Tree& a,const Tree& b,int i,int j,double margin) {
+        auto& y=b.boxes[j];
+        if(i>=0) {
+            auto& x=a.boxes[i];
+            sat::Feature best;
+            if(!features.closest(x,y,margin,best)) return;
+            limits->push_back({best.normal,best.gap,i,j});
+            sat::clipFeature(patch,x,y,margin,best);
+        } else {
+            limits->push_back({axes[1],y.bounds.min.y,i,j});
+            sat::Hints hint{};
+            sat::discover(patch,{},{&y,1},margin,hint);
         }
-        Vec3 d=b.center-a.center;
-        for(int i=0;i<3;++i) {
-            double gap=std::abs(dot(d,a.axis[i]))-(a.half[i]+dot(normals[i],b.half));
-            if(gap>margin) return false;
-        }
-        return true;
-    }
-    void test(const sat::Shape* a,const sat::Shape& b,double margin) {
-        if(a && !possible(*a,b,margin)) return;
-        sat::Hints hint{};
-        sat::discover(patch,{a,a?1u:0u},{&b,1},margin,hint);
         ++queries;
-        for(int i=0;i<patch.count;++i) pool.push_back({patch.hits[i]});
+        for(int k=0;k<patch.count;++k) pool.push_back({patch.hits[k]});
     }
     void visit(const Tree& a,const Tree& b,int i,int j,double margin) {
         const auto& x=a.nodes[i];
         const auto& y=b.nodes[j];
         if(!x.bounds.expanded(margin).overlaps(y.bounds)) return;
-        if(x.leaf>=0 && y.leaf>=0) test(&a.boxes[x.leaf],b.boxes[y.leaf],margin);
+        if(x.leaf>=0 && y.leaf>=0) test(a,b,x.leaf,y.leaf,margin);
         else if(x.size>=y.size) {
             visit(a,b,x.left,j,margin);
             visit(a,b,x.right,j,margin);
@@ -179,13 +188,17 @@ struct Search {
             }
         }
     }
-    int query(sat::Patch& p,const Tree& a,const Tree& b,bool floor) {
+    int query(sat::Patch& p,const Tree& a,const Tree& b,bool floor,
+              std::vector<Limit>& out) {
         pool.clear();
-        set=false;
+        out.clear();
+        limits=&out;
+        features.reset();
         queries=0;
         double margin=border+a.reach+b.reach;
         if(floor) {
-            for(auto& box:b.boxes) if(box.bounds.min.y<margin) test(nullptr,box,margin);
+            for(int i=0;i<int(b.boxes.size());++i)
+                if(b.boxes[i].bounds.min.y<margin) test(a,b,-1,i,margin);
         } else visit(a,b,0,0,margin);
         reduce(p);
         return queries;
@@ -199,6 +212,8 @@ struct Rigid::Impl {
     std::vector<State> states;
     std::vector<Tree> trees;
     std::vector<Progress> progress;
+    std::vector<Drift> drifts;
+    std::vector<std::vector<Limit>> limits;
     std::vector<int> sorted,counts;
     std::vector<Pair> pairs;
     std::vector<sat::Patch> hits;
@@ -221,6 +236,7 @@ struct Rigid::Impl {
     void build() {
         auto n=w.bodies.size();
         states.resize(n);
+        drifts.resize(n);
         trees.resize(n);
         for(size_t i=1;i<n;++i)
             if(!w.bodies[i].skin && !trees[i].local.empty()) trees[i]={};
@@ -250,8 +266,6 @@ struct Rigid::Impl {
             auto& tree=trees[i];
             if(!b.sleeping) tree.transform(b.pose());
             auto& x=states[i];
-            x.speed={b.velocity,b.omega};
-            x.correction={};
             x.im=1/b.skin->mass;
             auto r=rotationMatrix(b.rotation);
             x.inv=r*b.skin->inverse*transpose(r);
@@ -260,8 +274,8 @@ struct Rigid::Impl {
             if(!(tree.reach<=2*pitch)) throw std::runtime_error("mill prediction exceeds two cells");
             w.stats.max_speed=std::max(w.stats.max_speed,speed);
             auto box=tree.bounds.expanded(tree.reach+border);
-            if(!b.sleeping && box.min.y<=0) pairs.push_back({0,i,true});
-            if(!b.sleeping && !trees[0].nodes.empty() && box.overlaps(trees[0].bounds))
+            if(box.min.y<=0) pairs.push_back({0,i,true});
+            if(!trees[0].nodes.empty() && box.overlaps(trees[0].bounds))
                 pairs.push_back({0,i,false});
         }
         auto lo=[&](int i){return trees[i].bounds.min.x-trees[i].reach;};
@@ -280,11 +294,14 @@ struct Rigid::Impl {
         }
         std::sort(pairs.begin(),pairs.end(),[](auto a,auto b){return a.key()<b.key();});
         counts.resize(pairs.size());
-        if(hits.size()<pairs.size()) hits.resize(pairs.size());
+        if(hits.size()<pairs.size()) {
+            hits.resize(pairs.size());
+            limits.resize(pairs.size());
+        }
         auto dispatch=[&](size_t k) {
             thread_local Search query;
             auto [a,b,floor]=pairs[k];
-            counts[k]=query.query(hits[k],trees[a],trees[b],floor);
+            counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k]);
         };
 #ifndef __EMSCRIPTEN__
         if(workers && pairs.size()>1) workers->parallelFor(pairs.size(),dispatch);
@@ -307,7 +324,10 @@ struct Rigid::Impl {
         for(int id:w.live) {
             auto& b=w.bodies[id];
             if(b.sleeping && progress[islands.root(id)].awake) {b.sleeping=false;b.quiet=0;}
-            if(!b.sleeping) states[id].speed.v+=w.cfg.gravity*h;
+            auto& x=states[id];
+            x.speed={b.velocity,b.omega};
+            x.correction={};
+            if(!b.sleeping) x.speed.v+=w.cfg.gravity*h;
         }
         int cursor=0;
         size_t old=0;
@@ -468,30 +488,78 @@ struct Rigid::Impl {
         }
     }
 
+    // Bound the support of a run along the saved axis after a proposed
+    // velocity update. The linear term maximizes over all eight corners.
+    // The angular remainder follows from |d²(Rp)/dt²| <= |turn|² radius.
+    // No new feature or contact is selected here.
+    double advanceAlong(int id,int run,Vec3 n) const {
+        if(!id) return 0;
+        const auto& d=drifts[id];
+        const auto& box=trees[id].boxes[run];
+        Vec3 change=cross(n,d.turn);
+        double u=dot(n,d.dx)+dot(change,box.center-w.bodies[id].position);
+        for(int k=0;k<3;++k) {
+            double a=dot(n,box.axis[k]);
+            double b=dot(change,box.axis[k]);
+            u+=box.half[k]*(std::abs(a+b)-std::abs(a));
+        }
+        return u+d.remainder;
+    }
+
+    bool admissible() {
+        // A missed broadphase pair had a gap greater than the sum of
+        // the two predicted reaches plus border. Bound any extra travel
+        // following an impact, including the positional correction.
+        constexpr double depth=.017;
+        for(int i:w.live) {
+            auto& b=w.bodies[i];
+            auto& d=drifts[i];
+            if(b.sleeping) {d={};continue;}
+            auto& x=states[i];
+            const auto& s=*b.skin;
+            double ds=length(x.correction.v)+length(x.correction.w)*s.radius;
+            if(ds>.005) {x.correction.v*=.005/ds;x.correction.w*=.005/ds;}
+            auto r=rotationMatrix(b.rotation);
+            d.momentum=(r*s.inertia*transpose(r))*x.speed.w;
+            if(lengthSquared(x.speed.w)*h*h>1.) return false;
+            Mat3 mid=rotationMatrix(rotateStep(b.rotation,x.speed.w*(h*.5)));
+            d.turn=(mid*s.inverse*transpose(mid)*d.momentum)*h+x.correction.w;
+            d.dx=x.speed.v*h+x.correction.v;
+            d.remainder=.5*lengthSquared(d.turn)*s.radius;
+            d.travel=length(d.dx)+length(d.turn)*s.radius;
+            if(!std::isfinite(d.travel)) throw std::runtime_error("invalid proposed motion");
+            if(d.travel>trees[i].reach+depth*.5 || d.travel>2*pitch || lengthSquared(d.turn)>1.)
+                return false;
+        }
+        for(size_t k=0;k<pairs.size();++k) {
+            auto [a,b,floor]=pairs[k];
+            double combined=drifts[a].travel+drifts[b].travel;
+            for(const auto& test:limits[k]) {
+                if(combined<=test.gap+depth) continue;
+                if(advanceAlong(a,test.i,test.normal)+advanceAlong(b,test.j,-test.normal)>
+                   test.gap+depth) return false;
+            }
+        }
+        return true;
+    }
+
     void integrate() {
         for(int i:w.live) {
             auto& b=w.bodies[i];
             if(b.sleeping) continue;
             auto& x=states[i];
-            const auto& s=*b.skin;
+            auto& s=*b.skin;
+            const auto& d=drifts[i];
             auto& p=progress[i];
-            double ds=length(x.correction.v)+length(x.correction.w)*s.radius;
-            if(ds>.005) {x.correction.v*=.005/ds;x.correction.w*=.005/ds;}
             p.shift+=length(x.correction.v);
             p.turn+=length(x.correction.w);
-            auto r=rotationMatrix(b.rotation);
-            Vec3 L=(r*s.inertia*transpose(r))*x.speed.w;
-            Mat3 mid=rotationMatrix(rotateStep(b.rotation,x.speed.w*(h*.5)));
-            auto turn=(mid*s.inverse*transpose(mid)*L)*h+x.correction.w;
-            Vec3 dx=x.speed.v*h+x.correction.v;
-            double travel=length(dx)+length(turn)*s.radius;
-            w.stats.travel=std::max(w.stats.travel,travel);
-            if(!(travel<=2*pitch)) throw std::runtime_error("mill integration exceeds two cells");
-            b.position+=dx;
+            w.stats.travel=std::max(w.stats.travel,d.travel);
+            if(!(d.travel<=2*pitch)) throw std::runtime_error("mill integration exceeds two cells");
+            b.position+=d.dx;
             b.velocity=x.speed.v;
-            b.rotation=rotateStep(b.rotation,turn);
-            r=rotationMatrix(b.rotation);
-            b.omega=(r*s.inverse*transpose(r))*L;
+            b.rotation=rotateStep(b.rotation,d.turn);
+            auto r=rotationMatrix(b.rotation);
+            b.omega=(r*s.inverse*transpose(r))*d.momentum;
             if(!finite(b.position)||!finite(b.rotation)||!finite(b.velocity)||!finite(b.omega))
                 throw std::runtime_error("nonfinite mill state");
         }
@@ -535,18 +603,29 @@ struct Rigid::Impl {
                 speed=std::max(speed,length(b.velocity)+length(b.omega)*b.skin->radius);
             }
             int count=std::max(1,int(std::ceil(remaining*std::max(240.,speed/.095)-1.e-10)));
-            double step=remaining/count;
-            ratio=step/h;
-            h=step;
+            double prior=h;
+            h=remaining/count;
             geometry();
             w.stats.collision_ms+=ms(t);
             t=Clock::now();
-            prepare();
-            impulses();
+            // Retry the time interval on exactly the same frozen candidates,
+            // starting from the original velocities. Only accepted intervals
+            // commit impulses, damage, warm starts and motion.
+            int attempts=0;
+            for(;;) {
+                ratio=h/prior;
+                prepare();
+                impulses();
+                correct();
+                if(admissible()) break;
+                if(++attempts>16) throw std::runtime_error("unresolved mill motion bound");
+                h*=.5;
+                ++w.stats.retries;
+            }
+            ++w.stats.substeps;
             report();
-            correct();
             integrate();
-            remaining-=step;
+            remaining-=h;
             if(remaining<=1.e-12) sleep();
             w.stats.solve_ms+=ms(t);
             t=Clock::now();

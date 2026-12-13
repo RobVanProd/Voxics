@@ -42,10 +42,10 @@ struct Atlas {
             for(int k=0;k<=paving;++k) tile[k][i]=byte(int(stone));
             int row=y/16,offset=(x+16*(row%2))%256;
             int u=offset%32,v=y%16;
-            double brick=stone+30*(variation(row*19+offset/32+2180)-.5);
-            if(u==0 || v==0) brick=195+30*cloud+42*grain;
-            else if(v==1 || u==1) brick-=18;
-            else if(v==15 || u==31) brick+=20;
+            double brick=stone+23*(variation(row*19+offset/32+2180)-.5);
+            if(u==0 || v==0) brick=196+30*cloud+42*grain;
+            else if(v==1 || u==1) brick-=14;
+            else if(v==15 || u==31) brick+=18;
             tile[int(M::Brick)][i]=byte(int(brick));
             tile[int(M::Lime)][i]=byte(int(stone-(x%64<1 || y%32<1?22:0)));
             tile[int(M::Base)][i]=byte(int(stone-9-(x%64<2 || y%32<1?41:0)));
@@ -54,11 +54,15 @@ struct Atlas {
             double fiber=noise(x,(y*9)%256,16,393)*18+14*grain;
             tile[int(M::Oak)][i]=byte(int(220+fiber-(y%16==0?46:0)+26*cloud));
             tile[int(M::Beam)][i]=byte(int(224+fiber+8*cloud));
-            tile[int(M::Glass)][i]=byte(int(213+28*cloud+3*grain+y*.12));
+            tile[int(M::Glass)][i]=byte(int(118+36*cloud+5*grain+(y-50)*.66-
+                              (y>=188?(y-188)*2:0)+((x/8)%7==0?6:0)));
             tile[int(M::Trim)][i]=byte(int(222+17*cloud+8*grain-(x%8<1?18:0)));
             tile[int(M::Lining)][i]=byte(int(stone-(y<84?48:0)-(y/3==28?66:0)));
             tile[broken][i]=byte(int(205+96*grain+90*chip+54*cloud));
-            tile[paving][i]=byte(int(228+6*grain+11*chip+14*cloud-(x==0 || y==0?9:0)));
+            double pavingLight=230+10*grain+14*chip+15*cloud;
+            if(!x || !y) pavingLight-=27+15*chip;
+            else if(x==1 || y==1) pavingLight+=12;
+            tile[paving][i]=byte(int(pavingLight));
         }
     }
 };

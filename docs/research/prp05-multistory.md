@@ -659,3 +659,11 @@ The supplied video motivates another workload alongside Yard 04.
 separation and moment experiments, native SDL benchmark and independent
 checks. `make -j2 mill` starts the opt-in local edit player. Yard 04 and
 the frozen benchmarks keep their original entry points.
+
+The [terrace checkpoint](prp05-mill.md#the-terrace-and-the-falling-roof)
+adds an editable stair and roof load transfer. The ten-edit scenario
+has 43 resting rigid pieces, 11,190 resting chips, a 7.80 mm peak in
+the independent checks and 2,700 equal hashes across worker counts.
+Its last native X11 window trial averaged 78.6 fps with rigid motion
+but 58.95 fps in the high-load five-second interval. Further work on
+frame timing remains.

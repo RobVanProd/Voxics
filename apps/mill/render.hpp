@@ -8,8 +8,8 @@ namespace voxics::millgame {
 using namespace lab::mill;
 using Color=std::uint32_t;
 struct Camera {
-    Vec3 focus{0,7.1,0};
-    double yaw=.63,pitch=.27,distance=38.,fov=.635;
+    Vec3 focus{.6,6.85,0};
+    double yaw=.71,pitch=.176,distance=41.5,fov=.635;
     bool operator==(const Camera&) const=default;
 };
 struct View {

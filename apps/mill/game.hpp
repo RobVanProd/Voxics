@@ -41,11 +41,12 @@ private:
 
 enum class Tool {None,Smaller,Larger,Pause,Slow,Replay,Reset,Demo,Help};
 struct Controls {
-    Camera camera{{0,7.,0},.72,.285,41.,.635};
+    Camera camera{};
     double radius=1.6;
     double fps{};
     bool visible=true,paused{},slow{},help{},muted{},demo{};
-    int edits{},misses{};
+    int edits{},misses{},planned{};
+    Tool hover{};
     Hit hit{};
     std::string notice;
     void scale(int direction);

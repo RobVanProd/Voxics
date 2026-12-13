@@ -55,8 +55,9 @@ struct Grain {
     double mass{};
     int count{};
     double radius{};
-    int quiet{},next{},support{};
+    int quiet{},support=-2,second=-2;
     bool asleep{};
+    Vec3 normal{};
 };
 struct Dust {
     Vec3 point,velocity;

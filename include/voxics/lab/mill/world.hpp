@@ -71,6 +71,7 @@ struct Metrics {
     double edit_ms{},structure_ms{},build_ms{},collision_ms{},solve_ms{},chips_ms{};
     int removed{},crushed{},shed{},released{},fractures{},bonds_failed{},bodies{},awake{},debris{};
     int fixed{},detached{},grains{},patches{},pairs{},witnesses{},rubble_hits{},impacts{};
+    int substeps{},retries{},active_chips{};
     double overlap{},travel{},max_speed{},stress{},vertical_loss{};
 };
 struct Settings {

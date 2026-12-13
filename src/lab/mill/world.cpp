@@ -14,7 +14,7 @@ double roughness(Cell c) {
            (variation(c*13u)-.5)*.13;
 }
 // Below this volume an island becomes one or more ballistic fragments.
-constexpr int chipLimit=320;
+constexpr int chipLimit=560;
 } // namespace
 
 Engine::Engine(const Site& model,Settings settings):
@@ -190,10 +190,10 @@ void Engine::damage() {
         int id=live[i];
         auto& b=bodies[id];
         if(!b.skin) continue;
-        double extent=700.;
+        constexpr double extent=1200.;
         double resistance=cfg.strength*b.skin->mass*(1.+extent/b.cells.size());
         if(b.load>0) {
-            double strength=2.2;
+            constexpr double strength=2.65;
             double factor=b.load/(resistance*tickTime*9.81*strength);
             if(factor>1.) {
                 b.strain+=std::min(.32,(factor-1)*tickTime*9.);
@@ -201,7 +201,7 @@ void Engine::damage() {
             }
             b.load=b.peakLoad=0;
         }
-        double energy=24.;
+        constexpr double energy=34.;
         if(b.shock>resistance*energy || b.strain>=1) {
             if(b.shock<=resistance*energy) b.stressPoint=b.fulcrum;
             breakUp(id,std::move(b.cells),nullptr);
@@ -241,7 +241,10 @@ Metrics Engine::step(Edit action) {
         stats.detached+=int(b.cells.size());
         total+=b.position.y*b.skin->mass;
     }
-    for(auto& g:aggregate->grains) total+=g.mass*g.chip.position.y;
+    for(auto& g:aggregate->grains) {
+        total+=g.mass*g.chip.position.y;
+        stats.active_chips+=!g.asleep;
+    }
     stats.vertical_loss=1-total/(site.mass*site.com.y);
     if(stats.fixed+stats.grains+stats.detached!=int(site.cells.size()))
         throw std::logic_error("mill voxel accounting mismatch");
@@ -292,6 +295,7 @@ std::uint64_t Engine::hash() const {
         hashVec(h,g.velocity);hashVec(h,g.omega);hashReal(h,g.mass);
         hashReal(h,g.radius);mixHash(h,g.chip.seed);mixHash(h,unsigned(g.chip.material));
         mixHash(h,g.count);mixHash(h,g.quiet);mixHash(h,g.asleep);mixHash(h,g.support);
+        mixHash(h,g.second);hashVec(h,g.normal);
     }
     mixHash(h,dust.size());
     for(auto& a:dust) {

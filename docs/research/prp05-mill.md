@@ -141,3 +141,151 @@ issue was excessive roof overhang once an entire side fell. The scalar
 elastic model can carry vertical force without accounting for the
 associated lever arm. Both problems need further work. Historical
 gate status is unchanged.
+
+## The terrace and the falling roof
+
+[Run records](../../reports/prp05/mill/terrace) cover these experiments.
+The site now has 348,751 occupied cells. Each landing, tread, window and
+handrail has material, mass, visible surfaces and collision volume.
+The switchback opens into rooms. Its first version put 6.28 times the
+capacity through a decorative connection before a single edit. Correcting
+where the stairs actually join the wall and grouping short sections of
+each flight allowed the complete undamaged building to stand.
+
+Three observations informed the next solver revision.
+
+1. **Overhang.** In a damaged test case 92.6% of the original roof stayed
+   attached despite much of the structure beneath it having fallen.
+   Simply weakening the roof produced excessive motion on some trials.
+   Each elastic patch now transmits the horizontal first moment of its
+   weight and its incoming reactions. Descending sag order is acyclic.
+   The residual moment about the actual outgoing faces increases demand
+   on the supporting connections. This is a game approximation to bending.
+   It has one elastic degree of freedom per node, with empirical joint
+   capacities. It does not solve deformation of a continuum.
+2. **Contact.** A new mix of wide panels and long beams exposed two cases
+   of motion outside the two-cell guard. Every pair of near runs now
+   stores a separating feature, including when the clipped witness set
+   is empty. The proposed change in projected support uses the linear
+   rotation of the original corners plus a conservative half-angle-squared
+   remainder times radius. An inadmissible step retries a shorter interval
+   from the original velocities and warm start, on the same candidates.
+   Only accepted intervals commit impulses, damage and pose. There is no
+   extra geometry discovery in the solver. The two failing trajectories
+   then finished with 64/64 and 59/59 bodies settled, independent overlap
+   peaks of 8.84 and 7.75 mm. The 200 mm travel guard remains active.
+3. **Fragment scale.** The first stair trial left 40 resting rigid pieces
+   out of 103 at peak and 14,916 small chips. It had 379 secondary
+   fractures and 234 impacts into earlier rubble. Independent peaks were
+   6.72 / 2.64 / 6.68 mm for moving, retained and ground contacts.
+   Its busiest five seconds ran at just 42.86 fps. A sweep varied the
+   cutoff for the granular layer, bending resistance and response at
+   roof and gable joints. A single scale for all gable joints repeatedly
+   overburdened the thin seam to the roof. The retained trial uses a
+   560-cell cutoff, distinct gable-to-roof and gable-to-wall coefficients,
+   and full collision runs for the remaining connected bodies. It leaves
+   10.4% of the original roof attached and 42,138 cells in 43 rigid
+   fragments. The independently measured peak was 7.80 mm.
+
+`joints.txt` records the initial peak, untouched failures, first failure,
+first and last moving ticks, retained roof percentage, voxel and body
+counts, impact and fracture events, percentage height loss, solver and
+independent overlap (mm), run time, structural cost, five-second physics
+mean (ms), travel (mm), final hash and any retries. A zero SAT column on
+a sweep is **unmeasured**. `islands.txt` records the scale and connection
+sweeps. Entries marked early or with a motion error are rejected trials.
+Times for these single-world diagnostics exclude presentation.
+
+### Rubble and rest
+
+The granular layer keeps its one-way approximation. A fragment is a
+small oriented prism for drawing and an approximate sphere for motion.
+It can land on the top of a hashed granular bed, on the analytic floor,
+or against current cell ownership in a moving piece's local frame.
+This model does not feed momentum back into a wall. A falling wall can
+displace loose chips, and can hit other rigid rubble. The penetration
+audit applies to the exact rigid runs and standing volume only.
+
+An initial long run had hundreds of chips still chattering. Higher
+friction alone left over a hundred moving. The code now tests whether
+the static friction and rolling resistance bounds can cancel translation
+and spin at an actual contact. It reuses a hold only while the support
+remains at rest and gravity is within that cone. Scanning intervening
+cells along each axial probe stopped wider pieces passing halfway through
+thin surfaces. The last chip in this test was caught between two walls.
+A weighted combination of the two supporting normals can hold a wedged
+piece. Either support disappearing or waking invalidates that hold.
+There is no elapsed-time cutoff on a flying chip. See `chips.txt` for
+the coefficient tests and the 3,000-tick check.
+
+### Software performance
+
+The recurring comparison is the original ten-input take at 1280 × 720
+under the same X11 and SDL conditions as above. The first cache trial
+on the old site reached 71.82 fps for the five-second interval without
+changing the simulation hash. Opaque static color, depth and sun depth
+can be reused, with moving geometry, relighting, dust and HUD drawn on
+top. A cold-vs-cached comparison found 36,254 stale sky pixels after
+orbit, home and an edit at 959 × 541. Keeping the horizon associated
+with the current view on a cache hit corrected it.
+
+On the larger building the first two 560-cell trials gave 46.79 and
+38.37 fps for the same interval. Instrumentation counted about 156,700
+hierarchy visits per tick, rising to 298,400 during the largest impacts.
+A common rotation basis for each pair avoids rebuilding the 15 axes for
+every run. The new test compares the resulting witnesses against 12,800
+individually transformed run pairs. Branchless bounds, packed floats,
+SIMD bounds and temporal lists of nearby runs did not consistently
+reduce collision cost (`bvh.txt`). The latter retained too many candidates.
+A coarse bit mask for occupied blocks and their six axial neighbors
+cheaply rejects empty chip probes without skipping any actual owner.
+Old bits can add work, but never suppress a hit.
+
+| Trial | Draw + physics | Moving fps | Five-second fps | Frame p50 / p95 / p99 / max ms in five seconds | Misses / 300 |
+|---|---|---:|---:|---|---:|
+| rest1 | 3 + 1 | 93.70 | 65.06 | 12.98 / 26.29 / 54.99 / 134.84 | 76 |
+| rest1-22 | 2 + 2 | 88.14 | 67.30 | 14.02 / 22.05 / 27.04 / 36.07 | 91 |
+| rest1-31 | 3 + 1 | 82.06 | 60.62 | 15.16 / 27.69 / 41.70 / 56.09 | 114 |
+| rest1-21 | 2 + 1 | 70.23 | 56.97 | 16.33 / 25.72 / 34.72 / 47.03 | 136 |
+| rest1-32 | 3 + 2 | 93.64 | 73.78 | 13.21 / 20.26 / 24.66 / 37.17 | 64 |
+
+These runs precede the idle-bed skip and sky correction. They all ended
+at tick 2,220 with hash 978272044109666142. Each contained 880 moving
+frames and used the same 300-frame interval. The first 3 + 1 run took
+10.52 / 25.78 / 38.81 / 118.70 ms of physics during this interval,
+exceeding 4.5 ms on 287 frames. All run distributions, host counters
+when available and compressed per-frame CSVs are alongside
+`measurements.txt`. The large run-to-run variation and long frames
+motivate more work. No historical physics gate is reclassified.
+
+A further test replayed the same 300 immutable frames through multiple
+rasterizers. Binning debris by 48-pixel row groups was pixel-exact but
+took 26.21 ms vs 26.20 ms on one worker. Changing the group to 24
+pixels also changed 24,018 pixels in total due to scanline rounding.
+Neither was adopted.
+
+### Checkpoint checks
+
+The [verification log](../../reports/prp05/mill/terrace/verification.txt)
+contains the 2,700-tick run. One and four physics workers match after
+every tick. The 119 counted strikes are impulses between falling rigid
+material and previously grounded debris. Rigid motion ends at tick
+2,122 and the last moving chip at 2,586. All 43 rigid pieces and 11,190
+chips are at rest through tick 2,700. Of the original mass, 37.39% is
+still part of the structure. Mass-weighted height fell by 57.61%.
+Independent peak overlaps were 7.7971 / 3.2171 / 2.5906 mm. Maximum
+substep travel was 95.1 mm. Other sequences of cuts can produce different
+contacts and need independent checks.
+
+The Make default build and tests, `yard-check`, `collapse-check`,
+`mill-check` and the earlier collapse benchmark also ran. The interactive
+desktop tests used Xvfb with both the Make entry point and the native
+Linux program, then the cross-built Windows executable under Wine.
+The latter checks the Win64 client code path without measuring a Windows
+PC or a physical display.
+
+A final post-fix 3 + 1 trial (`rest2`) gave 78.6 fps in motion,
+58.95 fps for the busy interval and 106 misses in those 300 frames.
+The five-second frame percentiles and maximum were 14.78 / 32.32 /
+48.61 / 62.79 ms. Physics took 12.19 / 28.10 / 36.03 / 61.80 ms
+and exceeded 4.5 ms on 286 frames. Timing is still a work in progress.

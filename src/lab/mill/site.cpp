@@ -47,7 +47,7 @@ Site::Site():grid(capacity) {
             int n=end?1:2;
             for(int i=-n;i<=n;++i) {
                 int x=end?i*23:i*32;
-                bool door=story==0 && i==0;
+                bool door=(!story && i==0) || (story && end && sign>0 && i==(story%2?-1:1));
                 int w=end?12:16;
                 if(door) w+=4;
                 int l=x-w/2;
@@ -69,6 +69,41 @@ Site::Site():grid(capacity) {
         };
         wall(false,1);wall(false,-1);
         wall(true,1);wall(true,-1);
+    }
+    // Open iron stairs on the east end. The steps, landings and rails
+    // are all part of the editable volume, including the connections
+    // to each doorway. Each flight reverses across the next storey.
+    for(int level=1;level<strata;++level) {
+        int top=storey*level;
+        int sign=level%2?-1:1;
+        int land=sign>0?18:-38;
+        int edge=sign>0?37:-38;
+        box(84,top-1,land,21,1,20,M::Iron,P::Landing);
+        box(83,top-2,land,22,1,20,M::Iron,P::Landing);
+        for(int dz:{1,8,17}) {
+            box(84,top-3,land+dz,21,1,2,M::Iron,P::Landing);
+            for(int j=0;j<8;++j) box(85+j,top-11+j,land+dz,1,2,1,M::Iron,P::Landing);
+        }
+        for(int y:{top+4,top+9}) {
+            box(104,y,land,1,1,20,M::Iron,P::Landing);
+            box(85,y,edge,20,1,1,M::Iron,P::Landing);
+        }
+        for(int i:{0,6,13,19}) {
+            box(104,top,land+i,1,10,1,M::Iron,P::Landing);
+            box(85+i,top,edge,1,10,1,M::Iron,P::Landing);
+        }
+        int b=top-storey;
+        for(int i=0;i<16;++i) {
+            int y=b+2*i;
+            int lo=i*36/16-18,hi=(i+1)*36/16-18;
+            int z=sign>0?lo:-hi;
+            int d=hi-lo;
+            box(88,y+1,z,16,1,d,M::Iron,P::Stair);
+            for(int x:{88,95,102})
+                box(x,std::max(0,y-2),z,2,y?4:2,d,M::Iron,P::Stair);
+            for(int h:{5,10}) box(103,y+h,z,1,3,d,M::Iron,P::Stair);
+            if(i%3==0) box(103,y+2,z,1,10,1,M::Iron,P::Stair);
+        }
     }
     // The sloping skin is backed by a connected, stepped tile layer.
     // Both gables have a punched, recessed round vent.

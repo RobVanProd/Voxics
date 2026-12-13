@@ -160,12 +160,12 @@ Point lit(Vec3 p) {
 
 Color illuminate(Color c,Vec3 n,double shade=1.) {
     double sun=std::max(0.,dot(n,light));
-    double sky=.54+.13*n.y;
+    double sky=.52+.16*n.y;
     unsigned power=unsigned(sun*170.);
-    return (power<<24)|tint(c,(sky+.77*sun)*shade,(sky+.06+.66*sun)*shade,(sky+.13+.45*sun)*shade);
+    return (power<<24)|tint(c,(sky+.84*sun)*shade,(sky+.07+.70*sun)*shade,(sky+.17+.45*sun)*shade);
 }
 
-void structure(Batch& dst,const View& view,const Instance& instance) {
+void structure(Batch& dst,const View& view,const Instance& instance,bool cast=true) {
     auto& pose=instance.pose;
     auto eye=pose.inverse(view.eye);
     auto r=inverseRotate(pose.rotation,view.right);
@@ -184,7 +184,7 @@ void structure(Batch& dst,const View& view,const Instance& instance) {
         double side=q.normal&1?-1.:1.;
         Vec3 n=basis[k]*side;
         bool visible=(eye[k]-q.origin[k]*lab::mill::pitch)*side>1.e-7;
-        bool casts=dot(light,n)>0;
+        bool casts=cast && dot(light,n)>0;
         if(!visible && !casts) continue;
         Vec3 p=pose.apply(corner(q.origin));
         Vec3 u=basis[j]*(q.width*lab::mill::pitch),v=basis[l]*(q.height*lab::mill::pitch);
@@ -198,7 +198,17 @@ void structure(Batch& dst,const View& view,const Instance& instance) {
             if(j==1 || (k==1 && j==2)) std::swap(j,l);
             auto& tiles=palette::atlas().tile;
             auto tex=q.scar?palette::broken:int(q.material);
-            auto color=illuminate(palette::base(q.material,q.scar),n);
+            auto base=palette::base(q.material,q.scar);
+            if(q.material==Material::Glass && !q.scar) {
+                // A little change in sky reflection as you orbit, with
+                // different pane values in each storey and window bay.
+                double angle=std::max(0.,-dot(n,view.forward));
+                auto bay=unsigned((q.origin[j]+128)/16)+(q.origin.y/32)*451u;
+                base=mix(base,0xa5c7db,.46*(1-angle)+.23*variation(bay));
+            }
+            if(q.material==Material::Trim && q.origin.y<25 && std::abs(q.origin[j])<11)
+                base=0x486061;
+            auto color=illuminate(base,n);
             dst.screen.quad(pts,{tiles[tex].data(),uv[j],uv[l],color});
         }
     }
@@ -335,10 +345,14 @@ struct Gravel {
 struct Renderer::Impl {
     int width,height;
     std::vector<float> depth,shadows;
-    std::vector<Color> groundColor;
-    std::vector<float> groundDepth;
+    std::vector<Color> baseColor;
+    std::vector<float> baseDepth,baseShadows;
+    std::vector<std::shared_ptr<const Skin>> fixed;
     std::optional<Camera> previous,cached;
-    std::vector<Batch> batches;
+    std::vector<Batch> batches,background;
+    int visibleFixed{},castingFixed{};
+    struct Ridge { float far,mid,near; };
+    std::vector<Ridge> horizon;
     std::vector<Gravel> gravel;
     std::vector<int> ends;
 #ifndef __EMSCRIPTEN__
@@ -352,7 +366,9 @@ struct Renderer::Impl {
         workers=1;
 #endif
         batches.resize(workers*4);
+        background.resize(batches.size());
         gravel.resize(batches.size());
+        baseShadows.resize(shadows.size(),-1000.f);
         (void)palette::atlas();
     }
     template<class F> void jobs(int n,F f) {
@@ -362,6 +378,26 @@ struct Renderer::Impl {
         for(int i=0;i<n;++i) f(i);
     }
 
+    // Low-contrast distant hills give a stable horizon while orbiting.
+    // Compute one angular profile per column on camera changes only.
+    void skyline(const View& v) {
+        horizon.resize(width);
+        if(v.forward.y<-.48) return;
+        double angle=std::atan2(-v.forward.x,-v.forward.z);
+        double origin=v.cy-v.focal*v.forward.y/v.down.y;
+        for(int x=0;x<width;++x) {
+            double u=(x-v.cx)/v.focal;
+            double a=angle-std::atan(u);
+            double scale=v.focal*std::sqrt(1+u*u);
+            auto ridge=[&](double phase,double base,double rise) {
+                double z=a+phase;
+                double h=base+rise*(.45*std::sin(z*9)+.29*std::sin(z*23)+
+                         .12*std::sin(z*51)+.07*std::sin(z*83)+.04*std::sin(z*171));
+                return float(origin-h*scale);
+            };
+            horizon[x]={ridge(0,.022,.036),ridge(1.3,.004,.021),ridge(3.1,-.013,.012)};
+        }
+    }
     void ground(const View& v,int first,int end,Color* pixels) {
         auto& tile=palette::atlas().tile[palette::paving];
         for(int y=first;y<end;++y) {
@@ -369,19 +405,32 @@ struct Renderer::Impl {
             Vec3 ray=v.forward*v.focal+v.down*(y-v.cy)-v.right*v.cx;
             double z=-ray.y/v.eye.y;
             std::fill_n(depth.data()+at,width,float(std::max(0.,z/v.focal)));
-            if(z<.5) {
-                auto sky=mix(0xb5c5ce,0x7097bb,-z*.09);
-                std::fill_n(pixels+at,width,sky);
+            double elevation=ray.y/v.focal;
+            if(elevation>-.045) {
+                auto sky=mix(0xe1e9e7,0x679bce,1-std::exp(-std::max(0.,elevation)*8));
+                auto land=mix(0xc8ccca,0xdad8cf,(-elevation-.015)/.03);
+                for(int x=0;x<width;++x) {
+                    auto h=horizon[x];
+                    pixels[at+x]=y>=h.near?land:y>=h.mid?0xc3cccf:y>=h.far?0xcdd8da:sky;
+                }
                 continue;
             }
-            auto haze=std::clamp((v.focal/z-55)*.009,0.,1.);
-            auto color=mix(0xcdc5b6,0xb5c5ce,haze);
+            auto haze=std::clamp(std::max((v.focal/z-55)*.008,1+(elevation+.045)*9.),0.,1.);
+            auto color=mix(0xd2c3ad,0xdad8cf,haze);
+            if(haze>=1.) {
+                std::fill_n(pixels+at,width,color);
+                continue;
+            }
             Vec3 p=(v.eye+ray/z)*42.;
             Vec3 step=v.right*(42./z);
-            float u=float(p.x+131072),t=float(p.z+131072);
+            float u=float(p.x+8192),t=float(p.z+8192);
             float du=float(step.x),dt=float(step.z);
-            for(int x=0;x<width;++x,u+=du,t+=dt)
-                pixels[at+x]=dim(color,tile[(int(u)&255)+((int(t)&255)<<8)])|(119u<<24);
+            int amount=int(256*(1.-haze));
+            for(int x=0;x<width;++x,u+=du,t+=dt) {
+                int texel=tile[(int(u)&255)+((int(t)&255)<<8)];
+                int light=256-(((256-texel)*amount)>>8);
+                pixels[at+x]=dim(color,light)|(132u<<24);
+            }
         }
     }
 
@@ -481,21 +530,66 @@ struct Renderer::Impl {
         };
         View view(camera,width,height);
         int groups=int(batches.size());
+        // Cache just the opaque, unlit depth/color and sun depth of
+        // unchanged structural tiles. Moving pieces can shadow those
+        // tiles and expose new wall sections on the very next draw.
+        int split=0;
+        bool changed=false;
+        while(split<int(f.parts.size()) && !f.parts[split].id) {
+            if(split>=int(fixed.size()) || fixed[split]!=f.parts[split].skin) changed=true;
+            ++split;
+        }
+        changed|=split!=int(fixed.size());
+        if(changed) {
+            cached.reset();
+            fixed.resize(split);
+            for(int i=0;i<split;++i) fixed[i]=f.parts[i].skin;
+        }
+        bool reuse=cached && *cached==camera;
+        // Update the horizon even when returning to a cached view.
+        // A cut can invalidate the opaque pass on the very next frame.
+        if(!previous || *previous!=camera) skyline(view);
+        bool remember=!reuse && previous && *previous==camera;
+        if(remember) {
+            baseColor.resize(pixels.size());
+            baseDepth.resize(pixels.size());
+            cached=camera;
+        }
+        previous=camera;
         ends.clear();
-        int count=0;
-        for(auto& p:f.parts) {count+=int(p.skin->panels.size());ends.push_back(count);}
-        jobs(groups,[&](int k) {
-            auto& b=batches[k];
+        int fixedCount=0,count=0;
+        for(int i=0;i<int(f.parts.size());++i) {
+            int& size=i<split?fixedCount:count;
+            size+=int(f.parts[i].skin->panels.size());
+            ends.push_back(size);
+        }
+        jobs(reuse?groups:2*groups,[&](int task) {
+            bool standing=task>=groups;
+            int k=task%groups;
+            auto& b=standing?background[k]:batches[k];
             b.screen.clear(width,height);
             b.sun.clear(sunSize,sunSize);
+            auto first=standing?ends.begin():ends.begin()+split;
+            auto last=standing?ends.begin()+split:ends.end();
+            int panels=standing?fixedCount:count;
+            auto it=k?std::lower_bound(first,last,k*panels/groups):first;
+            auto end=k+1==groups?last:std::lower_bound(first,last,(k+1)*panels/groups);
+            for(;it!=end;++it) structure(b,view,f.parts[it-ends.begin()],!standing||changed);
+            if(standing) return;
             gravel[k].clear();
-            auto it=std::lower_bound(ends.begin(),ends.end(),k*count/groups);
-            if(!k) it=ends.begin();
-            auto end=k+1==groups?ends.end():std::lower_bound(ends.begin(),ends.end(),(k+1)*count/groups);
-            for(;it!=end;++it) structure(b,view,f.parts[it-ends.begin()]);
             for(int i=int(f.chips.size())*k/groups;i<int(f.chips.size())*(k+1)/groups;++i)
                 gravel[k].add(view,f.chips[i]);
         });
+        if(!reuse) {
+            visibleFixed=0;
+            for(auto& b:background) visibleFixed+=int(b.screen.polygons.size());
+        }
+        if(changed) {
+            castingFixed=0;
+            for(auto& b:background) castingFixed+=int(b.sun.polygons.size());
+        }
+        times.faces=visibleFixed;
+        times.casters=castingFixed;
         for(auto& b:batches) {
             times.faces+=int(b.screen.polygons.size());
             times.casters+=int(b.sun.polygons.size());
@@ -504,30 +598,27 @@ struct Renderer::Impl {
         times.project=elapsed();
         jobs((sunSize+band-1)/band,[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
-            std::fill(shadows.begin()+first*sunSize,shadows.begin()+end*sunSize,-1000.f);
+            if(changed) {
+                std::fill(baseShadows.begin()+first*sunSize,baseShadows.begin()+end*sunSize,-1000.f);
+                for(auto& b:background) raster<true>(b.sun,j,baseShadows.data(),nullptr);
+            }
+            std::copy_n(baseShadows.data()+first*sunSize,(end-first)*sunSize,shadows.data()+first*sunSize);
             for(auto& b:batches) raster<true>(b.sun,j,shadows.data(),nullptr);
             for(auto& g:gravel) g.shadow(shadows.data(),first,end);
         });
         times.shadow=elapsed();
         int n=(height+band-1)/band;
-        bool hit=cached && *cached==camera;
-        bool remember=!hit && previous && *previous==camera;
-        if(remember) {
-            groundColor.resize(pixels.size());
-            groundDepth.resize(pixels.size());
-            cached=camera;
-        }
-        previous=camera;
         jobs(n,[&](int j) {
             int first=j*band,last=std::min(height,first+band);
-            if(hit) {
-                std::copy_n(groundColor.data()+first*width,(last-first)*width,pixels.data()+first*width);
-                std::copy_n(groundDepth.data()+first*width,(last-first)*width,depth.data()+first*width);
+            if(reuse) {
+                std::copy_n(baseColor.data()+first*width,(last-first)*width,pixels.data()+first*width);
+                std::copy_n(baseDepth.data()+first*width,(last-first)*width,depth.data()+first*width);
             } else {
                 ground(view,first,last,pixels.data());
+                for(auto& b:background) raster<false>(b.screen,j,depth.data(),pixels.data());
                 if(remember) {
-                    std::copy_n(pixels.data()+first*width,(last-first)*width,groundColor.data()+first*width);
-                    std::copy_n(depth.data()+first*width,(last-first)*width,groundDepth.data()+first*width);
+                    std::copy_n(pixels.data()+first*width,(last-first)*width,baseColor.data()+first*width);
+                    std::copy_n(depth.data()+first*width,(last-first)*width,baseDepth.data()+first*width);
                 }
             }
             for(auto& b:batches) raster<false>(b.screen,j,depth.data(),pixels.data());

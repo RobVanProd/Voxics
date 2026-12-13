@@ -168,7 +168,38 @@ void edge(const Shape& a,const Shape& b,Candidate best,Pool& pool) {
     pool.add({(p+u*x+q+v*y)*.5,best.normal,best.distance});
 }
 
+void witnesses(Pool& pool,const Shape& s,const Shape& t,double margin,Candidate best) {
+    if(best.axis<3) face(s,t,best.axis,best.normal,best.normal,margin,pool);
+    else if(best.axis<6) face(t,s,best.axis-3,-best.normal,best.normal,margin,pool);
+    else {
+        // Near parallel edges can trade a single support between the
+        // two ends on consecutive substeps. Clip the actual adjacent
+        // faces when their normal also represents the edge contact.
+        int which=0;
+        double similarity=0;
+        for(int i=0;i<6;++i) {
+            Vec3 n=i<3?s.axis[i]:t.axis[i-3];
+            double d=std::abs(dot(n,best.normal));
+            if(d>similarity) { similarity=d; which=i; }
+        }
+        int size=pool.size;
+        if(similarity>.995) {
+            Vec3 n=which<3?s.axis[which]:t.axis[which-3];
+            if(dot(n,best.normal)<0) n=-n;
+            if(which<3) face(s,t,which,n,n,margin,pool);
+            else face(t,s,which-3,-n,n,margin,pool);
+        }
+        if(pool.size==size) edge(s,t,best,pool);
+    }
+}
 } // namespace
+
+void clipFeature(Patch& patch,const Shape& a,const Shape& b,double margin,Feature feature) {
+    thread_local Pool pool;
+    pool.size=0;
+    witnesses(pool,a,b,margin,{feature.normal,feature.gap,feature.axis});
+    pool.reduce(patch,4);
+}
 
 Shape transform(Cuboid box,Vec3 position,Quat orientation) {
     Axes axes{rotate(orientation,{1,0,0}),rotate(orientation,{0,1,0}),rotate(orientation,{0,0,1})};
@@ -198,28 +229,7 @@ void discover(Patch& patch,std::span<const Shape> a,std::span<const Shape> b,
         if(!s.bounds.expanded(margin).overlaps(t.bounds)) continue;
         Candidate best;
         if(!separatingAxis(s,t,margin,best,hint)) continue;
-        if(best.axis<3) face(s,t,best.axis,best.normal,best.normal,margin,pool);
-        else if(best.axis<6) face(t,s,best.axis-3,-best.normal,best.normal,margin,pool);
-        else {
-            // Near parallel edges can trade a single support between the
-            // two ends on consecutive substeps. Clip the actual adjacent
-            // faces when their normal also represents the edge contact.
-            int which=0;
-            double similarity=0;
-            for(int i=0;i<6;++i) {
-                Vec3 n=i<3?s.axis[i]:t.axis[i-3];
-                double d=std::abs(dot(n,best.normal));
-                if(d>similarity) { similarity=d; which=i; }
-            }
-            int size=pool.size;
-            if(similarity>.995) {
-                Vec3 n=which<3?s.axis[which]:t.axis[which-3];
-                if(dot(n,best.normal)<0) n=-n;
-                if(which<3) face(s,t,which,n,n,margin,pool);
-                else face(t,s,which-3,-n,n,margin,pool);
-            }
-            if(pool.size==size) edge(s,t,best,pool);
-        }
+        witnesses(pool,s,t,margin,best);
     }
     return pool.reduce(patch,a.size()*b.size()==1?4:8);
 }

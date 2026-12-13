@@ -1,5 +1,6 @@
 #include "game.hpp"
 #include "mill_oracle.hpp"
+#include "../src/lab/mill/features.hpp"
 
 #include <algorithm>
 #include <array>
@@ -13,6 +14,45 @@ using namespace voxics;
 using namespace voxics::millgame;
 namespace {
 void check(bool condition,const char* text) {if(!condition) throw std::runtime_error(text);}
+
+void separatingFeatures() {
+    // Compare the shared-rotation cache with the original one-run path,
+    // including parallel edges, shallow tilt and edge-on-edge cases.
+    namespace sat=lab::collapse::collision;
+    lab::mill::detail::Features axes;
+    unsigned seed=74;
+    auto random=[&] {return 2*variation(seed++)-1;};
+    auto v=[&] {return Vec3{random(),random(),random()};};
+    int hits=0,edges=0;
+    for(int pair=0;pair<64;++pair) {
+        Quat q=normalized(Quat{1,random(),random(),random()});
+        Quat r=pair==0?q:pair==1?normalized(Quat{1,1.e-7,0,0}*q):
+            normalized(Quat{1,random(),random(),random()});
+        axes.reset();
+        for(int run=0;run<200;++run) {
+            auto size=[&]{return abs(v())*.4+Vec3{.05,.05,.05};};
+            auto a=sat::transform({{},size()},{},q);
+            auto b=sat::transform({{},size()},v()*.95,r);
+            constexpr double margin=.055;
+            sat::Patch reference{},cached{};
+            sat::Hints hints{};
+            sat::discover(reference,{&a,1},{&b,1},margin,hints);
+            sat::Feature feature{};
+            if(a.bounds.expanded(margin).overlaps(b.bounds) && axes.closest(a,b,margin,feature)) {
+                sat::clipFeature(cached,a,b,margin,feature);
+                edges+=feature.axis>=6;
+            }
+            check(reference.count==cached.count,"run feature count");
+            hits+=cached.count;
+            for(int i=0;i<cached.count;++i) {
+                auto& x=reference.hits[i];
+                auto& y=cached.hits[i];
+                check(x.point==y.point && x.normal==y.normal && x.gap==y.gap,"run witness drift");
+            }
+        }
+    }
+    check(hits>1000 && edges>100,"run sample coverage");
+}
 
 void auditSkin(const Site& s,const lab::mill::World& world,const Frame& frame) {
     std::vector<unsigned char> faces(capacity);
@@ -88,11 +128,30 @@ void controls(const Site& s) {
     Controls ui;
     a.draw(f,ui.camera,x);b.draw(f,ui.camera,y);
     check(x==y,"render worker count");
+    // Reuse the opaque pass while the chips move. Compare with a cold
+    // draw after motion, camera changes, and an edit of the far partition.
+    auto compare=[&] {
+        Renderer cold(959,541,1);
+        cold.draw(f,ui.camera,x);b.draw(f,ui.camera,y);
+        check(x==y,"stale depth, shadow or color after cache reuse");
+    };
+    compare();
+    auto saved=f;
+    f.chips.front().position.y+=1;
+    compare();
+    ui.orbit(88.,-42.);
+    compare();
+    ui.home();
+    compare();
+    f=std::move(saved);
     auto tape=writeTape(player.actions());
     auto hash=w.hash();
     player.reset(parseTape(tape));
     player.advance(1,{},f);
     check(w.hash()==hash && writeTape(player.actions())==tape,"round trip");
+    compare();
+    player.advance(1,rear.brush(.6),f);
+    compare();
     player.replay();
     player.advance(1,front.brush(.28),f);
     check(player.actions().size()==1 && w.hash()!=hash,"branch");
@@ -113,10 +172,10 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     p.reset(demonstration());
     auto& world=p.simulation();
     Frame f;
-    int hits=0,fractures=0,awake=0,misses=0,removed=0,first=0;
+    int hits=0,fractures=0,awake=0,misses=0,removed=0,first=0,chips=0;
     double penetration=0,travel=0;
     mill_audit::Check oracle(s);
-    for(int i=0;i<2220;++i) {
+    for(int i=0;i<2700;++i) {
         auto result=p.advance(1,{},f);
         auto& m=result.metrics;
         auto hash=world.hash();
@@ -127,6 +186,11 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
         removed+=m.removed;misses+=result.misses;
         hits+=m.rubble_hits;fractures+=m.fractures;
         if(m.awake) {awake=i+1;if(!first) first=awake;}
+        if(m.active_chips) chips=i+1;
+        if(i==2219) {
+            check(!m.awake,"rigid bodies still awake at 37 seconds");
+            std::cout<<"37 s hash "<<hash<<" moving chips "<<m.active_chips<<'\n';
+        }
         penetration=std::max(penetration,m.overlap);
         travel=std::max(travel,m.travel);
         bool changed=m.removed||m.crushed||m.shed||m.fractures||m.released;
@@ -137,7 +201,7 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     std::cout<<std::fixed<<std::setprecision(4)<<"workers "<<workers<<" ticks "<<f.tick
              <<" cut "<<removed<<" missed "<<misses<<" retained "<<f.retained
              <<" drop "<<f.drop<<" chips "<<f.chips.size()<<" loose "<<f.loose
-             <<" awake "<<f.awake<<" motion "<<first<<"-"<<awake
+             <<" awake "<<f.awake<<" motion "<<first<<"-"<<awake<<" last moving chip "<<chips
              <<" fractures "<<fractures<<" rubble strikes "<<hits<<" travel "<<travel
              <<" solver mm "<<1000*penetration<<" hash "<<world.hash()<<'\n';
     if(audit) std::cout<<"SAT tests "<<r.tests<<" moving/retained/floor mm "<<r.moving*1000
@@ -147,12 +211,14 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     check(f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25,"missing collapse");
     check(hits>0 && fractures>0,"no secondary fracture / rubble interaction");
     check(!f.awake,"rigid bodies still awake at end");
+    check(chips>0 && chips<=2640,"secondary debris did not settle and stay still for a second");
     check(travel<=.2 && penetration<=.025 && r.max()<=.025,"motion or overlap");
 }
 } // namespace
 
 int main(int argc,char** argv) {
     try {
+        separatingFeatures();
         Site site;
         controls(site);
         if(argc>1) {

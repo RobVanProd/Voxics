@@ -16,4 +16,5 @@ mkdir -p "$out"
     -lm -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 \
     -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid
 cp "$SDL2_MINGW/../LICENSE.txt" "$out/SDL2-LICENSE.txt"
+cp docs/licenses/OpenSans.txt "$out/OpenSans.txt"
 echo "Built $out/Voxics-Mill.exe"

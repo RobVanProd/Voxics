@@ -1,0 +1,301 @@
+trial        scope      n    fps  frame_ms p50 p95 p99 max   >60Hz  physics p50 p95 p99 max    >4.5
+cache1       all     2220 136.23    5.26   15.51   21.54   85.92   89    0.35   13.83   20.09   81.22  398
+cache1       moving   667  86.25   11.04   20.02   25.32   85.92   76    7.18   19.47   24.71   81.22  389
+cache1       core     300  71.82   13.07   20.74   32.72   85.92   70   12.31   20.42   32.26   81.22  259
+stair1       all     2220 108.32    5.75   24.82   42.16  117.81  282    2.59   19.79   34.43  114.54  695
+stair1       moving  1106  77.63    9.51   32.06   52.10  117.68  244    5.38   27.80   40.07  114.54  680
+stair1       core     300  42.86   19.64   45.11   65.14  117.68  202   17.28   38.03   64.74  114.54  300
+terrace1     all     2220 123.33    4.86   21.24   44.60  111.24  194    1.32   18.83   39.44   88.23  565
+terrace1     moving   880  76.35   12.18   31.90   52.68   90.11  183    5.75   30.82   50.05   88.23  522
+terrace1     core     300  46.79   17.67   45.59   66.36   90.11  167   15.73   44.21   65.96   88.23  293
+terrace2     all     2220 109.94    5.32   27.27   46.66  156.97  289    1.21   21.78   44.19  156.67  622
+terrace2     moving   880  65.98   11.72   36.46   68.13  156.97  275    5.82   31.62   64.21  156.67  570
+terrace2     core     300  38.37   22.65   58.68   91.00  156.97  224   16.90   56.03   90.59  156.67  297
+rest1        all     2220 134.72    5.15   15.78   26.29  134.84   97    0.95   12.58   24.57  118.70  502
+rest1        moving   880  93.70   10.21   21.09   34.99  134.84   91    4.84   18.25   30.54  118.70  476
+rest1        core     300  65.06   12.98   26.29   54.99  134.84   76   10.52   25.78   38.81  118.70  287
+rest1-22     all     2220 122.57    6.02   17.19   22.27   60.91  130    0.87   11.51   19.59   35.71  461
+rest1-22     moving   880  88.14   12.09   20.00   25.10   36.07  123    4.53   15.97   22.57   35.71  443
+rest1-22     core     300  67.30   14.02   22.05   27.04   36.07   91    9.49   20.32   24.86   35.71  282
+rest1-31     all     2220 120.64    6.11   18.60   28.95   56.09  168    0.75   13.02   23.71   54.34  511
+rest1-31     moving   880  82.06   11.48   22.74   35.14   56.09  149    4.94   18.85   28.01   54.34  488
+rest1-31     core     300  60.62   15.16   27.69   41.70   56.09  114   10.88   25.13   37.29   54.34  283
+rest1-21     all     2220  99.95    7.87   20.87   27.84  113.36  333    0.65    9.20   17.48   46.45  364
+rest1-21     moving   880  70.23   14.32   24.28   35.20   50.37  281    3.60   13.21   20.92   46.45  360
+rest1-21     core     300  56.97   16.33   25.72   34.72   47.03  136    7.57   18.29   22.65   46.45  273
+rest1-32     all     2220 131.92    5.74   16.16   20.30  117.44   93    0.71    9.36   17.73   30.08  325
+rest1-32     moving   880  93.64   11.07   17.78   22.65   37.17   78    3.09   13.71   20.97   30.08  319
+rest1-32     core     300  73.78   13.21   20.26   24.66   37.17   64    7.96   19.32   23.17   30.08  271
+rest2        all     2220 119.45    5.85   20.10   34.27   78.67  174    1.52   15.43   27.45   68.27  666
+rest2        moving   880  78.57   11.49   26.34   46.72   78.67  155    6.06   21.93   33.93   68.27  588
+rest2        core     300  58.95   14.78   32.32   48.61   62.79  106   12.19   28.10   36.03   61.80  286
+
+=== cache1 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 16297.7 ms
+all 2220 samples at 136.233 work fps
+  whole median 5.25622 p95 15.5145 p99 21.536 max 85.9223 above 16.6667 ms 89
+  physics median 0.349844 p95 13.8268 p99 20.0898 max 81.2175 above 4.5 ms 398
+  render median 4.61972 p95 12.4449 p99 15.9153 max 47.4826 above 16.6667 ms 20
+moving 667 samples at 86.2498 work fps
+  whole median 11.0352 p95 20.0228 p99 25.3247 max 85.9223 above 16.6667 ms 76
+  physics median 7.17546 p95 19.471 p99 24.7102 max 81.2175 above 4.5 ms 389
+  render median 9.74701 p95 14.462 p99 18.5729 max 45.5384 above 16.6667 ms 12
+tick 2220 hash 9431021622571351019 edits 10 missed 0 pending 0
+
+=== stair1 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 20496.3 ms
+all 2220 samples at 108.319 work fps
+  whole median 5.75205 p95 24.8182 p99 42.1575 max 117.808 above 16.6667 ms 282
+  physics median 2.59382 p95 19.7943 p99 34.4289 max 114.537 above 4.5 ms 695
+  render median 4.86024 p95 16.8271 p99 33.4709 max 116.803 above 16.6667 ms 119
+moving 1106 samples at 77.6342 work fps
+  whole median 9.51273 p95 32.0646 p99 52.104 max 117.684 above 16.6667 ms 244
+  physics median 5.38446 p95 27.8032 p99 40.0738 max 114.537 above 4.5 ms 680
+  render median 7.69589 p95 19.7376 p99 38.5319 max 58.4896 above 16.6667 ms 98
+tick 2220 hash 4360456013396719461 edits 10 missed 0 pending 0
+
+=== terrace1 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 18002.3 ms
+all 2220 samples at 123.331 work fps
+  whole median 4.85511 p95 21.2411 p99 44.5988 max 111.237 above 16.6667 ms 194
+  physics median 1.32042 p95 18.8293 p99 39.4445 max 88.2337 above 4.5 ms 565
+  render median 4.19515 p95 15.0322 p99 22.0857 max 109.443 above 16.6667 ms 71
+moving 880 samples at 76.3519 work fps
+  whole median 12.1807 p95 31.8979 p99 52.6812 max 90.1059 above 16.6667 ms 183
+  physics median 5.75161 p95 30.8152 p99 50.0455 max 88.2337 above 4.5 ms 522
+  render median 10.495 p95 17.6699 p99 25.7364 max 73.7038 above 16.6667 ms 62
+tick 2220 hash 7271158549875158075 edits 10 missed 0 pending 0
+
+=== terrace2 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 20196.5 ms
+all 2220 samples at 109.936 work fps
+  whole median 5.31774 p95 27.2696 p99 46.6615 max 156.967 above 16.6667 ms 289
+  physics median 1.21185 p95 21.7841 p99 44.1857 max 156.665 above 4.5 ms 622
+  render median 4.5916 p95 18.0942 p99 26.7677 max 112.791 above 16.6667 ms 144
+moving 880 samples at 65.9801 work fps
+  whole median 11.7236 p95 36.4579 p99 68.1263 max 156.967 above 16.6667 ms 275
+  physics median 5.82404 p95 31.6155 p99 64.2095 max 156.665 above 4.5 ms 570
+  render median 9.99669 p95 23.1668 p99 36.1506 max 112.791 above 16.6667 ms 135
+tick 2220 hash 7271158549875158075 edits 10 missed 0 pending 0
+cpu  1554264 0 129134 6485879 963 0 6897 259852 0 0
+usage_usec 18901012817
+user_usec 17535638714
+system_usec 1365374103
+nice_usec 4000
+nr_periods 147440
+nr_throttled 9359
+throttled_usec 482855718
+nr_bursts 0
+burst_usec 0
+cpu  1557949 0 129297 6491752 963 0 6949 261081 0 0
+usage_usec 18948644942
+user_usec 17581256200
+system_usec 1367388742
+nice_usec 4000
+nr_periods 147654
+nr_throttled 9361
+throttled_usec 482973837
+nr_bursts 0
+burst_usec 0
+
+=== rest1 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 16481 ms
+all 2220 samples at 134.717 work fps
+  whole median 5.15241 p95 15.7791 p99 26.2866 max 134.836 above 16.6667 ms 97
+  physics median 0.951383 p95 12.5822 p99 24.5666 max 118.702 above 4.5 ms 502
+  render median 4.53196 p95 13.2618 p99 19.1738 max 131.481 above 16.6667 ms 34
+moving 880 samples at 93.7009 work fps
+  whole median 10.206 p95 21.0927 p99 34.9941 max 134.836 above 16.6667 ms 91
+  physics median 4.83646 p95 18.2487 p99 30.543 max 118.702 above 4.5 ms 476
+  render median 9.07104 p95 15.4634 p99 23.5382 max 131.481 above 16.6667 ms 30
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1587384 0 132044 6919505 964 0 6999 269285 0 0
+usage_usec 19331588706
+user_usec 17936228896
+system_usec 1395359809
+nice_usec 4000
+nr_periods 156078
+nr_throttled 9363
+throttled_usec 483083248
+nr_bursts 0
+burst_usec 0
+cpu  1591701 0 132359 6926025 965 0 7036 270261 0 0
+usage_usec 19385202966
+user_usec 17986320469
+system_usec 1398882496
+nice_usec 4000
+nr_periods 156317
+nr_throttled 9364
+throttled_usec 483176341
+nr_bursts 0
+burst_usec 0
+
+=== rest1-22 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 2+2 warmup 60 steps 2220 discarded 0 elapsed 18113 ms
+all 2220 samples at 122.574 work fps
+  whole median 6.02469 p95 17.1941 p99 22.2671 max 60.9117 above 16.6667 ms 130
+  physics median 0.869824 p95 11.5057 p99 19.5878 max 35.7104 above 4.5 ms 461
+  render median 5.50682 p95 15.8054 p99 19.4943 max 28.3897 above 16.6667 ms 78
+moving 880 samples at 88.1384 work fps
+  whole median 12.0854 p95 20.0014 p99 25.0995 max 36.0691 above 16.6667 ms 123
+  physics median 4.52996 p95 15.9665 p99 22.5734 max 35.7104 above 4.5 ms 443
+  render median 11.04 p95 18.053 p99 22.0431 max 28.3897 above 16.6667 ms 74
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1591706 0 132368 6928284 965 0 7036 270271 0 0
+usage_usec 19385342752
+user_usec 17986403695
+system_usec 1398939057
+nice_usec 4000
+nr_periods 156360
+nr_throttled 9364
+throttled_usec 483176341
+nr_bursts 0
+burst_usec 0
+cpu  1595182 0 132486 6933790 965 0 7063 270824 0 0
+usage_usec 19425239083
+user_usec 18025143215
+system_usec 1400095868
+nice_usec 4000
+nr_periods 156551
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+
+=== rest1-31 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 18403.7 ms
+all 2220 samples at 120.638 work fps
+  whole median 6.10847 p95 18.5964 p99 28.9462 max 56.0864 above 16.6667 ms 168
+  physics median 0.750621 p95 13.0162 p99 23.7106 max 54.3417 above 4.5 ms 511
+  render median 5.36422 p95 15.9694 p99 22.8694 max 54.9553 above 16.6667 ms 88
+moving 880 samples at 82.0625 work fps
+  whole median 11.4835 p95 22.7421 p99 35.137 max 56.0864 above 16.6667 ms 149
+  physics median 4.93833 p95 18.8461 p99 28.0133 max 54.3417 above 4.5 ms 488
+  render median 9.9915 p95 18.7244 p99 29.5311 max 54.9553 above 16.6667 ms 77
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1595183 0 132486 6933794 965 0 7063 270824 0 0
+usage_usec 19425255303
+user_usec 18025155233
+system_usec 1400100069
+nice_usec 4000
+nr_periods 156551
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+cpu  1598968 0 132619 6938743 965 0 7089 271876 0 0
+usage_usec 19471897145
+user_usec 18070215958
+system_usec 1401681187
+nice_usec 4000
+nr_periods 156745
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+
+=== rest1-21 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 2+1 warmup 60 steps 2220 discarded 0 elapsed 22213.6 ms
+all 2220 samples at 99.9457 work fps
+  whole median 7.87083 p95 20.8739 p99 27.841 max 113.365 above 16.6667 ms 333
+  physics median 0.64856 p95 9.20083 p99 17.4824 max 46.4536 above 4.5 ms 364
+  render median 6.98231 p95 19.1642 p99 25.1733 max 112.052 above 16.6667 ms 245
+moving 880 samples at 70.2348 work fps
+  whole median 14.316 p95 24.2813 p99 35.2025 max 50.3683 above 16.6667 ms 281
+  physics median 3.6007 p95 13.2139 p99 20.9161 max 46.4536 above 4.5 ms 360
+  render median 13.3163 p95 22.7469 p99 31.6995 max 48.1361 above 16.6667 ms 209
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1598969 0 132620 6938747 965 0 7089 271876 0 0
+usage_usec 19471913102
+user_usec 18070223648
+system_usec 1401689453
+nice_usec 4000
+nr_periods 156745
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+cpu  1602739 0 132728 6945745 965 0 7114 272738 0 0
+usage_usec 19517226733
+user_usec 18114290108
+system_usec 1402936625
+nice_usec 4000
+nr_periods 156977
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+
+=== rest1-32 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 warmup 60 steps 2220 discarded 0 elapsed 16829.7 ms
+all 2220 samples at 131.921 work fps
+  whole median 5.74169 p95 16.1574 p99 20.3011 max 117.435 above 16.6667 ms 93
+  physics median 0.708154 p95 9.36424 p99 17.7253 max 30.0791 above 4.5 ms 325
+  render median 5.04413 p95 14.2944 p99 16.9817 max 116 above 16.6667 ms 30
+moving 880 samples at 93.6436 work fps
+  whole median 11.0662 p95 17.7814 p99 22.6509 max 37.1721 above 16.6667 ms 78
+  physics median 3.09254 p95 13.7077 p99 20.9671 max 30.0791 above 4.5 ms 319
+  render median 9.5707 p95 15.8363 p99 18.5169 max 34.7404 above 16.6667 ms 23
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1602740 0 132729 6945749 965 0 7114 272739 0 0
+usage_usec 19517252355
+user_usec 18114302032
+system_usec 1402950322
+nice_usec 4000
+nr_periods 156977
+nr_throttled 9365
+throttled_usec 483261355
+nr_bursts 0
+burst_usec 0
+cpu  1606520 0 132907 6950073 965 0 7147 273547 0 0
+usage_usec 19562329051
+user_usec 18157454176
+system_usec 1404874875
+nice_usec 4000
+nr_periods 157155
+nr_throttled 9366
+throttled_usec 483334326
+nr_bursts 0
+burst_usec 0
+
+=== rest2 ===
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+1 warmup 60 steps 2220 discarded 0 elapsed 18586.4 ms
+all 2220 samples at 119.455 work fps
+  whole median 5.84526 p95 20.0996 p99 34.2656 max 78.6687 above 16.6667 ms 174
+  physics median 1.52039 p95 15.4299 p99 27.4457 max 68.2728 above 4.5 ms 666
+  render median 5.06427 p95 14.8507 p99 25.0053 max 77.654 above 16.6667 ms 70
+moving 880 samples at 78.5681 work fps
+  whole median 11.4946 p95 26.3374 p99 46.7195 max 78.6687 above 16.6667 ms 155
+  physics median 6.05962 p95 21.9285 p99 33.9265 max 68.2728 above 4.5 ms 588
+  render median 9.77395 p95 18.5142 p99 28.7379 max 77.654 above 16.6667 ms 60
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  1635828 0 136134 7052307 991 0 7270 281675 0 0
+usage_usec 19957512246
+user_usec 18515678859
+system_usec 1441833387
+nice_usec 4000
+nr_periods 159945
+nr_throttled 9370
+throttled_usec 483440879
+nr_bursts 0
+burst_usec 0
+cpu  1639346 0 136315 7057473 991 0 7305 282830 0 0
+usage_usec 20002109630
+user_usec 18558192366
+system_usec 1443917263
+nice_usec 4000
+nr_periods 160139
+nr_throttled 9370
+throttled_usec 483440879
+nr_bursts 0
+burst_usec 0

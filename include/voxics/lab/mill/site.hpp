@@ -10,7 +10,7 @@
 namespace voxics::lab::mill {
 using Cell=int;
 inline constexpr double pitch=.1, tickTime=1./60;
-inline constexpr int sx=192,sz=96,sy=176,plane=sx*sz,capacity=plane*sy;
+inline constexpr int sx=224,sz=96,sy=176,plane=sx*sz,capacity=plane*sy;
 inline constexpr int strata=4,storey=32;
 inline constexpr int stride[3]={1,plane,sx};
 inline constexpr int adj[6]={1,-1,plane,-plane,sx,-sx};
@@ -34,7 +34,7 @@ enum class Material : std::uint8_t {
     Air, Brick, Lime, Base, Sill, Lining, Oak, Beam, Roof, Trim, Iron, Glass, Copper, Count
 };
 enum class Part : std::uint8_t {
-    Air, Front, Back, East, West, Divider, Deck, Gable, Roof, Joinery, Stack
+    Air, Front, Back, East, West, Divider, Deck, Gable, Roof, Joinery, Stack, Landing, Stair
 };
 struct Properties {
     double mass;  // kg per game cell
@@ -42,10 +42,10 @@ struct Properties {
     std::uint32_t albedo;
 };
 constexpr Properties finishes[]={
-    {0,0,0},{1.65,1,0xc58e6a},{1.55,1,0xdec5a8},{2.1,1.8,0x908579},
-    {1.8,1.2,0xe4d2b6},{1.05,.72,0x99b2ab},{.72,1.24,0xb58a62},{.85,1.45,0x806050},
-    {.62,.72,0x596978},{.65,.85,0x3c605f},{1.08,1.6,0x42525b},{.09,.04,0x364c56},
-    {.76,.8,0x73978c}
+    {0,0,0},{1.65,1,0xdab897},{1.55,1,0xe8d2ad},{2.1,1.8,0x91867d},
+    {1.8,1.2,0xeee0c9},{1.05,.72,0xcecabe},{.72,1.24,0xb88f64},{.85,1.45,0x946844},
+    {.62,.72,0x697a82},{.65,.85,0xb9bba9},{1.08,1.6,0x4f6268},{.09,.04,0x49687c},
+    {.76,.8,0x699787}
 };
 static_assert(std::size(finishes)==size_t(Material::Count));
 constexpr Properties properties(Material m) {return finishes[int(m)];}

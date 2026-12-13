@@ -26,6 +26,10 @@ struct Patch {
 using Hints=std::array<unsigned char,4>;
 
 Shape transform(Cuboid box,Vec3 position,Quat orientation);
+// For a compound with many runs we need the separating feature even
+// if the two clipped faces have no common area at the current pose.
+struct Feature { Vec3 normal; double gap; int axis; };
+void clipFeature(Patch&,const Shape&,const Shape&,double margin,Feature);
 // The first span is empty only for the analytical ground.
 void discover(Patch& patch,std::span<const Shape> a,std::span<const Shape> b,
               double margin,Hints& hints);

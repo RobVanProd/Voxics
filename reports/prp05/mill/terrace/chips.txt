@@ -1,0 +1,80 @@
+=== speed/frlog ===
+fr0.25-0.7-0.92    2699 all11190 active323 air100 floor1 fixed12 rigid66 stack144 fast256 spin139 vmax1.3287 energy803.92665 height0.588 ms1.977       2.631ms
+fr0.78-0.85-0.92   2699 all11190 active172 air57 floor0 fixed12 rigid62 stack41 fast102 spin0 vmax0.8733 energy111.84534 height0.583 ms1.944       4.109ms
+fr0.6-0.8-0.92     2699 all11190 active231 air68 floor2 fixed8 rigid61 stack92 fast161 spin34 vmax1.5846 energy295.67702 height0.585 ms1.583       3.538ms
+fr0.8-0.9-1.5      2699 all11190 active124 air45 floor1 fixed11 rigid61 stack6 fast62 spin0 vmax0.8733 energy39.21868 height0.580 ms1.841       2.887ms
+fr1-1-0.92         2699 all11190 active142 air52 floor0 fixed10 rigid63 stack17 fast73 spin0 vmax1.0545 energy42.38954 height0.582 ms1.326       3.210ms
+fr0.9-1.0-1.25     2699 all11190 active116 air45 floor1 fixed9 rigid54 stack7 fast60 spin0 vmax0.8733 energy38.90183 height0.581 ms1.668       3.003ms
+fr0.7-0.85-1.72    2699 all11190 active136 air51 floor0 fixed11 rigid66 stack8 fast70 spin0 vmax1.1767 energy81.41310 height0.580 ms2.515       4.629ms
+fr1.2-1.25-0.92    2699 all11190 active121 air44 floor1 fixed8 rigid61 stack7 fast60 spin0 vmax0.8733 energy22.91244 height0.581 ms1.170       3.004ms
+
+=== speed/stlog ===
+st0.65-0.85-1.8    2699 all11190 active22 air9 floor0 fixed1 rigid11 stack1 fast16 spin0 vmax0.8733 energy6.65104 height0.577 ms1.105       3.163ms
+st0.8-0.9-1.5      2699 all11190 active12 air8 floor0 fixed1 rigid3 stack0 fast11 spin0 vmax0.9505 energy11.38036 height0.578 ms1.781       3.528ms
+st0.6-0.8-0.92     2699 all11190 active68 air17 floor0 fixed0 rigid13 stack38 fast56 spin9 vmax0.8731 energy83.52102 height0.583 ms1.740       4.042ms
+st0.9-0.95-1.25    2699 all11190 active11 air8 floor0 fixed0 rigid3 stack0 fast10 spin0 vmax0.8733 energy4.92670 height0.578 ms1.143       2.599ms
+st0.8-0.85-1.3     2699 all11190 active10 air8 floor0 fixed1 rigid1 stack0 fast9 spin0 vmax0.8733 energy6.70537 height0.578 ms2.017       3.182ms
+st0.7-0.9-1.6      2699 all11190 active18 air9 floor0 fixed0 rigid9 stack0 fast14 spin0 vmax0.8733 energy5.94239 height0.578 ms1.323       3.126ms
+
+=== speed/lilog ===
+li0.7-0.9-1.6-1    2699 all11190 active4 air0 floor0 fixed0 rigid3 stack1 fast3 spin0 vmax1.1920 energy1.39340 height0.576 ms1.338       2.782ms
+li0.7-0.9-1.6-0    2699 all11190 active15 air10 floor0 fixed0 rigid5 stack0 fast12 spin0 vmax1.1177 energy18.68362 height0.579 ms1.208       2.815ms
+li0.8-0.9-1.5-0    2699 all11190 active12 air10 floor0 fixed0 rigid2 stack0 fast11 spin0 vmax1.0426 energy9.67414 height0.579 ms1.550       3.002ms
+li0.9-0.95-1.3-0   2699 all11190 active11 air10 floor0 fixed0 rigid1 stack0 fast10 spin0 vmax0.8733 energy25.84691 height0.578 ms1.758       2.769ms
+li0.8-0.9-1.5-1    2699 all11190 active1 air0 floor0 fixed0 rigid1 stack0 fast1 spin0 vmax0.1402 energy0.01621 height0.576 ms1.287       3.529ms
+li0.9-0.95-1.3-1   2699 all11190 active1 air0 floor0 fixed0 rigid1 stack0 fast1 spin0 vmax0.1402 energy0.01621 height0.575 ms1.606       4.891ms
+li0.65-0.8-1.72-0  2699 all11190 active20 air10 floor0 fixed0 rigid9 stack1 fast17 spin0 vmax0.8733 energy10.02690 height0.579 ms1.977       2.954ms
+li0.65-0.8-1.72-1  2699 all11190 active11 air0 floor0 fixed0 rigid11 stack0 fast4 spin0 vmax0.1402 energy0.13120 height0.576 ms2.822       2.958ms
+
+=== speed/rest1.summary ===
+0 all0 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.000 ms0.001
+60 all0 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.000 ms0.000
+120 all0 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.000 ms0.000
+180 all165 active157 air138 floor0 fixed19 rigid0 stack0 fast141 spin72 vmax9.3133 energy81700.98739 height0.002 ms0.025
+240 all165 active117 air73 floor0 fixed40 rigid0 stack4 fast75 spin17 vmax15.5444 energy123937.04287 height0.012 ms0.023
+300 all365 active361 air216 floor45 fixed94 rigid0 stack6 fast233 spin151 vmax18.2417 energy76689.97539 height0.014 ms0.114
+360 all365 active164 air116 floor34 fixed6 rigid0 stack8 fast133 spin22 vmax8.9427 energy54173.55510 height0.019 ms0.035
+420 all365 active35 air4 floor29 fixed1 rigid0 stack1 fast9 spin0 vmax3.5373 energy1016.42648 height0.020 ms0.025
+480 all469 active135 air113 floor2 fixed13 rigid0 stack7 fast119 spin50 vmax7.8891 energy45810.60893 height0.021 ms0.037
+540 all469 active106 air61 floor4 fixed28 rigid0 stack13 fast71 spin6 vmax12.8078 energy26773.19040 height0.027 ms0.047
+600 all678 active410 air218 floor25 fixed151 rigid0 stack16 fast225 spin175 vmax9.9197 energy54456.67122 height0.027 ms0.212
+660 all678 active195 air177 floor1 fixed16 rigid0 stack1 fast184 spin101 vmax13.6732 energy277441.42972 height0.038 ms0.056
+720 all678 active134 air100 floor4 fixed23 rigid0 stack7 fast113 spin6 vmax16.4588 energy74131.16893 height0.051 ms0.043
+780 all969 active373 air276 floor43 fixed49 rigid0 stack5 fast306 spin129 vmax10.3167 energy90280.06617 height0.055 ms0.092
+840 all969 active223 air94 floor2 fixed115 rigid0 stack12 fast108 spin11 vmax13.9168 energy37080.19440 height0.061 ms0.181
+900 all1177 active771 air231 floor19 fixed485 rigid2 stack34 fast263 spin82 vmax8.4222 energy29659.21984 height0.063 ms0.581
+960 all1867 active1432 air615 floor5 fixed755 rigid8 stack49 fast682 spin201 vmax12.9166 energy96045.93535 height0.071 ms0.619
+1020 all1977 active168 air83 floor10 fixed57 rigid9 stack9 fast100 spin10 vmax15.3896 energy45499.34600 height0.076 ms0.219
+1080 all2309 active439 air364 floor10 fixed37 rigid11 stack17 fast378 spin175 vmax10.9400 energy186493.93436 height0.081 ms0.330
+1140 all2309 active314 air164 floor31 fixed99 rigid1 stack19 fast210 spin15 vmax14.0710 energy99201.95166 height0.098 ms0.230
+1200 all2860 active2254 air660 floor65 fixed1446 rigid23 stack60 fast699 spin431 vmax11.9231 energy106866.21620 height0.101 ms1.211
+1260 all2986 active2290 air538 floor29 fixed1598 rigid66 stack59 fast632 spin91 vmax11.4878 energy282684.26627 height0.128 ms0.533
+1320 all2986 active331 air113 floor107 fixed17 rigid65 stack29 fast157 spin0 vmax10.8560 energy21726.87589 height0.137 ms0.389
+1380 all3252 active490 air331 floor31 fixed26 rigid82 stack20 fast346 spin125 vmax13.5118 energy151168.56436 height0.142 ms0.408
+1440 all3252 active279 air79 floor157 fixed22 rigid0 stack21 fast111 spin4 vmax11.9944 energy34632.77079 height0.152 ms0.411
+1500 all3495 active2104 air333 floor19 fixed1627 rigid79 stack46 fast336 spin179 vmax8.6124 energy50404.94780 height0.153 ms2.066
+1560 all3495 active207 air116 floor73 fixed3 rigid2 stack13 fast147 spin16 vmax9.7202 energy36850.94415 height0.156 ms0.447
+1620 all3790 active2166 air319 floor22 fixed834 rigid966 stack25 fast1279 spin0 vmax2.5885 energy4546.88220 height0.158 ms1.153
+1680 all5206 active3549 air1556 floor1 fixed851 rigid1065 stack76 fast2629 spin268 vmax10.9545 energy193024.81669 height0.183 ms1.994
+1740 all6601 active4895 air3165 floor132 fixed907 rigid461 stack230 fast3759 spin484 vmax14.3389 energy704163.21179 height0.324 ms15.791
+1800 all9335 active6949 air4531 floor841 fixed886 rigid166 stack525 fast5291 spin804 vmax15.6906 energy845175.42189 height0.502 ms3.874
+1860 all10647 active5170 air1838 floor1719 fixed872 rigid162 stack579 fast2648 spin167 vmax12.5818 energy118829.07632 height0.559 ms2.930
+1920 all11143 active2933 air362 floor495 fixed1505 rigid326 stack245 fast642 spin8 vmax13.2022 energy44591.99925 height0.572 ms3.230
+1980 all11190 active468 air92 floor30 fixed14 rigid284 stack48 fast116 spin1 vmax13.9813 energy33645.25007 height0.575 ms1.451
+2040 all11190 active59 air17 floor29 fixed1 rigid9 stack3 fast31 spin0 vmax15.0288 energy3249.16636 height0.576 ms1.598
+2100 all11190 active15 air4 floor5 fixed0 rigid5 stack1 fast9 spin0 vmax1.1304 energy33.17154 height0.576 ms1.398
+2160 all11190 active5 air0 floor0 fixed0 rigid4 stack1 fast4 spin0 vmax0.1174 energy0.23700 height0.576 ms1.251
+2220 all11190 active4 air0 floor0 fixed0 rigid4 stack0 fast4 spin0 vmax0.1174 energy0.23700 height0.576 ms2.334
+2280 all11190 active4 air1 floor0 fixed0 rigid3 stack0 fast4 spin0 vmax0.4710 energy2.70852 height0.576 ms2.261
+2340 all11190 active4 air0 floor0 fixed1 rigid3 stack0 fast3 spin0 vmax0.0936 energy0.07327 height0.576 ms1.249
+2400 all11190 active3 air0 floor0 fixed0 rigid3 stack0 fast3 spin0 vmax0.0936 energy0.07327 height0.576 ms1.599
+2460 all11190 active3 air1 floor0 fixed0 rigid2 stack0 fast3 spin0 vmax0.8439 energy1.81409 height0.576 ms1.113
+2520 all11190 active1 air0 floor0 fixed0 rigid1 stack0 fast1 spin0 vmax0.0936 energy0.02989 height0.576 ms1.123
+2580 all11190 active1 air0 floor1 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.203
+2640 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.185
+2700 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.447
+2760 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.268
+2820 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.828
+2880 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.259
+2940 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.352
+2999 all11190 active0 air0 floor0 fixed0 rigid0 stack0 fast0 spin0 vmax0.0000 energy0.00000 height0.576 ms1.684

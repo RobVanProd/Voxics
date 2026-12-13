@@ -159,6 +159,7 @@ struct Input {
     }
     void load(Player& player,Pipeline& pipe,Tape take) {
         ui.demo=!take.empty();
+        ui.planned=int(take.size());
         player.reset(std::move(take));
         pipe.sync();
         cuts.clear();
@@ -336,7 +337,7 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "edit_ms,structure_ms,mesh_ms,collision_ms,solve_ms,chips_ms,projection_ms,shadow_ms,"
          "paint_ms,light_ms,dust_ms,cut,crushed,shed,released,fractures,broken,bodies,awake,"
          "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
-         "travel,speed,stress,drop,polygons,casters,hash\n";
+         "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -349,7 +350,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<','<<m.bonds_failed<<','<<m.bodies<<','<<m.awake<<','<<m.debris<<','<<m.fixed<<','<<m.detached
            <<','<<m.grains<<','<<m.patches<<','<<m.pairs<<','<<m.witnesses<<','<<m.rubble_hits
            <<','<<m.impacts<<','<<m.overlap*1000<<','<<m.travel<<','<<m.max_speed<<','<<m.stress
-           <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<',';
+           <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<','<<m.substeps<<','<<m.retries<<','
+           <<m.active_chips<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }
