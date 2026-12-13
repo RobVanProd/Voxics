@@ -505,7 +505,10 @@ int run(const Options& o) {
             if(session.reset_clock || idle) debt=0;
             session.reset_clock=false;
             if(!session.hud.paused && !idle) debt+=elapsed*(session.hud.slow?.25:1.);
-            steps=session.hud.paused?0:std::min(6,int(debt/budget));
+            // Center the 60 Hz sampling window. A little jitter around the
+            // deadline used to alternate zero and double steps on a live cut.
+            // Carry the signed remainder, including any multi-frame backlog.
+            steps=session.hud.paused?0:int(std::clamp(debt/budget+.5,0.,6.));
             if(session.cuts.size()>1) steps=std::min(steps,1);
             debt-=steps*budget;
             if(!steps && (session.step || (!session.cuts.empty() && session.hud.paused))) steps=1;

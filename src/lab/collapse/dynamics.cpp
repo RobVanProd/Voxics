@@ -145,6 +145,7 @@ struct Dynamics::Solver {
     std::vector<int> order,index;
     std::vector<Pair> pairs,touching;
     std::vector<collision::Patch> hits;
+    std::vector<collision::Hints> hints;
     std::vector<Row> rows;
     std::vector<Block> blocks;
     std::vector<CachedPatch> cache;
@@ -177,6 +178,7 @@ struct Dynamics::Solver {
     void reset() {
         substeps=4;h=dt/substeps;warm_scale=1;
         cache.clear();
+        hints.assign(count*count,{});
         touching.clear();
         std::fill(index.begin(),index.end(),-1);
         state[0]={};
@@ -252,14 +254,25 @@ struct Dynamics::Solver {
                 if(box.overlaps(geo[j].bounds)) pairs.push_back({std::min(i,j),std::max(i,j)});
             }
         }
-        hits.resize(pairs.size());
+        // Reuse result storage. Only the first pairs.size() slots are read.
+        // Each unordered pair occurs once, so the same worker also owns
+        // its hint slot. Both arrays are sized before dispatch.
+        if(hits.size()<pairs.size()) hits.resize(pairs.size());
         auto find=[&](size_t k) {
             auto [a,b]=pairs[k];
-            hits[k]=collision::discover(geo[a].shapes(),geo[b].shapes(),
-                                         skin+geo[a].margin+geo[b].margin);
+            collision::discover(hits[k],geo[a].shapes(),geo[b].shapes(),
+                                skin+geo[a].margin+geo[b].margin,hints[count*a+b]);
         };
 #ifndef __EMSCRIPTEN__
-        if(pool && pairs.size()>=32) pool->parallelFor(pairs.size(),find);
+        if(pool && pairs.size()>=32) {
+            // Amortize the executor's atomic work selection over small
+            // consecutive batches. Constraint order remains the pair order.
+            constexpr size_t batch=16;
+            pool->parallelFor((pairs.size()+batch-1)/batch,[&](size_t group) {
+                auto end=std::min((group+1)*batch,pairs.size());
+                for(size_t k=group*batch;k<end;++k) find(k);
+            });
+        }
         else
 #endif
             for(size_t k=0;k<pairs.size();++k) find(k);
@@ -286,7 +299,7 @@ struct Dynamics::Solver {
     }
 
     void prepare() {
-        rows.clear();
+        int cursor=0;
         blocks.clear();
         for(size_t k=0;k<pairs.size();++k) if(hits[k].count) {
             auto [i,j]=pairs[k];
@@ -296,11 +309,13 @@ struct Dynamics::Solver {
             if(!moving(i) && !moving(j)) continue;
             int old=index[count*i+j];
             int used=0;
-            Block block{{i,j},int(rows.size()),0};
+            Block block{{i,j},cursor,0};
+            int end=cursor+hits[k].count;
+            if(end>int(rows.size())) rows.resize(end);
             for(int t=0;t<hits[k].count;++t) {
                 const auto& hit=hits[k].hits[t];
                 const Vec3 normal=hit.normal;
-                auto& r=rows.emplace_back();
+                auto& r=rows[cursor++];
                 ++block.count;
                 r.ra=i?hit.point-body(i).position:Vec3{};
                 r.rb=hit.point-body(j).position;
@@ -335,7 +350,7 @@ struct Dynamics::Solver {
             }
             blocks.push_back(block);
         }
-        sim.stats_.contacts+=int(rows.size());
+        sim.stats_.contacts+=cursor;
     }
 
     void rolling() {
@@ -441,12 +456,13 @@ struct Dynamics::Solver {
 
     void report() {
         for(const auto& prev:cache) index[count*prev.pair.a+prev.pair.b]=-1;
-        cache.clear();
+        cache.resize(blocks.size());
+        int cursor=0;
         auto& stats=sim.stats_;
         for(auto [pair,start,size]:blocks) {
             auto [i,j]=pair;
-            index[count*i+j]=int(cache.size());
-            auto& patch=cache.emplace_back();
+            index[count*i+j]=cursor;
+            auto& patch=cache[cursor++];
             patch.pair=pair;
             patch.count=size;
             double impulse=0,closing=0;

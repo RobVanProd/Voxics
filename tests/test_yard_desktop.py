@@ -69,8 +69,7 @@ def run(args, folder):
     if args.plans:
         # K writes alongside the game. Run an isolated copy so the test
         # cannot change, or depend on, any plans a player has saved.
-        copy = folder / 'Plan checks'
-        copy.mkdir()
+        copy = Path(tempfile.mkdtemp(prefix='Plan checks ', dir=folder))
         if command[0] == 'make':
             command = ['build/voxics_collapse']
         command[-1] = shutil.copy2(command[-1], copy)
@@ -172,12 +171,25 @@ def run(args, folder):
         assert change(final, snap('fixed')) > 10
         key('v')
         if args.plans:
-            key('k')
-            key('k')
+            def save(number):
+                key('k')
+                path = copy / f'Yard-04-{number}.yard'
+                until = time.monotonic() + 5
+                while time.monotonic() < until:
+                    # A release and a second press in the same X server
+                    # millisecond can be coalesced into one held key by SDL.
+                    if path.exists() and path.name in window.get_wm_name():
+                        return path
+                    time.sleep(.025)
+                raise AssertionError((path, window.get_wm_name()))
+
+            plan = save(1)
+            reserved = copy / 'Yard-04-2.yard'
+            reserved.write_bytes(b'already exists')
+            second = save(3)
             snap('saved')
-            plan = copy / 'Yard-04-1.yard'
             assert plan.read_text().endswith('\n0 45\n')
-            assert plan.read_bytes() == (copy / 'Yard-04-2.yard').read_bytes()
+            assert plan.read_bytes() == second.read_bytes() and reserved.read_bytes() == b'already exists'
             if not args.wine:
                 bad = copy / 'bad.yard'
                 bad.write_text('VOXICS-Y04 1\n90 45\n0 1\n')

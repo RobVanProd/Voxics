@@ -22,16 +22,32 @@ struct Candidate {
 
 // 3+3 face and 9 edge axes. The slight preference for clipping coplanar
 // features only breaks close ties. Every separating axis can still reject.
-bool separatingAxis(const Shape& a,const Shape& b,double margin,Candidate& best) {
+bool separatingAxis(const Shape& a,const Shape& b,double margin,Candidate& best,unsigned char& hint) {
     Vec3 delta=b.center-a.center;
     auto check=[&](Vec3 n,double width,int feature) {
         double d=dot(delta,n);
         double sep=std::abs(d)-width;
-        if(sep>margin) return false;
+        if(sep>margin) { hint=static_cast<unsigned char>(feature); return false; }
         if(sep>best.distance+(feature>=6?0.00025:1e-8))
             best={d<0?-n:n,sep,feature};
         return true;
     };
+    // A previous rejecting feature often rejects this substep too.
+    // Test the exact current axis. Only an early separation can skip
+    // the standard feature order and tie breaks.
+    if(hint>0 && hint<6) {
+        Vec3 n=hint<3?a.axis[hint]:b.axis[hint-3];
+        double w=hint<3?a.half[hint]+radius(b,n):b.half[hint-3]+radius(a,n);
+        if(std::abs(dot(delta,n))-w>margin) return false;
+    } else if(hint>=6 && hint<15) {
+        Vec3 n=cross(a.axis[(hint-6)/3],b.axis[(hint-6)%3]);
+        double d=lengthSquared(n);
+        if(d>=1e-18) {
+            n*=1/std::sqrt(d);
+            if(std::abs(dot(delta,n))-(radius(a,n)+radius(b,n))>margin) return false;
+        }
+    }
+    hint=0;
     for(int i=0;i<3;++i)
         if(!check(a.axis[i],a.half[i]+radius(b,a.axis[i]),i)) return false;
     for(int j=0;j<3;++j)
@@ -79,12 +95,11 @@ struct Pool {
         items[size++]=h;
     }
 
-    Patch reduce(int limit) {
-        Patch patch;
+    void reduce(Patch& patch,int limit) {
         if(size<=limit) {
             for(int i=0;i<size;++i) patch.hits[i]=items[i];
             patch.count=size;
-            return patch;
+            return;
         }
         // Deepest, then cover the footprint with farthest witnesses.
         // Prioritize an as-yet unrepresented penetrating normal.
@@ -109,7 +124,6 @@ struct Pool {
             }
         }
         patch.count=limit;
-        return patch;
     }
 };
 
@@ -163,20 +177,27 @@ Shape transform(Cuboid box,Vec3 position,Quat orientation) {
     return {axes,c,box.half,{c-e,c+e}};
 }
 
-Patch discover(std::span<const Shape> a,std::span<const Shape> b,double margin) {
-    Pool pool;
+void discover(Patch& patch,std::span<const Shape> a,std::span<const Shape> b,
+              double margin,Hints& hints) {
+    // Reuse storage per narrowphase thread. Only the prefix written
+    // for this pair participates. No geometry or decisions are reused.
+    thread_local Pool pool;
+    pool.size=0;
     if(a.empty()) {
         for(const auto& box:b) if(box.bounds.min.y<=margin) for(int c=0;c<8;++c) {
             Vec3 p=box.center;
             for(int k=0;k<3;++k) p+=box.axis[k]*((c&(1<<k))?box.half[k]:-box.half[k]);
             if(p.y<=margin) pool.add({{p.x,p.y*.5,p.z},{0,1,0},p.y});
         }
-        return pool.reduce(b.size()==1?4:8);
+        return pool.reduce(patch,b.size()==1?4:8);
     }
+    if(a.size()>2 || b.size()>2) throw std::length_error("too many collision runs");
+    int slot=0;
     for(const auto& s:a) for(const auto& t:b) {
+        auto& hint=hints[slot++];
         if(!s.bounds.expanded(margin).overlaps(t.bounds)) continue;
         Candidate best;
-        if(!separatingAxis(s,t,margin,best)) continue;
+        if(!separatingAxis(s,t,margin,best,hint)) continue;
         if(best.axis<3) face(s,t,best.axis,best.normal,best.normal,margin,pool);
         else if(best.axis<6) face(t,s,best.axis-3,-best.normal,best.normal,margin,pool);
         else {
@@ -200,6 +221,6 @@ Patch discover(std::span<const Shape> a,std::span<const Shape> b,double margin) 
             if(pool.size==size) edge(s,t,best,pool);
         }
     }
-    return pool.reduce(a.size()*b.size()==1?4:8);
+    return pool.reduce(patch,a.size()*b.size()==1?4:8);
 }
 } // namespace voxics::lab::collapse::collision

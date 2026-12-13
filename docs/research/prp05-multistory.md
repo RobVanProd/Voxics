@@ -604,3 +604,50 @@ python3 scripts/capture_yard.py build/interval.mp4 --plan examples/yard/Interval
   frames. The Khronos validator reports no issues. Blender 4.3.2 checks
   all 123,818 visible poses with maximum position error 0.000000944 m.
   The full Make suite, both Yard checks and 60/60 CTest cases pass.
+
+## Live cadence and time left for fracture
+
+The measured build at `63470de` could average above 60 on Linux and still
+show uneven motion. Two causes were worth separating. One was the cost of
+a frame and the other was the number of poses advanced per presentation.
+See [the three raw trials](../../reports/prp05/pace) for these diagnostics.
+The machine is the same four-CPU-quota Xeon Platinum 8573C VM, GCC 14.2
+with `-O3 -DNDEBUG -std=c++20 -ffp-contract=off -pthread`.
+
+* `clock.csv.gz` records the SDL loop under X11/Xvfb at 1280 × 720.
+  A trace buffer captured 600 presentations per trial including idle,
+  with XTest motion to (643,541) and one mouse click after about 720 ms.
+  No warmup exclusion. In the moving window (displayed ticks 1–466),
+  rounding elapsed steps down advanced exactly once on 271 and 428 of 466
+  frames. Rounding to the nearest step and carrying **all** signed debt
+  gave 466 and 454. The longer stall in the latter still incurred a
+  six-step catch-up. No fixed step is discarded. This experiment measures
+  app cadence, without access to a monitor's scanout.
+* `physics.csv.gz` isolates the worker with thread CPU timers at each
+  substage. Four runs of Pier then Corner with no warmup, all step hashes
+  identical. Over 3,656 ticks with candidate pairs per implementation,
+  mean/median/P95/worst CPU ms fell from 3.84/3.68/6.41/18.04
+  (baseline) to 3.35/3.23/5.48/14.83 (final2). Reuse result storage,
+  batch parallel dispatch and retest the last separating feature before
+  the full SAT search. A hint can only reject on a fresh separation.
+  Stale-feature tests and the full 164-scene geometry survey, late follow
+  and two-plan survey produced the same results.
+* `frames.csv.gz` uses 1920 × 1080 CPU output with three draw workers
+  overlapping one simulation worker and no SDL presentation. Per trial
+  there are 60 warmup frames, reset and 550 consecutive ticks, zero
+  discarded. The camera orbits from the left with the blue mesh and
+  90-tick interval plan. Each row below pools 536 moving frames from
+  each of three shuffled repetitions. Shared-host spikes are included.
+
+| Variant | Whole frame ms median / P95 / P99 / max | Above 16.67 ms | Physics ms median / P95 / P99 / max | Above 4.5 ms |
+|---|---|---:|---|---:|
+| pre, before pixel changes | 11.08 / 14.70 / 17.94 / 37.58 | 27 | 4.25 / 7.27 / 8.64 / 19.08 | 690 |
+| w, water | 10.78 / 14.22 / 17.78 / 58.48 | 22 | 3.26 / 6.98 / 11.63 / 50.26 | 394 |
+| m, dust | 9.77 / 12.55 / 18.41 / 107.81 | 20 | 4.21 / 6.90 / 7.77 / 21.38 | 665 |
+| wm, both, retained | 9.24 / 11.38 / 15.12 / 28.09 | 15 | 4.18 / 7.00 / 7.77 / 10.88 | 686 |
+| wms, also sky | 10.68 / 13.21 / 17.63 / 77.01 | 19 | 3.07 / 4.94 / 7.28 / 64.22 | 203 |
+
+The combined water and dust path reproduced every pixel of 600 orbit
+frames at 1920 × 1080 and 780 blue two-cut orbit frames at 961 × 543.
+These results leave both the strict per-frame deadline and historical
+physics budget unqualified. Neither test changes a frozen gate.

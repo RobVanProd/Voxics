@@ -21,7 +21,12 @@ struct Patch {
     int count{};
 };
 
+// Each member has up to two occupied runs. A hint identifies one of
+// the 15 exact SAT features that separated a particular pair of runs.
+using Hints=std::array<unsigned char,4>;
+
 Shape transform(Cuboid box,Vec3 position,Quat orientation);
 // The first span is empty only for the analytical ground.
-Patch discover(std::span<const Shape> a,std::span<const Shape> b,double margin);
+void discover(Patch& patch,std::span<const Shape> a,std::span<const Shape> b,
+              double margin,Hints& hints);
 } // namespace voxics::lab::collapse::collision

@@ -55,7 +55,9 @@ struct Vertex { float x,y,z,u,v; };
 struct RenderTiles : Textures {
 #ifdef VOXICS_AVX2
     std::array<std::array<int,16385>,11> packed{};
+    std::array<int,16385> fog{};
     RenderTiles() {
+        std::memcpy(fog.data(),clouds.data(),clouds.size());
         for(size_t k=0;k<light.size();++k) std::memcpy(packed[k].data(),light[k].data(),light[k].size());
     }
 #endif
@@ -231,12 +233,19 @@ struct SurfaceTiles {
             ripple[y*stride+i]=glint+line;
         }
     }
-    void basin(Color* dst,int y,int left,int right,Color water,double clear) const {
+    void basin(Color* dst,int y,int left,int right,Color water,double clear,[[maybe_unused]] bool wide) const {
         if(left>=right) return;
         double r=water>>16,g=(water>>8)&255,b=water&255;
         const double* row=ripple.data()+(y&511)*stride;
         for(int x=left/step*step;x<right;x+=step) {
             const double* pattern=row+x/step*runs;
+#ifdef VOXICS_AVX2
+            if(wide && x>=left && x+step<=right) {
+                pixels::water<limits,0>(dst+x,pattern,water,clear);
+                pixels::water<limits,8>(dst+x,pattern,water,clear);
+                continue;
+            }
+#endif
             for(int j=0;j<runs;++j) {
                 int start=std::max(left,x+limits[j]),end=std::min(right,x+limits[j+1]);
                 if(start>=end) continue;
@@ -376,8 +385,8 @@ struct Renderer::Impl {
             clip(start.x,dx.x,-39.,39.);
             clip(start.z,dx.z,-18.2,36.);
             if(last<=first) first=last=0;
-            surface.basin(dst.pixels.data()+k,y,0,first,water,1-fog);
-            surface.basin(dst.pixels.data()+k,y,last,w,water,1-fog);
+            surface.basin(dst.pixels.data()+k,y,0,first,water,1-fog,wide);
+            surface.basin(dst.pixels.data()+k,y,last,w,water,1-fog,wide);
 #ifdef VOXICS_AVX2
             if(wide) first=pixels::apron(first,last,dst.pixels.data()+k,surface.apron.data(),
                                         view.hw,start.x,start.z,dx.x,dx.z);
@@ -572,7 +581,12 @@ struct Renderer::Impl {
                 auto& span=haze_span[y];
                 span.first=std::min(span.first,from);
                 span.last=std::max(span.last,to);
-                for(int x=from;x<to;++x) {
+                int begin=from;
+#ifdef VOXICS_AVX2
+                if(wide) begin=pixels::smoke(from,to,frame.z.data()+base,haze.data()+y*stride,
+                                             textures.fog.data(),p.x,step,oy,p.seed,att,p.opacity,p.depth*1.012f);
+#endif
+                for(int x=begin;x<to;++x) {
                     if(frame.z[base+x*scale]>p.depth*1.012f) continue;
                     int u=(((x*scale-p.x)*step+65536)>>9);
                     float cover=att-((u-128)*(u-128))*(1.f/16384);
@@ -593,9 +607,13 @@ struct Renderer::Impl {
             int first=std::max(0,std::min(row.first,next.first)-1);
             int last=std::max(row.last,next.last);
             if(last<=first) continue;
-            const auto* a=haze.data()+(y/4)*stride+first;
-            const auto* b=a+stride;
             int v=y&3;
+            const auto* top=haze.data()+(y/4)*stride;
+#ifdef VOXICS_AVX2
+            if(wide) first=pixels::composite(first,last,frame.pixels.data()+y*w,top,top+stride,v);
+#endif
+            const auto* a=top+first;
+            const auto* b=a+stride;
             int left=a[0]*(4-v)+b[0]*v;
             for(int x=first*4;x<last*4;x+=4,++a,++b) {
                 int right=a[1]*(4-v)+b[1]*v;

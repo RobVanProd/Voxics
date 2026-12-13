@@ -174,5 +174,103 @@ VOXICS_AVX2 inline int paint(int end,float* depth,std::uint32_t* dest,const int*
     return i;
 }
 
+
+// Four independent water colors in double precision, matching the
+// scalar operation order and truncation before packing.
+VOXICS_AVX2 inline __m128i glint(const double* ripple,std::uint32_t water,double clear) {
+    auto t=_mm256_set1_pd(.12)+_mm256_loadu_pd(ripple)*_mm256_set1_pd(clear);
+    auto a=_mm256_set1_pd(1.)-t;
+    auto r=_mm256_cvttpd_epi32(_mm256_set1_pd(water>>16)*a+_mm256_set1_pd(228)*t);
+    auto g=_mm256_cvttpd_epi32(_mm256_set1_pd((water>>8)&255)*a+_mm256_set1_pd(241)*t);
+    auto b=_mm256_cvttpd_epi32(_mm256_set1_pd(water&255)*a+_mm256_set1_pd(245)*t);
+    return _mm_or_si128(_mm_or_si128(_mm_slli_epi32(r,16),_mm_slli_epi32(g,8)),b);
+}
+
+// Derive the lane permutation from the same run boundaries as the
+// reference. Each of the two 30-pixel spans has its own eight colors.
+template<const auto& Limits,int First,int Offset>
+VOXICS_AVX2 inline void expand(std::uint32_t* dst,__m256i palette) {
+    constexpr auto index=[](int x) {
+        int j=0;
+        while(x+Offset>=Limits[First+j+1]) ++j;
+        return j;
+    };
+    auto lanes=_mm256_setr_epi32(index(0),index(1),index(2),index(3),index(4),index(5),index(6),index(7));
+    auto* out=reinterpret_cast<__m256i*>(dst+Offset);
+    _mm256_storeu_si256(out,_mm256_permutevar8x32_epi32(palette,lanes));
+}
+template<const auto& Limits,int First>
+VOXICS_AVX2 inline void water(std::uint32_t* dst,const double* ripple,std::uint32_t base,double clear) {
+    constexpr int x=Limits[First];
+    static_assert(Limits[First+8]-x==30);
+    auto palette=_mm256_set_m128i(glint(ripple+First+4,base,clear),glint(ripple+First,base,clear));
+    expand<Limits,First,x>(dst,palette);
+    expand<Limits,First,x+8>(dst,palette);
+    expand<Limits,First,x+16>(dst,palette);
+    // Last two pixels overlap the previous store. Do not cross the span.
+    expand<Limits,First,x+22>(dst,palette);
+}
+
+
+// Eight quarter-resolution smoke samples. Each lane reads the same
+// top-left depth as the reference. The padded cloud map makes even a
+// four-byte gather at texel 65535 valid.
+VOXICS_AVX2 inline int smoke(int x,int end,const float* depth,unsigned short* fog,
+                            const int* clouds,int center,int step,int row,unsigned seed,
+                            float falloff,float opacity,float limit) {
+    auto offset=_mm256_setr_epi32(0,4,8,12,16,20,24,28);
+    auto unit=_mm256_set1_epi32(256);
+    for(;x+8<=end;x+=8) {
+        auto z=_mm256_i32gather_ps(depth+x*4,offset,4);
+        auto visible=_mm256_cmp_ps(z,_mm256_set1_ps(limit),_CMP_LE_OQ);
+        if(!_mm256_movemask_ps(visible)) continue;
+        auto d=_mm256_add_epi32(_mm256_set1_epi32(4*x-center),offset);
+        auto u=_mm256_srai_epi32(_mm256_mullo_epi32(d,_mm256_set1_epi32(step)),9);
+        auto cover=_mm256_set1_ps(falloff)-_mm256_cvtepi32_ps(_mm256_mullo_epi32(u,u))*_mm256_set1_ps(1.f/16384);
+        visible=_mm256_and_ps(visible,_mm256_cmp_ps(cover,_mm256_setzero_ps(),_CMP_GT_OQ));
+        if(!_mm256_movemask_ps(visible)) continue;
+        auto ix=_mm256_add_epi32(u,_mm256_set1_epi32(int(seed&255)+128));
+        ix=_mm256_or_si256(_mm256_and_si256(ix,_mm256_set1_epi32(255)),_mm256_set1_epi32(row*256));
+        auto grain=_mm256_and_si256(_mm256_i32gather_epi32(clouds,ix,1),_mm256_set1_epi32(255));
+        auto density=_mm256_cvtepi32_ps(_mm256_add_epi32(grain,_mm256_set1_epi32(63)));
+        auto alpha=_mm256_cvttps_epi32(cover*_mm256_set1_ps(opacity)*density);
+        alpha=_mm256_and_si256(alpha,_mm256_castps_si256(visible));
+        auto* p=reinterpret_cast<__m128i*>(fog+x);
+        auto old=_mm256_cvtepu16_epi32(_mm_loadu_si128(p));
+        auto increment=_mm256_mullo_epi32(_mm256_sub_epi32(unit,old),alpha);
+        auto result=_mm256_add_epi32(old,_mm256_srli_epi32(increment,8));
+        _mm_storeu_si128(p,_mm_packus_epi32(_mm256_castsi256_si128(result),_mm256_extracti128_si256(result,1)));
+    }
+    return x;
+}
+
+// Two adjacent groups of four pixels share an interpolation endpoint.
+// Skip fully clear groups so their high byte stays untouched.
+VOXICS_AVX2 inline int composite(int x,int last,std::uint32_t* dst,const unsigned short* top,
+                                const unsigned short* bottom,int v) {
+    const auto step=_mm256_setr_epi32(0,1,2,3,0,1,2,3);
+    const auto tint=_mm256_set1_epi32(0xc9b69b);
+    int left=top[x]*(4-v)+bottom[x]*v;
+    for(;x+2<=last;x+=2) {
+        int mid=top[x+1]*(4-v)+bottom[x+1]*v;
+        int right=top[x+2]*(4-v)+bottom[x+2]*v;
+        if((left|mid|right)>0) {
+            auto a=_mm256_set_m128i(_mm_set1_epi32(mid),_mm_set1_epi32(left));
+            auto b=_mm256_set_m128i(_mm_set1_epi32(right),_mm_set1_epi32(mid));
+            auto ramp=_mm256_mullo_epi32(_mm256_sub_epi32(b,a),step);
+            auto alpha=_mm256_srli_epi32(_mm256_add_epi32(_mm256_slli_epi32(a,2),ramp),4);
+            auto* p=reinterpret_cast<__m256i*>(dst+4*x);
+            auto src=_mm256_loadu_si256(p);
+            auto shade=scale(src,_mm256_sub_epi32(_mm256_set1_epi32(256),alpha));
+            auto clear=_mm256_cmpeq_epi32(_mm256_or_si256(a,b),_mm256_setzero_si256());
+            auto result=_mm256_add_epi32(shade,scale(tint,alpha));
+            _mm256_storeu_si256(p,_mm256_blendv_epi8(result,src,clear));
+        }
+        left=right;
+    }
+    return x;
+}
+
+
 } // namespace voxics::game::pixels
 #endif

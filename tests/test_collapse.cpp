@@ -1,5 +1,6 @@
 #include "collapse_oracle.hpp"
 #include "voxics/lab/collapse/targets.hpp"
+#include "../src/lab/collapse/contact.hpp"
 #include "../src/lab/collapse/dynamics.hpp"
 
 #include <algorithm>
@@ -13,6 +14,43 @@ using namespace voxics;
 using namespace voxics::lab::collapse;
 namespace {
 void require(bool ok,const char* why) { if(!ok) throw std::runtime_error(why); }
+
+void checkSeparators() {
+    using namespace collision;
+    // Feed every possible cached separator into a new pose, even where
+    // the prior pair was unrelated. Only a fresh separating test can
+    // reject. Contact order, witnesses and signed gaps must stay exact.
+    std::array<Shape,2> a,b;
+    auto cuboids=std::array<Cuboid,2>{{{{-.32,.1,0},{.31,.16,.68}},{{.24,0,0},{.25,.34,.37}}}};
+    int intersections=0,rejections=0;
+    for(int step=0;step<400;++step) {
+        const auto qa=axisAngle(normalized(Vec3{.15,1.,.23}),step*.012);
+        const auto qb=step%5?axisAngle(normalized(Vec3{1.,.5,-.11}),step*.037):qa;
+        for(int i=0;i<2;++i) {
+            a[i]=transform(cuboids[i],{},qa);
+            b[i]=transform(cuboids[i],{1.1*std::sin(step*.035),.39,.8*std::cos(step*.044)},qb);
+        }
+        Patch ref;
+        Hints cold{};
+        discover(ref,a,b,.009,cold);
+        if(ref.count) ++intersections; else ++rejections;
+        for(int feature=0;feature<15;++feature) {
+            Patch actual;
+            actual.count=8;
+            Hints hints;
+            hints.fill(static_cast<unsigned char>(feature));
+            discover(actual,a,b,.009,hints);
+            require(ref.count==actual.count,"cached hint changed contact count");
+            for(int i=0;i<actual.count;++i) {
+                auto x=ref.hits[i],y=actual.hits[i];
+                require(x.point==y.point && x.normal==y.normal && x.gap==y.gap,
+                        "cached hint changed contact data");
+            }
+        }
+    }
+    require(intersections && rejections,"missing SAT test coverage");
+}
+
 
 void checkRotation() {
     auto q=axisAngle({1.,-.2,.5},.65);
@@ -167,6 +205,7 @@ void check(const Building& b,Target input,std::string_view name,bool full) {
 int main() try {
     Building b;
     checkRotation();
+    checkSeparators();
     checkKit(b);
     checkControls(b);
     check(b,Target::Pier,"pier",true);
