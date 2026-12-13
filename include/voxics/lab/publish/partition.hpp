@@ -25,6 +25,13 @@ struct Selection {
     Key key;
     Destination to;
 };
+struct SourceRow {
+    std::uint64_t source;
+    std::uint32_t survivors;
+};
+struct Census {
+    std::size_t empty{},standing{},assigned{};
+};
 
 // Make an index, without reordering the host members or their surface
 // traversal. For collision generation the entries within each member
@@ -44,6 +51,42 @@ std::vector<Selection> selected(std::span<const std::size_t> sizes,KeyAt keyAt) 
     for(std::size_t i=1;i<index.size();++i)
         if(index[i].key==index[i-1].key) throw std::invalid_argument("duplicate source part");
     return index;
+}
+
+// Merge the entire ordered source catalogue with the sparse release
+// selection. A pure cut has an empty selection. A source with no survivors
+// has a zero-length row. The host distinguishes retired from empty sources.
+// The catalogue may be a view over existing data. No large temporary map
+// or fabricated moving member is required to account for the complement.
+template<class RowAt,class Emit>
+Census partitionAll(std::span<const Selection> index,std::size_t rows,RowAt rowAt,Emit emit) {
+    Census result{};
+    std::uint64_t previous{};
+    for(std::size_t i=0;i<rows;++i) {
+        SourceRow row=rowAt(i);
+        if(i && row.source<=previous) throw std::invalid_argument("invalid catalogue order");
+        previous=row.source;
+        if(!row.survivors) ++result.empty;
+        for(std::uint32_t k=0;k<row.survivors;++k) {
+            Key key{row.source,k};
+            const Destination* to=nullptr;
+            if(result.assigned<index.size()) {
+                const auto& next=index[result.assigned];
+                if(next.key<key) throw std::invalid_argument("unmatched or duplicate selection");
+                if(next.key==key) {
+                    to=&next.to;
+                    ++result.assigned;
+                }
+            }
+            if(!to) {
+                if(result.standing==std::size_t(-1)) throw std::length_error("standing count overflow");
+                ++result.standing;
+            }
+            emit(key,to);
+        }
+    }
+    if(result.assigned!=index.size()) throw std::invalid_argument("unknown source part");
+    return result;
 }
 
 // Visit every surviving part of every affected source exactly once. An

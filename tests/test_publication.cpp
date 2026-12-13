@@ -18,8 +18,8 @@ namespace {
 void require(bool ok) {
     if(!ok) throw std::runtime_error("publication check failed");
 }
-template<class F> void rejected(F f) {
-    try {f();} catch(const std::invalid_argument&) {return;}
+template<class Error=std::invalid_argument,class F> void rejected(F f) {
+    try {f();} catch(const Error&) {return;}
     throw std::runtime_error("invalid event accepted");
 }
 pub::Layout layout() {
@@ -171,6 +171,20 @@ void segments() {
         if(to) require(keys[to->member?to->member:to->slot]==key);
     });
     require((dest==std::vector<int>{0,-1,3,2,-1,-1,0,-1}));
+    const pub::SourceRow rows[]={{1,0},{7,3},{10,2},{sparse,5},{~0ull,1}};
+    auto lookup=[&](std::size_t i){return rows[i];};
+    std::vector<int> all;
+    auto route=[&](auto,auto to){all.push_back(to?int(to->member):-1);};
+    auto stats=pub::partitionAll(entries,std::size(rows),lookup,route);
+    require(stats.empty==1 && stats.standing==7 && stats.assigned==4);
+    require((all==std::vector<int>{0,-1,3,-1,-1,2,-1,-1,0,-1,-1}));
+    all.clear();
+    stats=pub::partitionAll({},std::size(rows),lookup,route);
+    require(stats.empty==1 && stats.standing==11 && !stats.assigned &&
+            all==std::vector<int>(11,-1));
+    rejected([&]{pub::partitionAll(entries,2,lookup,route);});
+    rejected([&]{pub::partitionAll(entries,3,[&](auto i){return rows[i+2];},route);});
+    rejected([&]{pub::partitionAll({},2,[&](auto){return rows[1];},route);});
     pub::SurfaceRanges page;
     page.append(1);
     page.append(4,keys[0]);
@@ -188,11 +202,19 @@ void segments() {
     require(shown(0)==Spans{{0,1},{8,8}});
     require(shown(1)==Spans{{0,16}});
     require(shown(2)==Spans{{0,8},{13,3}});
+    page.skip(2);
+    page.skip(3);
+    page.append(4);
+    require(page.size()==25 && page.runs().size()==7);
+    require(shown(0)==Spans{{0,1},{8,8},{21,4}});
+    rejected<std::length_error>([&]{page.skip(std::size_t(-1));});
+    require(page.size()==25);
     auto discard=[](auto,auto){};
     rejected([&]{pub::partition(entries,[](auto){return 3;},discard);});
     rejected([&]{pub::partition(entries,[](auto){return -1;},discard);});
     std::reverse(entries.begin(),entries.end());
     rejected([&]{pub::partition(entries,count,discard);});
+    rejected([&]{pub::partitionAll(entries,std::size(rows),lookup,discard);});
     keys[3]=keys[0];
     rejected(order);
 }
@@ -201,12 +223,16 @@ void changingNeighbors() {
     constexpr std::uint64_t stride=1ull<<46;
     std::mt19937 rng(821);
     std::vector<std::optional<pub::Key>> blocker;
+    std::vector<bool> lost;
     pub::SurfaceRanges page;
     for(unsigned int i=0;i<240;++i) {
         std::optional<pub::Key> key;
         if(rng()%4) key=pub::Key{stride*(rng()%owners),std::uint32_t(rng()%parts)};
         auto n=rng()%9;
-        page.append(n,key);
+        bool erased=rng()%5==0;
+        if(erased) page.skip(n);
+        else page.append(n,key);
+        lost.insert(lost.end(),n,erased);
         blocker.insert(blocker.end(),n,key);
     }
     for(int generation=0;generation<100;++generation) {
@@ -236,6 +262,16 @@ void changingNeighbors() {
             seen[id][key.part]=true;
         });
         for(std::size_t id=0;id<owners;++id) for(bool routed:seen[id]) require(touched[id]==routed);
+        std::size_t ordinal=0;
+        auto report=pub::partitionAll(index,owners,
+            [&](auto i){return pub::SourceRow{i*stride,parts};},[&](pub::Key key,auto to) {
+                require(key.source==ordinal/parts*stride && key.part==ordinal%parts);
+                auto m=assigned[ordinal/parts][ordinal%parts];
+                require(to?to->member==m && m<members:m>=members);
+                ++ordinal;
+            });
+        require(!report.empty && report.assigned==index.size() && ordinal==owners*parts &&
+                report.standing+report.assigned==ordinal);
         for(std::size_t m=0;m<members;++m) {
             std::vector<std::size_t> shown,expected;
             auto count=page.visible(index,m,[&](auto start,auto n) {
@@ -244,7 +280,8 @@ void changingNeighbors() {
             });
             for(std::size_t i=0;i<blocker.size();++i) {
                 auto key=blocker[i];
-                if(!key || assigned[key->source/stride][key->part]!=m) expected.push_back(i);
+                if(!lost[i] && (!key || assigned[key->source/stride][key->part]!=m))
+                    expected.push_back(i);
             }
             require(count==expected.size() && shown==expected);
         }

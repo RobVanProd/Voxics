@@ -720,3 +720,14 @@ chip redraw work. Across 2,700 ticks the physical trace, transformed
 geometry and 238 sampled post-step pictures matched `e93ee92` at one,
 two and four workers. The Linux SDL interaction test passed including
 manual edits, pause, a single step and a saved take.
+
+### Cuts without moving bodies
+
+A selection of outgoing parts cannot enumerate every post-cut survivor.
+[Partitioning the complete source catalogue](prp05-publication.md#native-primitives-and-resident-surfaces)
+also visits a source with no transfers and supports cuts with zero releases.
+A range mask can keep old vertex offsets when a cut removes samples.
+The host still builds exposed caps, validates the physical result and pays
+for any new vertices. The tests expand masked ranges sample by sample on
+100 randomized memberships and check the complete standing complement
+against independent assignments.

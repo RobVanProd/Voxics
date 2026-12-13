@@ -79,22 +79,49 @@ The callbacks run in increasing source and interval order. The original
 member and traversal slot remain available for surface enumeration,
 classification, pose dependencies and host-specific append order. Preserve
 an entry even for a piece that emits zero vertices or shares a collider.
-Only affected sources named in the selection are enumerated. Account for
-pure cuts and their remainders separately if they have no selected part.
-Track completely removed material separately from surviving intervals.
+Only sources named in the selection are enumerated in this fast path.
+
+For pure cuts or a complete snapshot, supply the full catalogue in
+strictly increasing source order. Include a zero-length row for each
+entirely removed source. The selected parts and the standing complement
+are disjoint even when a source is split among several members.
+
+```cpp
+auto count = pub::partitionAll(index, rows.size(),
+    [&](std::size_t i) {
+        return pub::SourceRow{rows[i].source, rows[i].survivorCount};
+    },
+    [&](pub::Key key, const pub::Destination* to) {
+        if (to) accountForMovingOrSecondary(key, *to);
+        else addToStandingIndex(key);
+    });
+```
+
+`count.standing + count.assigned` is the number of surviving intervals.
+`count.empty` is the number of empty source rows. Keep earlier material,
+cut volume, inactive sources and prior moving pieces in the host ledger.
+For heterogeneous shapes, counts alone cannot establish mass or volume.
+An empty selection is valid. Unknown or repeated keys fail. Use private
+outputs until all callbacks have succeeded.
 
 For a renderer that accepts ranges of immutable samples, record them in
 authored order in a [SurfaceRanges](../../include/voxics/lab/publish/surface_ranges.hpp)
 per part. Use `append(n)` for unconditional spans. Use
 `append(n, blockerKey)` when exactly one other part would hide that span
-if both were assigned to the same moving member. Then
+if both were assigned to the same moving member. Use `skip(n)` for
+previously authored samples removed by this cut. This advances the offset
+in the immutable buffer without submitting the removed samples. Then
 `page.visible(index, member, draw)` calls `draw(first,count)` for the
 coalesced visible ranges, keeping sample order. A sibling moving away
 exposes the interface immediately. This helper does not determine
 visibility against the standing set. Keep a separate index for that set.
 
 Resolve blockers using the original engine query, including its tie
-rules. Invalidate a page if its sampling lattice, material, neighboring
+rules. In a deletion-only change one can keep the original buffer and
+evaluate the new cut predicates on its **original query sites**. This is
+sound only if all surviving sites still have identical attributes and
+order. A newly exposed surface may need entirely new vertices. Invalidate
+a page if its sampling lattice, material, neighboring
 intervals, occlusion candidates or cut queries could have changed.
 Regenerate any surfaces depending on the final group, including fresh
 interiors. Keep backing buffers alive through the last read of both

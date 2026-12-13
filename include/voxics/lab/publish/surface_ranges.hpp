@@ -7,21 +7,27 @@
 namespace voxics::lab::publish {
 
 // One immutable page per source part, in the same order as its authored
-// samples. A range is hidden exactly when its occluder belongs to the
-// same member. Absence of an occluder includes exposed fracture caps.
+// samples. Removed spans stay in the backing buffer but are never
+// drawn. Surviving points may still be occluded by a sibling.
 struct Range {
     std::size_t first,count;
     std::optional<Key> occluder;
+    bool removed{};
 };
 class SurfaceRanges {
-public:
-    void append(std::size_t n,std::optional<Key> hides={}) {
+    void extend(std::size_t n,std::optional<Key> hides,bool removed) {
         if(!n) return;
         if(n>std::size_t(-1)-size_) throw std::length_error("surface overflow");
-        if(!runs_.empty() && runs_.back().occluder==hides) runs_.back().count+=n;
-        else runs_.push_back({size_,n,hides});
+        if(!runs_.empty() && runs_.back().occluder==hides && runs_.back().removed==removed)
+            runs_.back().count+=n;
+        else runs_.push_back({size_,n,hides,removed});
         size_+=n;
     }
+public:
+    void append(std::size_t n,std::optional<Key> hides={}) {extend(n,hides,false);}
+    // Skip authored vertices removed by a cut without renumbering later
+    // draws. The host still accounts for the physical material separately.
+    void skip(std::size_t n) {extend(n,{},true);}
     std::size_t size() const noexcept {return size_;}
     std::span<const Range> runs() const noexcept {return runs_;}
 
@@ -37,11 +43,14 @@ public:
                 total+=end-start;
             }
         };
-        for(auto& run:runs_) if(run.occluder) {
-            auto key=*run.occluder;
-            auto it=std::lower_bound(index.begin(),index.end(),key,
-                                     [](const auto& a,Key b){return a.key<b;});
-            if(it==index.end() || it->key!=key || it->to.member!=member) continue;
+        for(auto& run:runs_) {
+            if(!run.removed) {
+                if(!run.occluder) continue;
+                auto key=*run.occluder;
+                auto it=std::lower_bound(index.begin(),index.end(),key,
+                                         [](const auto& a,Key b){return a.key<b;});
+                if(it==index.end() || it->key!=key || it->to.member!=member) continue;
+            }
             submit(run.first);
             start=run.first+run.count;
         }
