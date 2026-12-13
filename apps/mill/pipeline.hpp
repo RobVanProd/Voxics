@@ -54,6 +54,10 @@ public:
         std::lock_guard lock(mutex_);
         return pending_ && !surfaces_;
     }
+    bool awaitingIndex() {
+        std::lock_guard lock(mutex_);
+        return pending_ && !published_;
+    }
     const Frame& surfaces() {
         std::unique_lock lock(mutex_);
         if(!early_ || !request_) throw std::logic_error("no surface snapshot requested");

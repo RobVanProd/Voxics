@@ -5,7 +5,9 @@
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
 #include "../src/lab/mill/footprint.hpp"
+#include "../src/lab/mill/grain_grid.hpp"
 #include "../src/lab/mill/neighborhood.hpp"
+#include "../src/lab/mill/release.hpp"
 #include "../src/lab/mill/state.hpp"
 
 #include <algorithm>
@@ -69,6 +71,69 @@ void fractureOrder() {
         }
         if(trial%4==1) std::reverse(cells.begin(),cells.end());
         compare(trial%9==1);
+    }
+}
+
+void patchOrder() {
+    using namespace lab::mill;
+    Baker baker;
+    std::vector<int> label(capacity);
+    auto alive=baker.marks;
+    constexpr int sections=8*3*4;
+    std::vector<std::vector<Cell>> source(sections+1);
+    for(int y=0;y<21;++y) for(int z=0;z<20;++z) for(int x=0;x<80;++x) {
+        Cell c=key(x-40,y,z-10);
+        label[c]=1+x/10+8*(z/5+4*(y/7));
+        source[label[c]].push_back(c);
+    }
+    for(unsigned trial=0;trial<36;++trial) {
+        ReleasedPatches group;
+        group.reserve(source.size(),sections);
+        std::vector<Cell> order,crushed;
+        for(int k=0;k<sections;++k) {
+            // A permutation of nonzero IDs. Some adjoining patches have
+            // already fallen or stay behind and still have labels.
+            int id=1+(53*k+7*int(trial))%sections;
+            auto seed=scatter(unsigned(id)+trial*811);
+            if(trial>1 && seed%5==0) continue;
+            auto cells=source[id];
+            std::rotate(cells.begin(),cells.begin()+seed%cells.size(),cells.end());
+            std::vector<ReleasedPatches::Edge> edges;
+            std::vector<int> adjacent;
+            for(Cell c:cells) {
+                order.push_back(c);
+                auto pos=index(c);
+                bool remove=trial==1 || (trial>1 && (pos.x==3 || (seed%3 &&
+                    scatter(unsigned(c)+trial*67)%100<trial*2)));
+                if(remove) {
+                    crushed.push_back(c);
+                    baker.marks[c]=static_cast<unsigned char>(2+(c%2));
+                } else alive[c]=1;
+                for(int d:adj) if(int other=label[c+d];other && other!=id) {
+                    edges.push_back({c,c+d});
+                    adjacent.push_back(other);
+                }
+            }
+            auto& patch=group.take(id,cells,edges);
+            check(cells.empty() && edges.empty(),"release left a second patch owner");
+            std::sort(adjacent.begin(),adjacent.end());
+            adjacent.erase(std::unique(adjacent.begin(),adjacent.end()),adjacent.end());
+            patch.neighbors=std::move(adjacent);
+        }
+        // Ignore all saved edges, labels and graph components for the oracle.
+        std::vector<std::vector<Cell>> expected;
+        for(Cell c:order) if(alive[c]) {
+            alive[c]=0;
+            auto& part=expected.emplace_back();
+            part.push_back(c);
+            for(size_t j=0;j<part.size();++j) for(int d:adj) {
+                Cell other=part[j]+d;
+                if(alive[other]) {alive[other]=0;part.push_back(other);}
+            }
+            if(int(part.size())>=Baker::chipLimit) std::sort(part.begin(),part.end());
+        }
+        check(group.islands(baker,label,crushed)==expected,"mixed release differs from fresh flood");
+        for(Cell c:order) check(!baker.marks[c],"stale release contact");
     }
 }
 
@@ -554,6 +619,34 @@ void contactFootprint() {
     }
 }
 
+void debrisGrid() {
+    // Exercise both signs of a rounded rest corner and all four cell
+    // offsets in a coarse block. Start fresh for IDs that share a bit.
+    for(int id:{0,1,63,64}) for(int i=0;i<12;++i) {
+        IVec3 lo{-sx/2+1+i,i,-sz/2+1+i};
+        IVec3 hi=lo+IVec3{1+i%5,2+i%6,3+i%3};
+        if(i%3==0) hi.x=sx/2-1;
+        if(i%3==1) hi.y=sy-2;
+        if(i%3==2) hi.z=sz/2-1;
+        std::vector<Cell> cells;
+        for(int y=lo.y;y<hi.y;++y) for(int z=lo.z;z<hi.z;++z)
+            for(int x=lo.x;x<hi.x;++x) cells.push_back(key(x,y,z));
+        Vec3 a=corner(lo),b=corner(hi);
+        lab::mill::Box box{(a+b)*.5,(b-a)*.5};
+        auto source=std::make_unique<lab::mill::detail::GrainGrid>();
+        auto shape=std::make_unique<lab::mill::detail::GrainGrid>();
+        source->include(id,cells);
+        shape->include(id,std::span(&box,1));
+        check(*source==*shape,"debris grid boundary");
+        for(Cell c:cells) {
+            auto p=index(c);
+            check(shape->possible(id,p),"occupied cell rejected by debris grid");
+            for(int delta:adj)
+                check(shape->possible(id,index(c+delta)),"adjacent debris probe rejected");
+        }
+    }
+}
+
 void auditMaterial(const Site& site,const lab::mill::World& world,const Frame& frame) {
     auto owner=world.owners();
     std::vector<unsigned char> used(capacity);
@@ -591,11 +684,16 @@ void auditMaterial(const Site& site,const lab::mill::World& world,const Frame& f
 
 void auditSkin(const Site& s,const lab::mill::World& world,const Frame& frame) {
     auditMaterial(s,world,frame);
+    // Start fresh so bits retained from a previous release cannot hide
+    // a missing cell in this revision.
+    auto runs=std::make_unique<lab::mill::detail::GrainGrid>();
+    auto cells=std::make_unique<lab::mill::detail::GrainGrid>();
     std::vector<unsigned char> faces(capacity);
     auto owner=world.owners();
     int total=0;
     for(auto& part:frame.parts) {
         auto& skin=*part.skin;
+        runs->include(part.id,skin.solids);
         check(finite(skin.inverse)&&finite(skin.inertia)&&skin.mass>0,"invalid mass");
         auto product=skin.inverse*skin.inertia-Mat3::identity();
         for(double x:product.a) check(std::abs(x)<1.e-8,"inverse inertia");
@@ -628,12 +726,14 @@ void auditSkin(const Site& s,const lab::mill::World& world,const Frame& frame) {
         }
     }
     for(int c:s.cells) if(owner[c]>=0) {
+        cells->include(owner[c],std::span(&c,1));
         int expected=64;
         for(int n=0;n<6;++n) if(owner[c]!=owner[c+adj[n]]) expected|=1<<n;
         check(faces[c]==expected,"incomplete skin or collider");
         --total;
     }
     check(!total,"volume totals");
+    check(*runs==*cells,"short debris probe coverage differs from material owners");
 }
 
 void controls(const Site& s) {
@@ -684,29 +784,32 @@ void controls(const Site& s) {
     };
     compare();
     auto saved=f;
-    // Reject the new snapshot after projection. No pixel may reach the
+    // Reject a draft after projection or private shadows. No pixel may reach the
     // caller and the next draw must rebuild the affected cached bands.
-    auto reject=[&] {
-        bool refused=false;
+    auto reject=[&](bool early) {
+        bool refused=false,queried=false;
         std::fill(y.begin(),y.end(),0xf037ae47u);
         try {
-            b.draw(f,ui.camera,y,[]{throw std::logic_error("index failed");});
+            b.draw(f,ui.camera,y,[]{throw std::logic_error("index failed");},
+                   [&]{queried=true;return early;});
         } catch(const std::logic_error& error) {
             refused=std::string_view(error.what())=="index failed";
         }
-        check(refused && std::all_of(y.begin(),y.end(),[](Color c){return c==0xf037ae47u;}),
+        check(queried && refused && std::all_of(y.begin(),y.end(),[](Color c){return c==0xf037ae47u;}),
               "destination changed before the collision index committed");
         compare();
     };
     f.parts.erase(f.parts.begin()+f.parts.size()/2);
-    reject();
+    reject(false);
+    f.parts.erase(f.parts.begin());
+    reject(true);
     f=saved;
     compare();
     // With no surviving tile to mark a dirty band, old shadows must
     // still disappear. Reject after preparing the fragment layer too.
     b.prepare(f.chips,ui.camera);
     f.parts.clear();
-    reject();
+    reject(true);
     f=saved;
     compare();
     // Keep the early layer private until the frame is complete. A
@@ -828,7 +931,7 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
                 bool committed=false;
                 auto draw=staged->draw(visible,camera,combined,[&] {
                     committed=&pipe->published()==&visible;
-                });
+                },[&] {return i%3==0 || pipe->awaitingIndex();});
                 check(committed,"draft painted without collision commit");
                 Renderer cold(renderWidth,renderHeight,1);
                 cold.draw(visible,camera,reference);
@@ -917,12 +1020,14 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
 int main(int argc,char** argv) {
     try {
         fractureOrder();
+        patchOrder();
         layers();
         restingOrder();
         candidateOrder();
         movingNeighbors();
         separatingFeatures();
         contactFootprint();
+        debrisGrid();
         Site site;
         debrisSupports(site,1,3);
         debrisSupports(site,1,673);

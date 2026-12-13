@@ -455,7 +455,7 @@ int run(const Options& o) {
 #ifdef VOXICS_DESKTOP
         if(window.gpu) return window.gpu->draw(frame,ui,window.pixels,wait,o.bench);
 #endif
-        auto v=renderer->draw(frame,ui.camera,window.pixels,wait);
+        auto v=renderer->draw(frame,ui.camera,window.pixels,wait,[&]{return pipe.awaitingIndex();});
         overlay(window.pixels,o.w,o.h,frame,ui);
         return v;
     };

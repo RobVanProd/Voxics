@@ -1,4 +1,5 @@
 #include "state.hpp"
+#include "grain_grid.hpp"
 
 #include <algorithm>
 #include <array>
@@ -62,15 +63,6 @@ constexpr int columns=64;
 int region(double a) {return std::clamp(floorInt(a)+columns/2,0,columns-1);}
 constexpr int region(int x,int z) {return x+columns*z;}
 
-// Every axial probe shorter than four cells stays within the central
-// block or one of its six neighbors. A set bit only requests an exact
-// test. Reusing a bit for several owners, or retaining an old bit after
-// a split, cannot turn an occupied point into a miss.
-constexpr int mx=sx/4+2,my=sy/4+2,mz=sz/4+2;
-constexpr int coarse(IVec3 p) {
-    return (p.x+sx/2+4)/4+mx*((p.z+sz/2+4)/4+mz*((p.y+4)/4));
-}
-constexpr std::uint64_t flag(int id) {return 1ull<<(id?1+(id%63):0);}
 } // namespace
 
 struct Aggregate::Data {
@@ -85,20 +77,10 @@ struct Aggregate::Data {
     double settledTop=-1.e5;
     std::array<std::vector<unsigned>,columns*columns> zones;
     std::vector<Zone> shapes;
-    std::array<std::uint64_t,mx*my*mz> occupied{};
+    detail::GrainGrid probes;
     size_t marked{};
     double highest{};
     Data() {settled.fill(-1);}
-    void include(int id,std::span<const Cell> cells) {
-        auto bit=flag(id);
-        int previous=-1;
-        for(auto c:cells) {
-            int k=coarse(index(c));
-            if(k==previous) continue;
-            for(int d:{0,-1,1,-mx,mx,-mx*mz,mx*mz}) occupied[k+d]|=bit;
-            previous=k;
-        }
-    }
     template<bool stable=false>
     void add(std::span<Grain> grains,int i) {
         auto& g=grains[i];
@@ -290,7 +272,7 @@ struct Fall : Contact {
         if(r<.4) {
             if(mid.x< -sx/2-4||mid.x>=sx/2+4||mid.y< -4||mid.y>=sy+4||
                mid.z< -sz/2-4||mid.z>=sz/2+4) return;
-            if(!(w.aggregate->data->occupied[coarse(mid)]&flag(id))) return;
+            if(!w.aggregate->data->probes.possible(id,mid)) return;
         }
         int c=key(mid),face=-1;
         bool valid=inside(mid);
@@ -368,9 +350,14 @@ struct Fall : Contact {
 
 void Aggregate::publish() {
     auto& a=*data;
-    if(!a.marked) a.include(0,world.site.cells);
-    for(;a.marked<world.bodies.size();++a.marked) if(a.marked)
-        a.include(int(a.marked),world.bodies[a.marked].cells);
+    if(!a.marked) a.probes.include(0,world.site.cells);
+    for(;a.marked<world.bodies.size();++a.marked) if(a.marked) {
+        const auto& body=world.bodies[a.marked];
+        // Highly fragmented material can cost less to scan directly.
+        if(body.skin && body.skin->solids.size()<=body.cells.size()/8)
+            a.probes.include(int(a.marked),body.skin->solids);
+        else a.probes.include(int(a.marked),body.cells);
+    }
 }
 
 void Aggregate::advance() {

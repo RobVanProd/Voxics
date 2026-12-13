@@ -689,7 +689,7 @@ struct Renderer::Impl {
         prepared=true;
     }
     Timings draw(const Frame& f,Camera camera,std::span<Color> pixels,
-                 const std::function<void()>& beforePaint) {
+                 const std::function<void()>& beforePaint,const std::function<bool()>& awaitingIndex) {
         if(pixels.size()!=depth.size()) throw std::invalid_argument("mill frame dimensions");
         Timings times{};
         auto start=Clock::now();
@@ -891,12 +891,21 @@ struct Renderer::Impl {
             if(!f.chips.empty())
                 for(int c=first/chipBand;c*chipBand<last;++c) paintGravel(c);
         };
+        bool shadowsReady=false;
         if(beforePaint) {
-            try {beforePaint();}
+            try {
+                // Projection can finish before collision construction. Use
+                // that interval only for the private light-space image.
+                if(awaitingIndex && awaitingIndex()) {
+                    costFirst(ns,occludeCost,occlude);
+                    times.shadow=elapsed();
+                    shadowsReady=true;
+                }
+                beforePaint();
+            }
             catch(...) {
-                // The fixed list has changed, but no shadow or screen
-                // bands have been updated. Invalidate both layers even
-                // when the next visible list is empty.
+                // The draft may have replaced cached shadow bands. Drop
+                // them even when the next visible list is empty.
                 fixed.clear();
                 std::fill(baseShadows.begin(),baseShadows.end(),-1000.f);
                 previous.reset();
@@ -908,7 +917,8 @@ struct Renderer::Impl {
         // A shadow band and a screen band write disjoint buffers.
         // Let idle workers help the other pass. Neither reads the
         // other's output until the barrier before lighting.
-        costFirst(n+ns,[&](int j) {
+        if(shadowsReady) costFirst(n,paintCost,paint);
+        else costFirst(n+ns,[&](int j) {
             return j<ns?occludeCost(j)*8:paintCost(j-ns);
         },[&](int j) {
             if(j<ns) occlude(j);
@@ -923,7 +933,7 @@ struct Renderer::Impl {
             start=t;
             return dt;
         };
-        times.shadow=milestone(shadowDone);
+        if(!shadowsReady) times.shadow=milestone(shadowDone);
         times.paint=elapsed()+(ready?drawnMs:0);
         static_assert(band%2==0); // contact writes whole 2 x 2 quads
         jobs(n,[&](int j) {
@@ -945,7 +955,7 @@ void Renderer::prepare(std::span<const Chip> chips,Camera camera,const std::func
     renderer_->prepare(chips,camera,building);
 }
 Timings Renderer::draw(const Frame& frame,Camera camera,std::span<Color> pixels,
-                       const std::function<void()>& beforePaint) {
-    return renderer_->draw(frame,camera,pixels,beforePaint);
+                       const std::function<void()>& beforePaint,const std::function<bool()>& awaitingIndex) {
+    return renderer_->draw(frame,camera,pixels,beforePaint,awaitingIndex);
 }
 } // namespace voxics::millgame

@@ -1270,3 +1270,75 @@ Each of the two HUD-free readback streams matched the corresponding
 also agreed on all 36 checked world fields at every tick. Desktop
 controls passed on Linux and Win64 under Wine. Mesa used software
 rendering. Hardware GPU and native Windows performance are unmeasured.
+
+## Reusing connected patches across a release
+
+The Mill remains an opt-in experiment. When support lets go of at least
+32,768 cells without a direct strike, it transfers the patch lists and
+their current interfaces to the release. An intact patch stays connected.
+Only patches cut at the seam need another cell walk. The mixed traversal
+starts at the first surviving cell of each component in the original
+patch order. Larger pieces drain in source order, and small pieces replay
+the six-neighbor walk so grain creation and mass accumulation stay exact.
+The release checks that survivors plus the crushed cells equal the input.
+Crushed material still enters the debris layer. Direct strikes retain the
+full path, including its impulse order.
+
+For new owners, sufficiently compact sets of filled boxes now populate
+the coarse debris filter directly in rest space. A positive still needs
+an exact owner lookup. The CPU player can fill private shadow bands
+while the matching collision index is being built. It waits before
+touching the displayed pixels and invalidates the private cache on a
+failed publication.
+
+[Checks](../../reports/prp05/mill/harbor/checks.txt) include comparisons
+against a separate full flood, the debris filter built both ways,
+a failed index after shadow work, scalar and dispatched physics,
+sanitizers, and desktop controls under Linux and Wine. CPU and OpenGL
+each reproduced their entire 2,700-frame readback from 6106916 with the
+HUD hidden. The standard capture and receipts were byte-identical.
+Two additional 18-edit plans match the previous player at the event and
+receipt level, including a recut during motion. To exercise the dense
+plan with the built tools, run
+
+```sh
+p=reports/prp05/mill/harbor
+build/mill_events --plan "$p/dense.mill" --ticks 176 --record dense.vol --receipt dense.receipts --workers 1
+build/mill_events --replay dense.vol --expect dense.receipts --audit --workers 4
+```
+
+Use `recut.mill` and 2,700 ticks for the longer plan. These cover 39 and
+218 updates respectively.
+
+[Grouping probe](../../reports/prp05/mill/harbor/group.csv.gz) records
+32 alternating pairs at each large release. Starting from the captured
+patches and known crushed cells, the cell method assembles the list,
+marks it, removes the crushed entries and groups the remainder. The
+patch method starts with the lists and interfaces retained during
+support removal. Each ordered output matched. Median thread time fell
+from 1,269 to 704 µs for the 92,746-cell release and from 1,311 to
+843 µs for the 96,306-cell release on the dense plan. This is a repeated
+grouping measurement. It excludes patch collection, seam selection,
+mesh generation, collision and rendering.
+
+[Full comparison](../../reports/prp05/mill/harbor/full/timings.txt) at
+1,280 × 720 used a paced software window with HUD. The candidate ran
+first and last, with 0923a6b twice in between. Out of 366 changed ticks
+per player, each missed 16.67 ms three times through commit. Through
+first window submission the candidate missed 71 and the reference 24.
+The candidate runs differed substantially, with 63 and 8 late submissions.
+The slowest 300-tick windows averaged 62.74 and 102.18 work fps. Of all
+5,400 candidate frames, 190 exceeded the budget. At tick 1,616 the
+3,370 crushed and 89,376 other released cells committed in 18.41 and
+22.07 ms. Their frames reached submission in 29.14 and 28.01 ms.
+**The grouping savings do not establish a full-frame gain.**
+
+The isolated publication replay met 16.67 ms in 4,383 of 4,392 updates.
+P99 was 6.128 ms on two workers and 5.884 ms on four. The worst
+update took 101.804 ms. Replay excludes live structural work,
+rendering and file I/O. The [initial filter trial](../../reports/prp05/mill/harbor/timings.txt)
+and intermediate worker comparisons on the
+[standard](../../reports/prp05/mill/harbor/workers/main.txt) and
+[recut](../../reports/prp05/mill/harbor/workers/recut.txt) plans are
+retained separately. The default stays at two physics workers and
+three drawing workers. No engine limits or gates changed.

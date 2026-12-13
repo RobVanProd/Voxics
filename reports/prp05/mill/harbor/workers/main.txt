@@ -1,0 +1,184 @@
+Debian 13, Xeon 8573C, 5 vCPUs with four CPU quota. X11 on Xvfb at 1280x720 with HUD.
+Three drawing workers. One executable, SHA-256 4785329591e5866bbf90273dc91945a94e3de0b53093b19f9687e38574b23082
+voxics_mill --bench --frames 2700 --paced --physics-workers N --csv PATH
+VM steal is measured across all virtual CPUs during each run.
+
+Run main-pw3-1
+VM steal 2.93%, cgroup CPU 41.412 s, throttle count 0
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+3 before motion warmup 60 steps 2700 discarded 0 elapsed 45000.1 ms
+all 2700 samples at 154.069 work fps
+  whole median 5.88351 p95 11.1359 p99 15.6446 max 50.0948 above 16.6667 ms 19
+  physics median 0.567947 p95 7.34757 p99 12.8034 max 48.4746 above 4.5 ms 301
+  render median 4.28716 p95 8.95677 p99 11.6494 max 29.4674 above 16.6667 ms 5
+moving 880 samples at 122.972 work fps
+  whole median 7.57171 p95 13.4976 p99 17.7775 max 50.0948 above 16.6667 ms 13
+  physics median 3.16975 p95 11.0543 p99 16.3877 max 48.4746 above 4.5 ms 288
+  render median 6.16161 p95 10.7578 p99 13.4792 max 23.1805 above 16.6667 ms 4
+slowest window ticks 1611-1910
+window 300 samples at 95.7484 work fps
+  whole median 9.85632 p95 15.4509 p99 21.1209 max 42.9711 above 16.6667 ms 8
+  physics median 6.65592 p95 13.7861 p99 17.1737 max 42.496 above 4.5 ms 233
+  render median 7.94873 p95 11.6469 p99 13.983 max 17.8642 above 16.6667 ms 2
+material updates 183
+  step to ready median 2.12658 p95 5.94896 p99 12.5287 max 31.0856 above 16.6667 ms 1
+  frame to commit median 2.20309 p95 6.07784 p99 12.5854 max 31.5042 above 16.6667 ms 1
+  frame to submission median 10.2988 p95 15.5313 p99 21.1205 max 50.0943 above 16.6667 ms 5
+  changed frame median 10.3845 p95 15.9497 p99 42.9711 max 50.0948 above 16.6667 ms 6
+largest transfer tick 1616 cells 92746 commit 12.5854 submit 21.1205 whole 21.1209 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+Nearest-rank p50/p95/p99/max milliseconds (misses). Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.
+paint lag in ticks 0 submit gap 16.668/19.755/23.547/60.507 (1353)
+pose at start of integration
+changed tick start to first submission 183 10.299/15.531/21.120/50.094 (5) pending at end 0
+fragment preparation included in render time 177 1.712/3.309/4.743/6.553 (0)
+private projection window 183 0.518/1.756/3.122/3.458 (0) wait before framebuffer write 0.001/0.005/1.164/1.711 (0)
+changed frame start to commit 183 2.203/6.078/12.585/31.504 (1) commit to submission 7.859/11.378/16.875/18.590 (2)
+main-pw3-1.csv.gz  n  work_fps  whole  physics  ready
+all 2700 154.07 5.884/11.136/15.645/50.095 (19) 0.568/7.348/12.803/48.475 (301) 2.127/5.949/12.529/31.086 (1)
+moving 880 122.97 7.572/13.498/17.778/50.095 (13) 3.170/11.054/16.388/48.475 (288) 2.044/5.949/12.529/31.086 (1)
+high 300 96.29 9.821/15.451/21.121/42.971 (8) 6.652/13.786/17.174/42.496 (229) 2.127/4.473/7.202/12.529 (0)
+cut 10 59.05 11.834/50.095/50.095/50.095 (2) 11.021/48.475/48.475/48.475 (10) 5.585/31.086/31.086/31.086 (1)
+release 117 93.22 9.995/15.950/21.121/42.971 (4) 7.085/14.189/17.047/42.496 (100) 1.723/5.392/6.240/12.529 (0)
+large 24 86.59 10.013/18.465/21.121/21.121 (3) 7.742/16.264/16.388/16.388 (22) 2.857/9.659/12.529/12.529 (0)
+change 183 90.01 10.384/15.950/42.971/50.095 (6) 7.531/14.966/42.496/48.475 (162) 2.127/5.949/12.529/31.086 (1)
+slowest-1611-1910 300 95.75 9.856/15.451/21.121/42.971 (8) 6.656/13.786/17.174/42.496 (233) 2.098/4.473/7.202/12.529 (0)
+largest transfer and all late publications
+  tick=1351 transfers=9180 rebuilt_cells=18059 ownership_ms=12.2027 ready_ms=31.0856 tree_ms=1.4857 tree_caller_cpu_ms=1.48888 physics_ms=48.4746 frame_ms=50.0948
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=6.09488 ready_ms=12.5287 tree_ms=1.01288 tree_caller_cpu_ms=1.01516 physics_ms=16.3877 frame_ms=21.1209
+
+Run main-pw2-2
+VM steal 6.25%, cgroup CPU 46.343 s, throttle count 0
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 45000.5 ms
+all 2700 samples at 126.209 work fps
+  whole median 6.76849 p95 15.462 p99 22.5388 max 99.5616 above 16.6667 ms 97
+  physics median 0.583777 p95 8.28356 p99 14.3011 max 83.236 above 4.5 ms 355
+  render median 5.00626 p95 12.0786 p99 17.738 max 83.5584 above 16.6667 ms 35
+moving 880 samples at 106.136 work fps
+  whole median 8.36727 p95 16.6757 p99 24.609 max 99.5616 above 16.6667 ms 45
+  physics median 3.28234 p95 12.5238 p99 17.3681 max 83.236 above 4.5 ms 338
+  render median 6.76725 p95 14.1075 p99 18.3962 max 83.5584 above 16.6667 ms 18
+slowest window ticks 1712-2011
+window 300 samples at 77.5368 work fps
+  whole median 11.7439 p95 19.0257 p99 27.2823 max 85.3229 above 16.6667 ms 34
+  physics median 6.70162 p95 14.5475 p99 21.6399 max 83.236 above 4.5 ms 215
+  render median 9.53901 p95 16.5226 p99 22.966 max 83.5584 above 16.6667 ms 15
+material updates 183
+  step to ready median 2.08249 p95 8.87927 p99 15.6036 max 80.1338 above 16.6667 ms 1
+  frame to commit median 2.17795 p95 8.9068 p99 15.6659 max 91.4263 above 16.6667 ms 1
+  frame to submission median 10.525 p95 20.5509 p99 38.4206 max 99.5612 above 16.6667 ms 18
+  changed frame median 11.1172 p95 20.5514 p99 38.4214 max 99.5616 above 16.6667 ms 19
+largest transfer tick 1616 cells 92746 commit 15.6659 submit 22.5383 whole 22.5388 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+Nearest-rank p50/p95/p99/max milliseconds (misses). Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.
+paint lag in ticks 0 submit gap 16.597/21.528/30.065/104.853 (1290)
+pose at start of integration
+changed tick start to first submission 183 10.525/20.551/38.421/99.561 (18) pending at end 0
+fragment preparation included in render time 177 1.768/3.563/6.487/7.646 (0)
+private projection window 183 0.481/1.901/3.280/3.856 (0) wait before framebuffer write 0.001/0.001/0.921/1.028 (0)
+changed frame start to commit 183 2.178/8.907/15.666/91.426 (1) commit to submission 7.942/15.228/21.109/29.808 (5)
+main-pw2-2.csv.gz  n  work_fps  whole  physics  ready
+all 2700 126.21 6.768/15.462/22.539/99.562 (97) 0.584/8.284/14.301/83.236 (355) 2.082/8.879/15.604/80.134 (1)
+moving 880 106.14 8.367/16.676/24.609/99.562 (45) 3.282/12.524/17.368/83.236 (338) 2.026/6.747/15.604/80.134 (1)
+high 300 89.00 10.462/17.310/22.224/22.680 (22) 7.106/14.547/17.368/21.640 (250) 2.040/4.472/7.404/15.604 (0)
+cut 10 50.57 16.611/38.421/38.421/38.421 (5) 10.929/15.863/15.863/15.863 (10) 8.926/13.467/13.467/13.467 (0)
+release 117 80.69 11.042/21.403/24.965/99.562 (13) 7.878/17.241/22.611/80.657 (104) 1.903/5.391/15.604/80.134 (1)
+large 24 61.92 12.005/22.539/99.562/99.562 (3) 8.638/17.241/80.657/80.657 (22) 3.323/15.604/80.134/80.134 (1)
+change 183 80.27 11.117/20.551/38.421/99.562 (19) 8.271/15.366/22.611/80.657 (166) 2.082/8.879/15.604/80.134 (1)
+slowest-1712-2011 300 77.54 11.744/19.026/27.282/85.323 (34) 6.702/14.547/21.640/83.236 (215) 1.989/3.735/4.472/5.820 (0)
+largest transfer and all late publications
+  tick=889 transfers=17357 rebuilt_cells=60748 ownership_ms=76.8682 ready_ms=80.1338 tree_ms=0.845802 tree_caller_cpu_ms=0.848982 physics_ms=80.6572 frame_ms=99.5616
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=9.09401 ready_ms=15.6036 tree_ms=0.838358 tree_caller_cpu_ms=0.840434 physics_ms=17.2415 frame_ms=22.5388
+
+Run main-pw2-3
+VM steal 5.91%, cgroup CPU 45.174 s, throttle count 0
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2700 discarded 0 elapsed 45000.1 ms
+all 2700 samples at 130.845 work fps
+  whole median 6.0818 p95 16.4889 p99 31.933 max 174.322 above 16.6667 ms 131
+  physics median 0.530857 p95 10.5549 p99 23.588 max 124.887 above 4.5 ms 376
+  render median 4.47751 p95 12.1419 p99 18.8907 max 170.563 above 16.6667 ms 44
+moving 880 samples at 93.1471 work fps
+  whole median 8.23704 p95 24.7852 p99 46.219 max 174.322 above 16.6667 ms 99
+  physics median 3.62705 p95 19.6579 p99 33.997 max 124.887 above 4.5 ms 353
+  render median 6.46099 p95 15.4521 p99 24.9658 max 170.563 above 16.6667 ms 36
+slowest window ticks 1643-1942
+window 300 samples at 64.0695 work fps
+  whole median 12.7668 p95 31.0075 p99 46.952 max 174.322 above 16.6667 ms 83
+  physics median 8.24463 p95 27.7182 p99 35.8808 max 66.9515 above 4.5 ms 254
+  render median 10.05 p95 19.05 p99 25.0582 max 170.563 above 16.6667 ms 30
+material updates 183
+  step to ready median 2.53037 p95 10.1865 p99 20.5756 max 21.4032 above 16.6667 ms 3
+  frame to commit median 2.74668 p95 10.2826 p99 20.6285 max 21.506 above 16.6667 ms 3
+  frame to submission median 12.4423 p95 23.0569 p99 41.1303 max 174.322 above 16.6667 ms 41
+  changed frame median 13.0281 p95 33.164 p99 67.4205 max 174.322 above 16.6667 ms 53
+largest transfer tick 1616 cells 92746 commit 9.74094 submit 17.087 whole 17.0876 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+Nearest-rank p50/p95/p99/max milliseconds (misses). Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.
+paint lag in ticks 0 submit gap 16.553/22.040/37.634/180.782 (1239)
+pose at start of integration
+changed tick start to first submission 183 12.442/23.057/41.130/174.322 (41) pending at end 0
+fragment preparation included in render time 175 1.880/5.519/13.026/89.650 (1)
+private projection window 183 0.615/3.027/5.087/7.169 (0) wait before framebuffer write 0.001/0.001/0.796/1.500 (0)
+changed frame start to commit 183 2.747/10.283/20.629/21.506 (3) commit to submission 8.900/16.365/27.341/172.160 (9)
+main-pw2-3.csv.gz  n  work_fps  whole  physics  ready
+all 2700 130.84 6.082/16.489/31.933/174.322 (131) 0.531/10.555/23.588/124.887 (376) 2.530/10.187/20.576/21.403 (3)
+moving 880 93.15 8.237/24.785/46.219/174.322 (99) 3.627/19.658/33.997/124.887 (353) 2.461/10.187/20.576/21.403 (3)
+high 300 66.38 12.523/31.008/38.557/174.322 (81) 8.060/27.718/35.881/66.952 (238) 2.554/10.023/13.645/17.475 (1)
+cut 10 55.81 15.401/33.164/33.164/33.164 (4) 9.261/27.296/27.296/27.296 (9) 8.415/21.403/21.403/21.403 (2)
+release 117 62.12 12.443/33.272/46.952/174.322 (35) 8.808/29.971/35.881/36.283 (100) 2.206/10.461/13.645/17.475 (1)
+large 24 70.30 13.397/24.883/33.164/33.164 (7) 8.975/23.231/24.413/24.413 (22) 4.111/12.068/21.403/21.403 (1)
+change 183 62.40 13.028/33.164/67.421/174.322 (53) 9.261/29.971/38.222/66.952 (163) 2.530/10.187/20.576/21.403 (3)
+slowest-1643-1942 300 64.07 12.767/31.008/46.952/174.322 (83) 8.245/27.718/35.881/66.952 (254) 2.390/8.607/13.645/17.475 (1)
+largest transfer and all late publications
+  tick=1201 transfers=18722 rebuilt_cells=33029 ownership_ms=9.14822 ready_ms=21.4032 tree_ms=3.36498 tree_caller_cpu_ms=3.3683 physics_ms=24.4127 frame_ms=33.164
+  tick=1501 transfers=6852 rebuilt_cells=9600 ownership_ms=7.87857 ready_ms=20.5756 tree_ms=1.82738 tree_caller_cpu_ms=1.30731 physics_ms=27.2963 frame_ms=31.933
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=5.16721 ready_ms=9.68817 tree_ms=0.947556 tree_caller_cpu_ms=0.950574 physics_ms=12.7902 frame_ms=17.0876
+  tick=1775 transfers=3159 rebuilt_cells=3080 ownership_ms=14.6568 ready_ms=17.4746 tree_ms=0.309506 tree_caller_cpu_ms=0.312434 physics_ms=28.3086 frame_ms=28.8526
+
+Run main-pw3-4
+VM steal 9.78%, cgroup CPU 54.678 s, throttle count 0
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+3 before motion warmup 60 steps 2700 discarded 0 elapsed 45000.2 ms
+all 2700 samples at 107.546 work fps
+  whole median 7.62084 p95 20.2319 p99 36.2527 max 150.788 above 16.6667 ms 231
+  physics median 0.712495 p95 10.735 p99 25.5658 max 72.4324 above 4.5 ms 491
+  render median 5.75957 p95 15.718 p99 26.5617 max 98.6461 above 16.6667 ms 115
+moving 880 samples at 80.6189 work fps
+  whole median 10.0023 p95 28.2833 p99 43.9452 max 150.788 above 16.6667 ms 162
+  physics median 4.6788 p95 19.9496 p99 40.8477 max 72.4324 above 4.5 ms 457
+  render median 7.937 p95 21.7793 p99 30.2821 max 50.4781 above 16.6667 ms 97
+slowest window ticks 1535-1834
+window 300 samples at 52.7706 work fps
+  whole median 15.4514 p95 38.4783 p99 58.0385 max 115.233 above 16.6667 ms 133
+  physics median 8.23208 p95 30.8453 p99 52.951 max 72.4324 above 4.5 ms 221
+  render median 11.9497 p95 27.9676 p99 35.2839 max 98.6461 above 16.6667 ms 90
+material updates 183
+  step to ready median 2.46952 p95 11.7421 p99 24.6423 max 37.395 above 16.6667 ms 3
+  frame to commit median 2.58864 p95 11.7948 p99 24.7969 max 37.4586 above 16.6667 ms 5
+  frame to submission median 15.7096 p95 34.0893 p99 43.9445 max 57.4092 above 16.6667 ms 82
+  changed frame median 15.9959 p95 38.7533 p99 58.0385 max 75.6099 above 16.6667 ms 86
+largest transfer tick 1616 cells 92746 commit 24.7969 submit 42.7443 whole 42.7447 ms
+tick 2700 hash 5355057393628312585 edits 10 missed 0 pending 0
+Nearest-rank p50/p95/p99/max milliseconds (misses). Limits 1000/60 ms, physics 4.5 ms. Ready only on material changes.
+paint lag in ticks 0 submit gap 16.460/23.583/39.648/164.278 (1240)
+pose at start of integration
+changed tick start to first submission 183 15.710/34.089/43.945/57.409 (82) pending at end 0
+fragment preparation included in render time 176 2.358/5.874/12.745/36.912 (1)
+private projection window 183 0.645/3.809/10.344/15.374 (0) wait before framebuffer write 0.001/0.001/0.904/1.731 (0)
+changed frame start to commit 183 2.589/11.795/24.797/37.459 (5) commit to submission 11.877/26.612/37.581/39.036 (49)
+main-pw3-4.csv.gz  n  work_fps  whole  physics  ready
+all 2700 107.55 7.621/20.232/36.253/150.788 (231) 0.712/10.735/25.566/72.432 (491) 2.470/11.742/24.642/37.395 (3)
+moving 880 80.62 10.002/28.283/43.945/150.788 (162) 4.679/19.950/40.848/72.432 (457) 2.413/11.742/24.642/37.395 (3)
+high 300 54.55 15.120/35.361/56.645/75.610 (129) 8.780/30.845/52.951/72.432 (266) 2.429/10.787/17.329/24.642 (2)
+cut 10 53.91 17.820/24.211/24.211/24.211 (7) 10.011/17.834/17.834/17.834 (10) 9.570/16.005/16.005/16.005 (0)
+release 117 54.87 14.900/43.945/58.039/75.610 (50) 9.783/40.848/57.251/72.432 (106) 2.209/12.735/24.642/37.395 (3)
+large 24 42.79 20.232/44.286/58.039/58.039 (17) 13.832/42.751/57.251/57.251 (23) 5.154/12.735/24.642/24.642 (1)
+change 183 53.22 15.996/38.753/58.039/75.610 (86) 9.768/31.770/57.251/72.432 (171) 2.470/11.742/24.642/37.395 (3)
+slowest-1535-1834 300 52.77 15.451/38.478/58.039/115.233 (133) 8.232/30.845/52.951/72.432 (221) 2.548/12.735/17.329/24.642 (2)
+largest transfer and all late publications
+  tick=949 transfers=2353 rebuilt_cells=870 ownership_ms=0.372804 ready_ms=37.395 tree_ms=3.15181 tree_caller_cpu_ms=0.032367 physics_ms=40.8477 frame_ms=43.9452
+  tick=1616 transfers=92746 rebuilt_cells=132383 ownership_ms=7.87358 ready_ms=24.6423 tree_ms=7.21055 tree_caller_cpu_ms=1.53534 physics_ms=34.2893 frame_ms=42.7447
+  tick=1692 transfers=2286 rebuilt_cells=3379 ownership_ms=0.311163 ready_ms=17.3291 tree_ms=15.3679 tree_caller_cpu_ms=0.604261 physics_ms=30.5274 frame_ms=41.2977
+All 36 per-tick world, geometry and displayed-revision fields agree across runs.

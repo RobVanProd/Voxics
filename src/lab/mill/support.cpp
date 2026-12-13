@@ -1,4 +1,5 @@
 #include "state.hpp"
+#include "release.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -28,9 +29,8 @@ bool sameRegion(const Site& s,Cell a,Cell b) {
 struct Arc { int other,joint; };
 struct Patch {
     struct Cover {int tile,count;};
-    struct Edge {Cell here,there;};
     std::vector<Cell> cells;
-    std::vector<Edge> boundary;
+    std::vector<ReleasedPatches::Edge> boundary;
     std::vector<Cover> cover;
     std::vector<Arc> arcs;
     double mass{};
@@ -58,6 +58,9 @@ struct Spring {
 
 struct Support::Impl {
     Engine& w;
+    // An individual cut clears a cell's label. A whole released patch
+    // leaves immutable source labels behind, but permanently empties its
+    // cell list. Patch IDs are never reassigned.
     std::vector<int> label=std::vector<int>(capacity);
     std::vector<Patch> nodes;
     std::vector<Joint> links;
@@ -148,6 +151,12 @@ struct Support::Impl {
         for(Cell v:queue) label[v]=id;
     }
 
+    // Used only outside split(), when all temporary flood labels are gone.
+    int neighbor(Cell c,int self=0) const {
+        int id=label[c];
+        return id!=self && !nodes[id].cells.empty()?id:0;
+    }
+
     void stitch(int a) {
         auto& node=nodes[a];
         node.mass=0;
@@ -166,8 +175,8 @@ struct Support::Impl {
             node.ground=node.ground || c<2*plane;
             for(int i=0;i<6;++i) {
                 Cell n=c+adj[i];
-                int b=label[n];
-                if(!b || b==a) continue;
+                int b=neighbor(n,a);
+                if(!b) continue;
                 node.boundary.push_back({c,n});
                 if(nodes[b].changed && b<a) continue;
                 auto& l=find(a,b);
@@ -202,41 +211,49 @@ struct Support::Impl {
         rebalance=true;
     }
 
-    std::vector<Cell> seam(std::span<const int> patches) {
+    std::vector<Cell> seam(std::span<const int> patches,const ReleasedPatches& release) {
         auto& mask=w.baker.marks;
         std::vector<Cell> crushed;
         // The first failed interface can only meet another patch. A
         // neighboring patch can lose cells, never gain a new adjacency.
         // Preserve patch order, then cell order, for fragment creation.
-        for(int n:patches) for(auto [c,other]:nodes[n].boundary) {
-            // The current component has already retired all its labels.
-            // Test the cell again because its neighbor may have split.
-            if(!label[other]) continue;
-            w.tiles[tile(other)].dirty=true;
-            if(mask[c]==1) {
-                mask[c]=2;
-                crushed.push_back(c);
+        for(int n:patches) {
+            const auto& edges=release.active()?release.boundary(n):nodes[n].boundary;
+            for(auto [c,other]:edges) {
+                // The whole group has already left the standing structure.
+                // Consult the current label in case a neighbor split or left.
+                if(!neighbor(other)) continue;
+                w.tiles[tile(other)].dirty=true;
+                if(mask[c]<2) {
+                    mask[c]=2;
+                    crushed.push_back(c);
+                }
             }
         }
         return crushed;
     }
-    void separate(std::vector<Cell> piece,std::vector<Cell> crushed,const Edit& e) {
+    void separate(std::vector<Cell> piece,std::vector<Cell> crushed,const Edit& e,
+                  ReleasedPatches& release) {
         auto& mask=w.baker.marks;
         constexpr int span=2;
+        auto unbroken=[&](Cell c) {
+            return release.active()?(!mask[c] && release.contains(label[c])):mask[c]==1;
+        };
         for(size_t j=0;j<crushed.size();++j) {
             Cell c=crushed[j];
             if(mask[c]>span) continue;
-            for(int d:adj) if(mask[c+d]==1) {
+            for(int d:adj) if(unbroken(c+d)) {
                 mask[c+d]=mask[c]+1;
                 crushed.push_back(c+d);
             }
         }
-        for(Cell c:crushed) mask[c]=0;
+        if(!release.active()) for(Cell c:crushed) mask[c]=0;
         if(!crushed.empty()) {
             w.stats.crushed+=int(crushed.size());
             w.disperse(crushed,nullptr,Origin::Seam);
         }
-        auto parts=w.baker.islands(piece,e.radius>0);
+        auto parts=release.active()?release.islands(w.baker,label,crushed)
+                                   :w.baker.islands(piece,e.radius>0);
         for(auto& cells:parts) {
             Vec3 impulse{},moment{};
             double mass=0;
@@ -284,7 +301,11 @@ struct Support::Impl {
             std::vector<Cell> piece;
             size_t count=0;
             for(int n:queue) count+=nodes[n].cells.size();
-            piece.reserve(count);
+            // Direct impulses need the original per-cell discovery order.
+            // Small pieces are cheaper to walk than to index as a graph.
+            ReleasedPatches release;
+            if(e.radius<=0 && count>=32768) release.reserve(nodes.size(),queue.size());
+            else piece.reserve(count);
             // Every surviving cell of these patches leaves the structure,
             // including the chips at the failed interface. Retire each
             // patch once and debit its precomputed tile intersections.
@@ -295,15 +316,21 @@ struct Support::Impl {
                     w.tiles[id].count-=quantity;
                     w.tiles[id].dirty=true;
                 }
-                for(Cell c:patch.cells) {
-                    label[c]=0;
-                    w.baker.marks[c]=1;
+                if(release.active()) {
+                    auto& part=release.take(n,patch.cells,patch.boundary);
+                    part.neighbors.reserve(patch.arcs.size());
+                    // A failed joint still has touching cells. Save every
+                    // physical adjacency before rebuild retires the links.
+                    for(auto a:patch.arcs) if(links[a.joint].faces.count)
+                        part.neighbors.push_back(a.other);
+                } else {
+                    for(Cell c:patch.cells) w.baker.marks[c]=1;
+                    piece.insert(piece.end(),patch.cells.begin(),patch.cells.end());
+                    patch.cells.clear();
                 }
-                piece.insert(piece.end(),patch.cells.begin(),patch.cells.end());
-                patch.cells.clear();
                 touch(n);
             }
-            auto crushed=seam(queue);
+            auto crushed=seam(queue,release);
             if(count>=4096 && w.cfg.workers>1 &&
                std::none_of(nodes.begin()+i+1,nodes.end(),[](const Patch& p) {
                    return !p.held && !p.cells.empty();
@@ -314,11 +341,11 @@ struct Support::Impl {
                 rebuild();
                 w.run(2,[&](std::size_t job) {
                     if(job) balance();
-                    else separate(std::move(piece),std::move(crushed),e);
+                    else separate(std::move(piece),std::move(crushed),e,release);
                 });
                 return;
             }
-            separate(std::move(piece),std::move(crushed),e);
+            separate(std::move(piece),std::move(crushed),e,release);
         }
         if(!dirty.empty()) rebuild();
     }
