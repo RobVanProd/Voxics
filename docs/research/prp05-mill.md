@@ -342,9 +342,10 @@ the spatial indices. It includes contemporaneous structure work.
 `tree_ms` measures just the index stage. `tree_caller_cpu_ms` covers
 only the issuing thread where available. All durations are wall time
 except that one CPU column. Mesh and structure timings apportion an
-overlapping interval. Summing the column percentiles is invalid. A frame
-paints the previous immutable scene concurrently with the new simulation
-step. The next paint uses the new geometry. Window work includes input,
+overlapping interval. Summing the column percentiles is invalid. In this
+first series, the renderer painted the previous immutable scene concurrently
+with the next simulation step. For the current handoff see below.
+Window work includes input,
 drawing and presentation. Work rates exclude a deliberate rate limiter.
 
 | Trial | Updates within 16.67 ms | Update p50 / p95 / p99 / max, ms | Ticks 1601–1900 work fps | Late frames in those 300 |
@@ -373,3 +374,55 @@ the hierarchy and the swap. The 732 calls took 0.831 / 2.601 / 4.208 /
 start with the host's release decisions. They exclude the solve, input
 decoding, image generation and presentation. A separate correctness run
 compared live and replay receipts after every change.
+
+### Same-tick handoff
+
+With a frame already in flight the previous pipeline could paint through
+an edit with the old surface. In the current default a cut, release or
+impact split must finish its ownership transfer, exposed faces, mass,
+collision shapes and spatial indices before rendering starts. The renderer
+takes a read-only snapshot at that point. Motion then integrates concurrently
+against those exact shapes. Mesh references in the picture stay valid
+through the join. The two default teams include three draw workers and
+two physics workers. Use `--direct` to wait for integrated motion as well.
+Paused single steps also show the integrated result.
+
+In the benchmark, `painted_tick` counts the current tick and
+`painted_revision` identifies the last ownership change. The default
+`pose_tick` is one less than `painted_tick`. This is the actual pose when
+that tick's geometry commits. The reference image test uses completed
+poses. `begin_ms` and `submitted_ms` bound the first window submission
+for a change, including the snapshot, paint, HUD and SDL update. This
+interval can end before the physics join. The benchmark advances once per
+submission. In interactive play the clock may require multiple steps before
+one paint. Every step still publishes complete products for physics.
+
+The [handoff results](../../reports/prp05/mill/handoff/results.txt)
+contain nearest-rank p50/p95/p99/max, misses, physics (4.5 ms), the full
+frame and the change-to-submission interval. Reproduce the summaries with
+`python3 scripts/report_mill_frames.py reports/prp05/mill/handoff/*.csv.gz`.
+The same CPU VM, X11 on Xvfb at 1280 × 720, SDL2 software drawing,
+60 warm-up ticks, 2,220 measured ticks, no discarded time. Runs A–C
+were unpaced. P used `--paced` and ran for 37.000 s. D used `--direct
+--workers 4 --physics-workers 4`. Hardware and counters are in
+[context](../../reports/prp05/mill/handoff/context.txt).
+
+| Run | Changes ready within 16.67 ms | Ready p50 / p95 / p99 / max, ms | First submissions within 16.67 ms | Moving work fps | Ticks 1601–1900 work fps | Late frames in those 300 |
+|---|---:|---|---:|---:|---:|---:|
+| A | 183/183 | 1.437 / 6.045 / 8.282 / 8.991 | 134/183 | 96.64 | 72.16 | 51 |
+| B | 182/183 | 1.432 / 5.103 / 12.595 / 17.299 | 140/183 | 95.63 | 74.63 | 48 |
+| C | 182/183 | 1.411 / 5.254 / 8.793 / 19.594 | 146/183 | 97.76 | 78.38 | 43 |
+| P | 182/183 | 1.466 / 6.000 / 10.664 / 19.401 | 111/183 | 85.14 | 66.74 | 84 |
+| D | 183/183 | 1.558 / 5.176 / 12.565 / 13.855 | 84/183 | 83.24 | 59.04 | 126 |
+
+Each of the five runs submitted all 183 current revisions. All three
+late publications occurred at tick 1616. Even the fastest of those five
+publications still needed more time to draw and submit. In A, the
+largest frame took 110.64 ms with 101.67 ms for physics. Further work
+is needed on the worst frames.
+
+The input and receipts were byte-identical to the earlier volume test.
+An audited replay checked all 183 receipts. Applying those inputs five
+times at two workers took 0.524 / 1.934 / 4.527 / 7.597 ms. All 915
+transactions fit, including the 120 with at least 10,000 transfers.
+Those timings exclude the host's solve and the window.

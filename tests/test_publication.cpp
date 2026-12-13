@@ -7,6 +7,8 @@
 #include <array>
 #include <optional>
 #include <iostream>
+#include <limits>
+#include <numeric>
 #include <random>
 #include <sstream>
 #include <stdexcept>
@@ -248,9 +250,60 @@ void changingNeighbors() {
         }
     }
 }
+void hierarchy() {
+    // A slow, exact median reference with a fresh full sort at every
+    // level. Witness order depends on both the split axis and leaf order.
+    pub::Hierarchy<> tree;
+    auto check=[&] {
+        tree.seal();
+        auto& runs=tree.local;
+        std::vector<int> order(runs.size());
+        std::iota(order.begin(),order.end(),0);
+        int cursor=0;
+        auto compare=[&](auto&& self,int first,int end)->int {
+            auto ix=cursor++;
+            auto& node=tree.nodes.at(ix);
+            require(node.size==end-first);
+            if(node.size==1) {
+                require(node.leaf==order[first]);
+                return ix;
+            }
+            voxics::Aabb bounds;
+            for(int i=first;i<end;++i) bounds.include(runs[order[i]].center);
+            auto d=bounds.max-bounds.min;
+            int k=d.x>=d.y?0:1;
+            if(d.z>d[k]) k=2;
+            std::sort(order.begin()+first,order.begin()+end,[&](int i,int j) {
+                auto a=runs[i].center[k],b=runs[j].center[k];
+                return a==b?i<j:a<b;
+            });
+            int mid=first+(end-first)/2;
+            require(node.leaf<0 && node.left==self(self,first,mid));
+            require(node.right==self(self,mid,end));
+            return ix;
+        };
+        if(!order.empty()) compare(compare,0,int(order.size()));
+        require(std::size_t(cursor)==tree.nodes.size() && tree.order==order);
+    };
+    std::mt19937 gen(147);
+    for(int n=0;n<5000;n+=n/7+1) {
+        tree.local.assign(n,pub::Box{});
+        check();
+        for(auto& b:tree.local) {
+            auto value=[&]{return (int(gen()%15)-7)*.1;};
+            b.center={value(),value(),value()};
+            if(gen()%2) b.center.y=std::nextafter(b.center.y,1.);
+        }
+        check();
+    }
+    double tiny=std::numeric_limits<double>::denorm_min();
+    double big=std::numeric_limits<double>::max();
+    tree.local={{{0,tiny,0},{}},{{-big,0,0},{}},{{big,-tiny,-0.},{}},{{0,0,tiny},{}}};
+    check();
+}
 } // namespace
 int main() try {
-    malformed();randomized();format();segments();changingNeighbors();
+    malformed();randomized();format();segments();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";
 } catch(const std::exception& e) {
     std::cerr<<e.what()<<'\n';

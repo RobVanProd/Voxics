@@ -44,6 +44,8 @@ const Vec3 east=normalized(cross(axes[1],light));
 const Vec3 south=cross(east,light);
 constexpr Vec3 target{0,5.,0};
 constexpr int band=48;
+constexpr int chipBand=12;
+static_assert(band%chipBand==0);
 
 struct Point {float x,y,z;};
 Point point(Vec3 p) {return {float(p.x),float(p.y),float(p.z)};}
@@ -228,7 +230,15 @@ struct PebbleShadow { float x,y,r,z; };
 struct Gravel {
     std::vector<Spall> pieces;
     std::vector<PebbleShadow> spots;
-    void clear() {pieces.clear();spots.clear();}
+    std::vector<std::vector<int>> visible;
+    std::array<std::vector<int>,(sunSize+band-1)/band> occluders;
+    void clear(int height) {
+        pieces.clear();
+        spots.clear();
+        visible.resize((height+chipBand-1)/chipBand);
+        for(auto& bin:visible) bin.clear();
+        for(auto& bin:occluders) bin.clear();
+    }
     void add(const View& view,const Chip& chip) {
         Vec3 delta=chip.position-view.eye;
         double depth=dot(view.forward,delta);
@@ -238,6 +248,10 @@ struct Gravel {
         if(size>.047f) {
             auto s=lit(chip.position);
             spots.push_back({s.x,s.y,float(size*sunScale),s.z+.73f*size});
+            auto& c=spots.back();
+            int low=std::max(0,int(std::ceil(c.y-c.r))),high=std::min(sunSize,int(std::ceil(c.y+c.r)));
+            for(int j=low/band;j*band<high && low<high;++j)
+                occluders[j].push_back(int(spots.size())-1);
         }
         if(p.x<-4*size*p.z || p.x>2*view.cx+4*size*p.z || p.y<-4*size*p.z ||
            p.y>2*view.cy+4*size*p.z) return;
@@ -264,6 +278,13 @@ struct Gravel {
         double pad=std::abs(nz.y);
         g.lo=int(std::ceil(std::min({a.y,b.y,c.y})-pad));
         g.hi=int(std::ceil(std::max({a.y,b.y,c.y})+pad));
+        // Projected vertices round to float. Bin by the actual rounded
+        // triangles and keep the original coarse range test at draw.
+        auto low=std::min({g.a.y,g.b.y,g.c.y,g.d.y,g.e.y,g.f.y});
+        auto high=std::max({g.a.y,g.b.y,g.c.y,g.d.y,g.e.y,g.f.y});
+        int first=std::max(0,int(std::ceil(low)))/chipBand;
+        for(int j=first;j<int(visible.size()) && j*chipBand<high;++j)
+            visible[j].push_back(int(pieces.size())-1);
         g.top=dot(delta,z)<0;
         g.stone=illuminate(base,g.top?z:-z,brightness);
         auto side=[&](int i,Vec3 normal) {
@@ -276,8 +297,8 @@ struct Gravel {
     }
 
     void shadow(float* map,int first,int last) const {
-        for(auto& c:spots) {
-            if(c.y+c.r<first || c.y-c.r>last) continue;
+        for(int i:occluders[first/band]) {
+            const auto& c=spots[i];
             int y0=std::max(first,int(std::ceil(c.y-c.r)));
             int y1=std::min(last,int(std::ceil(c.y+c.r)));
             for(int y=y0;y<y1;++y) {
@@ -295,18 +316,21 @@ struct Gravel {
         if(a.y>b.y) std::swap(a,b);
         if(b.y>c.y) std::swap(b,c);
         if(a.y>b.y) std::swap(a,b);
-        int low=std::max(first,int(std::ceil(a.y)));
+        // Start interpolation at the original band boundary even if the
+        // raster task draws only a few lines. Rounding stays identical.
+        int low=std::max(first/band*band,int(std::ceil(a.y)));
         int high=std::min(last,int(std::ceil(c.y)));
-        if(low>=high) return;
+        if(low>=high || high<=first) return;
         int mid=int(std::ceil(b.y));
         float f=1/(c.y-a.y);
         float dx=(c.x-a.x)*f,dz=(c.z-a.z)*f;
         auto strip=[&](int y0,int y1,Point p,Point q) {
-            if(y0>=y1) return;
+            if(y0>=y1 || y1<=first) return;
             float h=1/(q.y-p.y),s=(q.x-p.x)*h,t=(q.z-p.z)*h;
             float u=a.x+(y0-a.y)*dx,v=a.z+(y0-a.y)*dz,
                   r=p.x+(y0-p.y)*s,k=p.z+(y0-p.y)*t;
             for(int y=y0;y<y1;++y,u+=dx,v+=dz,r+=s,k+=t) {
+                if(y<first) continue;
                 int begin=std::max(0,int(std::ceil(std::min(u,r))));
                 int end=std::min(w,int(std::ceil(std::max(u,r))));
                 if(begin>=end) continue;
@@ -323,8 +347,11 @@ struct Gravel {
         strip(std::max(low,mid),high,b,c);
     }
 
-    void draw(float* depth,Color* pixels,int w,int first,int last) const {
-        for(auto& g:pieces) if(g.lo<last && g.hi>first) {
+    void draw(float* depth,Color* pixels,int w,int height,int first,int last) const {
+        int base=first/band*band;
+        for(int j:visible[first/chipBand]) {
+            const auto& g=pieces[j];
+            if(g.lo>=std::min(height,base+band) || g.hi<=base) continue;
             auto face=[&](Point a,Point b,Point c,Color color) {
                 tri(a,b,c,color,depth,pixels,w,first,last);
             };
@@ -576,7 +603,7 @@ struct Renderer::Impl {
             auto end=k+1==groups?last:std::lower_bound(first,last,(k+1)*panels/groups);
             for(;it!=end;++it) structure(b,view,f.parts[it-ends.begin()],!standing||changed);
             if(standing) return;
-            gravel[k].clear();
+            gravel[k].clear(height);
             for(int i=int(f.chips.size())*k/groups;i<int(f.chips.size())*(k+1)/groups;++i)
                 gravel[k].add(view,f.chips[i]);
         });
@@ -622,7 +649,10 @@ struct Renderer::Impl {
                 }
             }
             for(auto& b:batches) raster<false>(b.screen,j,depth.data(),pixels.data());
-            for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,first,last);
+        });
+        if(!f.chips.empty()) jobs((height+chipBand-1)/chipBand,[&](int j) {
+            int first=j*chipBand,last=std::min(height,first+chipBand);
+            for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last);
         });
         times.paint=elapsed();
         jobs(n,[&](int j) {

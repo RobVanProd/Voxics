@@ -32,7 +32,7 @@ public:
     const World& simulation() const {return world_;}
     int played() const {return int(cursor_);}
     bool pending() const {return cursor_<tape_.size();}
-    Step advance(int steps,std::optional<Edit>,Frame& out);
+    Step advance(int steps,std::optional<Edit>,Frame& out,std::function<void()> onPublication={});
 private:
     World world_;
     Tape tape_;

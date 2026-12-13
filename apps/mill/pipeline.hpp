@@ -8,9 +8,9 @@
 #include <thread>
 
 namespace voxics::millgame {
-// The back frame is private to a single advancing world. The front frame
-// holds its own references to immutable mesh generations. A cut can free a
-// body on the same tick as the last presentation of its pre-cut surface.
+// The renderer may take the new frame once ownership, skins and collision
+// products have committed. Integration continues in the world, never in
+// that frame. finish() joins it before the next request.
 class Pipeline {
 public:
     explicit Pipeline(Player& player):player_(player) {
@@ -27,17 +27,30 @@ public:
     }
     void sync() {player_.simulation().capture(buffer_[index_]);}
     const Frame& frame() const {return buffer_[index_];}
-    void begin(int count,std::optional<Edit> edit) {
+    void begin(int count,std::optional<Edit> edit,bool early=false) {
         std::lock_guard lock(mutex_);
-        if(pending_) throw std::logic_error("tick in flight");
+        if(request_ || count<1) throw std::logic_error("invalid tick request");
         pending_=true;
+        request_=true;
+        early_=early;
+        published_=false;
+        error_=nullptr;
         count_=count;
         input_=edit;
         start_.notify_one();
     }
+    const Frame& published() {
+        std::unique_lock lock(mutex_);
+        if(!early_ || !request_) throw std::logic_error("no material publication requested");
+        end_.wait(lock,[this]{return published_ || !pending_;});
+        if(!pending_ && error_) std::rethrow_exception(error_);
+        return buffer_[1-index_];
+    }
     Step finish() {
         std::unique_lock lock(mutex_);
+        if(!request_) throw std::logic_error("no tick requested");
         end_.wait(lock,[this]{return !pending_;});
+        request_=false;
         if(error_) std::rethrow_exception(error_);
         index_=1-index_;
         return last_;
@@ -49,9 +62,18 @@ private:
             start_.wait(lock,[this]{return pending_ || stop_;});
             if(stop_) return;
             lock.unlock();
-            try {last_=player_.advance(count_,input_,buffer_[1-index_]);}
-            catch(...) {error_=std::current_exception();}
+            std::exception_ptr error;
+            try {
+                std::function<void()> ready;
+                if(early_) ready=[this] {
+                    std::lock_guard lock(mutex_);
+                    published_=true;
+                    end_.notify_one();
+                };
+                last_=player_.advance(count_,input_,buffer_[1-index_],std::move(ready));
+            } catch(...) {error=std::current_exception();}
             lock.lock();
+            error_=error;
             pending_=false;
             end_.notify_one();
         }
@@ -61,7 +83,7 @@ private:
     int index_{},count_{};
     std::optional<Edit> input_;
     Step last_{};
-    bool stop_{},pending_{};
+    bool stop_{},pending_{},request_{},early_{},published_{};
     std::exception_ptr error_;
     std::mutex mutex_;
     std::condition_variable start_,end_;

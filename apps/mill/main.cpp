@@ -32,8 +32,8 @@ constexpr double budget=1000./60;
 constexpr int warm=60;
 struct Options {
     int w=1280,h=720,frames=2220;
-    unsigned draw=3,physics=1;
-    bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{};
+    unsigned draw=3,physics=2;
+    bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{},direct{};
     std::string csv,raw,plan;
 };
 Options parse(int argc,char** argv) {
@@ -58,6 +58,7 @@ Options parse(int argc,char** argv) {
         else if(arg=="--headless") o.headless=true;
         else if(arg=="--no-hud") o.bare=true;
         else if(arg=="--paced") o.paced=true;
+        else if(arg=="--direct") o.direct=true;
         else if(arg=="--verify") o.hash=true;
         else if(arg=="--orbit") o.orbit=true;
         else if(arg=="--frames") o.frames=number(1,216000);
@@ -72,6 +73,7 @@ Options parse(int argc,char** argv) {
             std::cout<<"Voxics / The Mill\n"
                         "  --demo | --plan file.mill    Play a sequence or click to cut\n"
                         "  --width N --height N --workers N --physics-workers N --no-hud\n"
+                        "  --direct    Paint each completed tick without overlapping physics\n"
                         "  --bench [--headless] [--none] [--orbit] [--paced] [--verify]\n"
                         "          [--frames N] [--csv path] [--raw path-or-dash]\n";
             std::exit(0);
@@ -300,13 +302,13 @@ struct Input {
 
 
 struct Sample {
-    double frame,render,present,submitted;
+    double frame,render,present,submitted,begin;
     Step step;
     Timings draw;
-    std::uint64_t hash;
+    std::uint64_t hash,revision,paintedTick,paintedRevision,poseTick;
 };
 void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
-    std::cerr<<o.w<<'x'<<o.h<<" workers "<<o.draw<<'+'<<o.physics<<" warmup "<<warm
+    std::cerr<<o.w<<'x'<<o.h<<" workers "<<o.draw<<'+'<<o.physics<<(o.direct?" direct":" before motion")<<" warmup "<<warm
              <<" steps "<<data.size()<<" discarded 0 elapsed "<<elapsed<<" ms\n";
     auto summarize=[&](bool motion) {
         std::vector<double> total,physics,render;
@@ -338,7 +340,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "paint_ms,light_ms,dust_ms,cut,crushed,shed,released,fractures,broken,bodies,awake,"
          "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
          "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,transfers,rebuilt_cells,"
-         "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,hash\n";
+         "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,"
+         "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -353,7 +356,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<','<<m.impacts<<','<<m.overlap*1000<<','<<m.travel<<','<<m.max_speed<<','<<m.stress
            <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<','<<m.substeps<<','<<m.retries<<','
            <<m.active_chips<<','<<m.transfers<<','<<m.rebuilt_cells<<','<<m.rebuilt_tiles<<','
-           <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<',';
+           <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<','
+           <<row.begin<<','<<row.revision<<','<<row.paintedTick<<','<<row.paintedRevision<<','<<row.poseTick<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }
@@ -377,17 +381,18 @@ int run(const Options& o) {
 #ifdef _WIN32
     if(o.raw=="-") _setmode(_fileno(stdout),_O_BINARY);
 #endif
-    auto paint=[&] {
+    auto paint=[&](const Frame& frame) {
         window.begin();
-        auto v=renderer.draw(pipe.frame(),ui.camera,window.pixels);
-        overlay(window.pixels,o.w,o.h,pipe.frame(),ui);
+        auto v=renderer.draw(frame,ui.camera,window.pixels);
+        overlay(window.pixels,o.w,o.h,frame,ui);
         return v;
     };
     if(o.bench) for(int i=0;i<warm;++i) {
-        pipe.begin(1,{});
-        paint();
+        pipe.begin(1,{},!o.direct);
+        if(o.direct) pipe.finish();
+        paint(o.direct?pipe.frame():pipe.published());
         window.show();
-        pipe.finish();
+        if(!o.direct) pipe.finish();
     }
     if(!o.plan.empty()) in.load(player,pipe,readFile(o.plan));
     else if(o.bench||o.demo) in.load(player,pipe,o.none?Tape{}:demonstration());
@@ -395,7 +400,8 @@ int run(const Options& o) {
     int n=0;
     std::vector<Sample> data;
     if(o.bench) data.reserve(o.frames);
-    Time start=Clock::now(),last=start,clock=start;
+    Time start=Clock::now(),last=start,clock=start,deadline=start;
+    const auto period=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(tickTime));
     double debt=0;
     int count=0;
     while(!in.quit && (!o.bench || n<o.frames)) {
@@ -410,7 +416,6 @@ int run(const Options& o) {
             if(o.orbit) ui.camera.yaw=.72+n*.0029;
             in.x=o.w/2;in.y=o.h/2;
         }
-        ui.aim(pipe.frame(),in.x,in.y,o.w,o.h);
         int steps=1;
         if(!o.bench) {
             bool idle=in.cuts.empty() && player.actions().empty();
@@ -419,17 +424,39 @@ int run(const Options& o) {
             in.restart=false;
             steps=ui.paused?0:int(std::clamp(debt/budget+.5,0.,6.));
             if(in.cuts.size()>1) steps=std::min(steps,1);
+            if(!ui.paused && !in.cuts.empty()) steps=std::max(steps,1);
             debt-=steps*budget;
             if(!steps && (in.step || (ui.paused && !in.cuts.empty()))) steps=1;
             in.step=false;
         }
+        // Both paths paint this update. For explicit single steps
+        // include the integrated motion too.
+        bool direct=o.direct || (!o.bench && ui.paused);
+        if(!steps && ui.paused && pipe.frame().poseTick!=pipe.frame().tick) pipe.sync();
+        Step result{};
+        auto finish=[&] {
+            result=pipe.finish();
+            ui.edits=player.played();
+            ui.misses+=result.misses;
+            ui.demo=player.pending();
+        };
         if(steps) {
             std::optional<Edit> edit;
             if(!in.cuts.empty()) {edit=in.cuts.front();in.cuts.pop_front();}
-            pipe.begin(steps,edit);
+            pipe.begin(steps,edit,!direct);
+            if(direct) finish();
         }
+        const auto& view=steps && !direct?pipe.published():pipe.frame();
+        if(steps && !direct) {
+            // The edit cursor is final before publication. Integration
+            // touches only the world, while the HUD reads the tape.
+            ui.edits=player.played();
+            ui.demo=player.pending();
+        }
+        ui.aim(view,in.x,in.y,o.w,o.h);
+        auto paintedTick=view.tick,paintedRevision=view.revision,poseTick=view.poseTick;
         auto before=Clock::now();
-        auto timing=paint();
+        auto timing=paint(view);
         auto after=Clock::now();
         if(!o.raw.empty()) {
             auto& s=o.raw=="-"?std::cout:raw;
@@ -438,25 +465,21 @@ int run(const Options& o) {
         }
         window.show();
         auto shown=Clock::now();
-        Step result{};
-        if(steps) {
-            result=pipe.finish();
-            ui.edits=player.played();
-            ui.misses+=result.misses;
-            ui.demo=player.pending();
-        }
+        if(steps && !direct) finish();
         auto stop=Clock::now();
         if(o.bench) data.push_back({ms(begin,stop),ms(before,after),ms(after,shown),ms(start,shown),
-                                    result,timing,o.hash?player.simulation().hash():0});
+                                    ms(start,begin),result,timing,o.hash?player.simulation().hash():0,
+                                    pipe.frame().revision,paintedTick,paintedRevision,poseTick});
         ++n;
         if(++count>=20) {
             if(o.raw.empty()) ui.fps=count*1000/std::max(1.,ms(clock,stop));
             clock=stop;count=0;
         }
         if(!o.bench || o.paced) {
-            auto deadline=o.bench?start+std::chrono::duration_cast<Clock::duration>(
-                std::chrono::duration<double>(n*tickTime)):begin+std::chrono::duration_cast<Clock::duration>(
-                std::chrono::duration<double>(tickTime));
+            // Keep the cadence after a late frame. The interactive
+            // accumulator above still repays all outstanding world time.
+            deadline+=period;
+            if(!o.bench) deadline=std::max(deadline,begin-period);
             std::this_thread::sleep_until(deadline);
         }
     }

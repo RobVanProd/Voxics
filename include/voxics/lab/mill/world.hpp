@@ -4,6 +4,7 @@
 
 #include "voxics/lab/publish/geometry.hpp"
 
+#include <functional>
 #include <memory>
 #include <span>
 
@@ -42,7 +43,8 @@ struct Smoke {
     unsigned seed;
 };
 struct Frame {
-    std::uint64_t tick{};
+    std::uint64_t tick{};     // published step
+    std::uint64_t poseTick{}; // completed integrations
     std::uint64_t revision{}; // tick of last material change
     std::vector<Instance> parts;
     std::vector<Chip> chips;
@@ -51,6 +53,15 @@ struct Frame {
     double retained{},drop{};
     int loose{},awake{};
     Hit pick(Vec3 eye,Vec3 direction) const;
+};
+
+// Optional synchronous handoff on the stepping thread. The frame holds
+// the new material and the poses at which integration starts. Only read
+// the frame after ready() signals. Do not reenter the stepping world.
+struct Publication {
+    Frame& frame;
+    std::function<void()> ready;
+    double snapshotMs{};
 };
 
 struct Metrics {
@@ -77,7 +88,7 @@ public:
     explicit World(const Site&,Settings={});
     ~World();
     void reset();
-    Metrics step(Edit edit={});
+    Metrics step(Edit edit={},Publication* publication=nullptr);
     void capture(Frame&) const;
     std::uint64_t tick() const;
     std::uint64_t hash() const;

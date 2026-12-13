@@ -1,0 +1,172 @@
+Debian 13, Intel Xeon Platinum 8573C, 5 virtual CPUs, quota 4. GCC 14.2, C++20 -O3 -DNDEBUG -ffp-contract=off, GNU make. SDL2 X11 on Xvfb 1600x1000, CPU only.
+a,b,c are independent runs, p uses --paced, d uses --direct. First digit is physics team size and second is rasterizer team size.
+---- prime23a
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 16044.5 ms
+all 2220 samples at 138.379 work fps
+  whole median 5.32242 p95 14.9789 p99 20.8018 max 110.643 above 16.6667 ms 68
+  physics median 1.16635 p95 8.24727 p99 15.1798 max 101.672 above 4.5 ms 394
+  render median 4.2651 p95 12.5782 p99 16.2963 max 100.183 above 16.6667 ms 18
+moving 880 samples at 96.6441 work fps
+  whole median 10.2809 p95 17.6538 p99 26.5479 max 110.643 above 16.6667 ms 62
+  physics median 4.12935 p95 12.1282 p99 17.2638 max 101.672 above 4.5 ms 383
+  render median 8.99431 p95 14.4236 p99 21.8242 max 100.183 above 16.6667 ms 16
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2028368 0 174802 9687724 1079 0 8991 346159 0 0
+usage_usec 24725900203
+user_usec 22888280599
+system_usec 1837619604
+nice_usec 4000
+nr_periods 217824
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+cpu  2032077 0 174965 9691936 1079 0 9042 346584 0 0
+usage_usec 24767177172
+user_usec 22928048830
+system_usec 1839128342
+nice_usec 4000
+nr_periods 217992
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+---- prime23b
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 16505.5 ms
+all 2220 samples at 134.522 work fps
+  whole median 5.90046 p95 14.8756 p99 19.7464 max 53.0197 above 16.6667 ms 63
+  physics median 0.912989 p95 9.17554 p99 15.8151 max 22.0693 above 4.5 ms 388
+  render median 4.77066 p95 12.1413 p99 14.4022 max 29.0147 above 16.6667 ms 11
+moving 880 samples at 95.6258 work fps
+  whole median 11.0824 p95 17.4685 p99 20.7319 max 53.0197 above 16.6667 ms 57
+  physics median 3.89007 p95 12.7705 p99 18.5866 max 22.0693 above 4.5 ms 381
+  render median 9.44524 p95 13.4847 p99 16.8721 max 29.0147 above 16.6667 ms 9
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2032091 0 174977 9692026 1079 0 9042 346587 0 0
+usage_usec 24767429910
+user_usec 22928199828
+system_usec 1839230081
+nice_usec 4000
+nr_periods 217994
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+cpu  2035965 0 175133 9696303 1079 0 9095 346961 0 0
+usage_usec 24810034598
+user_usec 22969344557
+system_usec 1840690040
+nice_usec 4000
+nr_periods 218166
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+---- prime23c
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 15573.4 ms
+all 2220 samples at 142.559 work fps
+  whole median 5.5391 p95 14.7647 p99 18.6127 max 70.2022 above 16.6667 ms 59
+  physics median 1.12997 p95 8.25148 p99 15.3081 max 69.6182 above 4.5 ms 337
+  render median 4.47783 p95 12.2808 p99 14.8154 max 23.6698 above 16.6667 ms 10
+moving 880 samples at 97.7592 work fps
+  whole median 10.5796 p95 17.0436 p99 20.2054 max 70.2022 above 16.6667 ms 55
+  physics median 3.5286 p95 11.8362 p99 18.0788 max 69.6182 above 4.5 ms 329
+  render median 8.66743 p95 13.4491 p99 16.9551 max 23.6698 above 16.6667 ms 10
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2035975 0 175136 9696350 1079 0 9095 346962 0 0
+usage_usec 24810169625
+user_usec 22969458563
+system_usec 1840711062
+nice_usec 4000
+nr_periods 218167
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+cpu  2039547 0 175292 9700463 1079 0 9182 347336 0 0
+usage_usec 24850026411
+user_usec 23007789174
+system_usec 1842237236
+nice_usec 4000
+nr_periods 218330
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+---- prime23p
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 37000.1 ms
+all 2220 samples at 116.053 work fps
+  whole median 6.97892 p95 17.3117 p99 23.8291 max 71.9503 above 16.6667 ms 123
+  physics median 1.18569 p95 9.3232 p99 17.6369 max 30.8381 above 4.5 ms 445
+  render median 5.4272 p95 13.2583 p99 17.916 max 70.2093 above 16.6667 ms 29
+moving 880 samples at 85.1409 work fps
+  whole median 11.1983 p95 19.7414 p99 31.0309 max 58.3362 above 16.6667 ms 105
+  physics median 4.39807 p95 14.1035 p99 21.194 max 30.8381 above 4.5 ms 425
+  render median 9.54502 p95 15.1295 p99 24.9202 max 54.4531 above 16.6667 ms 24
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2039556 0 175295 9700511 1079 0 9182 347337 0 0
+usage_usec 24850159920
+user_usec 23007883777
+system_usec 1842276142
+nice_usec 4000
+nr_periods 218331
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+cpu  2043687 0 175480 9714553 1079 0 9246 347973 0 0
+usage_usec 24897395350
+user_usec 23053303140
+system_usec 1844092209
+nice_usec 4000
+nr_periods 218708
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+---- prime44d
+SDL x11 SDL_PIXELFORMAT_RGB888 direct
+1280x720 workers 4+4 direct warmup 60 steps 2220 discarded 0 elapsed 17528.2 ms
+all 2220 samples at 126.662 work fps
+  whole median 5.91203 p95 17.853 p99 24.7227 max 81.5618 above 16.6667 ms 137
+  physics median 1.0699 p95 6.36174 p99 11.2296 max 19.6981 above 4.5 ms 243
+  render median 4.06177 p95 10.263 p99 13.3693 max 61.8263 above 16.6667 ms 5
+moving 880 samples at 83.2422 work fps
+  whole median 12.3371 p95 21.9792 p99 28.9672 max 81.5618 above 16.6667 ms 137
+  physics median 3.18621 p95 8.76705 p99 13.8077 max 19.6981 above 4.5 ms 239
+  render median 7.92202 p95 12.1452 p99 14.5551 max 61.8263 above 16.6667 ms 5
+tick 2220 hash 978272044109666142 edits 10 missed 0 pending 0
+cpu  2043697 0 175483 9714607 1079 0 9246 347974 0 0
+usage_usec 24897545578
+user_usec 23053412051
+system_usec 1844133526
+nice_usec 4000
+nr_periods 218710
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+cpu  2047464 0 175695 9719380 1079 0 9312 348428 0 0
+usage_usec 24940101148
+user_usec 23093834123
+system_usec 1846267025
+nice_usec 4000
+nr_periods 218892
+nr_throttled 9710
+throttled_usec 492452796
+nr_bursts 0
+burst_usec 0
+---- events (no window, 2 workers, 5 repetitions from initial volume)
+Input and receipt SHA-256
+87f878ec871af56c4e8da5600bf745e05354944c2b88f7ca72871a3ccf715077  prime.vol
+95183c149f85488745bc112cf554704262a1a37cbf08e2b5538b8fad016a44b8  prime.receipts
+---- reference comparison
+reference 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers1 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers2 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+workers4 2700 ticks 238 images 764ebf5e853db2ab7921e45d3ce94c93cbe0e43493848065c8fb1127b2d07068
+All rows match e93ee9248c17f85e46ebb29c20df11d5d9360915

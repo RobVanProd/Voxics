@@ -699,3 +699,24 @@ receipts remain byte-identical across all 183 updates. All 2,700 reference
 states, collision shapes, ordered visible surfaces and 238 sampled images
 match. The independent 359,838 contact checks still peak at 7.7971 mm.
 The broader frame and physics targets stay open.
+
+### Present the same material revision
+
+The previous renderer overlapped the entire step by using an older skin.
+The [new handoff](prp05-mill.md#same-tick-handoff) waits for ownership,
+collision and visible surfaces, then overlaps only motion. Compare with
+`--direct` for sequential drawing after integration. All 183 revisions were
+submitted in their own tick on each of five measured runs. Two of 549
+changes on three unpaced default runs took longer than 16.67 ms to publish.
+Drawing and joining caused additional misses. The default teams produced
+72–78 work frames/s over the busy five seconds with 43–51 late frames.
+The 4.5 ms physics goal and a sustained 60 Hz deadline remain open.
+
+Sorting once per center axis and stably partitioning by the original
+median beat repeated median selection for large collision trees. Bin
+assignment is only a sorting aid. A recursive full sort is the test oracle.
+Parallel chip flight still commits landings in order. Screen bands reduce
+chip redraw work. Across 2,700 ticks the physical trace, transformed
+geometry and 238 sampled post-step pictures matched `e93ee92` at one,
+two and four workers. The Linux SDL interaction test passed including
+manual edits, pause, a single step and a saved take.

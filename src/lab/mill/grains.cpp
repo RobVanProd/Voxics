@@ -40,6 +40,16 @@ IVec3 bucket(Vec3 v) {return {floorInt(v.x/grid),floorInt(v.y),floorInt(v.z/grid
 int hashBin(IVec3 p) {
     return (unsigned(p.x)*73856093u ^ unsigned(p.y)*19349663u ^ unsigned(p.z)*83492791u)&(hashSize-1);
 }
+struct Contact {
+    double impact{};
+    int support=-2,second=-2,side=-2;
+    bool still=true;
+    Vec3 normalAxis{},sideAxis{};
+};
+struct Arrival {
+    Contact result;
+    int steps{};
+};
 struct Zone {
     int id;
     Aabb bounds;
@@ -62,6 +72,7 @@ constexpr std::uint64_t flag(int id) {return 1ull<<(id?1+(id%63):0);}
 
 struct Aggregate::Data {
     std::array<int,bins> slots{};
+    std::vector<Arrival> first;
     std::vector<Cluster> batch;
     std::array<int,hashSize> bed;
     std::array<std::vector<Zone>,columns*columns> zones;
@@ -171,14 +182,10 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Origin orig
 
 
 namespace {
-struct Fall {
+struct Fall : Contact {
     Grain& g;
+    explicit Fall(Grain& item):g(item) {}
     static constexpr double sliding=.90,rolling=.80;
-    double impact{};
-    int support=-2,second=-2,side=-2;
-    bool still=true;
-    Vec3 normalAxis{},sideAxis{};
-
     // Test whether the contact can cancel both the tangential velocity
     // and the remaining spin. This uses the sphere's I/(m r²) = 2/5.
     // A contact without sufficient normal impulse cannot hold the chip.
@@ -257,31 +264,37 @@ struct Fall {
             if(!(w.aggregate->data->occupied[coarse(mid)]&flag(id))) return;
         }
         int c=key(mid),face=-1;
-        bool within=inside(mid) && w.owner[c]==id;
+        bool valid=inside(mid);
+        bool within=valid && w.owner[c]==id;
         double depth=within?1.e10:0;
         Vec3 sub=p-corner(mid);
-        for(int k=0;k<6;++k) {
-            int axis=k/2,sign=k&1?-1:1;
+        // Every occupied cell is inside a one-cell air apron. A ray
+        // starting in this body must stop at or before that apron.
+        // An exterior probe can start farther out and enter the grid.
+        auto probe=[&]<int k>() {
+            constexpr int axis=k/2,sign=k&1?-1:1;
             double distance=(k&1)?sub[axis]:pitch-sub[axis];
             IVec3 next=mid;
             if(within) {
                 for(int n=1;n<10;++n) {
-                    next[axis]+=sign;
-                    if(!inside(next)||w.owner[c+n*adj[k]]!=id) break;
+                    if(w.owner[c+n*adj[k]]!=id) break;
                     distance+=pitch;
                 }
                 if(distance+r<depth) {face=k;depth=distance+r;}
             } else {
                 for(int n=1;distance<r-depth;++n,distance+=pitch) {
                     next[axis]+=sign;
-                    if(inside(next) && w.owner[c+n*adj[k]]==id) {
+                    if(((n==1 && valid) || inside(next)) && w.owner[c+n*adj[k]]==id) {
                         face=k^1;
                         depth=r-distance;
                         break;
                     }
                 }
             }
-        }
+        };
+        probe.operator()<0>();probe.operator()<1>();
+        probe.operator()<2>();probe.operator()<3>();
+        probe.operator()<4>();probe.operator()<5>();
         if(face<0) return;
         Vec3 offset=axes[face/2]*(face&1?-1.:1.);
         Vec3 surface=id?w.bodies[id].at(g.chip.position):Vec3{};
@@ -360,6 +373,44 @@ void Aggregate::advance() {
         if(g.asleep) a.add(grains,i);
         else g.quiet=0;
     }
+    auto stepsFor=[](const Grain& g) {
+        double speed=length(g.velocity);
+        if(!(speed<200)) throw std::runtime_error("invalid secondary speed");
+        return std::max(1,int(std::ceil(speed*tickTime/.14)));
+    };
+    auto fly=[&](Fall& f,double h) {
+        auto& g=f.g;
+        auto& p=g.chip.position;
+        g.velocity+=w.cfg.gravity*h;
+        p+=g.velocity*h;
+        auto& q=g.chip.rotation;
+        auto angle=g.omega*(h*.5);
+        q=normalized(Quat{1,angle.x,angle.y,angle.z}*q);
+        f.support=f.second=f.side=-2;
+        if(siteBox.contains(p)) f.sample(w,0,p,{});
+        for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p))
+            f.sample(w,zone.id,zone.transform.inverse(p),zone.transform);
+    };
+    // Only the flight to the first contact with the chip bed is
+    // independent. All bed reads, support checks and deposits keep
+    // their original source order, even between different workers.
+    const bool parallel=w.cfg.workers>1 && grains.size()>=512;
+    if(parallel) {
+        a.first.resize(grains.size());
+        constexpr int group=96;
+        w.run((grains.size()+group-1)/group,[&](std::size_t j){
+            auto end=std::min(grains.size(),(j+1)*group);
+            for(std::size_t i=j*group;i<end;++i) {
+                auto& g=grains[i];
+                if(g.asleep || g.quiet>0) continue;
+                auto& item=a.first[i];
+                item.steps=stepsFor(g);
+                Fall f(g);
+                fly(f,tickTime/item.steps);
+                item.result=f;
+            }
+        });
+    }
     for(int i=0;i<int(grains.size());++i) {
         auto& g=grains[i];
         if(g.asleep) continue;
@@ -374,20 +425,12 @@ void Aggregate::advance() {
             a.add(grains,i);
             continue;
         }
-        double speed=length(g.velocity);
-        if(!(speed<200)) throw std::runtime_error("invalid secondary speed");
-        int steps=std::max(1,int(std::ceil(speed*tickTime/.14)));
+        bool arrived=parallel && !g.quiet;
+        int steps=arrived?a.first[i].steps:stepsFor(g);
         double h=tickTime/steps;
+        if(arrived) static_cast<Contact&>(f)=a.first[i].result;
         for(int step=0;step<steps;++step) {
-            g.velocity+=w.cfg.gravity*h;
-            p+=g.velocity*h;
-            auto& q=g.chip.rotation;
-            auto angle=g.omega*(h*.5);
-            q=normalized(Quat{1,angle.x,angle.y,angle.z}*q);
-            f.support=f.second=f.side=-2;
-            if(siteBox.contains(p)) f.sample(w,0,p,{});
-            for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p))
-                f.sample(w,zone.id,zone.transform.inverse(p),zone.transform);
+            if(!arrived || step) fly(f,h);
             f.bed(*this);
             if(p.y<g.radius) f.resolve(axes[1],g.radius-p.y,{},-1,true);
         }

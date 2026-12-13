@@ -279,7 +279,7 @@ void Engine::damage() {
     }
 }
 
-Metrics Engine::step(Edit action) {
+Metrics Engine::step(Edit action,Publication* publication) {
     stats={};
     auto t=Clock::now();
     auto start=t;
@@ -307,6 +307,12 @@ Metrics Engine::step(Edit action) {
     }
     stats.ready_ms=ms(start);
     if(stats.transfers) revision=tick+1;
+    if(publication) {
+        auto copy=Clock::now();
+        capture(publication->frame,true);
+        publication->snapshotMs=ms(copy);
+        if(publication->ready) publication->ready();
+    }
     dynamics->advance();
     t=Clock::now();
     aggregate->advance();
@@ -334,23 +340,30 @@ Metrics Engine::step(Edit action) {
     return stats;
 }
 
-void Engine::capture(Frame& frame) const {
-    frame.tick=tick;
+void Engine::capture(Frame& frame,bool beforeMotion) const {
+    frame.tick=tick+beforeMotion;
+    frame.poseTick=tick;
     frame.revision=revision;
     frame.inventory=stock;
     frame.parts.clear();
     frame.chips.clear();
     frame.dust.clear();
     frame.loose=int(live.size());
-    frame.awake=stats.awake;
+    frame.awake=0;
     frame.retained=fixedMass/site.mass;
-    frame.drop=stats.vertical_loss;
+    double total=fixedHeight;
     for(auto& batch:tiles) if(batch.skin) frame.parts.push_back({0,batch.skin,{},true});
     for(int id:live) {
         const auto& b=bodies[id];
         frame.parts.push_back({id,b.skin,b.pose(),b.sleeping});
+        frame.awake+=!b.sleeping;
+        if(beforeMotion) total+=b.position.y*b.skin->mass;
     }
-    for(auto& g:aggregate->grains) frame.chips.push_back(g.chip);
+    for(const auto& g:aggregate->grains) {
+        frame.chips.push_back(g.chip);
+        if(beforeMotion) total+=g.mass*g.chip.position.y;
+    }
+    frame.drop=beforeMotion?1-total/(site.mass*site.com.y):stats.vertical_loss;
     for(auto& a:dust) {
         double age=a.age/a.life;
         frame.dust.push_back({a.point,a.size*(.3+age),(1-age)*(1-age),a.seed});
@@ -392,7 +405,7 @@ std::uint64_t Engine::hash() const {
 World::World(const Site& site,Settings settings):site_(site),settings_(settings) {reset();}
 World::~World()=default;
 void World::reset() {engine_=std::make_unique<Engine>(site_,settings_);}
-Metrics World::step(Edit edit) {return engine_->step(edit);}
+Metrics World::step(Edit edit,Publication* publication) {return engine_->step(edit,publication);}
 void World::capture(Frame& frame) const {engine_->capture(frame);}
 std::uint64_t World::tick() const {return engine_->tick;}
 std::uint64_t World::hash() const {return engine_->hash();}

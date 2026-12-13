@@ -124,8 +124,8 @@ struct Engine {
     void cutCell(Cell c);
     void set(Cell c,int id);
     void refresh(bool rebalance=false);
-    Metrics step(Edit);
-    void capture(Frame&) const;
+    Metrics step(Edit,Publication* publication=nullptr);
+    void capture(Frame&,bool beforeMotion=false) const;
     std::uint64_t hash() const;
     void edit(const Edit&);
     Birth* release(std::vector<Cell>&&,const Body* parent=nullptr);

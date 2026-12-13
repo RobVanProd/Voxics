@@ -1,4 +1,5 @@
 #include "game.hpp"
+#include "pipeline.hpp"
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
 
@@ -214,8 +215,29 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     std::vector<int> before(world.owners().begin(),world.owners().end());
     std::size_t claimed=0;
     std::uint64_t revision=0;
+    std::optional<Pipeline> pipe;
+    if(workers>1) pipe.emplace(p);
     for(int i=0;i<2700;++i) {
-        auto result=p.advance(1,{},f);
+        Step result;
+        if(pipe) {
+            pipe->begin(1,{},true);
+            const Frame& visible=pipe->published();
+            check(visible.tick==std::uint64_t(i+1) && visible.poseTick==std::uint64_t(i),
+                  "incorrect published step");
+            result=pipe->finish();
+            world.capture(f);
+            check(visible.revision==f.revision && visible.inventory==f.inventory &&
+                  visible.parts.size()==f.parts.size() && visible.chips.size()==f.chips.size(),
+                  "material changed during integration");
+            for(std::size_t j=0;j<f.parts.size();++j)
+                check(visible.parts[j].id==f.parts[j].id && visible.parts[j].skin==f.parts[j].skin,
+                      "displayed obsolete shape");
+            for(std::size_t j=0;j<f.chips.size();++j)
+                check(visible.chips[j].seed==f.chips[j].seed &&
+                      visible.chips[j].material==f.chips[j].material &&
+                      visible.chips[j].half==f.chips[j].half,"incorrect chip generation");
+        } else result=p.advance(1,{},f);
+        check(f.tick==f.poseTick,"unfinished pose");
         auto& m=result.metrics;
         auto hash=world.hash();
         if(workers==1) hashes.push_back(hash);

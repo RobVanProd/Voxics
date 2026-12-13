@@ -69,11 +69,12 @@ void Player::reset(Tape tape) {
     cursor_=0;
 }
 void Player::replay() {reset(tape_);}
-Step Player::advance(int count,std::optional<Edit> input,Frame& frame) {
+Step Player::advance(int count,std::optional<Edit> input,Frame& frame,std::function<void()> onPublication) {
     using Clock=std::chrono::steady_clock;
     auto t=Clock::now();
     Step result{};
     result.steps=count;
+    Publication publication{frame,std::move(onPublication)};
     for(int i=0;i<count;++i) {
         if(i==0 && input) {
             // Intervening in a replay branches from the current pose.
@@ -85,13 +86,18 @@ Step Player::advance(int count,std::optional<Edit> input,Frame& frame) {
             result.last=tape_[cursor_++];
             e=result.last->edit;
         }
-        result.metrics=world_.step(e);
+        result.metrics=world_.step(e,publication.ready && i+1==count?&publication:nullptr);
         if(e.radius>0 && !result.metrics.removed) ++result.misses;
     }
     auto now=Clock::now();
     result.physics=std::chrono::duration<double,std::milli>(now-t).count();
-    world_.capture(frame);
-    result.snapshot=std::chrono::duration<double,std::milli>(Clock::now()-now).count();
+    if(publication.ready) {
+        result.snapshot=publication.snapshotMs;
+        result.physics-=result.snapshot;
+    } else {
+        world_.capture(frame);
+        result.snapshot=std::chrono::duration<double,std::milli>(Clock::now()-now).count();
+    }
     return result;
 }
 

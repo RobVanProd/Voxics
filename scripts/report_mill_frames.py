@@ -21,6 +21,46 @@ def summary(values, limit=FRAME):
     return "/".join(f"{x:.3f}" for x in q) + f" ({sum(v > limit for v in values)})"
 
 
+def presentation(data):
+    # Reconstruct the revision solely from the ownership changes.
+    # Verify that every painted tick got exactly that tick's skin.
+    revisions = [0]
+    gaps, delays, lag, poses = [], [], [], []
+    submitted = 0
+    for i, row in enumerate(data, 1):
+        revisions.append(i if row["transfers"] else revisions[-1])
+        tick = int(row["painted_tick"])
+        if (row["world_revision"] != revisions[i] or tick != row["painted_tick"]
+                or tick not in (i-1, i) or row["painted_revision"] != revisions[tick]):
+            raise ValueError(f"stale or invalid revision at tick {i}")
+        if "pose_tick" in row:
+            if tick != i or row["pose_tick"] not in (i-1, i):
+                raise ValueError(f"missed publication at tick {i}")
+            poses.append(i - row["pose_tick"])
+        if not submitted <= row["begin_ms"] <= row["submitted_ms"]:
+            raise ValueError(f"out of order timestamp at tick {i}")
+        if submitted:
+            gaps.append(row["submitted_ms"] - submitted)
+        submitted = row["submitted_ms"]
+        lag.append(i-tick)
+    if min(lag) != max(lag):
+        raise ValueError("overlap changed during the benchmark")
+    for i, row in enumerate(data):
+        if row["transfers"] and i + lag[i] < len(data):
+            shown = data[i + lag[i]]
+            if shown["painted_revision"] != row["world_revision"]:
+                raise ValueError(f"missing painted revision {i + 1}")
+            delays.append(shown["submitted_ms"] - row["begin_ms"])
+    pending = sum(bool(r["transfers"]) for r in data) - len(delays)
+    print("paint lag in ticks", lag[0], "submit gap", summary(gaps))
+    if poses:
+        if max(poses) != min(poses):
+            raise ValueError("motion phase changed during benchmark")
+        print("pose at start of integration" if poses[0] else "pose at end of integration")
+    print("changed tick start to first submission", len(delays), summary(delays),
+          "pending at end", pending)
+
+
 def report(path):
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", newline="") as file:
@@ -37,6 +77,8 @@ def report(path):
 
     if any(r["tick"] != i for i, r in enumerate(data, 1)):
         raise ValueError("missing or reordered tick")
+    if "painted_tick" in data[0]:
+        presentation(data)
     groups = {"all": data,
               "moving": [r for r in data if r["awake"] > 0],
               "high": [r for r in data if 1601 <= r["tick"] <= 1900],

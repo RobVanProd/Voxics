@@ -108,6 +108,7 @@ struct Search {
             if(pool[i].h.gap<pool[best].h.gap) best=i;
         while(best>=0 && p.count<8) {
             sat::Hit h=p.hits[p.count++]=pool[best].h;
+            if(p.count==8) break;
             pool[best].distance=-1;
             double score=0;
             best=-1;
@@ -198,10 +199,16 @@ struct Rigid::Impl {
     void geometry() {
         pairs.clear();
         sorted=w.live;
+        // Refit all moving runs at the same frozen pose before finding
+        // pairs. The publication step already did the first substep.
+        if(!prepared) w.run(w.live.size(),[&](size_t k){
+            int i=w.live[w.live.size()-1-k];
+            const auto& b=w.bodies[i];
+            if(!b.sleeping) trees[i].transform(b.pose());
+        });
         for(int i:sorted) {
             const auto& b=w.bodies[i];
             auto& tree=trees[i];
-            if(!prepared && !b.sleeping) tree.transform(b.pose());
             auto& x=states[i];
             x.im=1/b.skin->mass;
             auto r=rotationMatrix(b.rotation);
@@ -238,6 +245,9 @@ struct Rigid::Impl {
         }
         auto dispatch=[&](size_t k) {
             thread_local Search query;
+            // New fragments often overlap many neighbors. Start at
+            // that end, retaining original slots and witness order.
+            k=pairs.size()-1-k;
             auto [a,b,floor]=pairs[k];
             counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k]);
         };
