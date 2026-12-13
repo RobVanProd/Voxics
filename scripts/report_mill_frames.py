@@ -59,6 +59,15 @@ def presentation(data):
         print("pose at start of integration" if poses[0] else "pose at end of integration")
     print("changed tick start to first submission", len(delays), summary(delays),
           "pending at end", pending)
+    if "early_render_ms" in data[0]:
+        early = []
+        for row in data:
+            t = row["early_render_ms"]
+            if not 0 <= t <= row["render_ms"] or t and (not row["transfers"] or lag[0]):
+                raise ValueError(f"invalid early drawing time at tick {row['tick']}")
+            if t:
+                early.append(t)
+        print("fragment preparation included in render time", len(early), summary(early))
 
 
 def report(path):

@@ -777,3 +777,74 @@ The complete frame took 21.38 and 32.05 ms. The busy 300 ticks delivered
 a third worker increased those misses to 103 and one material update
 also ran late. The earlier 4.5 ms physics target and sustained whole-frame
 60 Hz remain open.
+
+### Reuse collision candidates between substeps
+
+A coarse list can outlive one rigid substep if the relative translation,
+both turns and the new search margin fit inside the original wider
+search. This experiment tried 8, 25 and 65 mm of extra search range.
+The 25 mm list kept the best balance of work on retry-heavy ticks.
+It expires at a tick boundary, a pair change or an unbounded transform.
+Every use checks today's double-precision run bounds in the original
+traversal order. No separation distance, motion limit or physics
+substep changes. A retry also retains the current effective masses and
+unscaled warm start while restoring the original velocities.
+
+An early prototype diverged at tick 1,808. The merge could consult an
+already consumed slot, missing ten candidate pairs. The corrected merge
+advances both cursors on a hit. The regression shrinks the pair keys
+from [2, 6] to [2], then grows them to [1, 2, 6] with new geometry.
+A second control compares every ordered leaf with a fresh walk through
+500 changes of relative pose and reach. Smaller debris grids cost more
+than the previous grid. The existing grid stays in place, with a second
+conservative check in the tilted member's own frame.
+
+### Draw during the material update
+
+Cells leaving the standing structure debit their material and first
+moment in source order. Once the new fragments are known, the renderer
+can project them while the structural skins and collision trees finish.
+If those are still busy after projection it can also prepare an unlit
+fragment depth layer. Only the complete current frame may reach the
+screen. Inputs include camera, positions, rotations, sizes, seed,
+material and order. Any mismatch causes a fresh draw. An equal depth
+still belongs to the earlier structural surface. Retained tiles keep
+their original relative order when an empty tile disappears. A single
+large moving mesh may now span several drawing jobs.
+
+`make mill-check` covers stale fragments, changing cameras, tile
+deletion and order, and scalar versus AVX2 depth and smoke. In
+`build/test_mill --full` the four-worker path compares all 183 changes
+against cold draws at 813 × 467, varying the camera and alternating
+projection and full layer preparation. All assertions passed. The
+359,838 independent overlap checks still peak at 7.7971 mm. The
+[reference](../../reports/prp05/mill/sweep/reference.txt) matches
+`e93ee92` across 2,700 ticks and 238 images per worker count. The
+2-worker event capture and receipts are byte-identical to the earlier
+183-event stream and pass the 4-worker replay audit.
+
+[Every run](../../reports/prp05/mill/sweep) uses the same SDL X11
+software executable under Xvfb, 1280 × 720 with HUD, two physics and
+three drawing workers, 60 warmup steps and 2,220 measured steps. No
+world time was discarded. `early_render_ms` is already included in
+`render_ms` and can overlap `ready_ms`. Whole time is measured directly,
+ending after both submission and integration. The paced runs sleep
+after the measured work, completing 37 seconds in 37.0001 seconds each.
+A work rate describes capacity, while submission timing measures what
+the application actually supplied. Neither measures display scanout.
+
+| Run | Busy work FPS | Busy late / 300 | Late material / 183 | Late changed submissions / 183 | Largest transfer ready / whole, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 23a | 93.78 | 13 | 1 | 5 | 13.51 / 21.92 |
+| 23b | 72.10 | 63 | 3 | 42 | 23.94 / 41.36 |
+| 23p paced | 86.94 | 12 | 0 | 8 | 13.26 / 21.60 |
+| 23q | 85.49 | 18 | 0 | 10 | 9.97 / 19.60 |
+| 23p2 paced | 87.87 | 9 | 0 | 6 | 9.23 / 19.43 |
+
+Across these five runs, all changed revisions reached the same painted
+tick, 911 of 915 material updates were ready within 16.67 ms, and 844
+of 915 reached submission in that time. The 92,746-cell release still
+missed the whole-frame deadline five times. See the
+[distributions](../../reports/prp05/mill/sweep/results.txt) for the full
+tails including the variable unpaced run and the separate 4.5 ms
+physics target. Neither target is met on every frame.

@@ -122,10 +122,9 @@ struct Engine {
     Engine(const Site&,Settings);
     ~Engine();
     void cutCell(Cell c);
-    void set(Cell c,int id);
     void refresh(bool rebalance=false);
     Metrics step(Edit,Publication* publication=nullptr);
-    void capture(Frame&,bool beforeMotion=false) const;
+    void capture(Frame&,bool beforeMotion=false,bool hasChips=false) const;
     std::uint64_t hash() const;
     void edit(const Edit&);
     // Rigid islands arrive in source order, small fragments in flood order.

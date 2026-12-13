@@ -62,6 +62,10 @@ struct Publication {
     Frame& frame;
     std::function<void()> ready;
     double snapshotMs{};
+    // Optional early handoff of frame.chips alone. This immutable span
+    // may be projected while the rest of the SAME frame is being built.
+    // Display and all other reads still wait for ready().
+    std::function<void()> chipsReady{};
 };
 
 struct Metrics {

@@ -78,22 +78,6 @@ void Engine::cutCell(Cell c) {
     for(int d:adj) if(owner[c+d]==0) tiles[tile(c+d)].dirty=true;
 }
 
-void Engine::set(Cell c,int id) {
-    auto& bin=stock[std::size_t(site[c].material)];
-    if(owner[c]==0) {
-        --bin.fixed;
-        if(id>0) ++bin.rigid;
-        --fixedCount;
-        double mass=properties(site[c].material).mass;
-        fixedMass-=mass;
-        fixedHeight-=center(c).y*mass;
-    } else if(id<0) --bin.rigid;
-    if(id<0) {
-        debrisMass+=properties(site[c].material).mass;
-        ++debrisCount;
-    }
-    owner[c]=id;
-}
 void Engine::refresh(bool rebalance) {
     if(!dirty && births.empty()) {
         if(rebalance) graph->balance();
@@ -159,7 +143,23 @@ Birth* Engine::release(std::vector<Cell>&& cells,const Body* parent) {
         // Both owners are mobile. No standing voxel or bond changes.
         for(Cell c:b.cells) owner[c]=id;
     } else {
-        for(Cell c:b.cells) set(c,id);
+        // All cells here come from the standing structure. Debit the
+        // totals in the original source order, including roundoff.
+        double mass=fixedMass,moment=fixedHeight;
+        for(Cell c:b.cells) {
+            if(owner[c]) throw std::logic_error("invalid standing transfer");
+            auto material=site[c].material;
+            auto& bin=stock[std::size_t(material)];
+            --bin.fixed;
+            ++bin.rigid;
+            double m=properties(material).mass;
+            mass-=m;
+            moment-=center(c).y*m;
+            owner[c]=id;
+        }
+        fixedCount-=int(b.cells.size());
+        fixedMass=mass;
+        fixedHeight=moment;
     }
     auto& birth=births.emplace_back();
     birth.id=id;
@@ -289,9 +289,22 @@ Metrics Engine::step(Edit action,Publication* publication) {
     double before=stats.build_ms;
     bool rebalance=graph->connect(action);
     stats.ownership_ms=ms(start);
+    // The edit and the support split have created all of this tick's
+    // fragments. The next change to them will be motion, after ready().
+    bool early=publication && publication->chipsReady && changed && !aggregate->grains.empty();
+    double copied=0;
+    if(early) {
+        auto copy=Clock::now();
+        auto& chips=publication->frame.chips;
+        chips.clear();
+        chips.reserve(aggregate->grains.size());
+        for(const auto& g:aggregate->grains) chips.push_back(g.chip);
+        copied=ms(copy);
+        publication->chipsReady();
+    }
     refresh(rebalance);
     graph->advance();
-    stats.structure_ms=ms(t)-(stats.build_ms-before);
+    stats.structure_ms=ms(t)-(stats.build_ms-before)-copied;
     if(changed) {
         std::erase_if(live,[&](int id){return !bodies[id].skin;});
         dynamics->wake();
@@ -308,8 +321,8 @@ Metrics Engine::step(Edit action,Publication* publication) {
     if(stats.transfers) revision=tick+1;
     if(publication) {
         auto copy=Clock::now();
-        capture(publication->frame,true);
-        publication->snapshotMs=ms(copy);
+        capture(publication->frame,true,early);
+        publication->snapshotMs=ms(copy)+copied;
         if(publication->ready) publication->ready();
     }
     dynamics->advance();
@@ -339,13 +352,13 @@ Metrics Engine::step(Edit action,Publication* publication) {
     return stats;
 }
 
-void Engine::capture(Frame& frame,bool beforeMotion) const {
+void Engine::capture(Frame& frame,bool beforeMotion,bool hasChips) const {
     frame.tick=tick+beforeMotion;
     frame.poseTick=tick;
     frame.revision=revision;
     frame.inventory=stock;
     frame.parts.clear();
-    frame.chips.clear();
+    if(!hasChips) frame.chips.clear();
     frame.dust.clear();
     frame.loose=int(live.size());
     frame.awake=0;
@@ -359,7 +372,7 @@ void Engine::capture(Frame& frame,bool beforeMotion) const {
         if(beforeMotion) total+=b.position.y*b.skin->mass;
     }
     for(const auto& g:aggregate->grains) {
-        frame.chips.push_back(g.chip);
+        if(!hasChips) frame.chips.push_back(g.chip);
         if(beforeMotion) total+=g.mass*g.chip.position.y;
     }
     frame.drop=beforeMotion?1-total/(site.mass*site.com.y):stats.vertical_loss;

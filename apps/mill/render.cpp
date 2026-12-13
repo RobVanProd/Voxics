@@ -1,6 +1,6 @@
 #include "render.hpp"
 #include "palette.hpp"
-#include "../collapse/pixels.hpp"
+#include "pixels.hpp"
 
 #ifndef __EMSCRIPTEN__
 #include "voxics/narrowphase_executor.hpp"
@@ -9,6 +9,7 @@
 #include <array>
 #include <chrono>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <cmath>
 #include <stdexcept>
@@ -175,7 +176,8 @@ Color illuminate(Color c,Vec3 n,double shade=1.) {
     return (power<<24)|tint(c,(sky+.84*sun)*shade,(sky+.07+.70*sun)*shade,(sky+.17+.45*sun)*shade);
 }
 
-void structure(Batch& dst,const View& view,const Instance& instance,bool cast=true) {
+void structure(Batch& dst,const View& view,const Instance& instance,
+               std::span<const Panel> panels,bool cast=true) {
     auto& pose=instance.pose;
     auto eye=pose.inverse(view.eye);
     auto r=inverseRotate(pose.rotation,view.right);
@@ -189,7 +191,7 @@ void structure(Batch& dst,const View& view,const Instance& instance,bool cast=tr
                float((f[k]-(view.cx*r[k]+view.cy*d[k])/view.focal)*80),
                float(eye[k]*80+8192.)};
     }
-    for(auto& q:instance.skin->panels) {
+    for(auto& q:panels) {
         int k=q.normal/2,j=(k+1)%3,l=(k+2)%3;
         double side=q.normal&1?-1.:1.;
         Vec3 n=basis[k]*side;
@@ -251,11 +253,14 @@ struct Stamp {
     Chip key{};
     int first{},last{};
     bool ready=false,seen=false;
-    bool same(const Chip& c) {
-        if(seen && key.seed==c.seed && key.material==c.material &&
+    bool matches(const Chip& c) const {
+        return seen && key.seed==c.seed && key.material==c.material &&
            !std::memcmp(&key.position,&c.position,sizeof(Vec3)) &&
            !std::memcmp(&key.rotation,&c.rotation,sizeof(Quat)) &&
-           !std::memcmp(&key.half,&c.half,sizeof(Vec3))) return true;
+           !std::memcmp(&key.half,&c.half,sizeof(Vec3));
+    }
+    bool same(const Chip& c) {
+        if(matches(c)) return true;
         key=c;
         ready=false;
         seen=true;
@@ -277,6 +282,7 @@ struct Gravel {
         for(auto& bin:occluders) bin.clear();
     }
     void add(const View& view,const Chip& chip,int indexInFrame,Stamp& cache,int width,int height) {
+        bool repeat=cache.same(chip);
         Vec3 delta=chip.position-view.eye;
         double depth=dot(view.forward,delta);
         if(depth<=.35) return;
@@ -292,7 +298,6 @@ struct Gravel {
         }
         if(p.x<-4*size*p.z || p.x>2*view.cx+4*size*p.z || p.y<-4*size*p.z ||
            p.y>2*view.cy+4*size*p.z) return;
-        bool repeat=cache.same(chip);
         if(repeat && cache.ready) {
             for(int j=cache.first;j<cache.last;++j) visible[j].push_back(~indexInFrame);
             ++reused;
@@ -460,6 +465,12 @@ struct Renderer::Impl {
     std::vector<Ridge> horizon;
     std::vector<Gravel> gravel;
     std::vector<Stamp> chipCoverage;
+    std::optional<Camera> chipCamera;
+    std::vector<float> chipDepth;
+    std::vector<Color> chipColor;
+    std::vector<char> occupied;
+    bool prepared{},layer{};
+    double projectedMs{},drawnMs{};
     std::vector<int> ends;
 #ifndef __EMSCRIPTEN__
     std::unique_ptr<DeterministicPairExecutor> pool;
@@ -474,6 +485,9 @@ struct Renderer::Impl {
         batches.resize(workers*4);
         gravel.resize(batches.size());
         baseShadows.resize(shadows.size(),-1000.f);
+        chipColor.resize(depth.size());
+        chipDepth.resize(depth.size());
+        occupied.resize((height+chipBand-1)/chipBand);
         (void)palette::atlas();
     }
     template<class F> void jobs(int n,F f) {
@@ -611,7 +625,12 @@ struct Renderer::Impl {
             int x0=std::max(0,int(pos.x-size)),x1=std::min(width,int(pos.x+size));
             for(int y=y0;y<y1;++y) {
                 float dy=float((y-pos.y)/size);
-                for(int x=x0;x<x1;++x) {
+                int x=x0;
+#ifdef VOXICS_AVX2
+                if(fast) x=scan::smoke(x,x1,depth.data()+width*y,pixels+width*y,
+                                          view.focal,pos.z*1.015,pos.x,size,dy,dust.opacity);
+#endif
+                for(;x<x1;++x) {
                     int i=width*y+x;
                     if(depth[i]*view.focal>pos.z*1.015) continue;
                     float dx=float((x-pos.x)/size);
@@ -622,6 +641,47 @@ struct Renderer::Impl {
                 }
             }
         }
+    }
+    void beginChips(Camera camera,std::size_t count) {
+        if(!chipCamera || *chipCamera!=camera) {
+            chipCamera=camera;
+            chipCoverage.clear();
+        }
+        chipCoverage.resize(count);
+    }
+    void projectChips(std::span<const Chip> chips,const View& view,int k) {
+        int n=int(gravel.size());
+        gravel[k].clear(height);
+        for(int i=int(chips.size())*k/n;i<int(chips.size())*(k+1)/n;++i)
+            gravel[k].add(view,chips[i],i,chipCoverage[i],width,height);
+    }
+    void prepare(std::span<const Chip> chips,Camera camera,const std::function<bool()>& building) {
+        prepared=false;
+        if(chips.empty()) return;
+        auto start=Clock::now();
+        View view(camera,width,height);
+        beginChips(camera,chips.size());
+        jobs(int(gravel.size()),[&](int k){projectChips(chips,view,k);});
+        auto projected=Clock::now();
+        projectedMs=std::chrono::duration<double,std::milli>(projected-start).count();
+        layer=!building || building();
+        if(!layer) {
+            drawnMs=0;
+            prepared=true;
+            return;
+        }
+        // First-wins depth order within the fragments. Leave a tie with
+        // the later structural pass to the structure, exactly as if we
+        // had drawn every fragment after the complete structural image.
+        jobs(int(occupied.size()),[&](int j) {
+            occupied[j]=std::any_of(gravel.begin(),gravel.end(),[&](auto& g){return !g.visible[j].empty();});
+            if(!occupied[j]) return;
+            int first=j*chipBand,last=std::min(height,first+chipBand);
+            std::fill_n(chipDepth.data()+first*width,(last-first)*width,-std::numeric_limits<float>::infinity());
+            for(auto& g:gravel) g.draw(chipDepth.data(),chipColor.data(),width,height,first,last,chipCoverage);
+        });
+        drawnMs=std::chrono::duration<double,std::milli>(Clock::now()-projected).count();
+        prepared=true;
     }
     Timings draw(const Frame& f,Camera camera,std::span<Color> pixels) {
         if(pixels.size()!=depth.size()) throw std::invalid_argument("mill frame dimensions");
@@ -635,6 +695,14 @@ struct Renderer::Impl {
         };
         View view(camera,width,height);
         int groups=int(batches.size());
+        bool ready=prepared && camera==*chipCamera && chipCoverage.size()==f.chips.size() &&
+            std::equal(chipCoverage.begin(),chipCoverage.end(),f.chips.begin(),
+                [](const Stamp& stamp,const Chip& chip){return stamp.matches(chip);});
+        prepared=false;
+        if(!ready) beginChips(camera,f.chips.size());
+        else times.early=projectedMs+drawnMs;
+        times.prepared=ready;
+        times.layer=ready && layer;
         // Keep unlit structural surfaces, never a composited frame.
         // Each changed part invalidates both its old and new bands.
         // Rasterize *all* candidates there, in original frame order,
@@ -646,7 +714,6 @@ struct Renderer::Impl {
         if(!remember) {
             skyline(view);
             cached.reset();
-            chipCoverage.clear();
         } else if(!reuse) {
             baseColor.resize(pixels.size());
             baseDepth.resize(pixels.size());
@@ -655,7 +722,6 @@ struct Renderer::Impl {
             cached=camera;
         }
         previous=camera;
-        chipCoverage.resize(f.chips.size());
         dirty.assign(n,!reuse);
         cast.assign(ns,false);
         project.clear();
@@ -666,7 +732,23 @@ struct Renderer::Impl {
         };
         int split=0;
         while(split<int(f.parts.size()) && !f.parts[split].id) ++split;
-        for(int i=split;i<int(fixed.size());++i) invalidate(fixed[i].geometry);
+        // A tile that becomes empty disappears from the frame. Match a
+        // monotone subsequence of the old list so a deletion needn't
+        // evict all later tiles. Replacements still invalidate both sets
+        // of bands below. Never reuse two tiles in a different tie order.
+        if(split<int(fixed.size())) {
+            int old=0;
+            for(int i=0;i<split;++i,++old) {
+                int last=int(fixed.size())-(split-i);
+                if(old<last) {
+                    int j=old;
+                    while(j<=last && fixed[j].skin!=f.parts[i].skin) ++j;
+                    if(j<=last) while(old<j) invalidate(fixed[old++].geometry);
+                }
+                if(old!=i) std::swap(fixed[i],fixed[old]);
+            }
+            while(old<int(fixed.size())) invalidate(fixed[old++].geometry);
+        }
         fixed.resize(split);
         for(int i=0;i<split;++i) {
             auto& t=fixed[i];
@@ -691,19 +773,26 @@ struct Renderer::Impl {
                 auto& t=fixed[i];
                 t.geometry.screen.clear(width,height);
                 if(t.update) t.geometry.sun.clear(sunSize,sunSize);
-                structure(t.geometry,view,f.parts[i],t.update);
+                structure(t.geometry,view,f.parts[i],t.skin->panels,t.update);
                 return;
             }
             auto& b=batches[k];
             b.screen.clear(width,height);
             b.sun.clear(sunSize,sunSize);
-            auto first=ends.begin(),last=ends.end();
-            auto it=k?std::lower_bound(first,last,k*count/groups):first;
-            auto end=k+1==groups?last:std::lower_bound(first,last,(k+1)*count/groups);
-            for(;it!=end;++it) structure(b,view,f.parts[split+(it-first)]);
-            gravel[k].clear(height);
-            for(int i=int(f.chips.size())*k/groups;i<int(f.chips.size())*(k+1)/groups;++i)
-                gravel[k].add(view,f.chips[i],i,chipCoverage[i],width,height);
+            // Split the ordered panel stream even inside one large
+            // release. Each batch is still drawn in original face order.
+            int lo=k*count/groups,hi=(k+1)*count/groups;
+            auto it=std::upper_bound(ends.begin(),ends.end(),lo);
+            for(;lo<hi;++it) {
+                int start=it==ends.begin()?0:it[-1];
+                int next=std::min(hi,*it);
+                if(lo<next) {
+                    auto& p=f.parts[split+(it-ends.begin())];
+                    structure(b,view,p,std::span(p.skin->panels).subspan(lo-start,next-lo));
+                }
+                lo=next;
+            }
+            if(!ready) projectChips(f.chips,view,k);
         });
         visibleFixed=castingFixed=0;
         for(auto& t:fixed) {
@@ -718,7 +807,7 @@ struct Renderer::Impl {
             times.casters+=int(b.sun.polygons.size());
         }
         for(auto& g:gravel) {times.faces+=int(g.pieces.size())+g.reused;times.casters+=int(g.spots.size());}
-        times.project=elapsed();
+        times.project=elapsed()+(ready?projectedMs:0);
         jobs(ns,[&](int j) {
             int first=j*band,end=std::min(sunSize,first+band);
             if(cast[j]) {
@@ -757,9 +846,20 @@ struct Renderer::Impl {
         });
         if(!f.chips.empty()) jobs((height+chipBand-1)/chipBand,[&](int j) {
             int first=j*chipBand,last=std::min(height,first+chipBand);
-            for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last,chipCoverage);
+            if(times.layer) {
+                if(!occupied[j]) return;
+                int i=first*width;
+#ifdef VOXICS_AVX2
+                if(fast) i=scan::compose(i,last*width,depth.data(),pixels.data(),chipDepth.data(),chipColor.data());
+#endif
+                for(;i<last*width;++i)
+                    if(depth[i]<chipDepth[i]) {
+                        depth[i]=chipDepth[i];
+                        pixels[i]=chipColor[i];
+                    }
+            } else for(auto& g:gravel) g.draw(depth.data(),pixels.data(),width,height,first,last,chipCoverage);
         });
-        times.paint=elapsed();
+        times.paint=elapsed()+(ready?drawnMs:0);
         jobs(n,[&](int j) {
             int first=j*band,end=std::min(height,first+band);
             lighting(view,first,end,pixels.data());
@@ -774,6 +874,9 @@ struct Renderer::Impl {
 
 Renderer::Renderer(int w,int h,unsigned workers):renderer_(std::make_unique<Impl>(w,h,workers)) {}
 Renderer::~Renderer()=default;
+void Renderer::prepare(std::span<const Chip> chips,Camera camera,const std::function<bool()>& building) {
+    renderer_->prepare(chips,camera,building);
+}
 Timings Renderer::draw(const Frame& frame,Camera camera,std::span<Color> pixels) {
     return renderer_->draw(frame,camera,pixels);
 }

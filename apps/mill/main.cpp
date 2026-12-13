@@ -341,7 +341,7 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
          "chips,fixed,detached,grains,patches,queries,witnesses,rubble_hits,impacts,overlap_mm,"
          "travel,speed,stress,drop,polygons,casters,substeps,retries,active_chips,transfers,rebuilt_cells,"
          "rebuilt_tiles,new_boxes,new_panels,ownership_ms,ready_ms,tree_ms,tree_caller_cpu_ms,"
-         "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,hash\n";
+         "begin_ms,world_revision,painted_tick,painted_revision,pose_tick,early_render_ms,hash\n";
     int tick=0;
     for(auto& row:data) {
         auto& s=row.step;
@@ -357,7 +357,8 @@ void output(const std::vector<Sample>& data,const Options& o,double elapsed) {
            <<','<<m.vertical_loss<<','<<v.faces<<','<<v.casters<<','<<m.substeps<<','<<m.retries<<','
            <<m.active_chips<<','<<m.transfers<<','<<m.rebuilt_cells<<','<<m.rebuilt_tiles<<','
            <<m.new_boxes<<','<<m.new_panels<<','<<m.ownership_ms<<','<<m.ready_ms<<','<<m.tree_ms<<','<<m.tree_caller_cpu_ms<<','
-           <<row.begin<<','<<row.revision<<','<<row.paintedTick<<','<<row.paintedRevision<<','<<row.poseTick<<',';
+           <<row.begin<<','<<row.revision<<','<<row.paintedTick<<','<<row.paintedRevision<<','<<row.poseTick<<','
+           <<v.early<<',';
         if(o.hash) out<<row.hash;
         out<<'\n';
     }
@@ -445,6 +446,8 @@ int run(const Options& o) {
             if(!in.cuts.empty()) {edit=in.cuts.front();in.cuts.pop_front();}
             pipe.begin(steps,edit,!direct);
             if(direct) finish();
+            else if(auto chips=pipe.fragments();!chips.empty())
+                renderer.prepare(chips,ui.camera,[&]{return pipe.building();});
         }
         const auto& view=steps && !direct?pipe.published():pipe.frame();
         if(steps && !direct) {
@@ -467,7 +470,7 @@ int run(const Options& o) {
         auto shown=Clock::now();
         if(steps && !direct) finish();
         auto stop=Clock::now();
-        if(o.bench) data.push_back({ms(begin,stop),ms(before,after),ms(after,shown),ms(start,shown),
+        if(o.bench) data.push_back({ms(begin,stop),ms(before,after)+timing.early,ms(after,shown),ms(start,shown),
                                     ms(start,begin),result,timing,o.hash?player.simulation().hash():0,
                                     pipe.frame().revision,paintedTick,paintedRevision,poseTick});
         ++n;

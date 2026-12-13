@@ -33,11 +33,24 @@ public:
         pending_=true;
         request_=true;
         early_=early;
+        chips_=false;
         published_=false;
         error_=nullptr;
         count_=count;
         input_=edit;
         start_.notify_one();
+    }
+    std::span<const Chip> fragments() {
+        std::unique_lock lock(mutex_);
+        if(!early_ || !request_) throw std::logic_error("no material publication requested");
+        end_.wait(lock,[this]{return chips_ || published_ || !pending_;});
+        if(!pending_ && error_) std::rethrow_exception(error_);
+        if(published_ || !chips_) return {};
+        return buffer_[1-index_].chips;
+    }
+    bool building() {
+        std::lock_guard lock(mutex_);
+        return pending_ && !published_;
     }
     const Frame& published() {
         std::unique_lock lock(mutex_);
@@ -64,13 +77,20 @@ private:
             lock.unlock();
             std::exception_ptr error;
             try {
-                std::function<void()> ready;
-                if(early_) ready=[this] {
-                    std::lock_guard lock(mutex_);
-                    published_=true;
-                    end_.notify_one();
-                };
-                last_=player_.advance(count_,input_,buffer_[1-index_],std::move(ready));
+                std::function<void()> ready,chips;
+                if(early_) {
+                    ready=[this] {
+                        std::lock_guard lock(mutex_);
+                        published_=true;
+                        end_.notify_one();
+                    };
+                    chips=[this] {
+                        std::lock_guard lock(mutex_);
+                        chips_=true;
+                        end_.notify_one();
+                    };
+                }
+                last_=player_.advance(count_,input_,buffer_[1-index_],std::move(ready),std::move(chips));
             } catch(...) {error=std::current_exception();}
             lock.lock();
             error_=error;
@@ -83,7 +103,7 @@ private:
     int index_{},count_{};
     std::optional<Edit> input_;
     Step last_{};
-    bool stop_{},pending_{},request_{},early_{},published_{};
+    bool stop_{},pending_{},request_{},early_{},chips_{},published_{};
     std::exception_ptr error_;
     std::mutex mutex_;
     std::condition_variable start_,end_;

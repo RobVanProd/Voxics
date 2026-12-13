@@ -2,6 +2,7 @@
 
 #include "voxics/lab/mill/world.hpp"
 
+#include <functional>
 #include <span>
 
 namespace voxics::millgame {
@@ -22,11 +23,17 @@ struct View {
 struct Timings {
     double project{},shadow{},paint{},light{},dust{};
     int faces{},casters{};
+    double early{};
+    bool prepared{},layer{};
 };
 class Renderer {
 public:
     Renderer(int width,int height,unsigned workers);
     ~Renderer();
+    // Project fragments into private storage. If the world is still
+    // building, also rasterize an unlit layer. draw() rechecks all
+    // inputs and displays only the complete material revision.
+    void prepare(std::span<const Chip>,Camera,const std::function<bool()>& building={});
     Timings draw(const Frame&,Camera,std::span<Color>);
 private:
     struct Impl;

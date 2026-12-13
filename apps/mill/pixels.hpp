@@ -1,0 +1,67 @@
+#pragma once
+
+#include "../collapse/pixels.hpp"
+
+#ifdef VOXICS_AVX2
+namespace voxics::millgame::scan {
+
+VOXICS_AVX2 inline int compose(int begin,int end,float* depth,std::uint32_t* pixels,
+                                const float* layer,const std::uint32_t* paint) {
+    int i=begin;
+    for(;i+8<=end;i+=8) {
+        auto z=_mm256_loadu_ps(layer+i);
+        auto closer=_mm256_cmp_ps(_mm256_loadu_ps(depth+i),z,_CMP_LT_OQ);
+        if(!_mm256_movemask_ps(closer)) continue;
+        auto lanes=_mm256_castps_si256(closer);
+        _mm256_maskstore_ps(depth+i,lanes,z);
+        _mm256_maskstore_epi32(reinterpret_cast<int*>(pixels+i),lanes,
+                               _mm256_loadu_si256(reinterpret_cast<const __m256i*>(paint+i)));
+    }
+    return i;
+}
+
+// Smoke uses double precision for the perspective divide and the final
+// opacity. The radial falloff uses floats. Keep even the zero-opacity
+// writes, since they clear the lighting channel in the scalar path.
+VOXICS_AVX2 inline int smoke(int begin,int end,const float* z,std::uint32_t* pixels,
+                             double focal,double cutoff,double center,double radius,
+                             float dy,double opacity) {
+    const auto f=_mm256_set1_pd(focal),limit=_mm256_set1_pd(cutoff);
+    const auto c=_mm256_set1_pd(center),r=_mm256_set1_pd(radius);
+    const auto op=_mm256_set1_pd(opacity),k=_mm256_set1_pd(57.);
+    const auto y2=_mm256_set1_ps(dy*dy);
+    const auto one=_mm256_set1_ps(1);
+    const auto color=_mm256_set1_epi32(0xddc7ae);
+    const auto full=_mm256_set1_epi32(256);
+    const auto x=_mm256_setr_pd(0,1,2,3);
+    int i=begin;
+    for(;i+8<=end;i+=8) {
+        auto lo=_mm256_cvtps_pd(_mm_loadu_ps(z+i));
+        auto hi=_mm256_cvtps_pd(_mm_loadu_ps(z+i+4));
+        auto a=_mm256_cmp_pd(lo*f,limit,_CMP_NGT_UQ);
+        auto b=_mm256_cmp_pd(hi*f,limit,_CMP_NGT_UQ);
+        if(!_mm256_movemask_pd(_mm256_or_pd(a,b))) continue;
+        auto p=_mm256_cvtpd_ps((_mm256_set1_pd(i)+x-c)/r);
+        auto q=_mm256_cvtpd_ps((_mm256_set1_pd(i+4)+x-c)/r);
+        auto dx=_mm256_insertf128_ps(_mm256_castps128_ps256(p),q,1);
+        auto t=one-dx*dx-y2;
+        auto radial=_mm256_cmp_ps(t,_mm256_setzero_ps(),_CMP_GT_OQ);
+        if(!_mm256_movemask_ps(radial)) continue;
+        auto t0=_mm256_cvtps_pd(_mm256_castps256_ps128(t));
+        auto t1=_mm256_cvtps_pd(_mm256_extractf128_ps(t,1));
+        auto first=_mm256_cvttpd_epi32(op*t0*t0*k);
+        auto last=_mm256_cvttpd_epi32(op*t1*t1*k);
+        auto scale=_mm256_inserti128_si256(_mm256_castsi128_si256(first),last,1);
+        // Select one all-zero or all-one word per double comparison.
+        auto bits=_mm256_shuffle_ps(_mm256_castpd_ps(a),_mm256_castpd_ps(b),_MM_SHUFFLE(2,0,2,0));
+        auto mask=_mm256_permute4x64_epi64(_mm256_castps_si256(bits),_MM_SHUFFLE(3,1,2,0));
+        auto src=_mm256_loadu_si256(reinterpret_cast<const __m256i*>(pixels+i));
+        auto value=_mm256_add_epi32(game::pixels::scale(src,_mm256_sub_epi32(full,scale)),
+                                     game::pixels::scale(color,scale));
+        auto keep=_mm256_and_si256(mask,_mm256_castps_si256(radial));
+        _mm256_storeu_si256(reinterpret_cast<__m256i*>(pixels+i),_mm256_blendv_epi8(src,value,keep));
+    }
+    return i;
+}
+} // namespace voxics::millgame::scan
+#endif

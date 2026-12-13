@@ -69,12 +69,13 @@ void Player::reset(Tape tape) {
     cursor_=0;
 }
 void Player::replay() {reset(tape_);}
-Step Player::advance(int count,std::optional<Edit> input,Frame& frame,std::function<void()> onPublication) {
+Step Player::advance(int count,std::optional<Edit> input,Frame& frame,std::function<void()> onPublication,
+                     std::function<void()> onChips) {
     using Clock=std::chrono::steady_clock;
     auto t=Clock::now();
     Step result{};
     result.steps=count;
-    Publication publication{frame,std::move(onPublication)};
+    Publication publication{frame,std::move(onPublication),0.,std::move(onChips)};
     for(int i=0;i<count;++i) {
         if(i==0 && input) {
             // Intervening in a replay branches from the current pose.

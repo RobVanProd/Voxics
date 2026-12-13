@@ -1,8 +1,10 @@
 #include "game.hpp"
+#include "palette.hpp"
 #include "pipeline.hpp"
+#include "pixels.hpp"
 #include "mill_oracle.hpp"
 #include "../src/lab/mill/features.hpp"
-#include "../src/lab/mill/broadphase.hpp"
+#include "../src/lab/mill/neighborhood.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,6 +18,47 @@ using namespace voxics;
 using namespace voxics::millgame;
 namespace {
 void check(bool condition,const char* text) {if(!condition) throw std::runtime_error(text);}
+
+void layers() {
+#ifdef VOXICS_AVX2
+    if(!game::pixels::available()) return;
+    // All 256 combinations of depth comparisons, including ties.
+    // Vary both alignment and dust radius across each group of lanes.
+    for(int code=0;code<256;++code) for(int start=0;start<8;++start) {
+        std::array<Color,32> dst{},paint{};
+        std::array<float,32> z{},layer{};
+        for(int i=0;i<32;++i) {
+            dst[i]=scatter(i+code*32);
+            paint[i]=scatter(i+341);
+            auto k=(i-start+8)&7;
+            z[i]=(code>>k)&1?.25f:.5f;
+            layer[i]=.5f;
+        }
+        auto old=dst;
+        auto copy=z;
+        int end=scan::compose(start,start+21,z.data(),dst.data(),layer.data(),paint.data());
+        check(end==start+16,"unexpected depth batch");
+        for(int i=0;i<32;++i) {
+            bool use=i>=start && i<end && copy[i]<layer[i];
+            check(dst[i]==(use?paint[i]:old[i]) && z[i]==(use?layer[i]:copy[i]),"depth tie or tail changed");
+        }
+        dst=old;
+        double center=start+8+variation(code),radius=.0625+(code%23);
+        float dy=float(variation(code+3));
+        double opacity=(code%7)*.125;
+        end=scan::smoke(start,start+21,copy.data(),dst.data(),731.,731.*.25,center,radius,dy,opacity);
+        check(end==start+16,"unexpected smoke batch");
+        for(int i=start;i<end;++i) if(copy[i]*731.<=731.*.25) {
+            float dx=float((i-center)/radius);
+            float t=1-dx*dx-dy*dy;
+            if(t<=0) continue;
+            int k=int(opacity*t*t*57);
+            old[i]=dim(old[i],256-k)+dim(0xddc7ae,k);
+        }
+        check(dst==old,"changed smoke pixel");
+    }
+#endif
+}
 
 void candidateOrder() {
     // Brute force all leaves, in the required traversal order. No
@@ -72,6 +115,67 @@ void candidateOrder() {
         for(double m:{std::nextafter(gap,0.),gap,std::nextafter(gap,1.)}) compare(a,b,m);
     }
     check(count>80000,"insufficient intersecting run coverage");
+}
+
+void movingNeighbors() {
+    using namespace lab::mill::detail;
+    using Tree=RunTree<lab::publish::Proxy>;
+    unsigned seed=74;
+    auto random=[&] {return 2*variation(seed++)-1;};
+    auto point=[&] {return Vec3{random(),random(),random()};};
+    Tree a,b;
+    for(auto t:{&a,&b}) {
+        for(int i=0;i<53;++i) t->local.push_back({point(),abs(point())*.3});
+        t->seal();
+    }
+    Neighborhood list;
+    int reused=0,hits=0;
+    for(int k=0;k<500;++k) {
+        // Large common translation, small relative translation, two
+        // independent rotations, and abrupt changes to the search margin.
+        Vec3 base=point()*400;
+        double t=k*.0009;
+        RunMotion x{base,axisAngle({1,5,6},t),3};
+        RunMotion y{base+Vec3{t,t,0},axisAngle({1,-5,-2},t),3};
+        a.transform({x.center,x.orientation});
+        b.transform({y.center,y.orientation});
+        double margin=k%13?.002:.15;
+        std::vector<std::pair<int,int>> fresh,observed;
+        a.pairs(b,margin,[&](int i,int j){fresh.emplace_back(i,j);});
+        reused+=list.query(a,b,x,y,margin,true,[&](int i,int j){observed.emplace_back(i,j);});
+        check(fresh==observed,"stale or reordered moving run list");
+        hits+=int(fresh.size());
+    }
+    check(reused>300 && hits>10000,"insufficient rotating list coverage");
+
+    // After merging key 2, the old scratch slot contains retired key 6.
+    // It must never supply the neighborhood for the new key 6.
+    struct Pair {int id;std::uint64_t key() const {return id;}};
+    Neighborhoods q;
+    Tree at,away;
+    at.local.push_back({{0,0,0},{.1,.1,.1}});
+    away.local.push_back({{2,0,0},{.1,.1,.1}});
+    for(auto t:{&at,&away}) {t->seal();t->transform({});}
+    auto probe=[&](int slot,const Tree& other,int expected,bool reuse) {
+        int found=0;
+        RunMotion motion{{},{},3};
+        bool used=q[slot].query(at,other,motion,motion,.002,true,[&](int i,int j) {
+            check(!i && !j,"wrong leaf");
+            ++found;
+        });
+        check(found==expected && used==reuse,"retired neighborhood reused");
+    };
+    q.begin(std::vector<Pair>{{2},{6}});
+    probe(0,at,1,false);
+    probe(1,away,0,false);
+    q.begin(std::vector<Pair>{{2}});
+    probe(0,at,1,true);
+    q.begin(std::vector<Pair>{{1},{2},{6}});
+    probe(1,at,1,true);
+    probe(2,at,1,false);
+    q.clear();
+    q.begin(std::vector<Pair>{{1},{2},{6}});
+    probe(1,away,0,false);
 }
 
 void separatingFeatures() {
@@ -227,15 +331,52 @@ void controls(const Site& s) {
     // draw after motion, camera changes, and an edit of the far partition.
     auto compare=[&] {
         Renderer cold(959,541,1);
-        cold.draw(f,ui.camera,x);b.draw(f,ui.camera,y);
+        cold.draw(f,ui.camera,x);
+        auto result=b.draw(f,ui.camera,y);
+        check(!result.prepared,"stale fragment layer accepted");
         check(x==y,"stale depth, shadow or color after cache reuse");
     };
     compare();
     auto saved=f;
+    // Keep the early layer private until the frame is complete. A
+    // different key, camera, count or order must force a fresh draw.
+    b.prepare(f.chips,ui.camera);
+    auto valid=b.draw(f,ui.camera,y);
+    check(x==y && valid.prepared && valid.layer,"early fragment layer changed depth order");
+    b.prepare(f.chips,ui.camera,[]{return false;});
+    auto projected=b.draw(f,ui.camera,y);
+    check(x==y && projected.prepared && !projected.layer,"early projection changed depth order");
+    b.prepare(f.chips,ui.camera);
+    f.chips.front().position.y+=2;
+    compare();
+    b.prepare(f.chips,ui.camera);
+    f.chips.front().seed^=7;
+    compare();
+    b.prepare(f.chips,ui.camera);
+    f.chips.pop_back();
+    compare();
+    f=saved;
+    b.prepare(f.chips,ui.camera);
+    std::reverse(f.chips.begin(),f.chips.end());
+    compare();
+    f=saved;
+    b.prepare(f.chips,ui.camera);
+    ui.orbit(-59,23);
+    compare();
+    ui.home();
+    compare();
     // Same camera, no new skin allocations. Remove a tile, move
     // another across bands, then restore the previous view verbatim.
     check(f.parts.size()>2,"missing standing render tiles");
     f.parts.erase(f.parts.begin()+f.parts.size()/2);
+    compare();
+    f.parts.erase(f.parts.begin());
+    std::reverse(f.parts.begin(),f.parts.end());
+    compare();
+    f=saved;
+    compare();
+    for(int i=int(f.parts.size())-1;i>=0;--i)
+        if(i%5==1) f.parts.erase(f.parts.begin()+i);
     compare();
     f.parts.front().pose.position={1.37,3.,.1};
     compare();
@@ -288,14 +429,37 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
     std::size_t claimed=0;
     std::uint64_t revision=0;
     std::optional<Pipeline> pipe;
-    if(workers>1) pipe.emplace(p);
+    std::optional<Renderer> staged;
+    constexpr int renderWidth=813,renderHeight=467;
+    std::vector<Color> reference,combined;
+    if(workers>1) {
+        pipe.emplace(p);
+        staged.emplace(renderWidth,renderHeight,workers);
+        reference.resize(renderWidth*renderHeight);
+        combined.resize(reference.size());
+    }
     for(int i=0;i<2700;++i) {
         Step result;
         if(pipe) {
             pipe->begin(1,{},true);
+            auto early=pipe->fragments();
             const Frame& visible=pipe->published();
+            if(!early.empty())
+                check(early.data()==visible.chips.data() && early.size()==visible.chips.size(),
+                      "fragment buffer changed before the material commit");
             check(visible.tick==std::uint64_t(i+1) && visible.poseTick==std::uint64_t(i),
                   "incorrect published step");
+            if(visible.revision!=revision) {
+                Camera camera;
+                if(i%5==0) camera.yaw+=1.75*std::sin(.1*i);
+                staged->prepare(visible.chips,camera,[i]{return i%2==0;});
+                auto draw=staged->draw(visible,camera,combined);
+                Renderer cold(renderWidth,renderHeight,1);
+                cold.draw(visible,camera,reference);
+                check(draw.prepared==!visible.chips.empty() && draw.layer==(draw.prepared && i%2==0)
+                          && combined==reference,
+                      "staged release differs from fresh rendering");
+            }
             result=pipe->finish();
             world.capture(f);
             check(visible.revision==f.revision && visible.inventory==f.inventory &&
@@ -368,7 +532,9 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
 
 int main(int argc,char** argv) {
     try {
+        layers();
         candidateOrder();
+        movingNeighbors();
         separatingFeatures();
         Site site;
         controls(site);

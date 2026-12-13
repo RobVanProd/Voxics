@@ -54,6 +54,7 @@ struct Zone {
     int id;
     Aabb bounds;
     Transform transform;
+    Aabb rest;
 };
 constexpr int columns=64;
 int region(double a) {return std::clamp(floorInt(a)+columns/2,0,columns-1);}
@@ -147,9 +148,19 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Origin orig
         item.box.include(p);
         if(item.count++==0 || properties(item.material).mass<m) item.material=material;
         contributions.push_back({c,first+int(&item-a.batch.data())});
-        ++stock[std::size_t(material)].chips[std::size_t(origin)];
+        auto& bin=stock[std::size_t(material)];
+        ++bin.chips[std::size_t(origin)];
         if(!parent && origin==Origin::Cut) cutCell(c);
-        set(c,-1);
+        if(parentId) --bin.rigid;
+        else {
+            --bin.fixed;
+            --fixedCount;
+            fixedMass-=m;
+            fixedHeight-=p.y*m;
+        }
+        debrisMass+=m;
+        ++debrisCount;
+        owner[c]=-1;
     }
     auto transform=parent?parent->pose():Transform{};
     for(auto& item:a.batch) {
@@ -353,7 +364,7 @@ void Aggregate::advance() {
         auto box=transformed(b.skin->bounds,t).expanded(.30);
         for(int x=region(box.min.x);x<=region(box.max.x);++x)
             for(int z=region(box.min.z);z<=region(box.max.z);++z)
-                a.zones[region(x,z)].push_back({id,box,t});
+                a.zones[region(x,z)].push_back({id,box,t,b.skin->bounds});
     }
     constexpr Aabb siteBox{{-sx*pitch*.5-.4,-.4,-sz*pitch*.5-.4},
                            { sx*pitch*.5+.4,sy*pitch+.4,sz*pitch*.5+.4}};
@@ -388,8 +399,14 @@ void Aggregate::advance() {
         q=normalized(Quat{1,angle.x,angle.y,angle.z}*q);
         f.support=f.second=f.side=-2;
         if(siteBox.contains(p)) f.sample(w,0,p,{});
-        for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p))
-            f.sample(w,zone.id,zone.transform.inverse(p),zone.transform);
+        for(auto& zone:a.zones[region(region(p.x),region(p.z))]) if(zone.bounds.contains(p)) {
+            // A tilted slab can occupy very little of its world AABB.
+            // Every axial probe ends within a radius of its start in
+            // local coordinates. Include a rounding allowance at faces.
+            auto local=zone.transform.inverse(p);
+            if(zone.rest.expanded(g.radius+1.e-7).contains(local))
+                f.sample(w,zone.id,local,zone.transform);
+        }
     };
     // Only the flight to the first contact with the chip bed is
     // independent. All bed reads, support checks and deposits keep

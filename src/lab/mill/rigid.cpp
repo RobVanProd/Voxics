@@ -1,5 +1,5 @@
 #include "state.hpp"
-#include "broadphase.hpp"
+#include "neighborhood.hpp"
 #include "features.hpp"
 #include "../collapse/contact.hpp"
 #include "../collapse/constraints.hpp"
@@ -111,7 +111,8 @@ struct Search {
         }
     }
     int query(sat::Patch& p,const Tree& a,const Tree& b,bool floor,
-              std::vector<Limit>& out) {
+              std::vector<Limit>& out,detail::Neighborhood& list,
+              const detail::RunMotion& x,const detail::RunMotion& y,bool again) {
         pool.clear();
         out.clear();
         limits=&out;
@@ -121,7 +122,7 @@ struct Search {
         if(floor) {
             for(int i=0;i<int(b.boxes.size());++i)
                 if(b.boxes[i].bounds.min.y<margin) test(a,b,-1,i,margin);
-        } else a.pairs(b,margin,[&](int i,int j){test(a,b,i,j,margin);});
+        } else list.query(a,b,x,y,margin,again,[&](int i,int j){test(a,b,i,j,margin);});
         reduce(p);
         return queries;
     }
@@ -133,6 +134,8 @@ struct Rigid::Impl {
     Engine& w;
     std::vector<State> states;
     std::vector<Tree> trees;
+    std::vector<detail::RunMotion> motion;
+    detail::Neighborhoods nearby;
     std::vector<Progress> progress;
     std::vector<Drift> drifts;
     std::vector<std::vector<Limit>> limits;
@@ -140,16 +143,19 @@ struct Rigid::Impl {
     std::vector<Pair> pairs;
     std::vector<sat::Patch> hits;
     std::vector<Warm> previous,next;
+    struct Seed {double lambda{};Vec3 lateral;};
+    std::vector<Seed> seeds;
     std::vector<Row> rows;
     std::vector<Block> blocks;
     Islands islands;
-    double h=tickTime/4,ratio=1;
+    double h=tickTime/4;
     bool prepared=false;
     explicit Impl(Engine& world):w(world) {}
 
     void build() {
         auto n=w.bodies.size();
         states.resize(n);
+        motion.resize(n);
         drifts.resize(n);
         trees.resize(n);
         for(size_t i=1;i<n;++i)
@@ -182,7 +188,7 @@ struct Rigid::Impl {
         prepared=true;
     }
 
-    void geometry() {
+    void geometry(bool again) {
         pairs.clear();
         sorted=w.live;
         // Refit all moving runs at the same frozen pose before finding
@@ -194,6 +200,7 @@ struct Rigid::Impl {
         });
         for(int i:sorted) {
             const auto& b=w.bodies[i];
+            motion[i]={b.position,b.rotation,b.skin->radius};
             auto& tree=trees[i];
             auto& x=states[i];
             x.im=1/b.skin->mass;
@@ -229,13 +236,15 @@ struct Rigid::Impl {
             hits.resize(pairs.size());
             limits.resize(pairs.size());
         }
+        nearby.begin(pairs);
         auto dispatch=[&](size_t k) {
             thread_local Search query;
             // New fragments often overlap many neighbors. Start at
             // that end, retaining original slots and witness order.
             k=pairs.size()-1-k;
             auto [a,b,floor]=pairs[k];
-            counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k]);
+            counts[k]=query.query(hits[k],trees[a],trees[b],floor,limits[k],
+                                  nearby[k],motion[a],motion[b],again);
         };
         w.run(pairs.size(),dispatch);
         w.stats.pairs+=std::accumulate(counts.begin(),counts.end(),0);
@@ -254,10 +263,6 @@ struct Rigid::Impl {
         for(int id:w.live) {
             auto& b=w.bodies[id];
             if(b.sleeping && progress[islands.root(id)].awake) {b.sleeping=false;b.quiet=0;}
-            auto& x=states[id];
-            x.speed={b.velocity,b.omega};
-            x.correction={};
-            if(!b.sleeping) x.speed.v+=w.cfg.gravity*h;
         }
         int cursor=0;
         size_t old=0;
@@ -272,19 +277,21 @@ struct Rigid::Impl {
             unsigned used=0;
             int n=hits[k].count;
             blocks.push_back({pair,cursor,n});
-            if(cursor+n>int(rows.size())) rows.resize(cursor+n);
+            if(cursor+n>int(rows.size())) {
+                rows.resize(cursor+n);
+                seeds.resize(cursor+n);
+            }
             auto& x=states[a];auto& y=states[b];
             for(int j=0;j<n;++j) {
                 auto hit=hits[k].hits[j];
+                auto& seed=seeds[cursor];
+                seed={};
                 auto& row=rows[cursor++];
                 row.ra=a?hit.point-w.bodies[a].position:Vec3{};
                 row.rb=hit.point-body.position;
                 row.normal=hit.normal;
                 row.init(x,y);
                 row.gap=hit.gap;
-                row.closing=dot(hit.normal,x.speed.at(row.ra)-y.speed.at(row.rb));
-                row.target=-std::max(0.,row.gap)/h;
-                row.split=0;row.lambda=0;row.lateral={};
                 w.stats.overlap=std::max(w.stats.overlap,-row.gap);
                 progress[a].overlap=std::max(progress[a].overlap,-row.gap);
                 progress[b].overlap=std::max(progress[b].overlap,-row.gap);
@@ -301,13 +308,36 @@ struct Rigid::Impl {
                     if(pick>=0) {
                         used|=1u<<pick;
                         auto c=cache.hits[pick];
-                        row.lambda=c.impulse*ratio;
-                        row.lateral=(c.lateral-row.normal*dot(row.normal,c.lateral))*ratio;
+                        seed={c.impulse,c.lateral-row.normal*dot(row.normal,c.lateral)};
                     }
                 }
             }
         }
-        w.stats.witnesses+=cursor;
+    }
+
+    // Frozen geometry, effective mass and the nearest warm witnesses
+    // do not depend on the trial duration. Every retry starts with the
+    // original velocities and unscaled impulses, never a rejected solve.
+    void restart(double ratio) {
+        for(int id:w.live) {
+            auto& b=w.bodies[id];
+            auto& x=states[id];
+            x.speed={b.velocity,b.omega};
+            x.correction={};
+            if(!b.sleeping) x.speed.v+=w.cfg.gravity*h;
+        }
+        for(auto [pair,begin,n]:blocks) {
+            auto& x=states[pair.a];auto& y=states[pair.b];
+            for(int j=begin;j<begin+n;++j) {
+                auto& row=rows[j];
+                row.closing=dot(row.normal,x.speed.at(row.ra)-y.speed.at(row.rb));
+                row.target=-std::max(0.,row.gap)/h;
+                row.split=0;
+                row.lambda=seeds[j].lambda*ratio;
+                row.lateral=seeds[j].lateral*ratio;
+            }
+            w.stats.witnesses+=n;
+        }
     }
 
     void roll(const Block& b) {
@@ -524,6 +554,7 @@ struct Rigid::Impl {
         if(!any) return;
         auto t=Clock::now();
         progress.assign(w.bodies.size(),{});
+        nearby.clear();
         double remaining=tickTime;
         while(remaining>1.e-12) {
             double speed=0;
@@ -534,16 +565,16 @@ struct Rigid::Impl {
             int count=std::max(1,int(std::ceil(remaining*std::max(240.,speed/.095)-1.e-10)));
             double prior=h;
             h=remaining/count;
-            geometry();
+            geometry(count>1);
             w.stats.collision_ms+=ms(t);
             t=Clock::now();
             // Retry the time interval on exactly the same frozen candidates,
             // starting from the original velocities. Only accepted intervals
             // commit impulses, damage, warm starts and motion.
             int attempts=0;
+            prepare();
             for(;;) {
-                ratio=h/prior;
-                prepare();
+                restart(h/prior);
                 impulses();
                 correct();
                 if(admissible()) break;
