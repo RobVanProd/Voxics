@@ -1200,3 +1200,18 @@ ticks and views at one, two and four workers. Eight of 4,392 isolated
 updates took longer than 16.67 ms, including three of 576 updates with
 at least 10,000 transfers. The worst took 80.27 ms. The 4.5 ms physics
 and 60 fps whole-frame goals stay open.
+
+## Consecutive surface edits
+
+The [range consumer](../../reports/prp05/mill/carry/README.md) now
+replays the Mill's captured transfers from one initial allocation.
+It checks every drawn sample against a fresh neighbor scan while
+the volume audit independently expands the collision and surface
+products. Across 183 updates, it retained 45,873,218 of 46,876,164
+sample observations. On 125 updates, at least one group needed a
+new neighbor list while its draw addresses stayed the same.
+
+The test separately rejects overlapping writes, repeated ranges,
+missing reader IDs and inconsistent visibility. The example runs
+offline. The playable renderer, physics, timing thresholds and
+engine gates are unchanged.

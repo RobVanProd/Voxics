@@ -1,8 +1,10 @@
 #include "voxics/lab/publish/capture.hpp"
 #include "voxics/lab/publish/binding.hpp"
+#include "voxics/lab/publish/first_hits.hpp"
 #include "voxics/lab/publish/ordinals.hpp"
 #include "voxics/lab/publish/partition.hpp"
 #include "voxics/lab/publish/surface_ranges.hpp"
+#include "voxics/lab/publish/surface_patch.hpp"
 #include "voxics/lab/publish/word_span.hpp"
 
 #include <algorithm>
@@ -85,6 +87,125 @@ void bitSpans() {
 template<class Error=std::invalid_argument,class F> void rejected(F f) {
     try {f();} catch(const Error&) {return;}
     throw std::runtime_error("invalid event accepted");
+}
+
+void firstHits() {
+    using Bits=std::uint64_t;
+    using Hit=pub::FirstHit;
+    using List=std::vector<Hit>;
+    // Two readers swap roles while every sample stays visible. Then
+    // just the sites that now read owner 7 become covered.
+    List old{{7,5,5},{2,5,2}},next{{2,5,1}},current;
+    auto bits=pub::replace_sites(current,5,7,{{7,0},old},1,{{1,0},next});
+    require(bits==pub::Visibility{7,0} && current==List{{2,5,3},{7,5,4}});
+    List blocked{{7,5,4}},again;
+    bits=pub::replace_sites(again,5,7,{bits,current},4,{{0,4},blocked});
+    require(bits==pub::Visibility{3,4} && again==current);
+    auto invalid=[&](Bits mask,pub::Visibility patch,List hits) {
+        List prior{{1,2,1}};
+        rejected([&]{pub::replace_sites(prior,5,7,{bits,current},mask,{patch,hits});});
+        require(prior==List{{1,2,1}});
+    };
+    invalid(1,{1,1},{{4,5,1}});
+    invalid(4,{0,4},{});
+    invalid(1,{1,0},{{2,5,2}});
+    invalid(8,{0,0},{});
+    invalid(7,{0,0},{{1,5,3},{2,5,2}});
+    invalid(7,{0,0},{{1,5,1},{1,5,2}});
+    invalid(7,{0,0},{{2,5,2},{3,5,1}});
+    invalid(7,{0,0},{{1,6,1}});
+    invalid(7,{0,0},{{1,5,0}});
+    rejected([&]{pub::replace_sites(current,5,7,{},0,{});});
+    // Compare each sparse write with a complete, site-by-site scan.
+    std::mt19937_64 random(931);
+    for(unsigned n=1;n<=64;++n) {
+        Bits valid=~Bits{}>>(64-n);
+        struct Site {std::uint32_t id; bool visible,hidden;};
+        std::array<Site,64> sites{};
+        auto scan=[&](Bits select,List& hits) {
+            pub::Visibility flags{};
+            for(unsigned i=0;i<n;++i) {
+                Bits bit=Bits{1}<<i;
+                if(!(select&bit)) continue;
+                auto [id,shown,covered]=sites[i];
+                if(shown) flags.shown|=bit;
+                if(covered) flags.blocked|=bit;
+                if(!id) continue;
+                auto same=std::find_if(hits.begin(),hits.end(),[&](Hit h){return h.id==id;});
+                if(same==hits.end()) hits.push_back({id,0,bit});
+                else same->sites|=bit;
+            }
+            return flags;
+        };
+        List previous;
+        bits={};
+        for(unsigned trial=0;trial<96;++trial) {
+            auto mask=trial?random()&valid:valid;
+            for(unsigned i=0;i<n;++i) if(mask&(Bits{1}<<i)) {
+                auto id=trial?std::uint32_t(random()%13):i+1;
+                bool hidden=id && random()%3==0;
+                sites[i]={id,!hidden && random()%2!=0,hidden};
+            }
+            List updates,result,want;
+            auto flags=scan(mask,updates);
+            bits=pub::replace_sites(result,0,valid,{bits,previous},mask,{flags,updates});
+            require(bits==scan(valid,want) && result==want);
+            previous=std::move(result);
+        }
+    }
+}
+
+void surfaceEdits() {
+    using Runs=std::vector<pub::SampleSlice<unsigned>>;
+    using Edits=std::vector<pub::SurfaceEdit>;
+    using Value=std::pair<unsigned,std::size_t>;
+    Runs runs{{0,17,128}};
+    std::vector<Value> visible;
+    for(unsigned i=0;i<128;++i) visible.emplace_back(0,17+i);
+    std::mt19937_64 random(103);
+    for(unsigned step=1;step<=256;++step) {
+        Edits edits;
+        std::vector<Value> want;
+        std::size_t offset=11+step,fresh=0;
+        for(std::size_t i=0;i<visible.size();++i) {
+            if(random()%4) {
+                want.push_back(visible[i]);
+                edits.push_back({i,1,false});
+            }
+            if(random()%5==0) {
+                want.emplace_back(step,offset+fresh);
+                edits.push_back({fresh++,1,true});
+            }
+        }
+        for(unsigned k=0;k<8;++k) want.emplace_back(step,offset+fresh+k);
+        edits.push_back({fresh,8,true});
+        auto next=pub::splice_surface<unsigned>(runs,{step,offset,fresh+8},edits,want.size());
+        std::vector<Value> got;
+        for(auto [page,first,n]:next) {
+            require(n && (got.empty() || got.back()!=Value{page,first-1}));
+            for(std::size_t k=0;k<n;++k) got.emplace_back(page,first+k);
+        }
+        require(want==got);
+        visible=std::move(want);
+        runs=std::move(next);
+    }
+    auto bad=[&](Edits edits,std::size_t count) {
+        rejected([&]{pub::splice_surface<unsigned>(runs,{300,0,2},edits,count);});
+    };
+    bad({{1,1,true},{0,1,true}},2);
+    bad({{0,1,true}},1);
+    bad({{0,3,true}},3);
+    bad({{0,2,true}},3);
+    bad({{0,2,false},{0,2,true},{1,1,false}},5);
+    bad({{0,2,true},{visible.size(),1,false}},3);
+    constexpr auto limit=std::numeric_limits<std::size_t>::max();
+    rejected([&]{pub::splice_surface<unsigned>(Runs{{0,limit,1}},{},{},0);});
+    rejected([&]{pub::splice_surface<unsigned>(Runs{{0,0,limit},{1,0,1}},{},{},0);});
+    rejected([&]{pub::splice_surface<unsigned>(runs,{1,limit,1},{},0);});
+    rejected([&]{pub::splice_surface<unsigned>(Runs{{0,2,8}},{0,1,2},Edits{{0,2,true}},2);});
+    require(pub::splice_surface<unsigned>(Runs{{0,2,8}},{0,10,2},Edits{{6,2,false},{0,2,true}},4)
+            ==Runs{{0,8,4}});
+    require(pub::splice_surface<unsigned>(runs,{},{},0).empty());
 }
 pub::Layout layout() {
     pub::Layout grid{{13,9,8},{-7,-4,2},.125,3};
@@ -608,7 +729,7 @@ void hierarchy() {
 }
 } // namespace
 int main() try {
-    bitSpans();
+    bitSpans();firstHits();surfaceEdits();
     malformed();randomized();largeMember(48);largeMember(8);incompleteMember();
     format();segments();bindings();changingNeighbors();hierarchy();
     std::cout<<"PASS volume replay, ownership, rollback, retained tiles, surface and tree audits, interval routing and draw ranges\n";

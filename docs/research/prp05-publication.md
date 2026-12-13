@@ -186,6 +186,40 @@ generations. If the host requires packed trees, account for producing
 them as well. Timing a list of ranges alone only measures a consumer
 that can actually draw them.
 
+### What to carry into the next edit
+
+A point can see a different neighbor and still have the same color
+and position. Keep its first hit even if that neighbor currently lets
+the point show. An edit that later transfers that neighbor will need
+to revisit this point.
+
+1. Assign stable site numbers within each source part. Keep separate
+   bits for shown and blocked sites. Save the first-hit ID for each
+   query with a hit, including hits on material that cannot hide the
+   site today. Keep an inverse list of which parts read each ID.
+2. Revisit old readers when a hit changes. For additions, use a
+   conservative spatial lookup too. A new surface can become the
+   first hit even where there was none before. Rebuild a part when
+   its sampling grid or query rules change.
+3. Use [replace_sites](../../include/voxics/lab/publish/first_hits.hpp)
+   once per changed word, in order. Pass a valid-site mask for the
+   tail and a written mask including sites that now have no hit.
+   Merge the result with untouched words and update the inverse
+   lists. The first surviving bit determines the order of each ID.
+4. Use [splice_surface](../../include/voxics/lab/publish/surface_patch.hpp)
+   per part. Old offsets refer to its previous visible sequence.
+   Incoming offsets start at zero within the new slice. The result
+   points directly to the backing pages. Supply a handle that keeps
+   each page alive and identifies it unambiguously. Check the part,
+   revision, allocation lengths and expected visible count separately.
+5. Commit the new readers, pages, physical assignments and geometry
+   together. Compare ordered point attributes and first hits with an
+   independent full query in replay tests. A matching count alone
+   cannot establish either result.
+
+[A complete example](../../reports/prp05/mill/carry/README.md) replays
+these steps on the same material recording as the volume audit.
+
 ## Version 1 exchange
 
 ASCII whitespace separates fields. Use decimal numbers and a period for
