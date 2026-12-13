@@ -46,6 +46,14 @@ from Linux, use the POSIX MinGW-w64 compiler and SDL2's MinGW development
 archive. Run `SDL2_MINGW=/path/to/SDL2-2.32.4/x86_64-w64-mingw32 bash scripts/build_yard_win64.sh`.
 The program and SDL2 notice go in `build/win64/`.
 
+The desktop display starts at 1280 × 720. Try
+`make play ARGS="--width 1920 --height 1080"` for a larger window.
+The renderer uses AVX2 on supported x86-64 processors with GCC or Clang.
+Use `--portable` to compare the scalar output. Both paths use the same
+simulation. For a [60 Hz game capture](docs/yard-art.md#record-game-footage)
+on Linux, run `make -j2 build/collapse_bench` followed by
+`python3 scripts/capture_yard.py build/Yard-04.mp4 --reel`.
+
 The **same scene** runs without SDL through `make -j2 collapse-bench`.
 Use `make -j2 collapse-check yard-check` for independent geometry,
 determinism, picking, mesh attachment and replay tests. In CMake, enable

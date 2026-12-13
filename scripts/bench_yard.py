@@ -68,7 +68,8 @@ def host(args, binary):
                 binary_sha256=sha(binary.read_bytes()), commit=git('rev-parse', 'HEAD'),
                 code_changes=git('status', '--porcelain', '--', 'apps/collapse',
                                  'src', 'include', 'Makefile', 'CMakeLists.txt'),
-                build=args.build)
+                build=args.build, skin=args.skin.name if args.skin else None,
+                skin_sha256=sha(args.skin.read_bytes()) if args.skin else None)
 
 
 def stats(sample, key, limit):
@@ -105,6 +106,10 @@ def run(args, binary, i):
                '--render-workers', str(args.render_workers), '--physics-workers', str(args.physics_workers)]
     if args.motion != 'track':
         command.append('--'+args.motion)
+    if args.skin:
+        command.extend(['--skin', str(args.skin)])
+    if args.portable:
+        command.append('--portable')
     if args.paced:
         command.append('--paced')
     env = os.environ.copy()
@@ -158,6 +163,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('out', type=Path)
     p.add_argument('--binary', type=Path)
+    p.add_argument('--skin', type=Path, help='Time a specific set of replacement meshes')
+    p.add_argument('--portable', action='store_true', help='Disable the optional vector pixel path')
     display = p.add_mutually_exclusive_group()
     display.add_argument('--xvfb', action='store_true')
     display.add_argument('--window', action='store_true')
@@ -175,6 +182,8 @@ def main():
         p.error('pointer mode targets the pier from the initial camera')
     if args.runs < 1:
         p.error('specify at least one run')
+    if args.skin and not args.skin.is_file():
+        p.error('specify an existing OBJ for --skin')
     binary = args.binary or ROOT / 'build' / ('voxics_collapse' if args.window or args.xvfb else 'collapse_bench')
     binary = binary.resolve()
     if not binary.is_file():

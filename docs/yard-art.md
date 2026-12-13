@@ -186,6 +186,30 @@ python3 tests/test_yard_art.py --blend build/Yard-04.blend
 The Blender timeline is 60 Hz. Its offline Cycles render time is independent
 of the live game's frame budget.
 
+## Record game footage
+
+On Linux, install FFmpeg with ffprobe, libx264 and drawtext. Run
+
+```sh
+make -j2 build/collapse_bench
+python3 scripts/capture_yard.py build/Yard-04.mp4 --reel
+python3 scripts/capture_yard.py build/My-cut.mp4 --scenario corner --skin build/custom.obj
+```
+
+The first command after the build records all four presets with key labels
+and a brief highlight on the target. It uses the sample blue meshes for the
+last cut. The single-shot command uses a clean view. Choose a new output
+filename for each take. The game sends raw frames through a pipe to avoid
+storing them uncompressed. It generates 800 mono audio samples for each
+complete simulation snapshot. Each output frame is exactly one tick apart.
+Use `--width 3840` to supersample before downscaling to 1080p.
+
+Offline recording waits for every image, even if encoding takes longer
+than 1/60 second. For live window timings, build `build/voxics_collapse`
+and run `python3 scripts/bench_yard.py build/timings --window --motion pointer`.
+Add `--width 1920 --height 1080` for full HD, `--skin FILE.obj` for your own
+geometry or `--paced` to check real-time submissions.
+
 ## Build and test the web player
 
 With Emscripten activated, Python 3 and Node available, run

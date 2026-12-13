@@ -33,7 +33,8 @@ constexpr int warmup=60;
 
 struct Options {
     int width{1280},height{720},workers{3},physics_workers{1},frames{600},edit_at{30};
-    bool bench{},window{},hud{true},paced{},muted{},verify{},fixed{},orbit{},point{};
+    bool bench{},window{},hud{true},paced{},muted{},verify{},fixed{},orbit{},point{},left{},mark{};
+    PixelPath pixels{PixelPath::Auto};
     std::string output,raw,audio,skin;
     Target scenario{Target::Pier};
 };
@@ -70,6 +71,9 @@ Options options(int argc,char** argv) {
         else if(key=="--fixed-camera") o.fixed=true;
         else if(key=="--orbit") o.orbit=true;
         else if(key=="--pointer") o.point=true;
+        else if(key=="--left") o.left=true;
+        else if(key=="--mark") o.mark=true;
+        else if(key=="--portable") o.pixels=PixelPath::Portable;
         else if(key=="--width") o.width=number(i,640,4096);
         else if(key=="--height") o.height=number(i,360,2304);
         else if(key=="--render-workers") o.workers=number(i,1,64);
@@ -84,8 +88,9 @@ Options options(int argc,char** argv) {
         else throw std::invalid_argument("unknown option "+std::string(key));
     }
     if(!o.bench) o.window=true;
-    if(!o.bench && (o.orbit || o.point)) throw std::invalid_argument("orbit and pointer tests require --bench");
-    if(o.point && (o.scenario!=Target::Pier || o.orbit))
+    if(!o.bench && (o.orbit || o.point || o.mark))
+        throw std::invalid_argument("orbit, pointer and marked cuts require --bench");
+    if(o.point && (o.scenario!=Target::Pier || o.orbit || o.left || o.mark))
         throw std::invalid_argument("the pointer test uses the initial pier view");
     if(!o.bench && (!o.raw.empty() || !o.audio.empty() || !o.output.empty() || o.verify))
         throw std::invalid_argument("recording options require --bench");
@@ -186,17 +191,33 @@ public:
 #endif
     }
 
-    void present(const Renderer& r) {
+    std::span<Color> target(const Renderer& r) const {
 #ifdef VOXICS_DESKTOP
-        if(!handle_) return;
-        check(SDL_LockSurface(surface_)==0);
-        int ok=SDL_ConvertPixels(r.width(),r.height(),SDL_PIXELFORMAT_XRGB8888,r.pixels().data(),r.width()*4,
-                                 surface_->format->format,surface_->pixels,surface_->pitch);
-        SDL_UnlockSurface(surface_);
-        check(ok==0);
-        check(SDL_UpdateWindowSurface(handle_)==0);
+        // Re-acquire every frame. SDL may recycle surface storage after
+        // presentation. RLE, padded or differently formatted surfaces
+        // take the lock/convert path instead.
+        if(surface_ && !SDL_MUSTLOCK(surface_) && surface_->pitch==r.width()*4 &&
+           surface_->w==r.width() && surface_->h==r.height() &&
+           surface_->format->format==SDL_PIXELFORMAT_XRGB8888 && surface_->pixels)
+            return {static_cast<Color*>(surface_->pixels),r.pixels().size()};
 #else
         (void)r;
+#endif
+        return {};
+    }
+    void present(const Renderer& r,bool direct) {
+#ifdef VOXICS_DESKTOP
+        if(!handle_) return;
+        if(!direct) {
+            check(SDL_LockSurface(surface_)==0);
+            int ok=SDL_ConvertPixels(r.width(),r.height(),SDL_PIXELFORMAT_XRGB8888,r.pixels().data(),r.width()*4,
+                                     surface_->format->format,surface_->pixels,surface_->pitch);
+            SDL_UnlockSurface(surface_);
+            check(ok==0);
+        }
+        check(SDL_UpdateWindowSurface(handle_)==0);
+#else
+        (void)r;(void)direct;
 #endif
     }
 
@@ -339,14 +360,21 @@ int run(const Options& o) {
         auto changes=loadArtFile(scene,kit,o.skin);
         std::cout<<"Loaded "<<changes.triangles<<" triangles on "<<changes.parts<<" pieces\n";
     }
-    Renderer renderer(scene,o.width,o.height,o.workers);
+    Renderer renderer(scene,o.width,o.height,o.workers,o.pixels);
     Player player(kit,o.physics_workers);
     Pipeline pipeline(player);
     Display display(o);
     Session session;
     session.follow=!o.fixed;
+    if(o.left) session.camera.yaw=-session.camera.yaw;
     session.hud.visible=o.hud;
     session.hud.muted=o.muted;
+    auto paint=[&] {
+        auto target=o.raw.empty()?display.target(renderer):std::span<Color>{};
+        if(target.empty()) renderer.draw(pipeline.front(),session.camera,session.hud);
+        else renderer.drawTo(target,pipeline.front(),session.camera,session.hud);
+        return !target.empty();
+    };
     std::ofstream raw,audio;
     if(!o.raw.empty()) { raw.open(o.raw,std::ios::binary);raw.exceptions(std::ios::badbit|std::ios::failbit); }
     if(!o.audio.empty()) { audio.open(o.audio,std::ios::binary);audio.exceptions(std::ios::badbit|std::ios::failbit); }
@@ -357,8 +385,7 @@ int run(const Options& o) {
         samples.reserve(o.frames);
         for(int i=0;i<warmup;++i) {
             pipeline.begin(1,-1);
-            renderer.draw(pipeline.front(),session.camera,session.hud);
-            display.present(renderer);
+            display.present(renderer,paint());
             pipeline.finish();
         }
         pipeline.reset();
@@ -380,9 +407,13 @@ int run(const Options& o) {
             // All falling, fracture and scoring still use live physics.
             double phase=double(n)/std::max(1,o.frames-1);
             auto& v=session.camera;
-            v.yaw=.72-.46*phase;
+            v.yaw=(o.left?-1.:1.)*(.72-.46*phase);
             v.pitch=.163+.093*phase+.063*pipeline.front().fallen;
             v.distance=37.5-4.8*phase;
+        }
+        if(o.mark) {
+            session.hud.selected=n<=o.edit_at && n+30>=o.edit_at && o.scenario!=Target::None?
+                                 target(kit,o.scenario):-1;
         }
         if(o.point) {
             session.hud.selected=player.pick(scene,View(session.camera,o.width,o.height),
@@ -418,9 +449,9 @@ int run(const Options& o) {
             session.step=false;
         }
         const auto before=Clock::now();
-        renderer.draw(pipeline.front(),session.camera,session.hud);
+        bool direct=paint();
         const auto after=Clock::now();
-        display.present(renderer);
+        display.present(renderer,direct);
         auto shown=Clock::now();
         StepReport report;
         if(steps) {
@@ -466,6 +497,8 @@ int run(const Options& o) {
     if(o.bench && !samples.empty()) {
         double wall=ms(Clock::now()-start);
         writeCsv(o,samples);
+        std::cout<<"CPU pixels "<<(renderer.acceleratedPixels()?"AVX2":"portable")<<", "
+                 <<(o.raw.empty() && !display.target(renderer).empty()?"direct surface":"internal buffer")<<'\n';
         std::cout<<o.width<<'x'<<o.height<<"  render workers "<<o.workers<<"  physics workers "
                  <<o.physics_workers<<"  warmup "<<warmup<<"  steps "<<n<<"  discarded ticks 0"
                  <<"  elapsed "<<wall<<" ms, "<<n*1000/wall<<" presented or produced per second\n";
@@ -484,8 +517,8 @@ int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--help") {
         std::cout<<"voxics_collapse [--bench [--window] [--paced] [--scenario pier|corner|bay|trim|none]\n"
                     "  [--edit-at TICK] [--frames COUNT] [--csv FILE] [--verify] [--raw FILE] [--audio FILE]\n"
-                    "  [--orbit | --pointer]] [--fixed-camera] [--skin FILE.obj]\n"
-                    "  [--width PX] [--height PX] [--physics-workers N] [--render-workers N] [--no-hud] [--mute]\n";
+                    "  [[--orbit] [--mark] | --pointer]] [--left] [--fixed-camera] [--skin FILE.obj]\n"
+                    "  [--width PX] [--height PX] [--physics-workers N] [--render-workers N] [--portable] [--no-hud] [--mute]\n";
         return 0;
     }
     return voxics::game::run(voxics::game::options(argc,argv));

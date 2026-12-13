@@ -411,3 +411,54 @@ five 540-tick native vs WebAssembly comparisons and replays with the new
 meshes. Importing that blue animation in Blender matched 87,613 visible
 poses. The ordinary Make suite, both Yard checks and all 60 configured
 CTest cases passed.
+
+## Full HD rendering investigation
+
+On `d37b447` at 1920 × 1080, the three tracked
+[pointer runs](../../reports/prp05/frames/hd-before/pointer/summary.json)
+averaged 60.81, 65.48 and 66.96 frames/s during motion. A continuous
+[orbit](../../reports/prp05/frames/hd-before/orbit/summary.json)
+fell to 35.26, 35.29 and 41.38. The rest of the protocol matches the
+earlier native window test. All 466 moving frames missed the budget in
+each orbit. In one profile over 250 measured ticks plus warm-up, the
+original shadow loop used 3.83 seconds of combined thread CPU time.
+The background cost even more when it had to be redrawn every frame.
+
+[Development trials](../../reports/prp05/frames/optimization.csv) used
+the same three render threads unless marked 4, always with one simulation
+thread. Each row is a single Xvfb window invocation. Timings are ms,
+including the median projection, paint and presentation columns. The
+labels identify successive changes to the display only.
+
+- **sky** batches shadow map reads, bounds dust compositing, reuses
+  repeated water samples and bakes the apron color lookup. Four render
+  threads produced one fast orbit and one poor fixed view. The fast
+  shadow loop used 0.92–0.96 s of thread CPU on the profiling workload.
+- **direct**, **directr**, **directs** use a compatible SDL surface
+  directly and only compute visible scenery during camera motion. On the
+  first orbit the median presentation cost dropped from 2.93 to 1.43 ms.
+  The three orbits still varied from 53.54 to 71.91 frames/s.
+- **contact** batches the screen-space ambient shading taps.
+- **span** batches longer textured spans after depth testing. The vector
+  path uses an x86-64 runtime AVX2 check and has a portable fallback.
+  None of these changes reduces resolution, material detail or physics work.
+
+The last trial matched the unmodified `d37b447` pixels with the HUD off
+for 600 frames of a 1920 × 1080 orbit, 540 of a 961 × 543 corner orbit
+with the blue OBJ and 355 at 1280 × 720 with Blender artwork and pointer
+picking. The normal test now also compares the portable and automatic
+paths with one and four render workers, direct storage canaries, orbit
+changes, off-axis views and a view held still after a move.
+
+The [recording command](../yard-art.md#record-game-footage) starts a
+fresh world per shot. It uses the same game drawing, picking highlight,
+event audio and preset input path. The four-shot video has 1,578 actual
+snapshots and 26.3 s of 48 kHz mono audio at the same timestamps.
+It is encoded offline and supplies no frame-time evidence.
+
+The Make tests, the two lab checks, 60 configured release CTests and
+five native vs WebAssembly traces with custom mesh replays passed. GCC
+14.2 and Clang 22 compiled the desktop renderer. AddressSanitizer and
+UndefinedBehaviorSanitizer passed the two lab tests plus an odd-size
+216-frame blue orbit and a complete GLB export. That export matched the
+release GLB byte for byte. The Linux and Wine desktop input tests passed.

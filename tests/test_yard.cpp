@@ -45,7 +45,14 @@ void checkDraw(const Scenery& scene,const Snapshot& s,Renderer& serial,Renderer&
     serial.draw(s,camera,hud);
     parallel.draw(s,camera,hud);
     require(std::equal(serial.pixels().begin(),serial.pixels().end(),parallel.pixels().begin()),
-            "worker-dependent image");
+            "worker or pixel kernel changed the image");
+    // The direct window path may use a separate allocation, and an orbit
+    // followed by a stationary view takes different background paths.
+    std::vector<Color> target(serial.pixels().size()+2,0x1234abcd);
+    parallel.drawTo(std::span<Color>(target).subspan(1,target.size()-2),s,camera,hud);
+    require(target.front()==0x1234abcd && target.back()==0x1234abcd,"direct frame overrun");
+    require(std::equal(serial.pixels().begin(),serial.pixels().end(),target.begin()+1),
+            "direct draw or cached background changed the image");
     require(s.poses.size()==scene.skins.size(),"invalid instance count");
 }
 
@@ -76,7 +83,7 @@ void testArt(const Building& kit) {
             "OBJ to glTF UV direction");
     Snapshot snapshot;
     snapshot.capture(player.simulation(),{});
-    Renderer a(scene,960,540),b(scene,960,540,3);
+    Renderer a(scene,960,540,1,PixelPath::Portable),b(scene,960,540,3);
     Hud hud;
     hud.visible=false;
     checkDraw(scene,snapshot,a,b,camera,hud);
@@ -110,7 +117,13 @@ void testYard() {
     Camera camera;
     Hud hud;
     constexpr int w=853,h=481;
-    Renderer serial(scene,w,h),parallel(scene,w,h,4);
+    Renderer serial(scene,w,h,1,PixelPath::Portable),parallel(scene,w,h,4);
+    require(!serial.acceleratedPixels(),"requested portable pixels");
+    try {
+        std::array<Color,1> too_small{};
+        parallel.drawTo(too_small,pipe.front(),camera,hud);
+        throw std::runtime_error("incorrect frame size accepted");
+    } catch(const std::invalid_argument&) {}
     const View view(camera,w,h);
     require(player.pick(scene,view,0,0)<0,"picked sky");
     int pier=target(kit,Target::Pier);

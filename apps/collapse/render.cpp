@@ -1,5 +1,6 @@
 #include "render.hpp"
 #include "hud.hpp"
+#include "pixels.hpp"
 #include "materials.hpp"
 #ifndef __EMSCRIPTEN__
 #include "voxics/narrowphase_executor.hpp"
@@ -9,6 +10,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <optional>
 #include <stdexcept>
@@ -43,19 +45,35 @@ Color mix(Color a,Color b,double t) {
                  (a&255)*(1-t)+(b&255)*t);
 }
 
+// Coordinates reaching the clipped rasterizer fit in a signed int.
+template<class T> int ceilPixel(T value) {
+    int n=int(value);
+    return n+(n<value);
+}
+
 struct Vertex { float x,y,z,u,v; };
+struct RenderTiles : Textures {
+#ifdef VOXICS_AVX2
+    std::array<std::array<int,16385>,11> packed{};
+    RenderTiles() {
+        for(size_t k=0;k<light.size();++k) std::memcpy(packed[k].data(),light[k].data(),light[k].size());
+    }
+#endif
+};
 struct Poly {
     std::array<Vertex,6> p;
     int count{},top{},bottom{};
     Color color{};
     const unsigned char* texture{};
-    bool casts{};
+#ifdef VOXICS_AVX2
+    const int* packed{};
+#endif
 };
 
 // Clip against the near plane before dividing. The object depth is
 // reciprocal camera depth. Sun depth is an orthographic projection.
 template<bool light>
-bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
+bool project(Poly& poly,const Face& f,const View& view,const RenderTiles& maps) {
     const Vec3 c=f.center;
     const Vec3 normal=cross(f.u,f.v);
     if(dot(normal,light?sun:view.eye-c)<=1e-12) return false;
@@ -102,8 +120,8 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
     int w=light?sun_size:int(view.hw*2),h=light?sun_size:int(view.hh*2);
     if(count<3 || bottom<.5 || top>=h || left>=w || right<.5) return false;
     poly.count=count;
-    poly.top=std::max(0,int(std::ceil(top-.5)));
-    poly.bottom=std::min(h,int(std::ceil(bottom-.5)));
+    poly.top=std::max(0,ceilPixel(top-.5));
+    poly.bottom=std::min(h,ceilPixel(bottom-.5));
     if(poly.bottom<=poly.top || light) return poly.bottom>poly.top;
     const Vec3 n=normalized(normal);
     double direct=std::max(0.,dot(n,sun)),sky=.52+.12*n.y;
@@ -118,13 +136,17 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
     poly.color=mix(lit,0xb2cfde,haze);
     poly.color|=unsigned(byte(255*direct*.76/(sky+direct*.76)))<<24;
     poly.texture=maps.light[int(f.finish)].data();
+#ifdef VOXICS_AVX2
+    poly.packed=maps.packed[int(f.finish)].data();
+#endif
     return true;
 }
 
 // The rasterizer traverses convex spans. The texture coordinate is only a
 // decorative material sample. Geometry, visibility and shadows use true depth.
 template<bool Light>
-void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buffer) {
+void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buffer,
+            int row0=0,[[maybe_unused]] bool wide=false) {
     int begin=std::max(p.top,low),end=std::min(p.bottom,high);
     if(begin>=end) return;
     struct Edge { Vertex start,delta; int first,last; };
@@ -137,8 +159,8 @@ void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buff
         bool from_left=(a.y<b.y)!=Light;
         if(a.y>b.y) std::swap(a,b);
         if(b.y-a.y<1.e-6f) continue;
-        int first=std::max(begin,int(std::ceil(a.y-.5f)));
-        int last=std::min(end,int(std::ceil(b.y-.5f)));
+        int first=std::max(begin,ceilPixel(a.y-.5f));
+        int last=std::min(end,ceilPixel(b.y-.5f));
         if(last<=first) continue;
         float r=1.f/(b.y-a.y);
         auto& edge=from_left?left[nl++]:right[nr++];
@@ -155,13 +177,13 @@ void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buff
                               e.start.u+t*e.delta.u,e.start.v+t*e.delta.v};
             };
             Vertex a=at(lo),b=at(hi);
-            int from=std::max(0,int(std::ceil(a.x-.5f)));
-            int to=std::min(stride,int(std::ceil(b.x-.5f)));
+            int from=std::max(0,ceilPixel(a.x-.5f));
+            int to=std::min(stride,ceilPixel(b.x-.5f));
             if(from>=to || b.x<=a.x) continue;
             float inv=1.f/(b.x-a.x);
             float dz=(b.z-a.z)*inv;
             float offset=from+.5f-a.x;
-            const int base=y*stride+from;
+            const int base=(y-row0)*stride+from;
             float value=a.z+offset*dz;
             if constexpr(Light) {
                 for(int x=0;x<to-from;++x) z[base+x]=std::max(value+x*dz,z[base+x]);
@@ -170,7 +192,12 @@ void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buff
                 float du=(b.u-a.u)*inv,dv=(b.v-a.v)*inv;
                 int u=int((a.u+du*offset)*scale),v=int((a.v+dv*offset)*scale);
                 int iu=to-from==1?0:int(du*scale),iv=to-from==1?0:int(dv*scale);
-                for(int x=0;x<to-from;++x) {
+                int first=0;
+#ifdef VOXICS_AVX2
+                if(wide && to-from>=16) first=pixels::paint(to-from,z+base,color_buffer+base,
+                    p.packed,value,dz,u,v,iu,iv,p.color);
+#endif
+                for(int x=first;x<to-from;++x) {
                     float depth=value+x*dz;
                     if(depth<=z[base+x]) continue;
                     z[base+x]=depth;
@@ -182,10 +209,51 @@ void raster(const Poly& p,int low,int high,int stride,float* z,Color* color_buff
     }
 }
 
+
+// Each of the three glint frequencies is constant between adjacent
+// multiples of 5 or 12. Sixty columns give sixteen runs. The second
+// ripple uses y/2, so the complete pattern repeats every 512 rows.
+struct SurfaceTiles {
+    static constexpr int step=60,runs=16;
+    static constexpr int limits[]={0,5,10,12,15,20,24,25,30,35,36,40,45,48,50,55,60};
+    static constexpr Color gravel[]={0x999895,0xb4aca0,0xa7a19a};
+    std::array<int,3*65536> apron;
+    int stride;
+    std::vector<double> ripple;
+    SurfaceTiles(const Textures& textures,int width):
+        stride((width+step-1)/step*runs),ripple(stride*512) {
+        for(int t=0;t<3;++t) for(int i=0;i<65536;++i)
+            apron[t*65536+i]=int(dim(gravel[t],textures.light[int(Finish::Asphalt)][i])|0x95000000u);
+        for(int y=0;y<512;++y) for(int i=0;i<stride;++i) {
+            int x=i/runs*step+limits[i%runs];
+            double glint=noise(x/12,y)*.1+noise(x/5,y/2)*.082+noise(0,y)*.052;
+            double line=std::max(0.,.16-std::abs(noise(x/24,y)))*.62;
+            ripple[y*stride+i]=glint+line;
+        }
+    }
+    void basin(Color* dst,int y,int left,int right,Color water,double clear) const {
+        if(left>=right) return;
+        double r=water>>16,g=(water>>8)&255,b=water&255;
+        const double* row=ripple.data()+(y&511)*stride;
+        for(int x=left/step*step;x<right;x+=step) {
+            const double* pattern=row+x/step*runs;
+            for(int j=0;j<runs;++j) {
+                int start=std::max(left,x+limits[j]),end=std::min(right,x+limits[j+1]);
+                if(start>=end) continue;
+                // t is in [0,1] by construction.
+                double t=.12+pattern[j]*clear,a=1-t;
+                Color c=(Color(r*a+228*t)<<16)|(Color(g*a+241*t)<<8)|Color(b*a+245*t);
+                std::fill_n(dst+start,end-start,c);
+            }
+        }
+    }
+};
+
 struct Buffer {
     std::vector<float> z;
-    std::vector<Color> pixels;
-    Buffer(int w,int h):z(w*h),pixels(w*h) {}
+    std::vector<Color> owned;
+    std::span<Color> pixels;
+    Buffer(int w,int h):z(w*h),owned(w*h),pixels(owned) {}
 };
 
 struct Axis {
@@ -198,29 +266,38 @@ struct Axis {
 struct Renderer::Impl {
     const Scenery& scenery;
     RenderTime times;
+#ifdef VOXICS_AVX2
+    bool wide{};
+#else
+    static constexpr bool wide=false;
+#endif
     int w,h,extra;
     Buffer frame,bg;
-    std::optional<Camera> cached;
+    std::optional<Camera> cached,previous;
     std::vector<float> shadow;
     struct Span { int first,last; };
     std::vector<Aabb> local;
     std::vector<Span> lit_region,near_region;
     // The renderer is re-created on changes of canvas resolution. The
     // weathered surfaces and clouds have no resolution-dependent data.
-    static const Textures& tiles() {
-        static const Textures maps;
+    static const RenderTiles& tiles() {
+        static const RenderTiles maps;
         return maps;
     }
-    const Textures& textures=tiles();
+    const RenderTiles& textures=tiles();
+    SurfaceTiles surface{textures,w};
     std::vector<Poly> draw_list,light_list;
 #ifndef __EMSCRIPTEN__
     std::unique_ptr<DeterministicPairExecutor> pool;
 #endif
 
-    Impl(const Scenery& scene,int width,int height,unsigned workers):
+    Impl(const Scenery& scene,int width,int height,unsigned workers,[[maybe_unused]] PixelPath path):
         scenery(scene),w(width),h(height),extra(int(std::ceil(h*Camera::travel))),
         frame(w,h),bg(w,h+extra),shadow(sun_size*sun_size),
         lit_region(h),near_region(h) {
+#ifdef VOXICS_AVX2
+        wide=path==PixelPath::Auto && pixels::available();
+#endif
 #ifndef __EMSCRIPTEN__
         if(workers>1) pool=std::make_unique<DeterministicPairExecutor>(workers);
 #else
@@ -251,19 +328,19 @@ struct Renderer::Impl {
         job(0,height);
     }
 
-    void environment(const View& view,int lo,int hi) {
+    void environment(const View& view,int lo,int hi,Buffer& dst,int row0) {
         // This infinite ground is the same horizontal plane as the physics.
         // The far quay and skyline are decoration outside the play area.
         for(int y=lo;y<hi;++y) {
             Vec3 dir=view.forward+view.up*((view.cy-y-.5)/view.focal);
-            int k=y*w;
+            int k=(y-row0)*w;
             if(dir.y>-.001) {
                 double tone=std::clamp(-dir.y*3.6+1.,0.,1.);
                 Color sky=mix(0x4581b3,0xd1e1e5,tone*tone);
                 int row=int((y+view.cy)*.51);
                 int last=std::numeric_limits<int>::min();
                 Color color=sky;
-                std::fill_n(bg.z.data()+k,w,0.f);
+                std::fill_n(dst.z.data()+k,w,0.f);
                 for(int x=0;x<w;++x) {
                     int i=int((x+view.hw)*.119+view.forward.x*83);
                     if(i!=last) {
@@ -273,7 +350,7 @@ struct Renderer::Impl {
                         double hill=(textures.clouds[(64<<8)+(i&255)]+textures.clouds[(87<<8)+((i*4)&255)]*.16)*.00045;
                         if(dir.y<hill) color=mix(0x9dbacb,0xc7dde4,1.-dir.y/.09);
                     }
-                    bg.pixels[k+x]=color;
+                    dst.pixels[k+x]=color;
                 }
                 continue;
             }
@@ -282,7 +359,7 @@ struct Renderer::Impl {
             Vec3 dx=view.right*(depth/view.focal);
             double fog=std::clamp((depth-37.)/103.,0.,1.);
             Color water=mix(0x316175,0xc4dae3,fog);
-            std::fill_n(bg.z.data()+k,w,float(1/depth));
+            std::fill_n(dst.z.data()+k,w,float(1/depth));
             // Intersect the row with the quay once. The three glint
             // frequencies have constant values inside each of these runs.
             int first=0,last=w;
@@ -299,30 +376,23 @@ struct Renderer::Impl {
             clip(start.x,dx.x,-39.,39.);
             clip(start.z,dx.z,-18.2,36.);
             if(last<=first) first=last=0;
-            auto basin=[&](int x,int end) {
-                while(x<end) {
-                    double glint=noise(x/12,y)*.1+noise(x/5,y/2)*.082+noise(0,y)*.052;
-                    double line=std::max(0.,.16-std::abs(noise(x/24,y)))*.62;
-                    Color color=mix(water,0xe4f1f5,.12+(glint+line)*(1-fog));
-                    int next=std::min(end,std::min((x/12+1)*12,(x/5+1)*5));
-                    std::fill_n(bg.pixels.data()+k+x,next-x,color);
-                    x=next;
-                }
-            };
-            basin(0,first);
-            basin(last,w);
+            surface.basin(dst.pixels.data()+k,y,0,first,water,1-fog);
+            surface.basin(dst.pixels.data()+k,y,last,w,water,1-fog);
+#ifdef VOXICS_AVX2
+            if(wide) first=pixels::apron(first,last,dst.pixels.data()+k,surface.apron.data(),
+                                        view.hw,start.x,start.z,dx.x,dx.z);
+#endif
             for(int x=first;x<last;++x) {
                 double wx=start.x+dx.x*(x+.5-view.hw),wz=start.z+dx.z*(x+.5-view.hw);
                 int u=int((wx+80)*52),v=int((wz+80)*52);
-                unsigned char light=textures.light[int(Finish::Asphalt)][(u&255)+((v&255)<<8)];
-                Color gravel=std::abs(wx)<10.2 && std::abs(wz)<6.15?0xb4aca0:0x999895;
-                if(std::abs(wz)>8.95 && std::abs(wz)<9.55) gravel=0xa7a19a;
-                bg.pixels[k+x]=dim(gravel,light)|0x95000000u;
+                int band=std::abs(wx)<10.2 && std::abs(wz)<6.15 ? 1 : 0;
+                if(std::abs(wz)>8.95 && std::abs(wz)<9.55) band=2;
+                dst.pixels[k+x]=surface.apron[band*65536+(u&255)+((v&255)<<8)];
             }
         }
     }
 
-    void background(View view) {
+    void background(View view,Buffer& dst,int row0,int rows) {
         // Cache the extra strip once. Following a fall only shifts the
         // optical center and reads a different range of these same rays.
         view.hh+=extra*.5;
@@ -331,9 +401,9 @@ struct Renderer::Impl {
             auto& poly=draw_list.emplace_back();
             if(!project<false>(poly,f,view,textures)) draw_list.pop_back();
         }
-        bands(h+extra,[&](int lo,int hi){
-            environment(view,lo,hi);
-            for(auto& p:draw_list) raster<false>(p,lo,hi,w,bg.z.data(),bg.pixels.data());
+        bands(rows,[&](int lo,int hi){
+            environment(view,lo+row0,hi+row0,dst,row0);
+            for(auto& p:draw_list) raster<false>(p,lo+row0,hi+row0,w,dst.z.data(),dst.pixels.data(),row0,wide);
         });
     }
 
@@ -375,7 +445,13 @@ struct Renderer::Impl {
         for(int y=lo;y<hi;++y) {
             int base=y*w;
             Axis start(view.forward+view.up*((view.cy-y-.5)/view.focal)-view.right*((view.hw-.5)/view.focal));
-            for(int x=lit_region[y].first;x<lit_region[y].last;++x) {
+            int first=lit_region[y].first;
+#ifdef VOXICS_AVX2
+            if(wide) first=pixels::shadows(first,lit_region[y].last,frame.pixels.data()+base,
+                frame.z.data()+base,shadow.data(),sun_size,sun_size*.5f-.5f+eye.x,
+                sun_size*.5f-.5f+eye.y,eye.z,start.x,start.y,start.z,step.x,step.y,step.z);
+#endif
+            for(int x=first;x<lit_region[y].last;++x) {
                 Color& c=frame.pixels[base+x];
                 unsigned power=c>>24;
                 if(!power) continue;
@@ -403,7 +479,11 @@ struct Renderer::Impl {
         const int r=std::clamp(h/90,4,16);
         for(int y=2*std::max(lo,(r+1)/2);y<std::min(2*hi,h-r);y+=2) {
             int end=std::min(w-r,near_region[y].last);
-            for(int x=(std::max(r,near_region[y].first)+1)&~1;x<end;x+=2) {
+            int first=(std::max(r,near_region[y].first)+1)&~1;
+#ifdef VOXICS_AVX2
+            if(wide) first=pixels::contact(first,end,frame.pixels.data()+y*w,frame.z.data()+y*w,w,r);
+#endif
+            for(int x=first;x<end;x+=2) {
                 int i=y*w+x;
                 auto z=&frame.z[i];
                 float center=*z;
@@ -473,6 +553,7 @@ struct Renderer::Impl {
     // quarter-height grid against the opaque depth buffer. Particles and
     // the 3D simulation are unchanged when the render resolution changes.
     std::vector<unsigned short> haze;
+    std::vector<Span> haze_span;
     void smoke(int lo,int hi) {
         constexpr int scale=4;
         const int stride=(w+scale-1)/scale+1;
@@ -488,6 +569,9 @@ struct Renderer::Impl {
                 unsigned oy=unsigned(v+(p.seed>>8))&255;
                 float att=1-((v-128)*(v-128))*(1.f/16384);
                 int base=w*y*scale;
+                auto& span=haze_span[y];
+                span.first=std::min(span.first,from);
+                span.last=std::max(span.last,to);
                 for(int x=from;x<to;++x) {
                     if(frame.z[base+x*scale]>p.depth*1.012f) continue;
                     int u=(((x*scale-p.x)*step+65536)>>9);
@@ -504,11 +588,16 @@ struct Renderer::Impl {
     void composite(int lo,int hi) {
         const int stride=(w+3)/4+1;
         for(int y=lo;y<hi;++y) {
-            const auto* a=haze.data()+(y/4)*stride;
+            const auto& row=haze_span[y/4];
+            const auto& next=haze_span[y/4+1];
+            int first=std::max(0,std::min(row.first,next.first)-1);
+            int last=std::max(row.last,next.last);
+            if(last<=first) continue;
+            const auto* a=haze.data()+(y/4)*stride+first;
             const auto* b=a+stride;
             int v=y&3;
             int left=a[0]*(4-v)+b[0]*v;
-            for(int x=0;x<w;x+=4,++a,++b) {
+            for(int x=first*4;x<last*4;x+=4,++a,++b) {
                 int right=a[1]*(4-v)+b[1]*v;
                 if((left|right)>0) for(int i=0;i<4 && x+i<w;++i) {
                     int alpha=(left*(4-i)+right*i)>>4;
@@ -532,8 +621,17 @@ struct Renderer::Impl {
         View view(camera,w,h);
         Camera base=camera;
         base.shift=0;
-        if(!cached || base!=*cached) { background(View(base,w,h));cached=base; }
-        const int offset=int(view.hh-view.cy)*w;
+        const int crop=int(view.hh-view.cy);
+        const int offset=crop*w;
+        // When rotating, project only the visible background rows straight
+        // into the output. Cache the entire extra strip for a held camera.
+        const bool moving=previous && base!=*previous && (!cached || base!=*cached);
+        previous=base;
+        if(moving) background(View(base,w,h),frame,crop,h);
+        else if(!cached || base!=*cached) {
+            background(View(base,w,h),bg,0,h+extra);
+            cached=base;
+        }
         draw_list.clear();
         light_list.clear();
         std::fill(lit_region.begin(),lit_region.end(),Span{w,0});
@@ -567,10 +665,12 @@ struct Renderer::Impl {
         });
         times.sun=elapsed();
         bands(h,[&](int lo,int hi) {
-            int start=lo*w,end=hi*w;
-            std::copy_n(bg.z.begin()+start+offset,end-start,frame.z.begin()+start);
-            std::copy_n(bg.pixels.begin()+start+offset,end-start,frame.pixels.begin()+start);
-            for(auto& p:draw_list) raster<false>(p,lo,hi,w,frame.z.data(),frame.pixels.data());
+            if(!moving) {
+                int start=lo*w,end=hi*w;
+                std::copy_n(bg.z.begin()+start+offset,end-start,frame.z.begin()+start);
+                std::copy_n(bg.pixels.begin()+start+offset,end-start,frame.pixels.begin()+start);
+            }
+            for(auto& p:draw_list) raster<false>(p,lo,hi,w,frame.z.data(),frame.pixels.data(),0,wide);
             shadows(view,lo,hi);
         });
         bands(h/2,[&](int lo,int hi){contactShade(lo,hi);});
@@ -578,6 +678,7 @@ struct Renderer::Impl {
         particles(sim.effects,view);
         if(!dust.empty()) {
             const int lines=(h+3)/4;
+            haze_span.assign(lines+1,Span{w,0});
             haze.assign((lines+1)*((w+3)/4+1),0);
             bands(lines,[&](int lo,int hi){smoke(lo*4,hi*4);});
             bands(h,[&](int lo,int hi){composite(lo,hi);});
@@ -587,12 +688,22 @@ struct Renderer::Impl {
     }
 };
 
-Renderer::Renderer(const Scenery& s,int w,int h,unsigned workers):impl_(std::make_unique<Impl>(s,w,h,workers)) {}
+Renderer::Renderer(const Scenery& s,int w,int h,unsigned workers,PixelPath path):
+    impl_(std::make_unique<Impl>(s,w,h,workers,path)) {}
 Renderer::~Renderer()=default;
+bool Renderer::acceleratedPixels() const {return impl_->wide;}
 void Renderer::refreshSkins() {impl_->refreshSkins();}
 RenderTime Renderer::timing() const {return impl_->times;}
 int Renderer::width() const {return impl_->w;}
 int Renderer::height() const {return impl_->h;}
-std::span<const Color> Renderer::pixels() const { return impl_->frame.pixels; }
+std::span<const Color> Renderer::pixels() const { return impl_->frame.owned; }
 void Renderer::draw(const Snapshot& s,const Camera& c,const Hud& hud) { impl_->draw(s,c,hud); }
+void Renderer::drawTo(std::span<Color> target,const Snapshot& s,const Camera& c,const Hud& hud) {
+    auto& frame=impl_->frame;
+    if(target.size()!=frame.owned.size()) throw std::invalid_argument("incorrect frame storage size");
+    frame.pixels=target;
+    try {impl_->draw(s,c,hud);}
+    catch(...) {frame.pixels=frame.owned;throw;}
+    frame.pixels=frame.owned;
+}
 } // namespace voxics::game
