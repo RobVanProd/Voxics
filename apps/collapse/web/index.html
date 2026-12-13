@@ -15,6 +15,7 @@
     <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.1 2.8Q12 12.3 12 14m0 2.5v.3"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 6l1-2h6l1 2h5v14H3V6z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
     <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="i-paused" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="4"/></symbol>
@@ -73,6 +74,7 @@
     <div class="side panel">
       <button data-key="x" id="loads" aria-label="Show joint loads" aria-pressed="false" title="Joint load (X)"><svg><use href="#i-load"/></svg></button>
       <button data-key="c" aria-label="Close view" title="Close view (C)"><svg><use href="#i-focus"/></svg></button>
+      <button data-key="z" aria-label="Overhead view" title="Overhead view (Z)"><svg><use href="#i-top"/></svg></button>
       <button data-key="f" aria-label="Reset camera" title="Reset camera (F)"><svg><use href="#i-camera"/></svg></button>
     </div>
     <div id="hover" class="panel" hidden></div>
@@ -106,10 +108,10 @@
     <dt>Drag / scroll or pinch</dt><dd>Orbit / zoom</dd>
     <dt>1 / 2 / 3 / 4</dt><dd>Reset and try a preset</dd>
     <dt>Space / . / S</dt><dd>Pause / step / slow</dd>
-    <dt>X / C / F</dt><dd>Load / close / home</dd>
+    <dt>X / C / Z / F</dt><dd>Load / close / overhead / home</dd>
     <dt>V</dt><dd>Follow height / fixed framing</dd>
     <dt>R / T</dt><dd>Reset / replay cuts</dd>
-    <dt>M / H / G</dt><dd>Sound / hide / export</dd>
+    <dt>M / H / G</dt><dd>Sound / hide / meshes</dd>
   </dl>
   <p class="description">Striped plates select the enclosed joint. The blue-to-orange view shows relative load. Height drop measures the loss in mass-weighted elevation. A piece counts as inside when its center is inside the line.</p>
   <div id="details" class="mono"></div>

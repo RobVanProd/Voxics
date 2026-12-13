@@ -68,6 +68,44 @@ def sample():
                 for k in range(4):
                     box(sea if k == 0 else dark, 8.249, y+k*.24-.46, z, .048, .085, .684)
 
+    # The roof is painted on eight intact decks. Their fragments have no
+    # override meshes in this file. The game partitions the paint along
+    # each physical seam, including the step in the middle of the fracture.
+    def panel(rgb, x, z, w, h, y=13.621):
+        dx, dz = w*.5, h*.5
+        face(rgb, (x-dx, y, z-dz), (x-dx, y, z+dz),
+             (x+dx, y, z+dz), (x+dx, y, z-dz))
+
+    for z, row in ((-1.8, (183, 192, 201, 210)), (1.8, (219, 228, 237, 246))):
+        for i, piece in enumerate(row):
+            x = 4*i-6
+            part(piece)
+            material('Cladding')
+            panel(dark, x, z, 3.96, 3.56, 13.61)
+            panel(blue, x, z, 3.87, 3.47, 13.615)
+            panel(brass if z > 0 else sea, x, z+math.copysign(1.57, z), 3.90, .105)
+            if i in (0, 3) and z > 0:
+                # Directional chevrons on the outer strips.
+                for j in range(3):
+                    for side in (-1, 1):
+                        q = z + (j-1)*.8
+                        edge = x+side*1.16
+                        points = [(x, 13.63, q-.36), (edge, 13.63, q+.07),
+                                  (edge, 13.63, q+.38), (x, 13.63, q-.05)]
+                        if side == 1:
+                            points.reverse()
+                        face(white if not j else sea, *points)
+            elif i in (0, 3):
+                for digit, glyph in enumerate(('111101101101111', '101101111001001')):
+                    center = x+(digit-.5)*1.55
+                    for k, bit in enumerate(glyph):
+                        if bit == '1':
+                            panel(white, center+(k%3-1)*.415, z+(k//3-2)*.43, .414, .429)
+            else:
+                for side in (-1, 1):
+                    panel(white, x+side*1.60, z, .10, 2.58)
+
+
     # Complete replacement meshes with slanted blades over circular intake
     # grilles. The radius and height are cosmetic and do not change inertia.
     for piece, x in ((233, -2.25), (242, 1.75)):

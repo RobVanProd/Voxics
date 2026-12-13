@@ -27,6 +27,13 @@ def glb(path, animated, count):
         assert any(x['interpolation'] == 'STEP' for x in anim['samplers'])
         assert any(x['target']['path'] == 'rotation' for x in anim['channels'])
     print(f'{path.name}  {count} pieces  {len(data):,} bytes')
+    return asset
+
+
+def vertices(asset, piece):
+    node = next(n for n in asset['nodes'] if n['extras'].get('piece') == piece)
+    primitives = asset['meshes'][node['mesh']]['primitives']
+    return sum(asset['accessors'][p['attributes']['POSITION']]['count'] for p in primitives)
 
 
 def measure(page, folder, repeat):
@@ -150,9 +157,14 @@ def play(page, source, args, folder):
     key('g')
     snap('models')
     click('blue')
-    until('+d.custom===26 && +d.tick===2 && +d.paused')
+    until('+d.custom===34 && +d.tick===2 && +d.paused')
     page.wait_for_timeout(250)
     snap('blue')
+    frame = int(state()['frames'])
+    click('z')
+    until(f'+d.frames>{frame} && +d.tick===2 && +d.paused')
+    snap('roof')
+    key('f')
     key('g')
     click('original')
     until('+d.custom===0 && +d.tick===2 && +d.paused')
@@ -191,17 +203,25 @@ def play(page, source, args, folder):
         assert int(d['impacts']) == 173 and float(d['drop']) > .80 and float(d['zone']) > .83
         assert page.locator('#status').inner_text() == 'Target met'
         snap('settled')
-        glb(download('animation', 'cut.glb'), True, 220)
+        original = glb(download('animation', 'cut.glb'), True, 220)
         glb(download('mesh', 'pile.glb'), False, 172)
         key('g')
         click('blue')
-        until('+d.custom===26 && +d.sleep===172')
-        glb(download('animation', 'custom-cut.glb'), True, 220)
+        until('+d.custom===34 && +d.sleep===172')
+        custom = glb(download('animation', 'custom-cut.glb'), True, 220)
         assert (folder / 'custom-cut.glb').read_bytes() != (folder / 'cut.glb').read_bytes()
+        # The sample contains only the intact deck artwork. Both sides
+        # of all four fractured roof panels must inherit their paint.
+        for piece in (202, 203, 211, 212, 238, 239, 247, 248):
+            assert vertices(custom, piece) > vertices(original, piece)
+        click('z')
+        page.wait_for_timeout(250)
+        snap('painted-pile')
+        key('f')
         click('3')
         until('+d.tick>0 && +d.tick<100 && +d.loose===0')
         click('2')
-        until('+d.loose===6 && +d.sleep===6 && +d.custom===26')
+        until('+d.loose===6 && +d.sleep===6 && +d.custom===34')
         assert float(state()['drop']) < .05
         snap('partial')
     key('r')

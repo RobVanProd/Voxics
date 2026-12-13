@@ -8,6 +8,7 @@ the panel. The four named buttons each start over with one edit. Replay
 uses your sequence of cuts and the ticks at which you made them. A new
 cut during replay replaces the rest of the sequence.
 
+Press **Z** for an overhead view and **F** for the starting angle.
 Press Space to freeze the game, then press period to advance a tick.
 Press **G** or the download icon. **Current model** saves the pieces
 visible at this instant. **Animated collapse** saves the first 60 seconds
@@ -48,9 +49,10 @@ In Blender, open the supplied `Yard-04.blend` or set the frame rate to 60
 four Level collections. Edit its mesh in Edit Mode, or assign replacement
 mesh data to that same object. Retain its origin, object transform, parent
 relationships and animation. Keep the separate infill child for glass and
-shutters. Replace the intact part and its fracture descendants independently.
-A descendant may have zero scale at the start. Find a frame when its parent
-has broken to inspect it.
+shutters. For a **baked Blender shot**, the intact part and its fracture
+descendants have independent meshes. A descendant may have zero scale at
+the start. Find a frame when its parent has broken to inspect it. For the
+**live game**, you can supply just the parent.
 
 ### Put your changes back into the game
 
@@ -70,9 +72,11 @@ has broken to inspect it.
    starts from the stock meshes. Put all the changes you want in one file.
 
 For a ready-made example choose **G → Try blue cladding**. It adds front
-panels and side signs, and replaces two rooftop units with fan housings.
-The browser also exports custom artwork with the GLB. To reproduce the
-example on desktop or export just pieces 51 and 233 from Blender, run
+panels, side signs and roof graphics, and replaces two rooftop units with
+fan housings. Press **Z**, then **1** to watch the paint follow the roof
+fragments. The browser also exports the custom artwork with the GLB.
+To reproduce the example on desktop or export just pieces 51 and 233
+from Blender, run
 
 ```sh
 python3 scripts/yard_blue.py build/Yard-Blue.obj
@@ -81,6 +85,23 @@ blender -b build/Yard-04.blend --python-exit-code 1 \
     --python scripts/blender_export_art.py -- build/custom.obj 51 233
 make play ARGS="--skin build/custom.obj"
 ```
+
+### How artwork breaks
+
+On import, the game clips the parent mesh to each deck or pier fragment
+along the same stepped seam as the voxel runs. Texture coordinates carry
+through the split. A pier loses its crushed band. Details outside the
+proxy survive on their side of the seam. Solid replacements get exposed
+core faces sized to the physical proxy. An unusual silhouette or a hollow
+part may need a hand-authored interior.
+
+For full control, include a replacement for one or both children in the
+same OBJ. An explicit child body supersedes inherited body art. The same
+rule applies independently to infill. A child detail adds to the result.
+If you want automatic splitting, select only the parent when exporting
+that family. An OBJ containing every original child overrides the automatic
+split. A recording with the new art in the browser bakes the fragments
+back into a GLB, ready to bring into Blender.
 
 ### Writing your own OBJ
 
@@ -113,7 +134,9 @@ The Joint finish on a front panel picks its enclosed pier. Keep the
 striped plate when replacing the panel to preserve that shortcut.
 Triangles have flat normals. The game ignores external MTL files and
 image paths. Use up to 16 MiB, 65,536 triangles, 200,000 positions and
-200,000 UVs per import, within ±128 m per axis and ±256 UV tiles.
+200,000 UVs per import, within ±128 m per axis and ±256 UV tiles. The
+automatic split can generate up to 131,072 additional clipped triangles.
+An import that exceeds these limits leaves the current skin intact.
 Performance depends on the mesh. This is a rendering and picking layer.
 A fixture that needs different loads, collision or fracture shapes also
 needs physical pieces in the kit.

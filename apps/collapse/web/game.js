@@ -223,6 +223,7 @@
       case 'h':hidden=!hidden;pointer=null;break;
       case 'x':load=!load;break;
       case 'c':follow=false;cam.y=2.65;cam.pitch=.403;cam.distance=31;break;
+      case 'z':follow=false;cam={yaw:0,pitch:1.48,y:2.5,distance:32};break;
       case 'f':follow=true;cam=home();break;
       case 'v':follow=!follow;notify(follow?'Following height':'Fixed framing');break;
       case '?':
@@ -286,7 +287,7 @@
       const newSpan=span();zoom(pinch/Math.max(newSpan,1));pinch=newSpan;
     } else if(dragged) {
       cam.yaw-=dx*.006;
-      cam.pitch=clamp(cam.pitch+dy*.005,.035,1.34);
+      cam.pitch=clamp(cam.pitch+dy*.005,.035,1.48);
     }
     if(dragged) {pointer=null;dirty=true;$('view').classList.add('drag');}
   });

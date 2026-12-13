@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -108,9 +109,79 @@ void testArt(const Building& kit) {
     require(player.simulation().hash()==hash,"art mutated physics");
 }
 
+
+// Paint one continuous UV chart across each breakable member. The actual
+// child voxel runs provide an independent area and containment check.
+void testSplitArt(const Building& kit) {
+    Scenery scene(kit);
+    std::ostringstream obj;
+    obj<<"vt 0 1\nvt 1 1\nvt 1 0\nvt 0 0\n";
+    int charts=0;
+    for(size_t id=0;id<kit.pieces.size();++id) {
+        const auto& part=kit.pieces[id];
+        if(!part.splittable()) continue;
+        const int axis=part.kind==Kind::Pier?1:2;
+        auto& box=part.solids[0];
+        obj<<"o Y04_"<<id<<'\n';
+        for(int i=0;i<4;++i) {
+            Vec3 v=part.rest+box.center;
+            v.x+=i==1 || i==2?box.half.x:-box.half.x;
+            v[axis]+=i>=2?box.half[axis]:-box.half[axis];
+            obj<<"v "<<v.x<<' '<<v.y<<' '<<v.z<<" 1 0 0\n";
+        }
+        obj<<"f -4/1 -3/2 -2/3 -1/4\n";
+        ++charts;
+    }
+    auto result=loadArt(scene,kit,obj.str());
+    require(int(result.parts)==charts && int(result.triangles)==2*charts,"authored face count");
+    int children=0;
+    for(size_t id=0;id<kit.pieces.size();++id) {
+        const auto& child=kit.pieces[id];
+        if(child.parent<0) continue;
+        ++children;
+        const auto& part=kit.pieces[child.parent];
+        const auto& box=part.solids[0];
+        const int axis=part.kind==Kind::Pier?1:2;
+        double expected=0,area=0,cap=0;
+        for(const auto& run:child.solids) expected+=4*run.half.x*run.half[axis];
+        for(const auto& f:scene.skins[id]) {
+            if(f.finish==Finish::Broken) {
+                cap+=4*length(cross(f.u,f.v));
+                continue;
+            }
+            require(f.triangle && f.textured && f.color==0xff0000,"lost fragment paint");
+            area+=2*length(cross(f.u,f.v));
+            int k=0;
+            for(auto p:{f.center-f.u-f.v,f.center+f.u-f.v,f.center-f.u+f.v}) {
+                auto uv=f.uv[k++];
+                Vec3 rel=p-part.rest-box.center;
+                require(std::abs(.5+.5*rel.x/box.half.x-uv.u)<1e-6 &&
+                        std::abs(.5+.5*rel[axis]/box.half[axis]-uv.v)<1e-6,"fracture UV mismatch");
+                bool inside=false;
+                for(const auto& run:child.solids) {
+                    Vec3 d=abs(p-child.rest-run.center)-run.half;
+                    if(std::max({d.x,d.y,d.z})<1e-8) inside=true;
+                }
+                require(inside,"paint crossed a fracture seam");
+            }
+        }
+        require(std::abs(area-expected)<1e-9,"fracture area lost or duplicated");
+        require(std::abs(cap-(axis==1?.42:1.35))<1e-9,"exposed core area");
+    }
+    require(children==2*charts && charts==64,"incomplete split coverage");
+    int parent=kit.cells[0].slab,custom=kit.pieces[parent].children[0];
+    obj<<"o Y04_"<<custom<<"\nv 0 0 0 0 1 0\nv 0 1 0 0 1 0\nv 0 0 1 0 1 0\nf -3 -2 -1\n";
+    loadArt(scene,kit,obj.str());
+    require(scene.skins[custom].size()==1 && scene.skins[custom][0].color==0x00ff00,
+            "explicit fragment replaced by automatic clipping");
+    require(scene.skins[kit.pieces[parent].children[1]].front().color==0xff0000,
+            "explicit fragment affected its sibling");
+}
+
 void testYard() {
     const Building kit;
     testArt(kit);
+    testSplitArt(kit);
     Scenery scene(kit);
     Player player(kit);
     Pipeline pipe(player);

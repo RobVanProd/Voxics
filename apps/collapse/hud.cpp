@@ -121,9 +121,9 @@ void overlay(std::span<Color> pixels,int w,int h,const Snapshot& frame,const Hud
         tip="LOAD SHIFT   /   JOINTS UNDER STRAIN";
     else if(hud.paused) tip=". STEP  /  S SLOW  /  M MUTE  /  V TRACK  /  F HOME";
     else if(hud.edits && frame.settled())
-        tip=frame.won()?"TARGET MET   /   T TO REPLAY":"STABLE   /   CUT AGAIN OR RESET";
+        tip=frame.won()?"TARGET MET   /   Z OVERHEAD   /   T REPLAY":"STABLE   /   CUT AGAIN OR RESET";
     else if(hud.edits && !frame.loose) tip="STILL STANDING   /   TRY ANOTHER CUT";
-    else if(hud.edits) tip="S SLOW  /  C CLOSE  /  V TRACK  /  F HOME  /  H HIDE";
+    else if(hud.edits) tip="S SLOW  /  C CLOSE  /  Z TOP  /  F HOME  /  H HIDE";
     int width=(int(tip.size())*6+10)*s;
     p.fill((w-width)/2,h-48*s,width,14*s,ink);
     p.text((w-width)/2+5*s,h-44*s,tip,s,grey);

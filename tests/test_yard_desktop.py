@@ -109,7 +109,11 @@ def run(args, folder):
         if args.drop:
             drop(d, window, args.drop)
             blue = snap('blue')
-            assert change(base, blue) > 2 and '26 pieces' in window.get_wm_name()
+            assert change(base, blue) > 2 and '34 pieces' in window.get_wm_name()
+            key('z')
+            assert change(blue, snap('roof')) > 20
+            key('f')
+            assert change(blue, snap('restored-view')) == 0
             bad = folder / 'bad art.obj'
             bad.write_text('o Y04_0\nf 1 2 3\n')
             drop(d, window, bad)
@@ -146,8 +150,15 @@ def run(args, folder):
         time.sleep(1.8)
         assert change(base, snap('collapse')) > 10
         time.sleep(6.9)
+        # Freeze the exact same particle state during the camera check.
+        # The last dust can keep dissipating after the bodies are asleep.
+        key('space')
         final = snap('end')
         assert change(base, final) > 30
+        key('z')
+        assert change(final, snap('overhead')) > 20
+        key('f')
+        assert change(final, snap('tracked')) == 0
         key('v')
         assert change(final, snap('fixed')) > 10
         key('v')

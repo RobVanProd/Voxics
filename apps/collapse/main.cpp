@@ -130,6 +130,14 @@ struct Session {
         else if(key=='.') { hud.paused=true;step=true; }
         else if(key=='V') follow=!follow;
         else if(key=='F') {camera=Camera{};follow=true;}
+        else if(key=='Z') {
+            follow=false;
+            camera=Camera{};
+            camera.yaw=0;
+            camera.pitch=1.48;
+            camera.distance=32.;
+            camera.focus.y=2.5;
+        }
         else if(key=='C') {
             follow=false;
             camera.shift=0;
@@ -272,7 +280,7 @@ public:
                 if(down_ && (drag_ || std::abs(mouse_x_-anchor_x_)+std::abs(mouse_y_-anchor_y_)>4)) {
                     drag_=true;
                     s.camera.yaw-=e.motion.xrel*.006;
-                    s.camera.pitch=std::clamp(s.camera.pitch+e.motion.yrel*.005,.035,1.34);
+                    s.camera.pitch=std::clamp(s.camera.pitch+e.motion.yrel*.005,.035,1.48);
                 }
             }
             if(e.type==SDL_MOUSEBUTTONUP) {

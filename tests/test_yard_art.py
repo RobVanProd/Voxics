@@ -14,7 +14,7 @@ import tempfile
 def run(folder, exe, blend):
     blue = folder / 'Yard-Blue.obj'
     subprocess.run([sys.executable, 'scripts/yard_blue.py', blue], check=True)
-    cases = [('original', None, 0), ('blue', blue, 26)]
+    cases = [('original', None, 0), ('blue', blue, 34)]
     if blend:
         art = folder / 'Blender.obj'
         subprocess.run(['blender', '-b', blend, '-t', '2', '--python-exit-code', '1',

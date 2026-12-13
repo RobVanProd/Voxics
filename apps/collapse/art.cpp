@@ -1,4 +1,5 @@
 #include "art.hpp"
+#include "materials.hpp"
 
 #include <algorithm>
 #include <array>
@@ -46,6 +47,140 @@ Color shade(Vec3 rgb) {
 bool finiteVertex(Vec3 x) {
     return std::isfinite(x.x) && std::isfinite(x.y) && std::isfinite(x.z);
 }
+
+// The two fracture pieces in this kit are each a full-width run and a
+// narrower lip. Clip the art only across the seam, so a decorative
+// overhang outside the proxy still belongs to a fragment. A deck divides
+// without losing volume. A pier also loses its crushed middle band.
+struct Override {
+    Mesh faces;
+    bool replace{},replaceInfill{};
+};
+
+struct Corner {
+    Vec3 p;
+    UV uv;
+};
+
+struct Polygon {
+    // A triangle clipped by two half-spaces has at most five vertices.
+    std::array<Corner,5> points;
+    int n{};
+    void add(Corner v) {points.at(n++)=v;}
+    Polygon clip(int axis,double boundary,int sign,bool keep_coplanar) const {
+        Polygon out;
+        if(!n) return out;
+        auto distance=[&](Corner& v) {
+            // Collapse round-off from Blender's float32 storage at a seam.
+            if(std::abs(v.p[axis]-boundary)<1e-6) v.p[axis]=boundary;
+            return sign*(v.p[axis]-boundary);
+        };
+        Corner p=points[n-1];
+        double a=distance(p);
+        bool on_plane=true;
+        for(int i=0;i<n;++i) {
+            Corner q=points[i];
+            double b=distance(q);
+            if(b!=0) on_plane=false;
+            if((a<0 && b>0) || (a>0 && b<0)) {
+                double t=a/(a-b);
+                Vec3 pos=p.p+(q.p-p.p)*t;
+                pos[axis]=boundary;
+                out.add({pos,{float(p.uv.u+(q.uv.u-p.uv.u)*t),float(p.uv.v+(q.uv.v-p.uv.v)*t)}});
+            }
+            if(b<=0) out.add(q);
+            p=q;
+            a=b;
+        }
+        if(on_plane && !keep_coplanar) out.n=0;
+        return out;
+    }
+};
+
+struct Seam {
+    int axis,across,sign;
+    double kink,left,right;
+    explicit Seam(const Part& part) {
+        if(part.solids.size()!=2 || (part.kind!=Kind::Pier && part.kind!=Kind::Slab))
+            throw std::runtime_error("Unsupported fracture shape");
+        const auto& body=part.solids[0];
+        const auto& lip=part.solids[1];
+        auto grid=[](double x){return std::round(x/cell)*cell;};
+        axis=part.kind==Kind::Pier?1:2;
+        across=3-axis;
+        sign=lip.center[axis]>body.center[axis]?1:-1;
+        kink=grid(part.rest.x+lip.center.x+sign*lip.half.x);
+        auto end=[&](const Cuboid& box) {
+            return grid(part.rest[axis]+box.center[axis]+sign*box.half[axis]);
+        };
+        left=sign>0?end(lip):end(body);
+        right=sign>0?end(body):end(lip);
+    }
+
+    // The core exposed by a broken skin is the physical run footprint.
+    // Artists may instead supply either child's mesh to author the cap.
+    void caps(Mesh& mesh,const Part& child) const {
+        const auto& box=child.solids[0];
+        Vec3 center=child.rest+box.center;
+        Vec3 breadth{};
+        breadth[across]=box.half[across];
+        auto quad=[&](Vec3 c,Vec3 u,int axis) {
+            if(cross(u,breadth)[axis]*sign<0) u=-u;
+            mesh.push_back({c,u,breadth,0xad9980,Finish::Broken,false,true});
+        };
+        for(int side:{-1,1}) {
+            auto p=center;
+            double outer=center.x+side*box.half.x;
+            p.x=(outer+kink)*.5;
+            p[axis]=side<0?left:right;
+            quad(p,X*(.5*std::abs(outer-kink)),axis);
+        }
+        center.x=kink;
+        center[axis]=.5*(left+right);
+        Vec3 width{};
+        width[axis]=.5*std::abs(left-right);
+        quad(center,width,0);
+    }
+};
+
+void inherit(Override& dest,const Override& source,const Part& child,size_t& generated) {
+    if(source.faces.empty() || (dest.replace && dest.replaceInfill)) return;
+    Seam seam(child);
+    bool solid=false,infill=false;
+    for(const Face& f:source.faces) {
+        if(f.fragile?dest.replaceInfill:dest.replace) continue;
+        std::array<UV,3> uv=f.uv;
+        if(!f.textured) {
+            auto [u,v]=materials::uvScale(f);
+            uv={UV{},UV{float(u),0},UV{0,float(v)}};
+        }
+        Polygon tri;
+        tri.add({f.center-f.u-f.v,uv[0]});
+        tri.add({f.center+f.u-f.v,uv[1]});
+        tri.add({f.center-f.u+f.v,uv[2]});
+        for(int side:{1,-1}) {
+            auto half=tri.clip(0,seam.kink,side,side>0);
+            auto clipped=half.clip(seam.axis,side>0?seam.left:seam.right,seam.sign,
+                                   seam.sign>0 || child.kind==Kind::Pier);
+            for(int i=2;i<clipped.n;++i) {
+                const auto& a=clipped.points[0];
+                const auto& b=clipped.points[i-1];
+                const auto& c=clipped.points[i];
+                Vec3 u=(b.p-a.p)*.5,v=(c.p-a.p)*.5;
+                if(lengthSquared(cross(u,v))<1e-20) continue;
+                if(++generated>131072) throw std::runtime_error("Too many triangles after fracture clipping");
+                dest.faces.push_back({a.p+u+v,u,v,f.color,f.finish,f.fragile,f.casts,-1,true,true,
+                                      {a.uv,b.uv,c.uv}});
+                (f.fragile?infill:solid)=true;
+            }
+        }
+    }
+    if(solid && source.replace) {
+        dest.replace=true;
+        seam.caps(dest.faces,child);
+    }
+    if(infill && source.replaceInfill) dest.replaceInfill=true;
+}
 } // namespace
 
 ArtResult loadArt(Scenery& scene,const Building& kit,std::string_view source) {
@@ -57,10 +192,6 @@ ArtResult loadArt(Scenery& scene,const Building& kit,std::string_view source) {
     std::string line,tag;
     std::vector<Vertex> vertices;
     std::vector<UV> uv;
-    struct Override {
-        Mesh faces;
-        bool replace{},replaceInfill{};
-    };
     std::vector<Override> edits(kit.pieces.size());
     int id=-1;
     size_t lineNo=0;
@@ -154,16 +285,34 @@ ArtResult loadArt(Scenery& scene,const Building& kit,std::string_view source) {
                     Face& f=slot.faces.back();
                     f.textured=true;
                     f.uv={uv[tex[0]],uv[tex[i-1]],uv[tex[i]]};
+                } else if(n==4) {
+                    // Preserve one chart across the diagonal of an OBJ
+                    // quad even when the artist omitted texture indices.
+                    Face& f=slot.faces.back();
+                    auto chart=f;
+                    chart.u=(vertices[indices[1]].p-a.p)*.5;
+                    chart.v=(vertices[indices[3]].p-a.p)*.5;
+                    auto [w,h]=materials::uvScale(chart);
+                    const UV high{float(w),float(h)};
+                    f.textured=true;
+                    f.uv={UV{},i==2?UV{float(w),0}:high,i==2?high:UV{0,float(h)}};
                 }
             }
         }
     }
     if(!result.triangles) throw std::runtime_error("No faces in objects named Y04_<piece ID>");
+    // Import once, including the dormant fracture library. An explicit
+    // child takes precedence. Counts describe the artist's input file.
+    size_t generated=0;
+    for(size_t i=0;i<edits.size();++i) {
+        const auto& part=kit.pieces[i];
+        if(!edits[i].faces.empty()) ++result.parts;
+        if(part.parent>=0) inherit(edits[i],edits[part.parent],part,generated);
+    }
     Scenery next(kit);
     for(size_t i=0;i<edits.size();++i) {
         auto& slot=edits[i];
         if(slot.faces.empty()) continue;
-        ++result.parts;
         auto& mesh=next.skins[i];
         std::erase_if(mesh,[&](const Face& f){return f.fragile?slot.replaceInfill:slot.replace;});
         mesh.insert(mesh.end(),slot.faces.begin(),slot.faces.end());

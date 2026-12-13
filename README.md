@@ -2,6 +2,8 @@
 
 ## Play Yard 04
 
+![Three game frames from one pier cut. Four stories before the edit, the falling floors and the settled heap.](docs/assets/yard-04.jpg)
+
 On `research/prp05-multistory-playable`, a connected four-story building
 responds to individual cuts. Try to lower its mass-weighted height by 75%
 while keeping 80% of the loose mass inside the yellow lines. The structure
@@ -15,6 +17,8 @@ for a full collapse, **Upper bay** for a local fall, or **Trim** for the
 standing control. Click or tap the actual building to try your own cuts.
 Press **G** to try the blue cladding, load an OBJ or save the current
 model or run as a GLB. You can change the meshes during a collapse.
+Press **Z** for a roof view. When a panel fractures, its painted surface
+splits along the stepped seam and follows the two falling pieces.
 
 **Desktop** ·
 With a C++20 compiler, GNU Make and the SDL2 development package
@@ -29,7 +33,7 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 | 1 / 2 / 3 / 4 | Restart with one pier, upper bay, trim or corner edit |
 | Space / period / S | Pause, advance one tick, toggle quarter speed |
 | R / T | Reset or replay your actual input tape |
-| X / C / F | Joint load, closer camera or initial camera |
+| X / C / Z / F | Joint load, closer camera, overhead view or initial camera |
 | V | Toggle height tracking and fixed framing |
 | M / H | Mute or hide the overlay |
 | Drop OBJ | Apply replacement meshes to the current scene |

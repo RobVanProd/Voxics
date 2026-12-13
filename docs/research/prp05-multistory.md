@@ -491,3 +491,53 @@ are late frames, including a 125.30 ms worst full-frame stall on the first
 1080p orbit. The 4.5 ms physics limit still fails. The desktop figures do
 not measure a physical monitor, hardware GPU, browser or native Windows.
 The blue trial used the 26-part sample at this measured commit.
+
+## Keeping artwork through a fracture
+
+A parent-only OBJ used to disappear at fracture, exposing the stock
+children. Requiring an artist to pre-cut every variation made rapid
+iteration difficult. The kit already specifies the two exact occupied
+runs on each side of a stepped break. Use those boundaries once at import
+to clip the artist's surface and interpolate its UVs, including overhangs.
+An explicit child body or infill wins independently. Solid replacements
+get core faces at the physical boundary. Detail layers retain the underlying
+skin. The runtime swaps existing mesh IDs and does no clipping on impact.
+
+The ceiling is 65,536 input triangles plus 131,072 clipped triangles and
+three core quads per solid replacement child. A rejected import leaves
+the prior art intact. This uses this kit's stepped slab and crushed pier
+pattern. A hollow or much wider custom mesh can require artist-made
+interiors. No material, strength, mass, contact or collision data changes.
+
+**Checks**
+
+* `test_yard` paints each of the 64 parent members. Across all 128 children
+  it checks area, containment, source UV coordinates, exposed core coverage
+  and precedence for an authored child.
+* The blue example now covers 34 pieces. Press **Z** to view the new roof
+  and **F** to return. The first overhead check found that equipment
+  occluded two numbers and that quads without explicit UVs had a diagonal
+  texture seam. The revised placement and shared quad UV chart address both.
+* Chromium's CPU path exports the painted clip and verifies extra geometry
+  on both children of every roof slab broken by the pier input. The
+  WebGL 2 smoke test runs the same import and overhead controls on software
+  GL. Both the stock and painted clips have zero Khronos validator errors,
+  warnings, hints or info messages. Blender 4.3.2 matches all 87,613
+  visible poses of the 541-sample painted clip and 95,053 poses of the
+  601-sample supplied project. Maximum position error is 0.000000660 m,
+  maximum quaternion component error 0.000000049.
+* Native SDL2 tests exercise drag-and-drop, the overhead view and restoring
+  art. Windows x64 under Wine and Linux match all 2,700 ticks over five
+  inputs. `make test`, `collapse-check`, `yard-check` and all 60 opt-in
+  CTest cases pass. The previous timing series remains labeled with its
+  measured version and original OBJ.
+* `make yard-parity` matches Linux and the wasm module on the original and
+  reskinned input tapes. A pointer applied to the original kit, 34-piece
+  sample and 220-piece Blender round trip gives identical hashes at all
+  600 ticks. [Test outputs](../../reports/prp05/mesh-checks.txt).
+* [The three game frames](../assets/yard-04.jpg) in the README are center
+  crops of frames 28, 164 and 579 (zero-based) in the pier take of
+  `scripts/capture_yard.py --reel --width 3840 --crf 18`. The capture
+  has 1,578 frames with 48 kHz audio, 26.30 seconds at 1920 × 1080,
+  60 frames/s. Recording waits for the encoder, so use the separate
+  live-window reports for performance.

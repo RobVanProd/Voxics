@@ -33,7 +33,7 @@ const tmp = fs.mkdtempSync(path.join(path.dirname(wasmFile), 'parity-'));
       const before = hash();
       const ptr = M._vx_art_buffer(pass ? blue.length : 0);
       if (pass) M.HEAPU8.set(blue,ptr);
-      assert.equal(M._vx_apply_art(),pass ? 26 : 0);
+      assert.equal(M._vx_apply_art(),pass ? 34 : 0);
       assert.equal(hash(),before);
       M._vx_reset(pass);
       assert.equal(hash(), init);

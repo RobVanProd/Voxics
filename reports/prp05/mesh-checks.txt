@@ -37,3 +37,21 @@ PASS browser input, view, export, reset, offline loading
 
 Blender 4.3.2 import of the full custom clip downloaded via Chromium
 PASS 541 frames, 87613 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08
+
+Yard-04 34-piece sample with automatic fracture clipping
+original matched pointer and all 600 steps, final hash 1682030754925061412
+Loaded 2336 triangles on 34 pieces
+blue matched pointer and all 600 steps, final hash 1682030754925061412
+Loaded 13600 triangles on 220 pieces
+blender matched pointer and all 600 steps, final hash 1682030754925061412
+Browser 156.0.8078.79, renderer cpu
+custom.glb  124 pieces  1,488,188 bytes
+intact.glb  124 pieces  1,487,496 bytes
+cut.glb  220 pieces  4,581,552 bytes
+pile.glb  172 pieces  1,618,364 bytes
+custom-cut.glb  220 pieces  4,853,720 bytes
+PASS browser input, view, export, reset, offline loading
+Browser painted clip, Blender 4.3.2
+PASS 541 frames, 87613 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08
+Supplied project, Blender 4.3.2
+PASS 601 frames, 95053 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08

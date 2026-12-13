@@ -221,6 +221,9 @@ Mode and select the part objects. From the Scripting workspace run
 "Export selected to Yard.py". This manual exporter writes an OBJ next
 to the saved .blend using the original grid origins, at any frame.
 Drag that OBJ onto the browser game or use G and Load OBJ.
+Select a parent alone to let the game split its artwork at fracture.
+Export child bodies too if you prefer hand-built broken surfaces.
+Press Z to look down at the roof. G saves a new animated GLB.
 
 The game records gravity, collisions, joint failures and sleeping.
 This Blender project adds a camera, an apron, water and lighting.
