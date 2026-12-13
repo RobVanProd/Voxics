@@ -12,13 +12,59 @@ import tempfile
 import time
 
 
+def drop(d, window, path):
+    """Send a file URI using Xdnd, like a file manager on the test display."""
+    from Xlib import X, protocol
+    root = d.screen().root
+    sender = root.create_window(0, 0, 1, 1, 0, X.CopyFromParent, X.InputOutput, X.CopyFromParent)
+    atom = d.intern_atom
+    uri = atom('text/uri-list')
+    selection = atom('XdndSelection')
+    sender.set_selection_owner(selection, X.CurrentTime)
+
+    def message(name, *data):
+        window.send_event(protocol.event.ClientMessage(
+            window=window, client_type=atom(name), data=(32, [sender.id, *data])))
+        d.flush()
+
+    message('XdndEnter', 5 << 24, uri, 0, 0)
+    message('XdndPosition', 0, 640 << 16 | 480, X.CurrentTime, atom('XdndActionCopy'))
+    end = time.monotonic() + 5
+    try:
+        while time.monotonic() < end:
+            if not d.pending_events():
+                time.sleep(.01)
+                continue
+            event = d.next_event()
+            if event.type == X.ClientMessage and event.client_type == atom('XdndStatus'):
+                assert event.data[1][1] & 1
+                message('XdndDrop', 0, X.CurrentTime, 0, 0)
+            if event.type == X.SelectionRequest and event.selection == selection:
+                assert event.target == uri
+                data = (path.resolve().as_uri() + '\r\n').encode('ascii')
+                event.requestor.change_property(event.property, uri, 8, data)
+                event.requestor.send_event(protocol.event.SelectionNotify(
+                    time=event.time, requestor=event.requestor, selection=selection,
+                    target=uri, property=event.property))
+                d.flush()
+            if event.type == X.ClientMessage and event.client_type == atom('XdndFinished'):
+                return
+        raise RuntimeError('File drop timed out')
+    finally:
+        sender.destroy()
+        d.flush()
+
+
 def run(args, folder):
     from Xlib import display, X, XK
     from Xlib.ext.xtest import fake_input
     from PIL import Image, ImageChops, ImageStat
     d = display.Display()
     root = d.screen().root
-    command = [args.wine, args.exe] if args.wine else ['make', 'play']
+    if args.wine:
+        command = [args.wine, args.exe or 'build/win64/Voxics.exe']
+    else:
+        command = [args.exe] if args.exe else ['make', 'play']
     process = subprocess.Popen(command, env={**os.environ, 'SDL_AUDIODRIVER': 'dummy'})
 
     def key(name):
@@ -60,6 +106,17 @@ def run(args, folder):
         move(10, 500)
         time.sleep(.5)
         base = snap('start')
+        if args.drop:
+            drop(d, window, args.drop)
+            blue = snap('blue')
+            assert change(base, blue) > 2 and '26 pieces' in window.get_wm_name()
+            bad = folder / 'bad art.obj'
+            bad.write_text('o Y04_0\nf 1 2 3\n')
+            drop(d, window, bad)
+            assert change(blue, snap('unchanged')) == 0 and 'failed' in window.get_wm_name()
+            key('o')
+            assert change(base, snap('original')) == 0
+            print('PASS SDL file drop, invalid import and restore')
         key('x')
         assert change(base, snap('load')) > 2
         key('x')
@@ -110,7 +167,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path)
     parser.add_argument('--wine')
-    parser.add_argument('--exe', default='build/win64/Voxics.exe')
+    parser.add_argument('--exe', help='Direct entry point instead of make play or the default Windows executable')
+    parser.add_argument('--drop', type=Path, help='Test file drop with the generated Yard-Blue.obj')
     args = parser.parse_args()
     # The outer invocation never uses the existing DISPLAY.
     if os.environ.get('VOXICS_PRIVATE_DISPLAY') != 'created':

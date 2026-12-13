@@ -52,6 +52,74 @@ shutters. Replace the intact part and its fracture descendants independently.
 A descendant may have zero scale at the start. Find a frame when its parent
 has broken to inspect it.
 
+### Put your changes back into the game
+
+1. Open **Yard-04.blend**. Start with one visible piece. In Edit Mode,
+   move some vertices or add geometry. Use vertex paint to change its tint.
+   For a separate accent, duplicate the object, add `_Detail` to its name
+   and replace the duplicate's vertices in Edit Mode. Keep its properties.
+2. Return to **Object Mode** and select the pieces to export. In the
+   **Scripting** workspace, run **Export selected to Yard.py** in the text
+   editor. It writes a new `-art.obj` next to your saved Blender file.
+   It uses evaluated local vertices and the original grid offset, so
+   scrubbing to a later frame does not bake the fall into the mesh.
+3. Drop the OBJ on the browser or SDL game. In the browser you can also use
+   **G → Load OBJ**. Try a cut, pause, then swap models and replay. The new
+   mesh is pickable and follows the existing simulation. **G → Restore**
+   or **O** on desktop returns to the original art. Each successful import
+   starts from the stock meshes. Put all the changes you want in one file.
+
+For a ready-made example choose **G → Try blue cladding**. It adds front
+panels and side signs, and replaces two rooftop units with fan housings.
+The browser also exports custom artwork with the GLB. To reproduce the
+example on desktop or export just pieces 51 and 233 from Blender, run
+
+```sh
+python3 scripts/yard_blue.py build/Yard-Blue.obj
+make play ARGS="--skin build/Yard-Blue.obj"
+blender -b build/Yard-04.blend --python-exit-code 1 \
+    --python scripts/blender_export_art.py -- build/custom.obj 51 233
+make play ARGS="--skin build/custom.obj"
+```
+
+### Writing your own OBJ
+
+Use right-handed assembled positions in meters, +Y up. At least one object
+or group needs a matching `Y04_` ID. The first vertex index is 1. Each
+triangle must wind counterclockwise as seen from outside. This small
+example adds one colored triangle in front of a fascia.
+
+```obj
+o Y04_51_Detail
+usemtl Paint
+v 1.3 2.58 3.84 1 0.55 0.1
+v 2.1 2.58 3.84 1 0.55 0.1
+v 1.7 2.88 3.84 1 0.55 0.1
+f 1 2 3
+```
+
+| OBJ convention | Effect |
+|---|---|
+| `o Y04_51` or `o Y04_51_Body` | Replace the solid mesh on piece 51 |
+| `o Y04_51_Detail` | Add to the existing solid mesh |
+| `o Y04_51_Infill` | Replace the shutter or glass that disappears on impact |
+| `o Y04_51_Infill_Detail` | Add geometry to that infill |
+| `usemtl` | Choose Paint, Concrete, Cladding, Glass, Vent, Joint, Deck, Siding or Aggregate |
+| `v x y z r g b` | Optional sRGB channels from 0 to 1, averaged over each triangle |
+| `vt u v` | Optional coordinates into the built-in tile for that finish |
+| `f` | Triangles or convex quads, including negative indices and v/vt/vn syntax |
+
+The Joint finish on a front panel picks its enclosed pier. Keep the
+striped plate when replacing the panel to preserve that shortcut.
+Triangles have flat normals. The game ignores external MTL files and
+image paths. Use up to 16 MiB, 65,536 triangles, 200,000 positions and
+200,000 UVs per import, within ±128 m per axis and ±256 UV tiles.
+Performance depends on the mesh. This is a rendering and picking layer.
+A fixture that needs different loads, collision or fracture shapes also
+needs physical pieces in the kit.
+
+### Mesh coordinates and metadata
+
 The mesh origin is the corner of each part's voxel grid. Vertices are in
 meters, with right-handed glTF axes and +Y up. Blender maps a glTF position
 `(x, y, z)` to `(x, -z, y)`. Per-node custom properties survive a Blender
@@ -111,6 +179,8 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/blender_yard.
     build/Yard-04.glb build/Harbor.glb build/Yard-04.blend
 blender -b --factory-startup --python-exit-code 1 --python tests/blender_yard_check.py -- \
     build/Yard-04.blend build/poses.csv
+make -j2 build/collapse_bench
+python3 tests/test_yard_art.py --blend build/Yard-04.blend
 ```
 
 The Blender timeline is 60 Hz. Its offline Cycles render time is independent

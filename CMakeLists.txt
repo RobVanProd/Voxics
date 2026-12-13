@@ -185,7 +185,7 @@ if(VOXICS_LAB_COLLAPSE)
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toy_three_story.py
             "$<TARGET_FILE:voxics_replay>" ${CMAKE_CURRENT_SOURCE_DIR}/examples)
     endif()
-    add_library(voxics_yard STATIC apps/collapse/scene.cpp apps/collapse/render.cpp
+    add_library(voxics_yard STATIC apps/collapse/scene.cpp apps/collapse/render.cpp apps/collapse/art.cpp
         apps/collapse/hud.cpp apps/collapse/player.cpp)
     target_link_libraries(voxics_yard PUBLIC voxics_lab_collapse)
     target_include_directories(voxics_yard PUBLIC apps/collapse)

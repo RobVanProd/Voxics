@@ -1,6 +1,7 @@
 // Single-owner Wasm bridge. One Web Worker owns the unmodified C++ game,
 // including picking, fracture, the input tape, particles and audio. Only
 // copies of immutable vertex and instance data cross the worker boundary.
+#include "art.hpp"
 #include "glb.hpp"
 #include "player.hpp"
 #include "render.hpp"
@@ -25,6 +26,7 @@ struct Browser {
     std::unique_ptr<Renderer> software,previous;
     std::unique_ptr<Recording> recording;
     Bytes model;
+    std::string art,art_error;
     std::vector<float> faces,poses,particles,audio;
     std::vector<Color> rgba;
     std::array<double,23> stats{};
@@ -38,21 +40,43 @@ struct Browser {
     static void rgb(std::vector<float>& data,Color c) {
         data.insert(data.end(),{float(c>>16&255)/255,float(c>>8&255)/255,float(c&255)/255});
     }
-    Browser() {
+    void packFaces() {
+        faces.clear();
         auto emit=[&](const Mesh& mesh,int id) {
             for(auto& f:mesh) {
                 xyz(faces,f.center);
                 xyz(faces,f.u);
                 xyz(faces,f.v);
                 rgb(faces,f.color);
-                faces.insert(faces.end(),{float(f.finish),float(id),float(f.fragile),float(f.casts),float(f.joint)});
+                faces.insert(faces.end(),{float(f.finish),float(id),float(f.fragile),float(f.casts),
+                                           float(f.joint),f.textured?2.f:float(f.triangle)});
+                for(auto uv:f.uv) faces.insert(faces.end(),{uv.u,uv.v});
             }
         };
         emit(scene.yard,-1);
         for(int i=0;i<int(scene.skins.size());++i) emit(scene.skins[i],i);
+    }
+    Browser() {
+        packFaces();
         poses.reserve(kit.pieces.size()*12);
         particles.reserve(8192*9);
         reset(false);
+    }
+    int applyArt() {
+        std::string source;
+        source.swap(art);
+        ArtResult changes;
+        try {
+            if(source.empty()) scene=Scenery(kit);
+            else changes=loadArt(scene,kit,source);
+        } catch(const std::exception& e) {
+            art_error=e.what();
+            return -1;
+        }
+        if(software) software->refreshSkins();
+        if(previous) previous->refreshSkins();
+        packFaces();
+        return int(changes.parts);
     }
     void reset(bool replay) {
         if(replay) player.replay();
@@ -200,6 +224,13 @@ using namespace voxics::game;
 API void vx_init() { app=std::make_unique<Browser>(); }
 API int vx_face_size() { return int(app->faces.size()); }
 API const float* vx_faces() { return app->faces.data(); }
+API char* vx_art_buffer(unsigned bytes) {
+    if(bytes>artBytes) return nullptr;
+    app->art.resize(bytes);
+    return app->art.data();
+}
+API int vx_apply_art() {return app->applyArt();}
+API const char* vx_art_error() {return app->art_error.c_str();}
 API void vx_view(int w,int h,double yaw,double pitch,double y,double distance,double fov,double shift) {
     app->w=w;
     app->h=h;

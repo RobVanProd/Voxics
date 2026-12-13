@@ -14,7 +14,7 @@ mkdir -p "$out"
     -Iinclude -I"$SDL2_MINGW/include/SDL2" -DVOXICS_DESKTOP \
     src/brickmap.cpp src/narrowphase_executor.cpp \
     "$impl"/{building,contact,dynamics,simulation}.cpp \
-    "$yard"/{main,scene,render,hud,player}.cpp \
+    "$yard"/{main,scene,render,hud,player,art}.cpp \
     -o "$out/Voxics.exe" -static -pthread -L"$SDL2_MINGW/lib" -lmingw32 -lSDL2 \
     -mwindows -Wl,--no-insert-timestamp -lm -ldinput8 -ldxguid -ldxerr8 \
     -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi \

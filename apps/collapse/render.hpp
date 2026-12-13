@@ -12,6 +12,8 @@ class Renderer {
 public:
     Renderer(const Scenery& scenery,int width,int height,unsigned workers=1);
     ~Renderer();
+    // At a frame boundary, after replacing the skins in the same Scenery.
+    void refreshSkins();
     void draw(const Snapshot&,const Camera&,const Hud&);
     RenderTime timing() const;
     int width() const;

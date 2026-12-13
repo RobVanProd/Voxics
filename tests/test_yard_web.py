@@ -107,12 +107,38 @@ def play(page, source, args, folder):
     if args.renderer != 'auto':
         assert mode == ('webgl2' if args.renderer == 'gpu' else 'cpu')
     assert state()['tick'] == '0' and state()['loose'] == '0'
+    def change_art(obj):
+        key('g')
+        assert page.locator('#export').is_visible()
+        with page.expect_file_chooser() as chooser:
+            click('load')
+        chooser.value.set_files({'name': 'mesh.obj', 'mimeType': 'text/plain', 'buffer': obj})
+
+    marker = b'o Y04_45_Detail\nv -2 6 7 1 0 0\nv 2 6 7 1 0 0\nv -2 10 7 1 0 0\nf 1 2 3\n'
+    change_art(marker)
+    until('+d.custom===1')
+    page.mouse.move(480, 374)
+    until('+d.selected===45')
+    snap('triangle')
+    painted = download('mesh', 'custom.glb')
+    glb(painted, False, 124)
+    change_art(marker + b'f 2 3 42\n')
+    page.wait_for_function('document.getElementById("art-info").textContent.includes("out of range")')
+    assert state()['custom'] == '1'
+    key('Escape')
+    assert download('mesh', 'after-error.glb').read_bytes() == painted.read_bytes()
+    key('g')
+    click('original')
+    until('+d.custom===0')
+    assert state()['tick'] == '0'
     if args.runs:
         measure(page, folder, args.runs)
         key('r')
         until('+d.tick===0 && !+d.loose')
     snap('intact')
-    glb(download('mesh', 'intact.glb'), False, 124)
+    intact = download('mesh', 'intact.glb')
+    glb(intact, False, 124)
+    assert intact.read_bytes() != painted.read_bytes()
     page.mouse.move(643, 541)
     until('+d.selected===45')
     assert 'Pier joint' in page.locator('#hover').inner_text()
@@ -121,6 +147,15 @@ def play(page, source, args, folder):
     until('+d.tick===1 && +d.loose===2 && +d.paused')
     key('.')
     until('+d.tick===2')
+    key('g')
+    snap('models')
+    click('blue')
+    until('+d.custom===26 && +d.tick===2 && +d.paused')
+    page.wait_for_timeout(250)
+    snap('blue')
+    key('g')
+    click('original')
+    until('+d.custom===0 && +d.tick===2 && +d.paused')
     click('x')
     assert page.locator('#loads').get_attribute('aria-pressed') == 'true'
     assert page.locator('#overlay-load').is_visible()
@@ -158,10 +193,15 @@ def play(page, source, args, folder):
         snap('settled')
         glb(download('animation', 'cut.glb'), True, 220)
         glb(download('mesh', 'pile.glb'), False, 172)
+        key('g')
+        click('blue')
+        until('+d.custom===26 && +d.sleep===172')
+        glb(download('animation', 'custom-cut.glb'), True, 220)
+        assert (folder / 'custom-cut.glb').read_bytes() != (folder / 'cut.glb').read_bytes()
         click('3')
         until('+d.tick>0 && +d.tick<100 && +d.loose===0')
         click('2')
-        until('+d.loose===6 && +d.sleep===6')
+        until('+d.loose===6 && +d.sleep===6 && +d.custom===26')
         assert float(state()['drop']) < .05
         snap('partial')
     key('r')

@@ -74,7 +74,13 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
             sx=view.hw+dot(view.right,p)*view.focal*z;
             sy=view.cy-dot(view.up,p)*view.focal*z;
         }
-        poly.p[count++]={float(sx),float(sy),float(z),float(x*u*255),float(y*v*255)};
+        double tx=x*u,ty=y*v;
+        if(!light && f.textured) {
+            auto [a,b,c]=f.uv;
+            tx=a.u+x*(b.u-a.u)+y*(c.u-a.u);
+            ty=a.v+x*(b.v-a.v)+y*(c.v-a.v);
+        }
+        poly.p[count++]={float(sx),float(sy),float(z),float(tx*255),float(ty*255)};
         top=std::min(top,sy);bottom=std::max(bottom,sy);
         left=std::min(left,sx);right=std::max(right,sx);
     };
@@ -82,8 +88,8 @@ bool project(Poly& poly,const Face& f,const View& view,const Textures& maps) {
     Vec3 prev=delta-f.u+f.v;
     Vec3 axis=light?sun:view.forward;
     double d0=dot(prev,axis),x0=0,y0=1;
-    for(int k=0;k<4;++k) {
-        double x=(k==1 || k==2),y=k>=2;
+    for(int k=0;k<(f.triangle?3:4);++k) {
+        double x=(k==1 || (k==2 && !f.triangle)),y=k>=2;
         Vec3 p=delta+f.u*(2*x-1)+f.v*(2*y-1);
         double d=dot(p,axis);
         if(!light && (d>near_z)!=(d0>near_z)) {
@@ -221,6 +227,10 @@ struct Renderer::Impl {
         (void)workers;
 #endif
         draw_list.reserve(5000);light_list.reserve(3500);
+        refreshSkins();
+    }
+    void refreshSkins() {
+        local.clear();
         for(const auto& mesh:scenery.skins) {
             auto& b=local.emplace_back();
             for(auto& f:mesh) {
@@ -579,6 +589,7 @@ struct Renderer::Impl {
 
 Renderer::Renderer(const Scenery& s,int w,int h,unsigned workers):impl_(std::make_unique<Impl>(s,w,h,workers)) {}
 Renderer::~Renderer()=default;
+void Renderer::refreshSkins() {impl_->refreshSkins();}
 RenderTime Renderer::timing() const {return impl_->times;}
 int Renderer::width() const {return impl_->w;}
 int Renderer::height() const {return impl_->h;}

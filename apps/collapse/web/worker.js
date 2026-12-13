@@ -3,6 +3,17 @@
 const engine = createVoxics();
 const floats = (mod, ptr, n) => mod.HEAPF32.slice(ptr / 4, ptr / 4 + n);
 let initialized = false;
+function art(M, bytes) {
+  const p = M._vx_art_buffer(bytes.length);
+  if (bytes.length && !p) throw new Error('Use an OBJ up to 16 MiB');
+  M.HEAPU8.set(bytes, p);
+  const parts = M._vx_apply_art();
+  if (parts < 0) {
+    const err = M._vx_art_error();
+    throw new Error(new TextDecoder().decode(M.HEAPU8.subarray(err, M.HEAPU8.indexOf(0,err))));
+  }
+  return parts;
+}
 
 self.onmessage = async function ({data: cmd}) {
   try {
@@ -11,6 +22,7 @@ self.onmessage = async function ({data: cmd}) {
       M._vx_init();
       initialized = true;
       if (cmd.painter) {
+        if (cmd.art?.length) art(M,cmd.art);
         // Prepare the action view during initial loading. The independent
         // painter never steps the world.
         M._vx_view(...cmd.view);
@@ -20,6 +32,19 @@ self.onmessage = async function ({data: cmd}) {
       }
       const faces = floats(M, M._vx_faces(), M._vx_face_size());
       self.postMessage({faces}, [faces.buffer]);
+      return;
+    }
+    if (cmd.art) {
+      try {
+        const changed = art(M,cmd.art);
+        if (cmd.painter) self.postMessage({changed});
+        else {
+          const geometry = floats(M, M._vx_faces(), M._vx_face_size());
+          self.postMessage({changed,geometry}, [geometry.buffer]);
+        }
+      } catch (err) {
+        self.postMessage({artError:err.message});
+      }
       return;
     }
     if (cmd.draw) {

@@ -50,7 +50,7 @@
         <div class="panel readout mono" title="Frame rate of newly rendered views"><i id="dot"></i><span id="fps">Ready</span></div>
         <div class="panel icons">
           <button data-key="m" id="sound" aria-label="Mute sound" title="Sound (M)"><svg><use href="#i-sound"/></svg></button>
-          <button data-key="g" aria-label="Export 3D scene" title="Save 3D model (G)"><svg><use href="#i-export"/></svg></button>
+          <button data-key="g" aria-label="Import or export meshes" title="Models and animation (G)"><svg><use href="#i-export"/></svg></button>
           <button data-key="?" aria-label="Controls and game rules" title="Controls (?)"><svg><use href="#i-help"/></svg></button>
           <button data-key="fullscreen" id="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen"><svg><use href="#i-full"/></svg></button>
         </div>
@@ -116,12 +116,24 @@
   <button data-key="close" class="primary">Back to yard</button>
 </dialog>
 <dialog id="export">
-  <div class="dialogTitle"><h1>Export scene</h1><button data-key="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialogTitle"><h1>Models and animation</h1><button data-key="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
   <p>Save a self-contained glTF model in meters with one local coordinate frame per piece. Open it in a 3D editor to replace the concrete, steel and glass meshes.</p>
   <button class="export-option" data-key="mesh"><svg><use href="#i-square"/></svg><span>Current model<small>Visible geometry in its current pose</small></span></button>
   <button class="export-option" data-key="animation" id="animation"><svg><use href="#i-replay"/></svg><span>Animated collapse<small id="duration">All recorded frames at 60 Hz</small></span></button>
   <p class="description">The export includes the building and fracture pieces. Dust, audio and the surrounding harbor stay in the game.</p>
+  <section id="art">
+    <h2>Custom meshes</h2>
+    <p class="description">Load an OBJ with objects named Y04_ followed by a piece ID. They follow the same physics. You can also drop a file onto the yard.</p>
+    <input id="file" type="file" accept=".obj" hidden>
+    <div class="buttons">
+      <button data-key="load" id="import">Load OBJ</button>
+      <button data-key="blue" id="try">Try blue cladding</button>
+      <button data-key="original" id="original" disabled>Restore</button>
+    </div>
+    <div id="art-info" aria-live="polite"></div>
+  </section>
 </dialog>
+<script type="text/plain" id="sample">@@BLUE@@</script>
 <script type="text/plain" id="worker">@@WORKER@@</script>
 <script>@@RENDER@@</script>
 <script>@@GAME@@</script>

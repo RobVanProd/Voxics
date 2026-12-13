@@ -1,0 +1,39 @@
+Stock, example and Blender artwork with live native picking
+Wrote 268 meshes, 13600 triangles to /workspace/scratch/obj-verified/Blender.obj
+original matched pointer and all 600 steps, final hash 1682030754925061412
+Loaded 2164 triangles on 26 pieces
+blue matched pointer and all 600 steps, final hash 1682030754925061412
+Loaded 13600 triangles on 220 pieces
+blender matched pointer and all 600 steps, final hash 1682030754925061412
+
+none 540/540 + custom mesh replay, loose 0 last moving 0 final hash 2895428056285523921
+pier 540/540 + custom mesh replay, loose 172 last moving 466 final hash 8436234469360376864
+bay 540/540 + custom mesh replay, loose 6 last moving 183 final hash 13403508179342584041
+trim 540/540 + custom mesh replay, loose 0 last moving 0 final hash 11313882443289425595
+corner 540/540 + custom mesh replay, loose 171 last moving 446 final hash 17946874710562085398
+PASS native / WebAssembly exact physics and replay
+
+Windows x64 under Wine and native Linux, per-tick hashes and contact counts
+none all 540 matched, final 2895428056285523921
+pier all 540 matched, final 8436234469360376864
+bay all 540 matched, final 13403508179342584041
+trim all 540 matched, final 11313882443289425595
+corner all 540 matched, final 17946874710562085398
+
+Browser CPU test
+Browser 156.0.8078.79, renderer cpu
+custom.glb  124 pieces  1,488,188 bytes
+intact.glb  124 pieces  1,487,496 bytes
+cut.glb  220 pieces  4,581,552 bytes
+pile.glb  172 pieces  1,618,364 bytes
+custom-cut.glb  220 pieces  4,803,692 bytes
+PASS browser input, view, export, reset, offline loading
+
+Browser WebGL 2 smoke test on software GL
+Browser 156.0.8078.79, renderer webgl2
+custom.glb  124 pieces  1,488,188 bytes
+intact.glb  124 pieces  1,487,496 bytes
+PASS browser input, view, export, reset, offline loading
+
+Blender 4.3.2 import of the full custom clip downloaded via Chromium
+PASS 541 frames, 87613 visible poses, max position 6.5965559e-07 m, quaternion 4.8167589e-08

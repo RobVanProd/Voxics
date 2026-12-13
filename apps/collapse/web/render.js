@@ -138,7 +138,9 @@ layout(location=1) in vec3 axisU;
 layout(location=2) in vec3 axisV;
 layout(location=3) in vec3 baseColor;
 layout(location=4) in vec4 data;
-layout(location=5) in float joint;
+layout(location=5) in vec2 binding;
+layout(location=6) in vec4 uv01;
+layout(location=7) in vec2 uv2;
 uniform highp sampler2D poses;
 uniform bool sunPass;
 uniform int selected;
@@ -154,6 +156,7 @@ vec3 turn(vec4 q,vec3 p) {
 }
 void main() {
   int index=int(data.y);
+  float joint=binding.x;
   vec4 q=vec4(0.,0.,0.,1.);
   vec3 shift=vec3(0.);
   finish=int(data.x);
@@ -183,6 +186,8 @@ void main() {
     return;
   }
   vec2 corner=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
+  // Degenerate second strip triangle for three-vertex OBJ faces.
+  if(binding.y>0. && gl_VertexID==3) corner=vec2(0.,1.);
   vec2 f=corner*2.-1.;
   vec3 local=center+axisU*f.x+axisV*f.y;
   world=shift+turn(q,local);
@@ -191,6 +196,7 @@ void main() {
   uv=corner*max(vec2(1.),size*.5);
   if(finish==5) uv=corner*max(vec2(.83),size*2.);
   if(finish==8) uv=corner*size;
+  if(binding.y==2.) uv=corner.y>0.?uv2:(corner.x>0.?uv01.zw:uv01.xy);
   gl_Position=sunPass?vec4(lightSpace(world),1.):project(world);
 }
 `;
@@ -371,9 +377,9 @@ void main() {}`);
     gl.bindVertexArray(null);
     return {vao,buffer};
   }
-  const geometry=mesh(faces,[3,3,3,3,4,1],true);
+  const geometry=mesh(faces,[3,3,3,3,4,2,4,2],true);
   const fx=mesh(null,[3,1,3,2],false);
-  const instances=faces.length/17;
+  let instances=faces.length/24;
   const TEXTURE=gl.TEXTURE_2D, FRAME=gl.FRAMEBUFFER;
   function bind(tex,unit) {
     gl.activeTexture(gl.TEXTURE0+unit);
@@ -454,7 +460,7 @@ void main() {}`);
   }
 
   let lastPose=null;
-  return function paint(frame,rich) {
+  function paint(frame,rich) {
     const [w,h,yaw,pitch,cy,distance,fov,shift]=frame.view;
     ensure(w,h,rich);
     const a=Math.sin(yaw),b=Math.cos(yaw),s=Math.sin(pitch),t=Math.cos(pitch);
@@ -528,5 +534,12 @@ void main() {}`);
     gl.bindFramebuffer(FRAME,null);
     use(post);
     gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  paint.replaceGeometry=data=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,geometry.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    instances=data.length/24;
+    lastPose=null;
   };
+  return paint;
 }

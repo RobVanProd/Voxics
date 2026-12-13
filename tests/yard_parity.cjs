@@ -13,9 +13,12 @@ const tmp = fs.mkdtempSync(path.join(path.dirname(wasmFile), 'parity-'));
   M._vx_init();
   M._vx_view(1280,720,.67,.205,6.45,38,.67,0);
   assert.equal(M._vx_pick(643,541),M._vx_target(1));
-  assert.ok(M._vx_face_size() > 1000*17 && M._vx_face_size()%17 === 0);
+  assert.ok(M._vx_face_size() > 1000*24 && M._vx_face_size()%24 === 0);
   const hash = () => BigInt.asUintN(64, M._vx_hash());
   const init = hash();
+  const sample = path.join(tmp,'Yard-Blue.obj');
+  cp.execFileSync('python3',[path.join(__dirname,'../scripts/yard_blue.py'),sample]);
+  const blue = fs.readFileSync(sample);
   const cases = ['none', 'pier', 'bay', 'trim', 'corner'];
   for (const [preset, scenario] of cases.entries()) {
     const csv = path.join(tmp, scenario+'.csv');
@@ -26,6 +29,12 @@ const tmp = fs.mkdtempSync(path.join(path.dirname(wasmFile), 'parity-'));
     assert.equal(data.length, 540);
     let last = 0;
     for (let pass = 0; pass < 2; ++pass) {
+      // Replace meshes in place on the replay pass of every scenario.
+      const before = hash();
+      const ptr = M._vx_art_buffer(pass ? blue.length : 0);
+      if (pass) M.HEAPU8.set(blue,ptr);
+      assert.equal(M._vx_apply_art(),pass ? 26 : 0);
+      assert.equal(hash(),before);
       M._vx_reset(pass);
       assert.equal(hash(), init);
       data.forEach((r, i) => {
@@ -43,7 +52,7 @@ const tmp = fs.mkdtempSync(path.join(path.dirname(wasmFile), 'parity-'));
     if (preset===1 || preset===4) assert.equal(state[11], 1);
     if (preset===2) assert.ok(state[1]>0 && state[1]<20);
     if (preset===3 || preset===0) assert.equal(state[1], 0);
-    console.log(scenario, '540/540 + replay, loose',state[1],'last moving',last,
+    console.log(scenario, '540/540 + custom mesh replay, loose',state[1],'last moving',last,
                 'final hash',String(hash()));
   }
   console.log('PASS native / WebAssembly exact physics and replay');

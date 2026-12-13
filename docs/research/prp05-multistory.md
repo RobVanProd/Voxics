@@ -360,3 +360,54 @@ settings, its 540 hashes per preset matched Linux for all five presets.
 The isolated SDL input check also passed under Wine 10.0. This exercises
 the Windows executable through a compatibility layer. Native Windows
 hardware, drivers and sound playback through speakers remain untested.
+
+## Replacing meshes in the live game
+
+The mesh attachment API first had two consumers, the built-in facade and
+the GLB exporter. That left a gap for someone bringing their own work
+back from an editor. The browser and SDL game now load an OBJ onto piece
+IDs, including separate infill and fracture descendants, while keeping
+the current physical state and input tape. The same triangles drive
+drawing, shadow casting where enabled, mouse selection and GLB export.
+Only visual art and selection change. See the
+[Blender and OBJ guide](../yard-art.md#put-your-changes-back-into-the-game).
+
+Two import trials addressed different failure modes. A single red triangle
+allowed a ray and pixel test on each side of the diagonal of its bounding
+parallelogram. Reimporting the entire Blender scene exposed discontinuities
+on the shutters and joint markings. Keeping the per-corner UVs fixed the
+triangular pattern. All 14 images in the Blender file are packed. Its
+embedded exporter uses evaluated local vertices even when the animated
+object is hidden or moving.
+
+| Native picked input, 600 ticks at 1280 × 720 | Parts with imported art | Imported triangles | Final state hash |
+|---|---:|---:|---:|
+| Original | 0 | 0 | 1682030754925061412 |
+| Blue cladding and fan units | 26 | 2,164 | 1682030754925061412 |
+| All parts seen in the Blender pier take | 220 | 13,600 | 1682030754925061412 |
+
+All 600 physical hashes, contact counts, overlaps, rubble hits and scores
+matched throughout. The Linux SDL window accepted a real Xdnd file drop,
+rejected an invalid replacement without changing the picture and restored
+the original on O. The Windows executable passed the ordinary input test
+under Wine. That check excludes native Windows shell file drops.
+Chromium's CPU path and emulated WebGL 2 loaded and restored custom meshes
+while paused on the second tick. A malformed OBJ preserved the prior GLB
+byte for byte. The browser also saved the complete animation with the
+blue cladding added after settlement. Khronos glTF Validator
+2.0.0-dev.3.10 reported zero errors and warnings for both versions.
+
+```sh
+python3 scripts/yard_blue.py build/Yard-Blue.obj
+python3 tests/test_yard_art.py --blend build/Yard-04.blend
+python3 tests/test_yard_desktop.py --drop build/Yard-Blue.obj
+make web yard-parity
+python3 tests/test_yard_web.py --out build/web-test
+python3 tests/test_yard_web.py --renderer gpu
+```
+
+[Verification output](../../reports/prp05/mesh-checks.txt) includes all
+five 540-tick native vs WebAssembly comparisons and replays with the new
+meshes. Importing that blue animation in Blender matched 87,613 visible
+poses. The ordinary Make suite, both Yard checks and all 60 configured
+CTest cases passed.

@@ -15,6 +15,7 @@
   let consecutiveFast=0;
   let sound=null,master=null,audioEnd=0,lastFrame=null;
   let toasts=0,preset=0;
+  let importing=false,currentArt=null,newArt=null;
   const edits=[];
   const kind=['Pier joint','Floor slab','Facade','Side panel','Roof trim','Roof unit'];
   const buttons=Array.from(document.querySelectorAll('[data-key]'));
@@ -46,6 +47,47 @@
     $('loading').hidden=false;
     label('boot','The yard could not start. '+message);
   }
+  async function loadArt(file) {
+    if(importing || !ready || failed) return;
+    importing=true;
+    clock=null;
+    $('import').disabled=$('try').disabled=$('original').disabled=true;
+    label('art-info','Reading meshes…');
+    try {
+      if(file && (!/\.obj$/i.test(file.name) || !file.size || file.size>16*1024*1024))
+        throw new Error('Choose a nonempty OBJ up to 16 MiB');
+      const bytes=file?new Uint8Array(await file.arrayBuffer()):new Uint8Array();
+      newArt={name:file?.name,bytes};
+      worker.postMessage({art:bytes});
+    } catch(e) {artResult({artError:e.message});}
+  }
+  function artResult({changed,artError}) {
+    if(!artError) {
+      currentArt=changed?newArt:null;
+      game.dataset.custom=changed;
+      if($('export').open) $('export').close();
+    }
+    const message=artError || (changed?
+      currentArt.name+' · '+changed+(changed===1?' piece':' pieces'):'Original meshes restored');
+    label('art-info',message);
+    if(!$('export').open) notify(message);
+    $('import').disabled=$('try').disabled=false;
+    $('original').disabled=!currentArt;
+    newArt=null;
+    importing=false;
+    dirty=true;
+    clock=null;
+  }
+  $('file').onchange=e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(file) loadArt(file);
+  };
+  game.ondragover=e=>e.preventDefault();
+  game.ondrop=e=>{
+    e.preventDefault();
+    if(e.dataTransfer.files.length) loadArt(e.dataTransfer.files[0]);
+  };
   function beginSound() {
     if(muted || !window.AudioContext) return;
     try {
@@ -155,6 +197,10 @@
     const dialog=document.querySelector('dialog[open]');
     if(dialog) {
       if(key==='close') dialog.close();
+      else if(importing) return;
+      else if(key==='load') $('file').click();
+      else if(key==='blue') loadArt(new File([$('sample').textContent],'Yard-Blue.obj'));
+      else if(key==='original') loadArt(null);
       else if(key==='mesh' || key==='animation') {
         dialog.close();
         worker.postMessage({save:key});
@@ -279,11 +325,13 @@
     painter=makeWorker();
     painter.onmessage=({data})=>{
       if(data.error) {fail(data.error);return;}
+      if(data.artError) {fail(data.artError);return;}
+      if(data.changed!==undefined) {artResult(data);return;}
       drawing=false;
       if(!data.painter && data.epoch===epoch) display(data);
       if(waiting.length) submit(waiting.shift());
     };
-    painter.postMessage({painter:true,view:dims(true)});
+    painter.postMessage({painter:true,view:dims(true),art:currentArt?.bytes});
     dirty=true;
   }
 
@@ -302,6 +350,17 @@
   }
   function receive({data}) {
     if(data.error) {fail(data.error);return;}
+    if(data.artError) {artResult(data);return;}
+    if(data.geometry) {
+      epoch++;
+      waiting.length=0;
+      if(soft) painter.postMessage({painter:true,art:newArt.bytes});
+      else {
+        paint.replaceGeometry(data.geometry);
+        artResult(data);
+      }
+      return;
+    }
     if(data.faces) {
       if(params.get('render')==='cpu') useSoftware();
       else try {
@@ -386,7 +445,7 @@
   function run(now) {
     if(failed) return;
     requestAnimationFrame(run);
-    if(document.hidden || document.querySelector('dialog[open]')) {clock=null;return;}
+    if(importing || document.hidden || document.querySelector('dialog[open]')) {clock=null;return;}
     const dt=clock===null?0:Math.max(0,now-clock);
     clock=now;
     if(!paused && active) debt+=dt*(slow?.25:1)*.06;

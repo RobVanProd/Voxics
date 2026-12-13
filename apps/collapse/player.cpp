@@ -83,8 +83,9 @@ int Player::pick(const Scenery& scene,const View& view,double x,double y) const 
             double t=dot(face.center-origin,n)/denominator;
             if(t<.17 || t>=nearest) continue;
             Vec3 point=origin+ray*t-face.center;
-            if(std::abs(dot(point,cross(face.v,n)))>lengthSquared(n) ||
-               std::abs(dot(point,cross(n,face.u)))>lengthSquared(n)) continue;
+            double u=dot(point,cross(face.v,n)),v=dot(point,cross(n,face.u));
+            if(std::abs(u)>lengthSquared(n) || std::abs(v)>lengthSquared(n) ||
+               (face.triangle && u+v>0)) continue;
             nearest=t;
             best=id;
             if(face.joint>=0 && pose.phase==Phase::Fixed &&

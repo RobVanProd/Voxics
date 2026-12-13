@@ -177,13 +177,16 @@ struct Document {
             for(auto& f:faces) if(int(f.finish)==k && f.fragile==glass) {
                 Vec3 n=normalized(cross(f.u,f.v));
                 auto [u,v]=uvScale(f);
-                for(int corner:{0,1,3,0,3,2}) {
+                constexpr int corners[]{0,1,3,0,3,2};
+                for(int i=0;i<(f.triangle?3:6);++i) {
+                    int corner=f.triangle?i:corners[i];
                     int x=corner&1,y=corner>>1;
                     Vec3 p=(f.center-origin)+f.u*(2*x-1)+f.v*(2*y-1);
                     box.include({float(p.x),float(p.y),float(p.z)});
                     for(int j=0;j<3;++j) number(bin,float(p[j]));
                     for(int j=0;j<3;++j) number(bin,float(n[j]));
-                    number(bin,float(x*u));number(bin,float(y*v));
+                    number(bin,f.textured?f.uv[i].u:float(x*u));
+                    number(bin,f.textured?f.uv[i].v:float(y*v));
                     bin.push_back(linear(f.color>>16));
                     bin.push_back(linear(f.color>>8));
                     bin.push_back(linear(f.color));

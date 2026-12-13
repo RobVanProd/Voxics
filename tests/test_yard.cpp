@@ -1,3 +1,4 @@
+#include "art.hpp"
 #include "hud.hpp"
 #include "pipeline.hpp"
 #include "render.hpp"
@@ -48,8 +49,61 @@ void checkDraw(const Scenery& scene,const Snapshot& s,Renderer& serial,Renderer&
     require(s.poses.size()==scene.skins.size(),"invalid instance count");
 }
 
+void testArt(const Building& kit) {
+    Scenery scene(kit);
+    Player player(kit);
+    int pier=target(kit,Target::Pier),front=kit.cells[kit.pieces[pier].node].front;
+    size_t original=scene.skins[pier].size();
+    const auto hash=player.simulation().hash();
+    Camera camera;
+    camera.yaw=0;
+    View view(camera,960,540);
+    auto pick=[&](Vec3 p) {
+        auto xy=view.project(p);
+        return player.pick(scene,view,xy.x,xy.y);
+    };
+    Vec3 inside{-1.5,6.5,7},outside{1.5,9.5,7};
+    require(pick(inside)!=pier && pick(outside)!=pier,"triangle test setup");
+    std::string marker="o Y04_"+std::to_string(pier)+"_Detail\n"
+        "v -2 6 7 1 0 0\nv 2 6 7 1 0 0\nv -2 10 7 1 0 0\n"
+        "vt 0 0\nvt 1 0\nvt 0 1\nusemtl Paint\nf -3/1 -2/2 -1/-1\n";
+    auto result=loadArt(scene,kit,marker);
+    require(result.parts==1 && result.triangles==1 && scene.skins[pier].size()==original+1,
+            "add-on mesh");
+    require(pick(inside)==pier && pick(outside)!=pier,"triangle pick leaked onto missing corner");
+    require(scene.skins[pier].back().color==0xff0000,"OBJ vertex color");
+    require(scene.skins[pier].back().textured && scene.skins[pier].back().uv[2].v==0.f,
+            "OBJ to glTF UV direction");
+    Snapshot snapshot;
+    snapshot.capture(player.simulation(),{});
+    Renderer a(scene,960,540),b(scene,960,540,3);
+    Hud hud;
+    hud.visible=false;
+    checkDraw(scene,snapshot,a,b,camera,hud);
+    auto xy=view.project(inside);
+    require((a.pixels()[960*int(xy.y)+int(xy.x)]&0xffff)==0,"missing red triangle");
+    for(auto suffix:{"f 0 2 3\n","f 1 2 7\n","o Y04_-1\n","v 1 1 1e600\n",
+                     "v -nan 1 1\n","f 1 2 3 4 5\n","f 1 2/\n","f 1/1 2/2 3/4\n",
+                     "f 1/1 2 3/3\n","vt 900 0\n"}) {
+        bool rejected=false;
+        try { loadArt(scene,kit,marker+suffix); }
+        catch(const std::runtime_error&) { rejected=true; }
+        require(rejected && scene.skins[pier].size()==original+1 && pick(inside)==pier,
+                "bad file changed existing art");
+    }
+    result=loadArt(scene,kit,"o Y04_"+std::to_string(front)+"_Facade\n"
+        "v -1 6 6\nv 1 6 6\nv 1 7 6\nv -1 7 6\n"
+        "usemtl Joint\nf 1 2 3 4\n");
+    require(result.triangles==2 && scene.skins[pier].size()==original && pick({0,6.5,6})==pier,
+            "quad, restore or joint binding");
+    require(std::any_of(scene.skins[front].begin(),scene.skins[front].end(),
+                        [](auto& f){return f.fragile;}),"facade replacement removed infill");
+    require(player.simulation().hash()==hash,"art mutated physics");
+}
+
 void testYard() {
     const Building kit;
+    testArt(kit);
     Scenery scene(kit);
     Player player(kit);
     Pipeline pipe(player);

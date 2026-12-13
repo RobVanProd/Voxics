@@ -2,6 +2,7 @@
 import pathlib
 import re
 import sys
+from yard_blue import sample
 
 SOURCE = pathlib.Path(__file__).resolve().parents[1] / 'apps' / 'collapse' / 'web'
 
@@ -17,7 +18,8 @@ def script(text):
 def bundle(module, output):
     worker = module.read_text(encoding='utf-8') + '\n' + read('worker.js')
     source = read('index.html')
-    for name, data in [('STYLE', read('style.css')), ('RENDER', script(read('render.js'))),
+    for name, data in [('STYLE', read('style.css')), ('BLUE', script(sample())),
+                       ('RENDER', script(read('render.js'))),
                        ('GAME', script(read('game.js'))), ('WORKER', script(worker))]:
         token = '@@' + name + '@@'
         if source.count(token) != 1:

@@ -1,3 +1,4 @@
+#include "art.hpp"
 #include "hud.hpp"
 #include "pipeline.hpp"
 #include "render.hpp"
@@ -33,7 +34,7 @@ constexpr int warmup=60;
 struct Options {
     int width{1280},height{720},workers{3},physics_workers{1},frames{600},edit_at{30};
     bool bench{},window{},hud{true},paced{},muted{},verify{},fixed{},orbit{},point{};
-    std::string output,raw,audio;
+    std::string output,raw,audio,skin;
     Target scenario{Target::Pier};
 };
 Target targetFrom(std::string_view name) {
@@ -79,6 +80,7 @@ Options options(int argc,char** argv) {
         else if(key=="--csv") o.output=value(i);
         else if(key=="--raw") o.raw=value(i);
         else if(key=="--audio") o.audio=value(i);
+        else if(key=="--skin") o.skin=value(i);
         else throw std::invalid_argument("unknown option "+std::string(key));
     }
     if(!o.bench) o.window=true;
@@ -198,18 +200,46 @@ public:
 #endif
     }
 
-    void poll(Session& s,const Building& kit,const Scenery& scene,Pipeline& pipe,const Player& player,bool bench) {
+    void poll(Session& s,const Building& kit,Scenery& scene,Renderer& renderer,
+              Pipeline& pipe,const Player& player,bool bench) {
 #ifdef VOXICS_DESKTOP
         if(!handle_) return;
         int w=surface_->w,h=surface_->h;
         SDL_Event e;
         while(SDL_PollEvent(&e)) {
             if(e.type==SDL_QUIT || (e.type==SDL_KEYDOWN && e.key.keysym.sym==SDLK_ESCAPE)) s.quit=true;
+            if(e.type==SDL_DROPFILE || e.type==SDL_DROPTEXT) {
+                std::unique_ptr<char,decltype(&SDL_free)> file(e.drop.file,SDL_free);
+                if(bench || e.type!=SDL_DROPFILE || !file) continue;
+                try {
+                    // SDL gives UTF-8 even on systems where the ANSI code
+                    // page cannot represent the path.
+                    const std::string_view bytes(file.get());
+                    const std::filesystem::path path(std::u8string(bytes.begin(),bytes.end()));
+                    auto ext=path.extension().string();
+                    for(auto& c:ext) if(c>='A' && c<='Z') c+='a'-'A';
+                    if(ext!=".obj") throw std::runtime_error("Drop a Yard OBJ file");
+                    auto changes=loadArtFile(scene,kit,path);
+                    renderer.refreshSkins();
+                    auto title="Voxics  /  Yard 04  /  Custom art on "+std::to_string(changes.parts)+
+                               " pieces  /  O to restore";
+                    SDL_SetWindowTitle(handle_,title.c_str());
+                } catch(const std::exception& ex) {
+                    auto error=std::string("Voxics  /  Import failed  /  ")+ex.what();
+                    SDL_SetWindowTitle(handle_,error.c_str());
+                    std::cerr<<error<<'\n';
+                }
+                continue;
+            }
             if(bench) continue;
             if(e.type==SDL_KEYDOWN && !e.key.repeat) {
                 int key=e.key.keysym.sym;
                 if(key>='a' && key<='z') key+='A'-'a';
-                s.command(key,kit,pipe,player);
+                if(key=='O') {
+                    scene=Scenery(kit);
+                    renderer.refreshSkins();
+                    SDL_SetWindowTitle(handle_,"Voxics  /  Yard 04");
+                } else s.command(key,kit,pipe,player);
             }
             if(e.type==SDL_MOUSEBUTTONDOWN) {
                 anchor_x_=mouse_x_=e.button.x;
@@ -243,7 +273,7 @@ public:
             s.hud.selected=down_ || (s.hud.visible && toolAt(mouse_x_,mouse_y_,w,h))?-1:
                            player.pick(scene,View(s.camera,w,h),mouse_x_,mouse_y_);
 #else
-        (void)s;(void)kit;(void)scene;(void)pipe;(void)player;(void)bench;
+        (void)s;(void)kit;(void)scene;(void)renderer;(void)pipe;(void)player;(void)bench;
 #endif
     }
 };
@@ -305,6 +335,10 @@ void summarize(std::string_view label,const std::vector<Sample>& samples,bool ac
 int run(const Options& o) {
     Building kit;
     Scenery scene(kit);
+    if(!o.skin.empty()) {
+        auto changes=loadArtFile(scene,kit,o.skin);
+        std::cout<<"Loaded "<<changes.triangles<<" triangles on "<<changes.parts<<" pieces\n";
+    }
     Renderer renderer(scene,o.width,o.height,o.workers);
     Player player(kit,o.physics_workers);
     Pipeline pipeline(player);
@@ -339,7 +373,7 @@ int run(const Options& o) {
         last=begin;
         if(session.follow) session.camera.track(pipeline.front().fallen);
         else session.camera.shift=0;
-        display.poll(session,kit,scene,pipeline,player,o.bench);
+        display.poll(session,kit,scene,renderer,pipeline,player,o.bench);
         if(session.quit) break;
         if(o.orbit) {
             // The camera can move during a benchmark or a recording.
@@ -450,7 +484,7 @@ int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--help") {
         std::cout<<"voxics_collapse [--bench [--window] [--paced] [--scenario pier|corner|bay|trim|none]\n"
                     "  [--edit-at TICK] [--frames COUNT] [--csv FILE] [--verify] [--raw FILE] [--audio FILE]\n"
-                    "  [--orbit | --pointer]] [--fixed-camera]\n"
+                    "  [--orbit | --pointer]] [--fixed-camera] [--skin FILE.obj]\n"
                     "  [--width PX] [--height PX] [--physics-workers N] [--render-workers N] [--no-hud] [--mute]\n";
         return 0;
     }

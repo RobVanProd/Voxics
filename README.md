@@ -13,7 +13,8 @@ with the Emscripten SDK activated and Python 3 installed, run `make web`
 and open `build/Voxics.html`. It is a single offline file. Click **Pier**
 for a full collapse, **Upper bay** for a local fall, or **Trim** for the
 standing control. Click or tap the actual building to try your own cuts.
-Press **G** to save the current model or your run as an animated GLB.
+Press **G** to try the blue cladding, load an OBJ or save the current
+model or run as a GLB. You can change the meshes during a collapse.
 
 **Desktop** ·
 With a C++20 compiler, GNU Make and the SDL2 development package
@@ -31,7 +32,9 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 | X / C / F | Joint load, closer camera or initial camera |
 | V | Toggle height tracking and fixed framing |
 | M / H | Mute or hide the overlay |
-| G / ? in the browser | Export the current pose or animation / view controls |
+| Drop OBJ | Apply replacement meshes to the current scene |
+| O on desktop | Restore the original meshes |
+| G / ? in the browser | Import or export meshes and animation / view controls |
 | Escape | Exit the desktop game or dismiss a browser dialog |
 
 For Blender and game-engine integration, see

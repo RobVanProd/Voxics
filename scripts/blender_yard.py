@@ -216,9 +216,23 @@ voxel grid origin. Replace the mesh data while retaining its object and
 animation. Fracture descendants are independent nodes. Visibility uses
 stepped scale keys. The separate infill object is a child of its panel.
 
+To play with edited art, edit vertices in Edit Mode, return to Object
+Mode and select the part objects. From the Scripting workspace run
+"Export selected to Yard.py". This manual exporter writes an OBJ next
+to the saved .blend using the original grid origins, at any frame.
+Drag that OBJ onto the browser game or use G and Load OBJ.
+
 The game records gravity, collisions, joint failures and sleeping.
 This Blender project adds a camera, an apron, water and lighting.
 Run the game for new cuts, procedural dust, sound and scoring.
 ''')
+exporter = bpy.data.texts.new('Export selected to Yard.py')
+exporter.write(Path(__file__).with_name('blender_export_art.py').read_text(encoding='utf-8'))
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type == 'TEXT_EDITOR':
+            area.spaces.active.text = exporter
+            area.spaces.active.show_line_numbers = True
+exporter.cursor_set(0, character=0)
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True)

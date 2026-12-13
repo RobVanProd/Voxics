@@ -178,7 +178,7 @@ collapse-check: build/test_collapse
 
 -include $(COLLAPSE_OBJ:.o=.d)
 
-YARD_SRC := apps/collapse/scene.cpp apps/collapse/render.cpp apps/collapse/hud.cpp apps/collapse/player.cpp
+YARD_SRC := apps/collapse/scene.cpp apps/collapse/render.cpp apps/collapse/hud.cpp apps/collapse/player.cpp apps/collapse/art.cpp
 YARD_OBJ := $(YARD_SRC:apps/collapse/%.cpp=build/yard/%.o)
 YARD_HEADERS := $(wildcard apps/collapse/*.hpp)
 SDL2_CONFIG ?= sdl2-config
@@ -220,7 +220,7 @@ build/yard_wasm.js: Makefile $(WEB_SOURCE) $(YARD_HEADERS) $(wildcard include/vo
 		--no-entry -sMODULARIZE=1 -sEXPORT_NAME=createVoxics -sSINGLE_FILE=1 -sSINGLE_FILE_BINARY_ENCODE=0 -sENVIRONMENT=worker,node \
 		-sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=2097152 \
 		-sEXPORTED_RUNTIME_METHODS=HEAPF32,HEAPF64,HEAPU8 -o $@
-build/Voxics.html: build/yard_wasm.js $(WEB_ASSETS) scripts/bundle_yard.py
+build/Voxics.html: build/yard_wasm.js $(WEB_ASSETS) scripts/bundle_yard.py scripts/yard_blue.py
 	python3 scripts/bundle_yard.py $< $@
 .PHONY: web
 web: build/Voxics.html

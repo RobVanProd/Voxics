@@ -3,6 +3,7 @@
 #include "voxics/lab/collapse/skin.hpp"
 #include "voxics/lab/collapse/targets.hpp"
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -30,13 +31,17 @@ struct View {
 };
 
 enum class Finish : std::uint8_t { Solid, Stone, Metal, Pane, Louvers, Hazard, Stripe, Block, Ribbed, Asphalt, Broken };
+struct UV { float u{},v{}; };
 struct Face {
-    Vec3 center,u,v; // four corners center +/- u +/- v, winding cross(u,v)
+    Vec3 center,u,v; // corners center +/- u +/- v, winding cross(u,v)
     Color color;
     Finish finish;
     bool fragile; // nonstructural glazing and infill break on impact
     bool casts;
     int joint{-1}; // optional tool target for a painted access plate
+    bool triangle{}; // omit the +u+v corner for arbitrary artist geometry
+    bool textured{};
+    std::array<UV,3> uv{}; // optional explicit triangle UVs in glTF orientation
 };
 using Mesh=std::vector<Face>;
 struct Scenery {
