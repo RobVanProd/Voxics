@@ -2,16 +2,14 @@
 // The UI never holds live views into the module's growable linear memory.
 const engine = createVoxics();
 const floats = (mod, ptr, n) => mod.HEAPF32.slice(ptr / 4, ptr / 4 + n);
+const text = (M,p) => new TextDecoder().decode(M.HEAPU8.subarray(p,M.HEAPU8.indexOf(0,p)));
 let initialized = false;
 function art(M, bytes) {
   const p = M._vx_art_buffer(bytes.length);
   if (bytes.length && !p) throw new Error('Use an OBJ up to 16 MiB');
   M.HEAPU8.set(bytes, p);
   const parts = M._vx_apply_art();
-  if (parts < 0) {
-    const err = M._vx_art_error();
-    throw new Error(new TextDecoder().decode(M.HEAPU8.subarray(err, M.HEAPU8.indexOf(0,err))));
-  }
+  if (parts < 0) throw new Error(text(M,M._vx_art_error()));
   return parts;
 }
 
@@ -32,6 +30,14 @@ self.onmessage = async function ({data: cmd}) {
       }
       const faces = floats(M, M._vx_faces(), M._vx_face_size());
       self.postMessage({faces}, [faces.buffer]);
+      return;
+    }
+    if (cmd.plan) {
+      const p = M._vx_plan_buffer(cmd.plan.length);
+      if (!p) { self.postMessage({planError:'Choose a plan up to 64 KiB'}); return; }
+      M.HEAPU8.set(cmd.plan,p);
+      const cuts = M._vx_apply_plan();
+      self.postMessage(cuts < 0 ? {planError:text(M,M._vx_plan_error())} : {cuts});
       return;
     }
     if (cmd.art) {
@@ -64,6 +70,13 @@ self.onmessage = async function ({data: cmd}) {
       return;
     }
     if (cmd.save) {
+      if (cmd.save==='plan') {
+        const p=M._vx_save_plan();
+        if (!p) { self.postMessage({planError:'Make a cut first'}); return; }
+        const file = M.HEAPU8.slice(p,M.HEAPU8.indexOf(0,p));
+        self.postMessage({file,name:'Yard-04.yard',type:'text/plain'},[file.buffer]);
+        return;
+      }
       const animation = cmd.save==='animation';
       const ptr = M._vx_save(+animation);
       const file = M.HEAPU8.slice(ptr,ptr+M._vx_bytes());
@@ -83,7 +96,7 @@ self.onmessage = async function ({data: cmd}) {
     const id = hover ? M._vx_pick(...hover) : -1;
     const ptr = M._vx_stats(id) / 8;
     const stats = M.HEAPF64.slice(ptr, ptr + 23);
-    const frame = {stats, view, id, load, n, edit, epoch: cmd.epoch};
+    const frame = {stats, view, id, load, n, edit, missed:M._vx_missed(), epoch: cmd.epoch};
     const transfer = [stats.buffer];
     if (sound && n) {
       frame.pcm = floats(M, M._vx_audio(), 800 * n);

@@ -136,7 +136,11 @@ void wrap(Builder& b,const Building& kit,int id) {
             Dice d{unsigned(id)*483211u};
             for(double x:{-.19,.19}) {
                 Vec3 root=end+X*x+Z*d.between(-.23,.23);
-                b.beam(root,root+Y*(direction*d.between(.14,.25))+d.random()*.04,.016,0x5f4737);
+                // Each draw gets its own statement. Compilers may order
+                // calls on either side of a vector operator differently.
+                Vec3 bend=d.random()*.04;
+                double height=d.between(.14,.25);
+                b.beam(root,root+Y*(direction*height)+bend,.016,0x5f4737);
             }
         }
         break;
@@ -170,8 +174,11 @@ void wrap(Builder& b,const Building& kit,int id) {
                        X*((x1-x0)*.5*direction),Y*.15,0xa6957d,Broken);
                 for(int j=0;j<3;++j) {
                     Vec3 point{d.between(x0+.1,x1-.1),c.y+d.between(-.08,.08),z};
-                    b.quad(point+Z*(direction*.006),X*(direction*d.between(.035,.13))+Y*d.between(-.024,.024),
-                           Y*d.between(.025,.063),j==1?0x796c5f:0xc6b6a0,Broken);
+                    double height=d.between(.025,.063);
+                    double skew=d.between(-.024,.024);
+                    double width=d.between(.035,.13);
+                    b.quad(point+Z*(direction*.006),X*(direction*width)+Y*skew,
+                           Y*height,j==1?0x796c5f:0xc6b6a0,Broken);
                 }
             }
         }
@@ -415,9 +422,11 @@ void Effects::update(const Simulation& s) {
             Vec3 across=front?Z:X;
             Vec3 glass=part.solids[0].center-Y*1.46;
             for(int j=0;j<20 && particles.size()<4096;++j) {
-                Vec3 local=glass+along*d.between(-1.5,1.5)+Y*d.between(-.86,.86);
+                double height=d.between(-.86,.86);
+                Vec3 local=glass+along*d.between(-1.5,1.5)+Y*height;
                 Vec3 offset=rotate(b.rotation,local);
-                Vec3 impulse=d.random()*2.6+across*d.between(-2,2);
+                double kick=d.between(-2,2);
+                Vec3 impulse=d.random()*2.6+across*kick;
                 Vec3 v=b.velocity+cross(b.omega,offset)+impulse;
                 Color color=d.unit()<.5?0x63818a:0xbdd6dd;
                 particles.push_back({b.position+offset,v,d.between(.024,.119),0,3.7,color,d.next,false});

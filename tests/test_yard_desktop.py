@@ -6,6 +6,7 @@ existing desktop. Use --wine /path/to/wine64 for the Windows build.
 import argparse
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,14 @@ def run(args, folder):
         command = [args.wine, args.exe or 'build/win64/Voxics.exe']
     else:
         command = [args.exe] if args.exe else ['make', 'play']
+    if args.plans:
+        # K writes alongside the game. Run an isolated copy so the test
+        # cannot change, or depend on, any plans a player has saved.
+        copy = folder / 'Plan checks'
+        copy.mkdir()
+        if command[0] == 'make':
+            command = ['build/voxics_collapse']
+        command[-1] = shutil.copy2(command[-1], copy)
     process = subprocess.Popen(command, env={**os.environ, 'SDL_AUDIODRIVER': 'dummy'})
 
     def key(name):
@@ -162,6 +171,22 @@ def run(args, folder):
         key('v')
         assert change(final, snap('fixed')) > 10
         key('v')
+        if args.plans:
+            key('k')
+            key('k')
+            snap('saved')
+            plan = copy / 'Yard-04-1.yard'
+            assert plan.read_text().endswith('\n0 45\n')
+            assert plan.read_bytes() == (copy / 'Yard-04-2.yard').read_bytes()
+            if not args.wine:
+                bad = copy / 'bad.yard'
+                bad.write_text('VOXICS-Y04 1\n90 45\n0 1\n')
+                drop(d, window, bad)
+                assert change(final, snap('bad-plan')) == 0 and 'failed' in window.get_wm_name()
+                drop(d, window, plan)
+                assert change(final, snap('plan')) > 20 and 'Playing' in window.get_wm_name()
+                print('PASS native plan drop and rejection')
+            print('PASS saving plans without overwrite')
         key('t')
         assert change(final, snap('replay')) > 20
         key('Escape')
@@ -180,6 +205,7 @@ def main():
     parser.add_argument('--wine')
     parser.add_argument('--exe', help='Direct entry point instead of make play or the default Windows executable')
     parser.add_argument('--drop', type=Path, help='Test file drop with the generated Yard-Blue.obj')
+    parser.add_argument('--plans', action='store_true', help='Test plan files using a private copy of a built executable')
     args = parser.parse_args()
     # The outer invocation never uses the existing DISPLAY.
     if os.environ.get('VOXICS_PRIVATE_DISPLAY') != 'created':

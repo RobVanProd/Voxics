@@ -96,6 +96,6 @@ struct Hud {
     int selected{-1};
     bool stress{},paused{},slow{},muted{},visible{true};
     double fps{};
-    int edits{};
+    int edits{},missed{};
 };
 } // namespace voxics::game

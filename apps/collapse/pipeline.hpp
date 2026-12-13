@@ -31,6 +31,10 @@ public:
         if(replay) player_.replay(); else player_.reset();
         front().capture(player_.simulation(),{});
     }
+    void loadPlan(std::string_view source) {
+        player_.loadPlan(source);
+        front().capture(player_.simulation(),{});
+    }
     void begin(int steps,int edit) {
         {
             std::lock_guard lock(mutex_);

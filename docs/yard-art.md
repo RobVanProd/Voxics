@@ -23,6 +23,35 @@ moving parts. Dust, sound, decorative flying chips, the UI and the port
 are separate from the structural mesh. The game computes new motion from
 its physical state on each playthrough. A GLB plays one recorded result.
 
+## Save and edit a cut plan
+
+Press **K** after a cut. The browser downloads a small text file.
+The desktop game writes a numbered `.yard` file beside the executable.
+If necessary, move the game to a writable folder. Drop a plan back onto
+either player, or choose **G → Load plan** in the browser. Loading a valid
+plan starts over with the current mesh skin and camera. Press **T** to
+replay it. A manual cut during playback replaces the remaining inputs.
+
+Each row has a tick and a piece ID. One tick is 1/60 second. Tick zero
+is the instant before the first update. Pause and point at a piece for
+its ID. A striped plate shows the joint it controls. Press period for
+a single step. The [90-tick example](../examples/yard/Interval-90.yard)
+is equivalent to
+
+```text
+VOXICS-Y04 1
+# tick   piece
+0        153
+90       45
+```
+
+Change 90 to 180 for the [second run](../examples/yard/Interval-180.yard).
+The game reads only commands. Gravity, damage, impacts and fracture are
+computed again. If a part has already broken, or a fragment has yet to
+appear, the game reports a missed cut. It keeps the original piece IDs.
+Use increasing whole ticks, one cut per tick, and up to 2,048 cuts in
+64 KiB. Text after a `#` is ignored. A malformed plan leaves your run alone.
+
 ## Generate the models from native code
 
 A C++20 toolchain and GNU Make suffice. This path has no window, browser,
@@ -32,15 +61,22 @@ Blender or glTF library dependencies.
 make -j2 yard-glb
 ./build/yard_export build/Yard-04.glb pier --poses build/poses.csv
 ./build/yard_export build/Harbor.glb harbor
+python3 scripts/yard_blue.py build/Yard-Blue.obj
+./build/yard_export build/Take.glb examples/yard/Interval-90.yard \
+    --frames 780 --skin build/Yard-Blue.obj
 ```
 
 `yard-glb` writes the intact and animated models in `build/`. The exporter
-also accepts `bay`, `trim` and `corner` for the other edits. The native clip
+also accepts `bay`, `trim` and `corner` for the other edits. The native preset clip
 has one second at rest and nine seconds after the input. Tick 0 is the
 initial pose, tick 60 is the last intact sample and tick 61 shows the first
 result. There are 601 samples including both endpoints. Kept or sleeping
 poses use sparse keys. The optional CSV contains one row per visible piece
 per tick and includes the rigid grid transform, infill and sleep state.
+For a `.yard` plan, the input ticks are used exactly as written. The
+default length is 600 ticks. Set `--frames` up to 3,600 for longer takes.
+The same file can be played with `make play ARGS="--plan examples/yard/Interval-90.yard"`.
+On Windows, run `YardExport.exe` in place of `./build/yard_export`.
 
 ## Replace the visible art
 
@@ -217,6 +253,8 @@ On Linux, install FFmpeg with ffprobe, libx264 and drawtext. Run
 make -j2 build/collapse_bench
 python3 scripts/capture_yard.py build/Yard-04.mp4 --reel
 python3 scripts/capture_yard.py build/My-cut.mp4 --scenario corner --skin build/custom.obj
+python3 scripts/capture_yard.py build/Timed.mp4 --plan examples/yard/Interval-180.yard \
+    --frames 780 --left --skin build/Yard-Blue.obj
 ```
 
 The first command after the build records all four presets with key labels
@@ -232,6 +270,9 @@ than 1/60 second. For live window timings, build `build/voxics_collapse`
 and run `python3 scripts/bench_yard.py build/timings --window --motion pointer`.
 Add `--width 1920 --height 1080` for full HD, `--skin FILE.obj` for your own
 geometry or `--paced` to check real-time submissions.
+Use `--motion orbit --left --plan examples/yard/Interval-90.yard --frames 780`
+to measure the first timing example. The benchmark rejects incomplete or
+missed plans and records the file hash.
 
 ## Build and test the web player
 

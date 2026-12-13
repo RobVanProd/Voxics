@@ -211,6 +211,9 @@ build/edit_survey: reports/prp05/edit_survey.cpp tests/collapse_oracle.hpp tests
 collapse-survey: build/edit_survey
 	./build/edit_survey $(ARGS)
 
+build/plan_survey: reports/prp05/plan_survey.cpp tests/collapse_oracle.hpp tests/overlap_oracle.hpp $(YARD_HEADERS) build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) -Iapps/collapse $(CXXFLAGS) $(THREADFLAGS) $< build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+
 # Offline, single-file browser build. No server, runtime downloads or ports.
 EMXX ?= em++
 WEB_SOURCE := src/brickmap.cpp $(COLLAPSE_SRC) $(YARD_SRC) apps/collapse/glb.cpp apps/collapse/web.cpp
@@ -226,11 +229,11 @@ build/Voxics.html: build/yard_wasm.js $(WEB_ASSETS) scripts/bundle_yard.py scrip
 web: build/Voxics.html
 
 .PHONY: yard-parity
-yard-parity: build/collapse_bench build/yard_wasm.js
+yard-parity: build/collapse_bench build/yard_wasm.js build/yard_export
 	node tests/yard_parity.cjs $^
 
-build/yard_export: apps/collapse/export.cpp $(YARD_HEADERS) build/yard/glb.o build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< build/yard/glb.o build/yard/scene.o build/yard/player.o $(COLLAPSE_LIB) $(LDFLAGS) -o $@
+build/yard_export: apps/collapse/export.cpp $(YARD_HEADERS) build/yard/glb.o build/yard/scene.o build/yard/player.o build/yard/art.o $(COLLAPSE_LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< build/yard/glb.o build/yard/scene.o build/yard/player.o build/yard/art.o $(COLLAPSE_LIB) $(LDFLAGS) -o $@
 
 .PHONY: yard-glb
 yard-glb: build/yard_export

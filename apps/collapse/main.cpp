@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -22,6 +23,11 @@
 #ifdef VOXICS_DESKTOP
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
+#endif
 #endif
 
 namespace voxics::game {
@@ -35,7 +41,7 @@ struct Options {
     int width{1280},height{720},workers{3},physics_workers{1},frames{600},edit_at{30};
     bool bench{},window{},hud{true},paced{},muted{},verify{},fixed{},orbit{},point{},left{},mark{};
     PixelPath pixels{PixelPath::Auto};
-    std::string output,raw,audio,skin;
+    std::string output,raw,audio,skin,plan;
     Target scenario{Target::Pier};
 };
 Target targetFrom(std::string_view name) {
@@ -48,6 +54,7 @@ Target targetFrom(std::string_view name) {
 }
 Options options(int argc,char** argv) {
     Options o;
+    bool preset=false;
     auto value=[&](int& i){
         if(++i>=argc) throw std::invalid_argument("missing option value");
         return std::string_view(argv[i]);
@@ -62,6 +69,7 @@ Options options(int argc,char** argv) {
     };
     for(int i=1;i<argc;++i) {
         std::string_view key=argv[i];
+        if(key=="--scenario" || key=="--edit-at") preset=true;
         if(key=="--bench") o.bench=true;
         else if(key=="--window") o.window=true;
         else if(key=="--paced") o.paced=true;
@@ -85,9 +93,14 @@ Options options(int argc,char** argv) {
         else if(key=="--raw") o.raw=value(i);
         else if(key=="--audio") o.audio=value(i);
         else if(key=="--skin") o.skin=value(i);
+        else if(key=="--plan") o.plan=value(i);
         else throw std::invalid_argument("unknown option "+std::string(key));
     }
     if(!o.bench) o.window=true;
+    if(!o.plan.empty()) {
+        if(preset || o.mark || o.point) throw std::invalid_argument("A plan replaces preset and pointer cuts");
+        o.scenario=Target::None;
+    }
     if(!o.bench && (o.orbit || o.point || o.mark))
         throw std::invalid_argument("orbit, pointer and marked cuts require --bench");
     if(o.point && (o.scenario!=Target::Pier || o.orbit || o.left || o.mark))
@@ -104,24 +117,23 @@ struct Session {
     Hud hud;
     std::deque<int> cuts;
     bool step{},quit{},reset_clock{},follow{true};
+    void restart() {
+        hud.edits=hud.missed=0;
+        hud.paused=false;
+        hud.selected=-1;
+        camera.shift=0;
+        cuts.clear();
+        reset_clock=true;
+        step=false;
+    }
     void command(int key,const Building& b,Pipeline& pipe,const Player& player) {
         if(key=='R' || (key>='1' && key<='4')) {
             pipe.reset();
-            hud.edits=0;
-            hud.paused=false;
-            hud.selected=-1;
-            camera.shift=0;
-            cuts.clear();
-            reset_clock=true;
-            step=false;
+            restart();
             if(key!='R') cuts.push_back(target(b,static_cast<Target>(key-'0')));
         } else if(key=='T' && !player.actions().empty()) {
             pipe.reset(true);
-            camera.shift=0;
-            hud.paused=false;
-            cuts.clear();
-            reset_clock=true;
-            step=false;
+            restart();
         } else if(key=='X') hud.stress=!hud.stress;
         else if(key=='P' || key==' ') hud.paused=!hud.paused;
         else if(key=='S') hud.slow=!hud.slow;
@@ -147,6 +159,39 @@ struct Session {
         }
     }
 };
+
+#ifdef VOXICS_DESKTOP
+std::string savePlan(const Player& player) {
+    auto text=player.plan();
+    std::unique_ptr<char,decltype(&SDL_free)> base(SDL_GetBasePath(),SDL_free);
+    if(!base) throw std::runtime_error("Could not find the game directory");
+    std::string_view bytes(base.get());
+    const std::filesystem::path dir(std::u8string(bytes.begin(),bytes.end()));
+    for(int i=1;i<=9999;++i) {
+        auto name="Yard-04-"+std::to_string(i)+".yard";
+        auto path=dir/name;
+        // Reserve the filename exclusively. Never replace a previous plan.
+#ifdef _WIN32
+        int fd=_wopen(path.c_str(),_O_BINARY|_O_CREAT|_O_EXCL|_O_WRONLY,_S_IREAD|_S_IWRITE);
+        if(fd<0 && errno==EEXIST) continue;
+        auto file=fd<0?nullptr:_fdopen(fd,"wb");
+        if(fd>=0 && !file) _close(fd);
+#else
+        auto file=std::fopen(path.c_str(),"wbx");
+        if(!file && errno==EEXIST) continue;
+#endif
+        if(!file) throw std::runtime_error("Move the game to a writable directory");
+        bool ok=std::fwrite(text.data(),1,text.size(),file)==text.size();
+        if(std::fclose(file)!=0 || !ok) {
+            std::error_code error;
+            std::filesystem::remove(path,error);
+            throw std::runtime_error("Could not write the plan");
+        }
+        return name;
+    }
+    throw std::runtime_error("Move the saved plans to another directory");
+}
+#endif
 
 class Display {
 #ifdef VOXICS_DESKTOP
@@ -247,7 +292,13 @@ public:
                     const std::filesystem::path path(std::u8string(bytes.begin(),bytes.end()));
                     auto ext=path.extension().string();
                     for(auto& c:ext) if(c>='A' && c<='Z') c+='a'-'A';
-                    if(ext!=".obj") throw std::runtime_error("Drop a Yard OBJ file");
+                    if(ext==".yard") {
+                        pipe.loadPlan(readPlan(path));
+                        s.restart();
+                        SDL_SetWindowTitle(handle_,"Voxics  /  Yard 04  /  Playing cut plan");
+                        continue;
+                    }
+                    if(ext!=".obj") throw std::runtime_error("Drop a Yard OBJ or .yard plan");
                     auto changes=loadArtFile(scene,kit,path);
                     renderer.refreshSkins();
                     auto title="Voxics  /  Yard 04  /  Custom art on "+std::to_string(changes.parts)+
@@ -264,7 +315,12 @@ public:
             if(e.type==SDL_KEYDOWN && !e.key.repeat) {
                 int key=e.key.keysym.sym;
                 if(key>='a' && key<='z') key+='A'-'a';
-                if(key=='O') {
+                if(key=='K') {
+                    std::string title="Voxics  /  Yard 04  /  ";
+                    try {title+="Saved "+savePlan(player)+" next to the game";}
+                    catch(const std::exception& ex) {title+=ex.what();}
+                    SDL_SetWindowTitle(handle_,title.c_str());
+                } else if(key=='O') {
                     scene=Scenery(kit);
                     renderer.refreshSkins();
                     SDL_SetWindowTitle(handle_,"Voxics  /  Yard 04");
@@ -398,6 +454,13 @@ int run(const Options& o) {
         }
         pipeline.reset();
     }
+    if(!o.plan.empty()) {
+        pipeline.loadPlan(readPlan(o.plan));
+        // Raw capture draws the previous completed snapshot, so the
+        // last requested edit needs a following image to appear on screen.
+        if(!o.raw.empty() && player.actions().back().tick>=std::uint64_t(o.frames-1))
+            throw std::invalid_argument("Plan extends beyond recording. Increase --frames");
+    }
     auto start=Clock::now(),last=start,fps_start=start,prior_submission=start;
     unsigned fps_count=0;
     double debt=0;
@@ -465,6 +528,7 @@ int run(const Options& o) {
         if(steps) {
             report=pipeline.finish();
             session.hud.edits=int(player.actions().size());
+            session.hud.missed=int(player.missed());
             display.sound(report.sounds,session.hud.muted);
         }
         auto end=Clock::now();
@@ -515,6 +579,8 @@ int run(const Options& o) {
         auto& state=pipeline.front();
         std::cout<<"Drop "<<state.fallen*100<<"%, inside zone "<<state.contained*100<<"%, sleeping "
                  <<state.sleeping<<'/'<<state.loose<<'\n';
+        if(!o.plan.empty())
+            std::cout<<"Missed cuts "<<player.missed()<<", pending cuts "<<player.pending()<<'\n';
     }
     return o.bench && n!=o.frames?1:0;
 }
@@ -525,7 +591,7 @@ int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--help") {
         std::cout<<"voxics_collapse [--bench [--window] [--paced] [--scenario pier|corner|bay|trim|none]\n"
                     "  [--edit-at TICK] [--frames COUNT] [--csv FILE] [--verify] [--raw FILE] [--audio FILE]\n"
-                    "  [[--orbit] [--mark] | --pointer]] [--left] [--fixed-camera] [--skin FILE.obj]\n"
+                    "  [[--orbit] [--mark] | --pointer]] [--plan FILE.yard] [--left] [--fixed-camera] [--skin FILE.obj]\n"
                     "  [--width PX] [--height PX] [--physics-workers N] [--render-workers N] [--portable] [--no-hud] [--mute]\n";
         return 0;
     }

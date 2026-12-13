@@ -523,7 +523,7 @@ interiors. No material, strength, mass, contact or collision data changes.
   WebGL 2 smoke test runs the same import and overhead controls on software
   GL. Both the stock and painted clips have zero Khronos validator errors,
   warnings, hints or info messages. Blender 4.3.2 matches all 87,613
-  visible poses of the 541-sample painted clip and 95,053 poses of the
+  visible poses in the first 541 samples of the painted clip and 95,053 poses of the
   601-sample supplied project. Maximum position error is 0.000000660 m,
   maximum quaternion component error 0.000000049.
 * Native SDL2 tests exercise drag-and-drop, the overhead view and restoring
@@ -541,3 +541,66 @@ interiors. No material, strength, mass, contact or collision data changes.
   has 1,578 frames with 48 kHz audio, 26.30 seconds at 1920 × 1080,
   60 frames/s. Recording waits for the encoder, so use the separate
   live-window reports for performance.
+
+## Replayable cut plans
+
+To test whether timing alone matters, use the same two IDs and the same
+initial scene, changing only the tick of the second input. The [.yard
+format](../yard-art.md#save-and-edit-a-cut-plan) holds an ordered list of
+60 Hz inputs. A file cannot specify movement, impulse, failure, sleep or
+score. The player starts from reset and runs the same integration as a
+mouse cut. Manually editing during replay branches the plan. An unavailable
+piece counts as missed. Invalid files leave both the pile and tape intact.
+
+[Full check results](../../reports/prp05/plan-survey.csv) include the
+independent oriented voxel observer, solver limits, maximum surface travel
+and all 1,080 ticks per case with one and four workers. The binary exits 1
+for this pair because the second plan fails the 8-second sleep check.
+That check is relative to the **last input**.
+
+| Second input | Rubble strikes | Height drop | Inside | Last moving tick | Awake at +8 s | Peak moving / retained / floor / solver (mm) |
+|---|---|---|---|---|---|---|
+| [90](../../examples/yard/Interval-90.yard) | 198 | 80.55% | 83.30% | 536 | 0/170 | 6.435 / 0.269 / 5.814 / 11.100 |
+| [180](../../examples/yard/Interval-180.yard) | 156 | 80.52% | 77.62% | 697 | 165/170 | 8.136 / 0.269 / 6.425 / 10.854 |
+
+Both runs release all four stories, produce 46 fractured members and
+settle all 170 bodies. Only the first meets the game objective. Two of
+six exploratory intervals (180 and 240) produced the same pile and the
+same final hash once the upper bay had settled. The time difference alone
+does not guarantee different outcomes.
+
+```sh
+make -j2 build/plan_survey build/yard_export build/collapse_bench
+./build/plan_survey examples/yard/Interval-90.yard examples/yard/Interval-180.yard
+python3 scripts/yard_blue.py build/Yard-Blue.obj
+./build/yard_export build/interval.glb examples/yard/Interval-90.yard --frames 780 --skin build/Yard-Blue.obj
+python3 scripts/capture_yard.py build/interval.mp4 --plan examples/yard/Interval-90.yard --frames 780 --left --skin build/Yard-Blue.obj
+```
+
+### Cross-platform checks
+
+* Both supplied blue-skin plans match between Windows x64 under Wine and
+  Linux for all 780 ticks per plan. Final hashes are 10588924528222589195
+  and 8625762262571984671 at tick 780. The survey CSV hashes correspond
+  to its longer window. Interactive keyboard tests verify two saves in
+  separate files. Linux also exercises Xdnd plan import and failed import.
+* `make yard-parity` matches all 660 steps of a third plan (second input
+  at tick 120), including a failed import followed by resaving the tape.
+  The earlier 2,700 native/wasm steps and custom replay are also covered.
+* Comparing exported bytes uncovered a visual difference even with identical
+  physics and animation. C++ allows different orders of evaluation of the
+  random draws for a piece of aggregate or metal. Sequencing the draws
+  explicitly retains GCC's original art and gives **identical GLBs** in both
+  implementations. The 660-step blue and stock clips are 4,949,700 and
+  4,683,264 bytes respectively. Byte comparison is now part of `yard-parity`.
+* For the single-cut browser comparison above, 541 samples were the shared
+  range with the native CSV. Extending that native plan to the browser's
+  last dust tick covers the entire 577-sample take. Blender matches all
+  93,805 visible poses with maximum translation error 0.000000660 m and
+  maximum quaternion component error 0.000000049. The painted GLB at
+  576 ticks is 4,853,724 bytes after sequencing the draws.
+* The Windows command-line exporter under Wine and Linux also produce an
+  identical 4,768,608-byte file for the blue 90-tick interval and 780
+  frames. The Khronos validator reports no issues. Blender 4.3.2 checks
+  all 123,818 visible poses with maximum position error 0.000000944 m.
+  The full Make suite, both Yard checks and 60/60 CTest cases pass.

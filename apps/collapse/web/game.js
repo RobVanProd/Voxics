@@ -78,15 +78,41 @@
     dirty=true;
     clock=null;
   }
-  $('file').onchange=e=>{
+  async function loadPlan(file) {
+    if(importing || !ready || failed) return;
+    importing=true;
+    clock=null;
+    label('plan-info','Reading cuts…');
+    try {
+      if(!file.size || file.size>65536) throw new Error('Choose a nonempty plan up to 64 KiB');
+      const plan=new Uint8Array(await file.arrayBuffer());
+      worker.postMessage({plan},[plan.buffer]);
+    } catch(e) {planResult({planError:e.message});}
+  }
+  function planResult({cuts,planError}) {
+    importing=false;
+    clock=null;
+    label('plan-info',planError || '');
+    if(planError) {
+      if(!$('export').open) notify(planError);
+      return;
+    }
+    if($('export').open) $('export').close();
+    reset(0,true);
+    // The simulation worker already reset the player atomically.
+    pending=null;
+    notify('Playing '+cuts+(cuts===1?' cut':' cuts'));
+  }
+  $('plan-file').onchange=$('file').onchange=e=>{
     const file=e.target.files[0];
     e.target.value='';
-    if(file) loadArt(file);
+    if(file) (e.target.id==='plan-file'?loadPlan:loadArt)(file);
   };
   game.ondragover=e=>e.preventDefault();
   game.ondrop=e=>{
     e.preventDefault();
-    if(e.dataTransfer.files.length) loadArt(e.dataTransfer.files[0]);
+    const file=e.dataTransfer.files[0];
+    if(file) (/\.yard$/i.test(file.name)?loadPlan:loadArt)(file);
   };
   function beginSound() {
     if(muted || !window.AudioContext) return;
@@ -149,9 +175,9 @@
     $('result').hidden=!has;
     $('replay').disabled=!has;
     label('rest',s[2]+' / '+s[1]+' at rest');
-    label('cuts',s[5]+(s[5]===1?' cut':' cuts'));
+    label('cuts',frame.missed?frame.missed+' missed':s[5]+(s[5]===1?' cut':' cuts'));
     let tip=defaultTip;
-    if(paused) tip=touch?'Paused  ·  Tap to cut or step':'Paused  ·  Press . to step one tick';
+    if(paused) tip='Tick '+s[0]+(touch?'  ·  Tap to cut or step':'  ·  Press . to step one tick');
     else if(playing && active) tip='Replaying your cuts';
     else if(win) tip='Target met  ·  Replay or try a different cut';
     else if(settled) tip='Stable  ·  Cut again or reset';
@@ -167,7 +193,8 @@
     $('hover').hidden=!hover;
     if(hover) {
       label('hover',kind[s[16]]+'  /  '+(s[19]?'Loose':s[17]===4 && s[16]>=4?'Roof':'Level '+s[17])+
-            (load && !s[19]?'  ·  '+Math.round(s[18]*100)+'%':''));
+            (load && !s[19]?'  ·  '+Math.round(s[18]*100)+'%':'')+
+            (paused || load?'  ·  ID '+id:''));
       $('hover').style.left=Math.min(pointer[0]+16,game.clientWidth-$('hover').offsetWidth-8)+'px';
       $('hover').style.top=Math.max(8,pointer[1]-40)+'px';
     }
@@ -175,6 +202,7 @@
     game.dataset.tick=s[0];game.dataset.loose=s[1];game.dataset.sleep=s[2];
     game.dataset.impacts=s[8];game.dataset.selected=id;game.dataset.active=+active;
     game.dataset.drop=s[3];game.dataset.zone=s[4];game.dataset.paused=+paused;
+    game.dataset.missed=frame.missed;
   }
 
   function reset(which=0,replay=false) {
@@ -193,11 +221,12 @@
     css();
   }
   function action(key) {
-    if(!ready || failed) return;
+    if(!ready || failed || importing) return;
     const dialog=document.querySelector('dialog[open]');
     if(dialog) {
       if(key==='close') dialog.close();
-      else if(importing) return;
+      else if(key==='open-plan') $('plan-file').click();
+      else if(key==='plan') {dialog.close();worker.postMessage({save:'plan'});}
       else if(key==='load') $('file').click();
       else if(key==='blue') loadArt(new File([$('sample').textContent],'Yard-Blue.obj'));
       else if(key==='original') loadArt(null);
@@ -213,6 +242,7 @@
     switch(key) {
       case 'r': reset();return;
       case 't': if(lastFrame?.stats[5]) reset(0,true);else notify('Make a cut first');return;
+      case 'k': if(lastFrame?.stats[5]) worker.postMessage({save:'plan'});else notify('Make a cut first');return;
       case 'p': case ' ': paused=!paused;clock=null;break;
       case '.': step=true;paused=true;break;
       case 's': slow=!slow;break;
@@ -231,7 +261,8 @@
             ' · 60 Hz physics\n'+physics.toFixed(2)+' ms / tick · '+lastFrame.stats[8]+' rubble strikes');
         $('help').showModal();return;
       case 'g':
-        $('animation').disabled=!lastFrame?.stats[5];
+        $('save-plan').disabled=$('animation').disabled=!lastFrame?.stats[5];
+        label('plan-info','');
         label('duration',lastFrame?.stats[22]?'First 60 seconds at 60 Hz':
               lastFrame?.stats[5]?(lastFrame.stats[21]/60).toFixed(2)+' seconds recorded at 60 Hz':'Make a cut to start recording');
         $('export').showModal();return;
@@ -351,6 +382,7 @@
   }
   function receive({data}) {
     if(data.error) {fail(data.error);return;}
+    if(data.planError || data.cuts!==undefined) {planResult(data);return;}
     if(data.artError) {artResult(data);return;}
     if(data.geometry) {
       epoch++;
@@ -380,7 +412,7 @@
     }
     if(data.file) {
       const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([data.file],{type:'model/gltf-binary'}));
+      a.href=URL.createObjectURL(new Blob([data.file],{type:data.type||'model/gltf-binary'}));
       a.download=data.name;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),10000);

@@ -260,13 +260,42 @@ void testYard() {
     }
     serial.draw(pipe.front(),camera,hud);
     require(std::equal(expected.begin(),expected.end(),serial.pixels().begin()),"replay image mismatch");
-    pipe.reset(true);
+    // A plan is strictly an ordered list of cuts. A bad import must keep
+    // both the current pile and the previous replay intact.
+    auto text=player.plan();
+    int trim=target(kit,Target::Trim);
+    const std::string header="VOXICS-Y04 1\n";
+    auto rows="0 "+std::to_string(trim)+"\n15 "+std::to_string(pier)+"\n";
+    require(text.ends_with(rows),"plan text");
+    for(auto bad:std::vector<std::string>{
+            "",header,rows,"VOXICS-Y04 2\n"+rows,"VOXICS-Y04 1 0\n"+rows,
+            header+"-2 0",header+"0 -1",header+"0 252",header+"0 0\n0 1",
+            header+"3 0\n2 0",text+"200",text+"201 3 5",text+"200 7x",
+            text+"18446744073709551616 4",text+"210 4294967296",text+std::string(planBytes,' ')}) {
+        bool rejected=false;
+        try {pipe.loadPlan(bad);} catch(const std::runtime_error&) {rejected=true;}
+        require(rejected && player.simulation().hash()==hashes.back() && player.plan()==text,
+                "invalid plan changed current attempt");
+    }
+    pipe.reset();
+    pipe.loadPlan("\xef\xbb\xbf # exported\r\nVOXICS-Y04\t1\r\n"+rows+"# trailer");
+    require(player.plan()==text && player.pending()==2 && player.simulation().hash()==start,"plan import");
+    for(auto hash:hashes) {
+        pipe.begin(1,-1);pipe.finish();
+        require(hash==player.simulation().hash(),"plan import physics");
+    }
+    require(!player.missed() && !player.pending(),"incomplete plan");
+    pipe.loadPlan(header+"0 "+std::to_string(trim)+"\n1 "+std::to_string(trim));
+    pipe.begin(3,-1);pipe.finish();
+    require(player.missed()==1 && !player.pending() && player.simulation().hash()==hashes[2],
+            "unavailable plan target should be a reported no-op");
+    pipe.loadPlan(text);
     pipe.begin(5,-1);
     pipe.finish();
     int bay=target(kit,Target::Bay);
     pipe.begin(1,bay);
     pipe.finish();
-    require(!player.playingBack() && player.actions().size()==2 && player.actions()[1]==Input{5,bay},
+    require(!player.playingBack() && !player.missed() && player.actions().size()==2 && player.actions()[1]==Input{5,bay},
             "branch did not replace pending input");
     pipe.reset();
     require(start==player.simulation().hash() && player.actions().empty(),"reset state");

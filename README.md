@@ -15,8 +15,9 @@ with the Emscripten SDK activated and Python 3 installed, run `make web`
 and open `build/Voxics.html`. It is a single offline file. Click **Pier**
 for a full collapse, **Upper bay** for a local fall, or **Trim** for the
 standing control. Click or tap the actual building to try your own cuts.
-Press **G** to try the blue cladding, load an OBJ or save the current
-model or run as a GLB. You can change the meshes during a collapse.
+Press **G** to try the blue cladding, load an OBJ, open an editable cut
+plan or save the current model or run as a GLB. You can change the meshes
+during a collapse.
 Press **Z** for a roof view. When a panel fractures, its painted surface
 splits along the stepped seam and follows the two falling pieces.
 
@@ -33,13 +34,20 @@ With a C++20 compiler, GNU Make and the SDL2 development package
 | 1 / 2 / 3 / 4 | Restart with one pier, upper bay, trim or corner edit |
 | Space / period / S | Pause, advance one tick, toggle quarter speed |
 | R / T | Reset or replay your actual input tape |
+| K / drop .yard | Save a cut plan / start a new run from that plan |
 | X / C / Z / F | Joint load, closer camera, overhead view or initial camera |
 | V | Toggle height tracking and fixed framing |
 | M / H | Mute or hide the overlay |
 | Drop OBJ | Apply replacement meshes to the current scene |
 | O on desktop | Restore the original meshes |
-| G / ? in the browser | Import or export meshes and animation / view controls |
+| G / ? in the browser | Models, animation and plans / view controls |
 | Escape | Exit the desktop game or dismiss a browser dialog |
+
+**Try a timing challenge** · Drop [Interval-90.yard](examples/yard/Interval-90.yard)
+on either player, then [Interval-180.yard](examples/yard/Interval-180.yard).
+Both runs cut the same two pieces. Only the gap changes. One keeps enough
+of the debris inside the zone to meet the goal. Pause and hover to see
+piece IDs, then [edit a plan](docs/yard-art.md#save-and-edit-a-cut-plan).
 
 For Blender and game-engine integration, see
 [Working with the building meshes](docs/yard-art.md). Run
@@ -48,7 +56,8 @@ For Blender and game-engine integration, see
 **Windows x64** · The portable `Voxics.exe` includes SDL2. To cross-build
 from Linux, use the POSIX MinGW-w64 compiler and SDL2's MinGW development
 archive. Run `SDL2_MINGW=/path/to/SDL2-2.32.4/x86_64-w64-mingw32 bash scripts/build_yard_win64.sh`.
-The program and SDL2 notice go in `build/win64/`.
+The game, command-line exporter `YardExport.exe` and SDL2 notice go in
+`build/win64/`.
 
 The desktop display starts at 1280 × 720. Try
 `make play ARGS="--width 1920 --height 1080"` for a larger window.

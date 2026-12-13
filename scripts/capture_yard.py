@@ -48,7 +48,7 @@ def inspect(path, count):
     assert (int(v['nb_frames']), v['r_frame_rate']) == (count, '60/1')
 
 
-def shot(folder, binary, width, crf, index, spec, pcm, skin=None):
+def shot(folder, binary, width, crf, index, spec, pcm, skin=None, plan=None):
     name, frames, edit, caption, subtitle, motion = spec
     print(f'Recording {name}, {frames} ticks at {width} × {width*9//16}', flush=True)
     dest = folder / f'{name}.mp4'
@@ -58,8 +58,9 @@ def shot(folder, binary, width, crf, index, spec, pcm, skin=None):
     # Use an anonymous pipe to avoid storing uncompressed frames on disk.
     read, write = os.pipe()
     height = width*9//16
-    game = [binary, '--bench', '--scenario', name, '--frames', str(frames),
-            '--width', str(width), '--height', str(height), '--edit-at', str(edit),
+    action = ['--plan', plan] if plan else ['--scenario', name, '--edit-at', str(edit)]
+    game = [binary, '--bench', *action, '--frames', str(frames),
+            '--width', str(width), '--height', str(height),
             '--no-hud', '--raw', f'/dev/fd/{write}', '--audio', audio, '--csv', data,
             *motion, *flags]
     vf = ['scale=1920:1080:flags=lanczos:out_color_matrix=bt709', 'format=yuv420p']
@@ -72,7 +73,7 @@ def shot(folder, binary, width, crf, index, spec, pcm, skin=None):
               '-c:v', 'libx264', '-threads', '3', '-preset', 'fast', '-crf', str(crf),
               '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', dest]
     with os.fdopen(read, 'rb') as pipe, os.fdopen(write, 'wb') as out:
-        with subprocess.Popen(game, pass_fds=(write,), stdout=subprocess.DEVNULL) as child:
+        with subprocess.Popen(game, pass_fds=(write,), stdout=None if plan else subprocess.DEVNULL) as child:
             out.close()
             try:
                 subprocess.run(encode, stdin=pipe, check=True)
@@ -100,14 +101,22 @@ def main():
     parser.add_argument('--width', choices=(1920, 2560, 3840), type=int, default=2560,
                         help='Render width before downsampling to 1920')
     parser.add_argument('--crf', type=int, default=16)
-    parser.add_argument('--reel', action='store_true', help='Capture all four edits with captions')
-    parser.add_argument('--scenario', default='pier', choices=[s[0] for s in SHOTS])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--reel', action='store_true', help='Capture all four edits with captions')
+    mode.add_argument('--scenario', default='pier', choices=[s[0] for s in SHOTS])
+    mode.add_argument('--plan', type=Path, help='Replay a .yard file with the orbiting camera')
+    parser.add_argument('--frames', type=int, help='Frames for a plan, default 600')
+    parser.add_argument('--left', action='store_true', help='Film a plan from the other side')
     parser.add_argument('--skin', type=Path, help='Use these meshes in a single shot')
     args = parser.parse_args()
     if args.output.exists():
         parser.error('Choose a new output path')
     if args.reel and args.skin:
         parser.error('The reel uses the built-in example for the final shot')
+    if args.frames is not None and (not args.plan or not 1 <= args.frames <= 60000):
+        parser.error('Choose 1 to 60000 frames for a .yard plan')
+    if args.left and not args.plan:
+        parser.error('Use --left with --plan')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.output.parent) as tmp:
         folder = Path(tmp).resolve()
@@ -116,11 +125,14 @@ def main():
         total = 0
         video = []
         with (folder / 'all.f32').open('wb') as pcm:
-            for i, spec in enumerate(SHOTS, 1):
-                if not args.reel and spec[0] != args.scenario:
+            motion = ['--orbit', '--left'] if args.left else ['--orbit']
+            shots = [('plan', args.frames or 600, 0, '', '', motion)] if args.plan else SHOTS
+            for i, spec in enumerate(shots, 1):
+                if not args.reel and not args.plan and spec[0] != args.scenario:
                     continue
                 skin = (blue if spec[0] == 'corner' else None) if args.reel else args.skin
-                path = shot(folder, args.exe, args.width, args.crf, i if args.reel else 0, spec, pcm, skin)
+                path = shot(folder, args.exe, args.width, args.crf, i if args.reel else 0,
+                            spec, pcm, skin, args.plan)
                 video.append(f"file '{path.name}'\n")
                 total += spec[1]
         (folder / 'reel.txt').write_text(''.join(video), encoding='ascii')

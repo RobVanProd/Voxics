@@ -26,7 +26,7 @@ struct Browser {
     std::unique_ptr<Renderer> software,previous;
     std::unique_ptr<Recording> recording;
     Bytes model;
-    std::string art,art_error;
+    std::string art,art_error,plan,plan_error;
     std::vector<float> faces,poses,particles,audio;
     std::vector<Color> rgba;
     std::array<double,23> stats{};
@@ -81,6 +81,9 @@ struct Browser {
     void reset(bool replay) {
         if(replay) player.replay();
         else player.reset();
+        startRecording();
+    }
+    void startRecording() {
         frame.capture(player.simulation(),{});
         recording=std::make_unique<Recording>(frame);
         mixer={};
@@ -231,6 +234,24 @@ API char* vx_art_buffer(unsigned bytes) {
 }
 API int vx_apply_art() {return app->applyArt();}
 API const char* vx_art_error() {return app->art_error.c_str();}
+API char* vx_plan_buffer(unsigned bytes) {
+    if(bytes>planBytes) return nullptr;
+    app->plan.resize(bytes);
+    return app->plan.data();
+}
+API int vx_apply_plan() {
+    try {app->player.loadPlan(app->plan);}
+    catch(const std::exception& e) {app->plan_error=e.what();return -1;}
+    app->startRecording();
+    return int(app->player.actions().size());
+}
+API const char* vx_plan_error() {return app->plan_error.c_str();}
+API int vx_missed() {return int(app->player.missed());}
+API const char* vx_save_plan() {
+    if(app->player.actions().empty()) return nullptr;
+    app->plan=app->player.plan();
+    return app->plan.c_str();
+}
 API void vx_view(int w,int h,double yaw,double pitch,double y,double distance,double fov,double shift) {
     app->w=w;
     app->h=h;

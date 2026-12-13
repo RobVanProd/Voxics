@@ -85,6 +85,14 @@ void overlay(std::span<Color> pixels,int w,int h,const Snapshot& frame,const Hud
     p.fill(w-pad-99*s,pad,99*s,21*s,ink);
     p.text(w-pad-93*s,pad+7*s,mode,s,hud.paused||hud.slow?gold:green);
     p.text(w-pad-(int(fps.size())*6+29)*s,pad+7*s,fps+" FPS",s,white);
+    if(hud.paused || hud.stress || hud.missed) {
+        auto info="TICK "+std::to_string(frame.tick);
+        if(hud.selected>=0) info+="  /  ID "+std::to_string(hud.selected);
+        if(hud.missed) info+="  /  MISSED "+std::to_string(hud.missed);
+        int width=(int(info.size())*6+12)*s;
+        p.fill(w-pad-width,pad+24*s,width,17*s,ink);
+        p.text(w-pad-width+6*s,pad+29*s,info,s,hud.missed?gold:white);
+    }
 
     {
         int x=pad,y=pad+24*s;
@@ -119,7 +127,7 @@ void overlay(std::span<Color> pixels,int w,int h,const Snapshot& frame,const Hud
     if(hud.stress) tip="JOINT LOAD   /   BLUE LOW   /   ORANGE HIGH";
     else if(frame.overloaded && frame.sleeping==frame.loose)
         tip="LOAD SHIFT   /   JOINTS UNDER STRAIN";
-    else if(hud.paused) tip=". STEP  /  S SLOW  /  M MUTE  /  V TRACK  /  F HOME";
+    else if(hud.paused) tip=". STEP  /  S SLOW  /  K SAVE PLAN  /  V TRACK  /  F HOME";
     else if(hud.edits && frame.settled())
         tip=frame.won()?"TARGET MET   /   Z OVERHEAD   /   T REPLAY":"STABLE   /   CUT AGAIN OR RESET";
     else if(hud.edits && !frame.loose) tip="STILL STANDING   /   TRY ANOTHER CUT";

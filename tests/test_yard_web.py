@@ -121,6 +121,12 @@ def play(page, source, args, folder):
             click('load')
         chooser.value.set_files({'name': 'mesh.obj', 'mimeType': 'text/plain', 'buffer': obj})
 
+    def open_plan(data):
+        key('g')
+        with page.expect_file_chooser() as chooser:
+            click('open-plan')
+        chooser.value.set_files({'name': 'Test.yard', 'mimeType': 'text/plain', 'buffer': data})
+
     marker = b'o Y04_45_Detail\nv -2 6 7 1 0 0\nv 2 6 7 1 0 0\nv -2 10 7 1 0 0\nf 1 2 3\n'
     change_art(marker)
     until('+d.custom===1')
@@ -154,6 +160,12 @@ def play(page, source, args, folder):
     until('+d.tick===1 && +d.loose===2 && +d.paused')
     key('.')
     until('+d.tick===2')
+    plan = download('plan', 'click.yard').read_bytes()
+    assert plan.startswith(b'VOXICS-Y04 1\n') and plan.endswith(b'\n0 45\n')
+    open_plan(plan + b'0 7\n')
+    page.wait_for_function('document.getElementById("plan-info").textContent.includes("must increase")')
+    assert state()['tick'] == '2' and state()['paused'] == '1'
+    key('Escape')
     key('g')
     snap('models')
     click('blue')
@@ -224,6 +236,19 @@ def play(page, source, args, folder):
         until('+d.loose===6 && +d.sleep===6 && +d.custom===34')
         assert float(state()['drop']) < .05
         snap('partial')
+        # The first trim is now gone when the second tries to cut it.
+        # The later valid input must still reach the upper bay.
+        test = b'VOXICS-Y04 1\n0 251\n1 251\n35 153\n'
+        open_plan(test)
+        until('+d.missed===1 && +d.tick>=36 && +d.loose>0 && +d.custom===34')
+        with page.expect_download() as event:
+            key('k')
+        saved = folder / 'saved.yard'
+        event.value.save_as(saved)
+        assert saved.read_bytes().endswith(b'0 251\n1 251\n35 153\n')
+        open_plan(plan)
+        until('+d.missed===0 && +d.loose>0 && +d.tick>1 && +d.tick<120')
+        assert state()['custom'] == '34'
     key('r')
     until('+d.tick===0 && !+d.loose')
     page.mouse.move(650, 300)

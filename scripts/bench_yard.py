@@ -1,4 +1,4 @@
-"""Collect independent 600-frame runs of the opt-in Yard 04 benchmark.
+"""Collect independent runs of the opt-in Yard 04 benchmark (600 frames by default).
 
 A frame starts before event polling and ends after presentation, audio
 queueing and the simulation join. Idle time for pacing is outside the work
@@ -68,7 +68,9 @@ def host(args, binary):
                 binary_sha256=sha(binary.read_bytes()), commit=git('rev-parse', 'HEAD'),
                 code_changes=git('status', '--porcelain', '--', 'apps/collapse',
                                  'src', 'include', 'Makefile', 'CMakeLists.txt'),
-                build=args.build, skin=args.skin.name if args.skin else None,
+                build=args.build, plan=args.plan.name if args.plan else None,
+                plan_sha256=sha(args.plan.read_bytes()) if args.plan else None,
+                skin=args.skin.name if args.skin else None,
                 skin_sha256=sha(args.skin.read_bytes()) if args.skin else None)
 
 
@@ -99,13 +101,17 @@ def summarize(sample, paced):
 
 
 def run(args, binary, i):
-    name = f'{args.scenario}-{args.motion}-{"paced" if args.paced else "uncapped"}-{i:02d}'
+    case = 'plan' if args.plan else args.scenario
+    name = f'{case}-{args.motion}-{"paced" if args.paced else "uncapped"}-{i:02d}'
     raw = args.out / (name + '.csv')
-    command = [str(binary), '--bench', '--scenario', args.scenario, '--frames', '600',
-               '--width', str(args.width), '--height', str(args.height), '--edit-at', '30',
+    edits = ['--plan', str(args.plan)] if args.plan else ['--scenario', args.scenario, '--edit-at', '30']
+    command = [str(binary), '--bench', *edits, '--frames', str(args.frames),
+               '--width', str(args.width), '--height', str(args.height),
                '--render-workers', str(args.render_workers), '--physics-workers', str(args.physics_workers)]
     if args.motion != 'track':
         command.append('--'+args.motion)
+    if args.left:
+        command.append('--left')
     if args.skin:
         command.extend(['--skin', str(args.skin)])
     if args.portable:
@@ -128,12 +134,14 @@ def run(args, binary, i):
     (args.out / (name+'.txt')).write_text(text)
     with raw.open(newline='') as f:
         rows = list(csv.DictReader(f))
-    if len(rows) != 600 or [int(r['tick']) for r in rows] != list(range(1, 601)):
+    if len(rows) != args.frames or [int(r['tick']) for r in rows] != list(range(1, args.frames+1)):
         raise RuntimeError('incomplete frame log')
     if any(r['hash'] for r in rows):
         raise RuntimeError('hashing is not part of timing')
-    if 'warmup 60  steps 600  discarded ticks 0' not in text:
+    if f'warmup 60  steps {args.frames}  discarded ticks 0' not in text:
         raise RuntimeError('unexpected warmup, steps or time loss')
+    if args.plan and 'Missed cuts 0, pending cuts 0' not in text.splitlines():
+        raise RuntimeError('incomplete cut plan, check input IDs and --frames')
     elapsed = float(re.search(r'elapsed ([0-9.]+) ms', text)[1])
     data = raw.read_bytes()
     raw.with_suffix('.csv.gz').write_bytes(gzip.compress(data, mtime=0))
@@ -142,7 +150,7 @@ def run(args, binary, i):
     window = 'xvfb' if args.xvfb else 'native' if args.window else 'headless'
     result = dict(run=name, mode=window, csv_sha256=sha(data), warmup=60, discarded_ticks=0,
                   command=[Path(x).name if x == str(binary) else x for x in command],
-                  counters=rates, elapsed_ms=elapsed, wall_fps=round(600000/elapsed, 4),
+                  counters=rates, elapsed_ms=elapsed, wall_fps=round(args.frames*1000/elapsed, 4),
                   full=summarize(rows, args.paced), moving=summarize(moving, args.paced),
                   final={k: float(rows[-1][k]) for k in ('loose', 'sleeping', 'drop', 'contained')})
     print(name, f"wall {result['wall_fps']:.2f}/s", flush=True)
@@ -170,7 +178,11 @@ def main():
     display.add_argument('--window', action='store_true')
     p.add_argument('--paced', action='store_true')
     p.add_argument('--motion', choices=('track', 'pointer', 'orbit', 'fixed-camera'), default='track')
-    p.add_argument('--scenario', choices=('pier', 'corner', 'trim', 'bay', 'none'), default='pier')
+    p.add_argument('--left', action='store_true', help='View the yard from the other side')
+    edits = p.add_mutually_exclusive_group()
+    edits.add_argument('--scenario', choices=('pier', 'corner', 'trim', 'bay', 'none'), default='pier')
+    edits.add_argument('--plan', type=Path, help='Time an entire .yard file')
+    p.add_argument('--frames', type=int, default=600)
     p.add_argument('--runs', type=int, default=3)
     p.add_argument('--width', type=int, default=1280)
     p.add_argument('--height', type=int, default=720)
@@ -178,8 +190,12 @@ def main():
     p.add_argument('--physics-workers', type=int, default=1)
     p.add_argument('--build', default='unspecified', help='record compiler and flags used for this executable')
     args = p.parse_args()
-    if args.motion == 'pointer' and args.scenario != 'pier':
+    if args.motion == 'pointer' and (args.plan or args.left or args.scenario != 'pier'):
         p.error('pointer mode targets the pier from the initial camera')
+    if not 1 <= args.frames <= 60000 or (not args.plan and args.scenario != 'none' and args.frames <= 30):
+        p.error('choose 1 to 60000 frames, including the input at tick 30 for presets')
+    if args.plan and not args.plan.is_file():
+        p.error('specify an existing plan file')
     if args.runs < 1:
         p.error('specify at least one run')
     if args.skin and not args.skin.is_file():
