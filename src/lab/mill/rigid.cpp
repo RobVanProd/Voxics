@@ -386,7 +386,10 @@ struct Rigid::Impl {
                 ++w.stats.rubble_hits;
             if(impulse>125) {
                 ++w.stats.impacts;
-                if(!a && !floor) w.graph->stress(point,impulse,closing);
+                if(!a && !floor) {
+                    w.graph->stress(point,impulse,closing);
+                    if(w.cfg.brittleGlass) w.glassHits.push_back(point);
+                }
                 if(work>1500) w.puff(point,{},std::min(3.,work*.0001),scatter(a+113u*b+unsigned(w.tick)));
             }
             auto stress=[&](Body& p) {

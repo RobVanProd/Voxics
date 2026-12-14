@@ -62,8 +62,8 @@ std::string writeTape(const Tape& tape) {
     }
     return s.str();
 }
-Player::Player(const Site& model,unsigned workers,bool prepareReleases):
-    world_(model,{.workers=workers,.prepareReleases=prepareReleases}) {}
+Player::Player(const Site& model,unsigned workers,bool prepareReleases,bool brittleGlass):
+    world_(model,{.workers=workers,.prepareReleases=prepareReleases,.brittleGlass=brittleGlass}) {}
 void Player::reset(Tape tape) {
     world_.reset();
     tape_=std::move(tape);

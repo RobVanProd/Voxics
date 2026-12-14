@@ -13,6 +13,12 @@ wrong for it. Gate 1 timing remains failed and is not relabelled.
 
 ## PRP-05 interactive experiment
 
+**Mill brittle glass (opt-in, `--glass`, 2026-12-14).** Panes now fail whole
+and break into glass-only shards. The default Mill is unchanged bit for bit.
+With glass on, the exact demonstration take misses its own collapse check
+(drop 0.1827), while 11 of 12 shifted takes collapse normally. Whether glass
+becomes the default is Rob's call. [Details](research/mill-glass.md)
+
 The opt-in four-story Yard 04 game runs with `make -j2 play` on
 `research/prp05-multistory-playable`. It uses a dedicated modular collision
 path. [PRP-05 measurements, controls and limits](research/prp05-multistory.md)
