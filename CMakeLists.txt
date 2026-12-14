@@ -72,6 +72,12 @@ add_executable(test_live_split tests/test_live_split.cpp)
 target_link_libraries(test_live_split PRIVATE voxics_lab_live_split)
 add_test(NAME live_split COMMAND test_live_split)
 
+# Gate 2 release wiring S-series (docs/gate2-release-protocol.md).
+add_library(voxics_lab_structural_release STATIC src/lab/structural_release.cpp)
+target_link_libraries(voxics_lab_structural_release PUBLIC voxics_lab_live_split voxics_structure)
+add_executable(test_structural_release tests/test_structural_release.cpp)
+target_link_libraries(test_structural_release PRIVATE voxics_lab_structural_release)
+
 add_executable(test_staged_wall tests/test_staged_wall.cpp)
 target_link_libraries(test_staged_wall PRIVATE voxics_lab_live_split)
 add_test(NAME staged_wall COMMAND test_staged_wall)

@@ -1,0 +1,1 @@
+intact max initial ratio 0.1274, breaks 0; undercut max initial ratio 1.2696, breaks 2, detached 1
