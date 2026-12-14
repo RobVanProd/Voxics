@@ -19,6 +19,15 @@ With glass on, the exact demonstration take misses its own collapse check
 (drop 0.1827), while 11 of 12 shifted takes collapse normally. Whether glass
 becomes the default is Rob's call. [Details](research/mill-glass.md)
 
+**Mill support-solve cost (measured for the UGE exchange, 2026-12-14).**
+The Mill solves one scalar unknown per patch: 1,554 free patches and
+4,161 springs at the start. Each solve is a warm-started CG taking about
+1 ms (1.6–2.0 ms P99), at most once per tick and only after a
+structural change: 325 solves in 2,700 ticks. Bending enters through a
+heuristic pass, not the solve. The Gate 2 6-DOF solver costs 237 ms on
+1,908 nodes, so this cheapness is partly the scalar model.
+[Details](research/mill-support-cost.md)
+
 The opt-in four-story Yard 04 game runs with `make -j2 play` on
 `research/prp05-multistory-playable`. It uses a dedicated modular collision
 path. [PRP-05 measurements, controls and limits](research/prp05-multistory.md)

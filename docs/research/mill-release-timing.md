@@ -25,8 +25,10 @@ The frames include CPU rendering but no presentation or GPU.
   * No material is ever left hanging between a detected loss of support and
     its release.
 * **Granularity (code; counts measured).** Connectivity runs over patches,
-  not cells: 1554 patches at the start for 348,751 cells, 794 after the
-  largest release.
+  not cells: 1554 free patches at the start for 348,751 cells, 794 after
+  the largest release. (Correction, 2026-12-14: these counts are free
+  patches only. Another 71 grounded patches make 1,625 in all at the
+  start; see [mill-support-cost.md](mill-support-cost.md).)
   * A released patch hands over its whole cell list and subtracts the tile
     intersections it precomputed (`patch.cover`), with no per-cell flood.
   * For releases of at least 4096 cells, with more than one worker, the

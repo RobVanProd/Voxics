@@ -1,0 +1,144 @@
+--- src/lab/mill/support.cpp
++++ support_probe.cpp
+@@ -4,8 +4,16 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <numeric>
++#include <chrono>
++#include <thread>
++#include "probe.hpp"
+ 
+ namespace voxics::lab::mill {
++namespace probe {
++std::vector<Solve> solves;std::vector<Rebuild> rebuilds;std::vector<Walk> walks;std::vector<Advance> advances;
++std::thread::id main;bool parallel=false,shadow=false;
++static double since(std::chrono::steady_clock::time_point t){return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();}
++}
+ namespace {
+ // Keep a separate reduced elastic node for each face-connected portion
+ // of a piece of wall, deck or roof. The segmentation doesn't define cuts.
+@@ -200,6 +208,7 @@
+     }
+ 
+     void rebuild(bool initial=false) {
++        auto probeStart=std::chrono::steady_clock::now();
+         size_t n=dirty.size();
+         if(!initial) for(size_t k=0;k<n;++k) split(dirty[k]);
+         for(int id:dirty) for(auto a:nodes[id].arcs) links[a.joint].faces={};
+@@ -210,6 +219,7 @@
+         }
+         dirty.clear();
+         rebalance=true;
++        probe::rebuilds.push_back({w.tick,int(n),int(nodes.size()),probe::since(probeStart)});
+     }
+ 
+     std::vector<Cell> seam(std::span<const int> patches,const ReleasedPatches& release,bool preview=false) {
+@@ -302,6 +312,9 @@
+     // group and every previous group, in discovery order. The private
+     // walk can stop early. The live walk always starts over.
+     template<class Visit> void unsupported(Visit handle) {
++        auto probeStart=std::chrono::steady_clock::now();
++        double probeHandler=0;int probeGroups=0;
++        struct Rec{std::uint64_t tick;std::chrono::steady_clock::time_point s;double& h;int& g;~Rec(){probe::walks.push_back({tick,g,probe::since(s)-h});}} rec{w.tick,probeStart,probeHandler,probeGroups};
+         state.assign(nodes.size(),0);
+         queue.clear();
+         for(int i=1;i<int(nodes.size());++i) {
+@@ -325,7 +338,11 @@
+             visit(2);
+             size_t count=0;
+             for(int n:queue) count+=nodes[n].cells.size();
+-            if(handle(count,i)) return;
++            ++probeGroups;
++            auto probeH=std::chrono::steady_clock::now();
++            bool stop=handle(count,i);
++            probeHandler+=probe::since(probeH);
++            if(stop) return;
+         }
+     }
+     void neighbors(ReleasedPatches::Part& part,const Patch& patch) const {
+@@ -392,6 +409,7 @@
+                 // loads alongside the last large release. The seam and
+                 // all tile debits were captured before retiring the arcs.
+                 rebuild();
++                probe::parallel=true;
+                 w.run(2,[&](std::size_t job) {
+                     if(job) balance();
+                     else separate(std::move(piece),std::move(crushed),e,release);
+@@ -452,6 +470,10 @@
+     // when its topology changes. Ground nodes impose zero vertical motion.
+     // Sag is an internal force coordinate and never animates the building.
+     void balance() {
++        auto probeStart=std::chrono::steady_clock::now();
++        int probeIters=0,probeGround=0,probeJoined=0;
++        for(int i=1;i<int(nodes.size());++i) probeGround+=nodes[i].ground && !nodes[i].cells.empty();
++        long probeFaces=0;for(auto& l:links) if(l.joined()){++probeJoined;probeFaces+=l.faces.count;}
+         size_t n=nodes.size();
+         springs.clear();
+         active.clear();
+@@ -505,7 +527,9 @@
+             rho+=r[i]*p[i];
+         }
+         double limit=1.e-12*std::max(1.,scale);
++        auto probeCg=std::chrono::steady_clock::now();
+         for(size_t k=0;rho>limit && k<n+20;++k) {
++            ++probeIters;
+             apply(p);
+             double sum=0;
+             for(int i=1;i<end;++i) sum+=ap[i]*p[i];
+@@ -521,6 +545,25 @@
+             for(int i=1;i<end;++i) p[i]=z[i]+beta*p[i];
+             rho=next;
+         }
++        double probeCgMs=probe::since(probeCg);
++        // Shadow cold start: same springs, loads and tolerance from zero
++        // displacement, in private vectors. Never written back.
++        int probeColdIters=0;double probeColdMs=0;
++        if(probe::shadow) {
++            auto t0=std::chrono::steady_clock::now();
++            std::vector<double> x(end,0),rr(end),pp(end),zz(end),aa(end);
++            auto times=[&](const std::vector<double>& v){std::fill(aa.begin(),aa.end(),0);
++                for(auto s:springs){double f=(v[s.a]-v[s.b])*s.k;aa[s.a]+=f;aa[s.b]-=f;}};
++            double rh=0;
++            for(int i=1;i<end;++i){rr[i]=nodes[active[i-1]].mass*(-w.cfg.gravity.y/9.81);pp[i]=rr[i]*diag[i];rh+=rr[i]*pp[i];}
++            for(size_t k=0;rh>limit && k<n+20;++k){++probeColdIters;times(pp);double sm=0;
++                for(int i=1;i<end;++i) sm+=aa[i]*pp[i];
++                double al=rh/sm,nx=0;
++                for(int i=1;i<end;++i){x[i]+=pp[i]*al;rr[i]-=aa[i]*al;zz[i]=diag[i]*rr[i];nx+=rr[i]*zz[i];}
++                double be=nx/rh;for(int i=1;i<end;++i) pp[i]=zz[i]+be*pp[i];rh=nx;}
++            probeColdMs=probe::since(t0);
++            (void)x;
++        }
+         if(!(rho<=limit)) throw std::runtime_error("support did not converge");
+         for(int i=1;i<end;++i) sag[active[i-1]]=packed[i];
+         peak=0;
+@@ -530,8 +573,13 @@
+             l.tension=std::abs(force)/(w.cfg.strength*capacity);
+             peak=std::max(peak,l.tension);
+         }
++        auto probeBend=std::chrono::steady_clock::now();
+         bending();
++        double probeBendMs=probe::since(probeBend);
+         rebalance=false;
++        probe::solves.push_back({w.tick,int(nodes.size()),int(active.size()),probeGround,probeJoined,int(springs.size()),probeIters,
++            probe::since(probeStart)-probeColdMs,probeCgMs,probeBendMs,std::this_thread::get_id()==probe::main,probe::parallel,probeColdIters,probeColdMs,probeFaces});
++        probe::parallel=false;
+     }
+ 
+     bool connect(const Edit& action) {
+@@ -540,11 +588,16 @@
+         return rebalance;
+     }
+     void advance() {
++        auto probeStart=std::chrono::steady_clock::now();
++        int probeScanned=0,probeBroke=0;
++        struct Rec{std::uint64_t tick;std::chrono::steady_clock::time_point s;int& a;int& b;~Rec(){probe::advances.push_back({tick,a,b,probe::since(s)});}} rec{w.tick,probeStart,probeScanned,probeBroke};
+         w.stats.stress=peak;
+         w.stats.patches=int(active.size());
+         for(auto& l:links) if(l.joined()) {
++            ++probeScanned;
+             if(l.tension>1) l.damage+=tickTime*6*(l.tension-1);
+             if(l.damage>=1) {
++                ++probeBroke;
+                 l.broken=true;
+                 rebalance=true;
+                 ++w.stats.bonds_failed;
