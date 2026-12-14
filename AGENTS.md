@@ -258,3 +258,15 @@ following. Each was checked against the data before adoption.
 3. **Leave the two old UGE issue #3 comments; post nothing more there.**
 
 Never merge the draft PR without Rob.
+
+**Gate 2 release wiring (2026-12-14).** The pre-registered S-series
+(`docs/gate2-release-protocol.md`) passes on attempt 1 (`f385cf6`):
+`lab::releaseStructure` / `StaticSplitExperiment::detach`. It is an opt-in
+lab call, not a Gate 2 qualification. The measured bottleneck is the
+per-edit collision-field rebuild:
+* `cutVoxel` costs 645 ms per voxel on the 5,952-voxel frame;
+* `detach` costs 0.1–0.6 s;
+* the structural solve costs about 1 ms.
+
+Batching edits into one field rebuild per tick is proposed engine
+performance work. It is not started.

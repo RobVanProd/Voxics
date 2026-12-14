@@ -14,6 +14,20 @@ is not amended after the fact. Any retest would be a new case set,
 written and frozen before running, as Gate 2b.
 [Result and diagnosis](gate2-structure-result.md)
 
+**Gate 2 release wiring (S-series, 2026-12-14): passes, attempt 1.** An
+opt-in lab call, `lab::releaseStructure`, analyses a static World body and
+moves each detached component into a new dynamic body, atomically. Against
+pre-registered expected sets:
+* the 940-voxel B1 beam and the 2,048-voxel F1 left bay detach exactly;
+* mass and pose are exact to 1e-14;
+* the bay falls freely with 3.6e-16 m overlap;
+* 42 hashes match across repeats and 1 or 4 threads.
+
+The solve takes about 1 ms, but the World side does not: each `cutVoxel`
+on the frame costs 645 ms and each split 0.1–0.6 s, all in collision-field
+rebuilds. This is not a Gate 2 qualification.
+[Result](gate2-release-result.md)
+
 ## PRP-05 interactive experiment
 
 **Mill brittle glass (opt-in, `--glass`, 2026-12-14).** Panes now fail whole
