@@ -125,7 +125,7 @@ kept out of `make test` so that the existing component suite stays a usable
 regression check, and `make structure-check` reports the failure. No
 criterion, material, tolerance or geometry was changed.
 
-## Decision needed
+## Decision options (as written before the decision)
 
 A corrected control would require every determinate-stress control to keep
 the section inside one node layer, for example edge 4 with h = 0.4 m. It
@@ -136,6 +136,26 @@ the result, so passing it would be weak evidence. Options:
 (1) adopt it as a labelled post-hoc amendment and freeze a new case set
 before any further solver change; or (2) leave Gate 2 structure failed on
 this control and move on to the stress overlay and the destruction loop.
+
+## Decision (2026-12-14)
+
+**Gate 2 stays failed on this case set.** Option 1 is rejected, so the
+criterion is not amended after the fact. Rob delegated the research
+decisions ("Act more autonomously … I trust your judgement on the data").
+The coordinating session recommended this, and it follows the
+pre-registration rule.
+
+**Any retest is Gate 2b**, a new case set, written, derived and frozen
+before running. It would claim:
+* exactness on sections inside one node layer;
+* a stated bound at the clamp on split sections.
+
+That bound must be derived before running, not taken from this run's
+5.7e-3. Until such a derivation exists, Gate 2b is not started.
+
+**Next.** The stress overlay and wiring the solver into the destruction
+loop. Both build on a solver whose determinate cases all pass. Neither
+claims that Gate 2 is qualified.
 
 ## Known limits (unchanged from the protocol)
 

@@ -9,15 +9,28 @@ column, shear, tilted-friction and two-story undercut cases all pass. The B1
 edge-4 control fails at 5.7e-3: a section split into node layers has a root
 stress that is not determinate, so the preregistered exactness claim was
 wrong for it. Gate 1 timing remains failed and is not relabelled.
+Decision (2026-12-14): Gate 2 stays failed on this case set. The criterion
+is not amended after the fact. Any retest would be a new case set,
+written and frozen before running, as Gate 2b.
 [Result and diagnosis](gate2-structure-result.md)
 
 ## PRP-05 interactive experiment
 
 **Mill brittle glass (opt-in, `--glass`, 2026-12-14).** Panes now fail whole
 and break into glass-only shards. The default Mill is unchanged bit for bit.
-With glass on, the exact demonstration take misses its own collapse check
-(drop 0.1827), while 11 of 12 shifted takes collapse normally. Whether glass
-becomes the default is Rob's call. [Details](research/mill-glass.md)
+Glass stays opt-in (decided 2026-12-14).
+
+A pre-registered sweep of 24 distinct x shifts finds glass neutral for the
+demonstration collapse:
+* 23 shifts collapse in both modes;
+* none collapses only with glass off;
+* at one shift the *default* misses its own check;
+* the median drop difference is +0.0124.
+
+The exact take's glass miss (drop 0.1827) is attributed to a fragile
+collapse check, which is inferred. The first sweep was degenerate (only 4
+distinct trajectories) and is not used as evidence.
+[Details](research/mill-glass.md)
 
 **Mill support-solve cost (measured for the UGE exchange, 2026-12-14).**
 The Mill solves one scalar unknown per patch: 1,554 free patches and

@@ -108,12 +108,41 @@ How the cause was found:
   (the glass take has a smaller collapse), so this is not a like-for-like
   cost comparison.
 
-## Decision for Rob
+## Decision (2026-12-14)
 
-Options: (1) keep the rule opt-in; (2) make it the default and re-author
-the demonstration so that it still collapses, reported as an authoring
-change; (3) make it the default and lower the demonstration's collapse
-threshold. Option 3 changes an acceptance check and is not recommended.
+**Brittle glass stays opt-in (`--glass`); the default is unchanged.** Rob
+delegated the research decisions ("Act more autonomously … I trust your
+judgement on the data"). The coordinating session recommended this and
+the data supports it.
+
+The earlier options were:
+1. keep the rule opt-in;
+2. make it the default and re-author the demonstration;
+3. make it the default and lower the collapse threshold.
+
+**Neutrality.** Two pre-registered sweeps followed.
+* **Sweep 1** ([protocol and result](mill-glass-sweep-protocol.md))
+  passed formally. It turned out to hold only 4 distinct trajectories, so
+  it is not used as evidence.
+* **Sweep 2** ([protocol and result](mill-glass-sweep2-protocol.md))
+  covers 24 distinct x shifts and passes every criterion:
+  * 23 pairs collapse in both modes;
+  * none collapses only with glass off;
+  * one collapses only with glass on, because the *default* missed at
+    −2.75 cm;
+  * the median drop difference is +0.0124.
+
+Glass is therefore neutral for the demonstration collapse on that sweep.
+
+**What the variant-0 miss means (inferred).** The demonstration's collapse
+check is fragile under centimetre shifts in either mode. The exact take's
+miss with glass is a property of that check, not evidence that glass
+suppresses collapse.
+
+**If glass becomes the default.** Making glass the default later would be
+reported as a content change. It would also need the exact take's
+collapse check to be resolved, by re-authoring the take, not by lowering
+the threshold.
 
 ## Reproduce
 

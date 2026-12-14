@@ -53,3 +53,45 @@ The collapse check is the shipped one:
   demonstration collapse on sweep 2". It stays opt-in regardless.
 * Otherwise it is "not shown neutral" (or "underpowered" if V fails), with
   the counts and paired differences.
+
+## Result (run at `555c190`, appended after the run)
+
+Raw output: [`reports/mill-glass/sweep2-555c190.txt`](../../reports/mill-glass/sweep2-555c190.txt).
+
+**Criteria (measured).**
+
+| Criterion | Holds | Measured |
+|---|---|---|
+| V | yes | 24 of 24 glass-off signatures are distinct, as are 24 of 24 glass-on |
+| G1 | yes | 48/48 runs complete; no lost cells; finite scores |
+| G2 | yes | Off-only collapse: 0. Both: 23. On-only: 1. Neither: 0. |
+| G3 | yes | Median drop on − off +0.0124 (range −0.1143 to +0.4917, mean +0.0342) |
+
+**Verdict:** brittle glass is neutral for the demonstration collapse on
+sweep 2. It stays opt-in by decision.
+
+**The one discordant pair goes the other way (measured).** At D = −2.75 cm
+the *default* mode misses its own collapse check: drop 0.1645, loose 17.
+Glass collapses there, with drop 0.6562.
+
+Taken together with variant 0, where glass alone missed with drop 0.1827,
+the check fails about once in 25 shifted takes in either mode. That points
+to fragility of the demonstration's collapse threshold under centimetre
+shifts. The glass rule does not appear to suppress collapse. This reading is
+inferred from two single misses, one per mode, and is not a measured rate.
+
+**Not a criterion, reported (measured).**
+* **Drop medians.** 0.5774 with glass off, 0.5906 with glass on.
+* **Solver overlap.** Maximum 16.91 mm with glass off and 16.07 mm with
+  glass on.
+* **Bodies still awake at tick 2220 (37 s).** 8 of 24 variants in each
+  mode: up to 36 bodies with glass off, up to 42 with glass on. The long
+  take's "asleep at 37 s" assertion holds for the exact demonstration
+  only. It is as fragile under centimetre shifts as the collapse check,
+  with or without glass.
+
+**Limits.**
+* One building, one script and one perturbation family (x shifts of the
+  whole script).
+* One run per variant. Every run is deterministic, so a repeat would match
+  exactly.
