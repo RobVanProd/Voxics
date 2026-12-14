@@ -110,6 +110,13 @@ fragment-check: build/test_fragment_handoff
 	./build/test_fragment_handoff
 
 .PHONY: live-split-check
+# Gate 2 release wiring S-series (docs/gate2-release-protocol.md); opt-in lab call.
+RELEASE_SRC := src/lab/structural_release.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp src/structure.cpp
+build/test_structural_release: tests/test_structural_release.cpp tests/overlap_oracle.hpp $(RELEASE_SRC) include/voxics/structure.hpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(RELEASE_SRC) $(OBJ) $(LDFLAGS) -o $@
+.PHONY: release-check
+release-check: build/test_structural_release
+	./build/test_structural_release
 build/test_live_split: tests/test_live_split.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 live-split-check: build/test_live_split

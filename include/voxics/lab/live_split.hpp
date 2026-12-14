@@ -26,6 +26,15 @@ struct StaticSplitExperiment {
     // Explicit between-step lab: reuse old retained field bytes only outside
     // the complete capped influence of actual removals. Normal rebuild on doubt.
     static std::vector<BodyId> cutWithRetainedFieldReuse(World&,BodyId,IVec3,std::span<const IVec3>,CollisionFieldBuild);
+    // Structural release (docs/gate2-release-protocol.md): move each listed
+    // voxel set into a new dynamic child, in the order given. Nothing is cut
+    // or crushed; voxels only change owner. Each piece must be occupied, one
+    // face-connected island, disjoint from the others and free of anchors.
+    // The retained static source may hold several anchored islands. The
+    // call is atomic: any rejection leaves the World unchanged.
+    static std::vector<BodyId> detach(World& world, BodyId source,
+                                      std::span<const std::vector<IVec3>> pieces,
+                                      std::span<const IVec3> anchors);
 private:
     friend ToySupportBatchStep stepToySupportBatch(World&,std::span<const ToySupportModel>,CollisionFieldBuild,
                                                   ToySupportFieldSchedule);
