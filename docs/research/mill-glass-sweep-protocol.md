@@ -81,3 +81,44 @@ does not. That count is at most 1 of 24.
 * A pass says nothing about other content.
 * A fail says the opt-in rule changes the demonstration's outcome. It does
   not say the rule is wrong.
+
+## Result (sweep 1, run at `7e1367c`, appended after the run)
+
+Raw output: [`reports/mill-glass/sweep-7e1367c.txt`](../../reports/mill-glass/sweep-7e1367c.txt).
+
+**Criteria (measured).**
+* **G1 holds.** All 48 runs complete, with no lost cells and finite scores.
+* **G2 holds.** All 24 pairs collapse in both modes: off-only 0, on-only 0,
+  neither 0.
+* **G3 holds.** The median of drop on − drop off is +0.0136. The range is
+  −0.0405 to +0.0938.
+
+By the frozen rule, the verdict is "neutral for the demonstration collapse
+on this sweep".
+
+**Design defect, found after the run (measured).** The 24 variants are
+not 24 independent perturbations.
+* For each D, all six delays T give identical retained fraction, loose
+  bodies, shattered glass and maximum solver overlap, in both modes.
+* Their drops differ by at most 0.004.
+* Their hashes differ, and the delay is not an exact time translation.
+  Even so, material outcomes do not change with T.
+* So the sweep holds **4 materially distinct trajectories per mode**, one
+  per D.
+
+I did not anticipate this; the protocol assumed T and D both perturb.
+The formal pass therefore rests on 4 perturbations, not 24. That is no
+stronger than the exploratory 11 of 12. Brittle glass is **not described
+as neutral** on the strength of sweep 1.
+
+A second pre-registered sweep with 24 distinct x shifts and an explicit
+distinctness gate is in
+[mill-glass-sweep2-protocol.md](mill-glass-sweep2-protocol.md).
+
+Other measurements over the four distinct trajectories:
+* **Solver overlap.** Maximum 16.32 mm with glass off and 14.73 mm with
+  glass on.
+* **Awake bodies at 37 s.** Two of the four D values have bodies still
+  awake at 37 s in each mode:
+  * glass off: 34–40 bodies;
+  * glass on: 5 or 41 bodies.

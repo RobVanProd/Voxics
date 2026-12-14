@@ -46,7 +46,7 @@ int main(int argc,char** argv) {
     bool finite=std::isfinite(f.drop)&&std::isfinite(f.retained);
     bool collapse=f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25;
     auto& g=f.inventory[std::size_t(Material::Glass)];
-    std::printf("T %d D %+.1f glass %s complete %d tick %llu lost_ticks %d finite %d collapse %d drop %.4f retained %.4f loose %d "
+    std::printf("T %d D %+.2f glass %s complete %d tick %llu lost_ticks %d finite %d collapse %d drop %.4f retained %.4f loose %d "
                 "fractures %d shattered %d glass_fixed %d glass_rigid %d awake37 %d solver_mm %.3f travel %.4f hash %llu error \"%s\"\n",
                 T,D,glass?"on":"off",int(!*error && f.tick==2700),(unsigned long long)f.tick,lost,int(finite),int(collapse),
                 f.drop,f.retained,f.loose,fractures,shattered,g.fixed,g.rigid,awake37,1000*overlap,travel,
