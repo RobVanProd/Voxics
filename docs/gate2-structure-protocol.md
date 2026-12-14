@@ -140,3 +140,10 @@ beams) needs about 6 MPa at the middle joint, about twice sigma_t.
 At most three distinct fix attempts for a failing case. A fix may change the
 implementation, not a criterion or a frozen material. After the third failed
 attempt, stop and report the case with its minimal reproduction.
+
+## Results (appended after the first measured run; criteria above unchanged)
+
+Candidate 1 (`6579443`): 72 of 73 criteria pass. The B1 "block edge 4"
+control fails (5.70e-3 against 1e-8): a 0.5 m section split by edge-4 blocks
+is two node layers, so its root stress is not determinate. No amendment has
+been adopted. [Result, diagnosis and the open decision](gate2-structure-result.md)

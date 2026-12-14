@@ -1,5 +1,16 @@
 # Voxics research status
 
+## Gate 2 structural solver (2026-12-14)
+
+**Not qualified: 72 of 73 frozen criteria pass.** `voxics::structure` is a
+read-only rigid-body-spring equilibrium analysis over a BrickMap, preregistered
+in [the protocol](gate2-structure-protocol.md). The cantilever, fixed-fixed,
+column, shear, tilted-friction and two-story undercut cases all pass. The B1
+edge-4 control fails at 5.7e-3: a section split into node layers has a root
+stress that is not determinate, so the preregistered exactness claim was
+wrong for it. Gate 1 timing remains failed and is not relabelled.
+[Result and diagnosis](gate2-structure-result.md)
+
 ## PRP-05 interactive experiment
 
 The opt-in four-story Yard 04 game runs with `make -j2 play` on
