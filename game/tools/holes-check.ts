@@ -8,6 +8,7 @@
 import { generateIsland } from '../src/game/island';
 import { Destruction } from '../src/engine/destruction';
 import { CLUBS } from '../src/game/clubs';
+import { ramBlast } from '../src/game/vehicles';
 import { caddieLines } from '../src/game/caddie';
 import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, bodyTagCount } from '../src/game/score';
 import { SEA } from '../src/game/island/plan';
@@ -43,8 +44,14 @@ for (const h of isl.holes) {
     let simT = 0, maxStep = 0;
     const step = () => { const s = performance.now(); d.update(DT); maxStep = Math.max(maxStep, performance.now() - s); simT += DT; };
     for (const c of line.charges) {
-      const club = CLUBS.find((k) => k.id === c.club)!;
-      d.blast(c.x, c.y, c.z, club.radius, club.power, club.push ? { push: c.dir ?? [0, 0, -1], pushImpulse: club.push } : {});
+      if (c.club === 'ram') {
+        const [fx, , fz] = c.dir ?? [0, 0, -1];
+        const rb = ramBlast('truck', c.speed ?? 8, fx, fz);
+        d.blast(c.x, c.y, c.z, rb.radius, rb.power, rb.opts);
+      } else {
+        const club = CLUBS.find((k) => k.id === c.club)!;
+        d.blast(c.x, c.y, c.z, club.radius, club.power, club.push ? { push: c.dir ?? [0, 0, -1], pushImpulse: club.push } : {});
+      }
       d.flush();
       for (let i = 0; i < 10; i++) step();
     }

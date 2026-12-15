@@ -44,11 +44,18 @@ export interface HoleSpec {
   /** world-metre point the marker hovers over */
   marker: [number, number, number];
   vehicleHint?: string;
+  /** a ram hole: this vehicle counts as a club against the target */
+  ram?: 'truck';
+  /** where that vehicle waits when the hole starts, if none is already near: x, z, yaw (0 faces north) */
+  truckAt?: [number, number, number];
 }
 
 export const TAG = {
   hole: (n: number) => n,
+  /** front-nine protected neighbours (21-31) */
   protect: (n: number) => 20 + n,
+  /** back-nine protected neighbours (32-49; boats use 50+) */
+  extra: (k: number) => 32 + k,
 };
 
 const v = (m: number) => Math.round(m * INV_VS);
@@ -62,7 +69,7 @@ export function teeFlag(b: Builder, x: number, y: number, z: number, n: number):
   b.tag = t;
 }
 
-function regionAround(x0: number, z0: number, x1: number, z1: number, yLo: number, yHi: number): [number, number, number, number, number, number] {
+export function regionAround(x0: number, z0: number, x1: number, z1: number, yLo: number, yHi: number): [number, number, number, number, number, number] {
   return [v(x0), v(yLo), v(z0), v(x1), v(yHi), v(z1)];
 }
 
@@ -110,7 +117,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       n: 1, name: 'The Boathouse', district: 'Saltmouth Harbour', par: 3, targetTag: 1,
       intro: 'Old Pell\'s boathouse has stood on six rotten stilts since the war. The council wants it in the harbour, not on the slipway.',
       tip: 'Six stilts, three a side. Take out one whole row and the deck goes over that way. Fewer than three, and it may just sag.',
-      protect: [{ tag: TAG.protect(1), name: 'Clubhouse' }],
+      protect: [{ tag: TAG.hole(18), name: 'Clubhouse' }],
       green: { x0: 95, z0: 163, x1: 112, z1: 184, water: true, label: 'Harbour water' },
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(92, 146, 114, 186, 2, 22),
@@ -499,9 +506,9 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
     b.tag = 0;
     holes.push({
       n: 9, name: 'The Harbour Crane', district: 'Saltmouth Harbour', par: 2, targetTag: 9,
-      intro: 'The finale. The old dock crane goes into the harbour. The cannery under its jib is about to become the island museum, and the lighthouse and the fish market are the island\'s pride: touch none of them.',
+      intro: 'The turn. The old dock crane goes into the harbour. The cannery under its jib is about to become the island museum and the fish market is the island\'s pride. The lighthouse is the next hole: it comes down your way, not the crane\'s. Touch none of them.',
       tip: 'The crane is top-heavy and its jib already hangs west over the cannery. Make it fall south, into open water.',
-      protect: [{ tag: TAG.protect(9), name: 'Lighthouse' }, { tag: TAG.protect(10), name: 'Fish market' }, { tag: TAG.protect(11), name: 'Cannery' }],
+      protect: [{ tag: TAG.hole(10), name: 'Lighthouse' }, { tag: TAG.protect(10), name: 'Fish market' }, { tag: TAG.protect(11), name: 'Cannery' }],
       green: { x0: 140, z0: 162.5, x1: 186, z1: 192, water: true, label: 'Harbour water' },
       greenNeed: 0.45, downAt: 0.3,
       region: regionAround(136, 146, 190, 200, 2, 46),

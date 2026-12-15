@@ -11,6 +11,7 @@ import {
 import { SEA, SITES, QUAY, QUARRY, ROADS, polylineDistance, coastDistance, V2 } from './plan';
 import { Terrain } from './terrain';
 import { TAG } from './holes';
+import { BACK } from './backnine';
 
 const v = (m: number) => Math.round(m * INV_VS);
 
@@ -53,6 +54,14 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
   mark(170, 30, 200, 50, 3);
   mark(186, 102, 206, 118, 3);
   mark(156, 162, 176, 176, 3);
+  // back nine
+  mark(52, 190, 92, 216, 3);
+  mark(52, 150, 92, 192, 3);
+  mark(30, 101, 50, 121, 3);
+  for (const [x, z] of [BACK.pylon, ...BACK.pylonsOther]) mark(x - 4, z - 4, x + 4, z + 4, 3);
+  mark(180, 40, 204, 66, 3);
+  mark(136, 59, 156, 78, 3);
+  mark(208, 88, 240, 112, 3);
 
   // ------------------------------------------------------------ quay & piers
   const quayTop = v(QUAY.top) - 1; // top voxel of the quay surface
@@ -99,26 +108,15 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
 
   // ------------------------------------------------------------- clubhouse
   {
-    b.tag = TAG.protect(1);
-    const f = b.frame(v(95), maxGy(95, 148, 104, 156), v(156), 0);
-    // front faces north (street); build with rot 0 at z=148.5
-    const g = b.frame(v(95), maxGy(95, 148, 104, 156), v(148.5), 0);
-    void f;
-    townhouse(g, { w: 34, d: 28, floors: 2, wall: M.PAINT_W, trim: M.SHEET_GREEN, roof: M.SHEET_GREEN, shutter: M.SHEET_GREEN, seed: 5, ridgeAlongU: true, ground: 'house', doorOpen: true, balcony: true });
-    // veranda on the water side
+    // the clubhouse itself is built with the back nine (hole 18)
     const base = maxGy(95, 148, 104, 156);
-    for (let x = v(95); x < v(95) + 34; x++) for (let z = v(155.5); z <= v(156.5); z++) b.set(x, base, z, M.WOOD_PALE);
-    for (let x = v(95); x < v(95) + 34; x += 6) b.box(x, base + 1, v(156.5), x, base + 10, v(156.5), M.PAINT_W);
-    b.box(v(95), base + 11, v(155.5), v(95) + 33, base + 11, v(156.5), M.SHEET_GREEN);
-    // sign
-    b.box(v(97), base + 26, v(148.5) - 1, v(102), base + 28, v(148.5) - 1, M.SHEET_GREEN);
-    b.box(v(97.5), base + 27, v(148.5) - 2, v(101.5), base + 27, v(148.5) - 2, M.BRASS);
-    b.tag = 0;
-    // flagpole
+    // flagpole (protected on hole 18)
+    b.tag = TAG.extra(6);
     b.box(v(104.5), base, v(150), v(104.5), base + 36, v(150), M.STEEL_W);
     b.footing(v(104.5), base - 1, v(150), M.STONE_DARK);
     b.box(v(104.5) + 1, base + 30, v(150), v(104.5) + 6, base + 35, v(150), M.SHEET_GREEN);
     b.box(v(104.5) + 2, base + 32, v(150), v(104.5) + 4, base + 33, v(150), M.BRASS);
+    b.tag = 0;
     mark(94, 147, 105, 157);
     info.landmarks.push({ name: 'Keystone Club', x: 99, z: 151 });
     info.spawns.buggy.push([101, 0, 146.5]);
@@ -239,11 +237,12 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
         if (hash2(Math.floor(s * 400), side, 1) < 0.35) b.sphere(v(px), v(SEA - 0.3), v(pz), r * INV_VS, hash2(Math.floor(s * 400), side, 2) < 0.5 ? M.ROCK : M.ROCK_DARK);
       }
     }
-    // lighthouse (protected for hole 9)
-    b.tag = TAG.protect(9);
+    // the old light: protected on hole 9, the target of hole 10
     const [lx, lz] = SITES.lighthouse;
     const gx = v(lx), gz = v(lz), base = v(SEA + 1.6);
+    b.tag = 0; // the concrete pad stays: only the tower is the target
     b.cylinder(gx, gz, base - 8, base, 10, M.CONCRETE_DARK);
+    b.tag = TAG.hole(10);
     for (let y = 1; y < 52; y++) {
       const r = 6.4 - y * 0.035;
       b.cylinder(gx, gz, base + y, base + y, r, Math.floor(y / 9) % 2 === 1 ? M.PAINT_R : M.PAINT_W, 1.5);
@@ -277,8 +276,9 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
     b.cylinder(fx, fz, fy + 10, fy + 12, 1, M.COPPER);
     mark(62, 104, 80, 116, 2);
     void pyv;
-    // church: nave along x, tower at the east end
+    // church: nave along x, tower at the east end (protected on hole 13)
     {
+      b.tag = TAG.extra(2);
       const x0 = v(50), x1 = v(66) - 1, z0 = v(95), z1 = v(102) - 1;
       const base = maxGy(50, 95, 70, 102);
       const f = b.frame(x0, base, z0, 0);
@@ -316,6 +316,7 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
       f.set(tu + 7, TH - 26, tv1 + 1, M.BLACK); f.set(tu + 7, TH - 25, tv1 + 1, M.BLACK); f.set(tu + 8, TH - 26, tv1 + 1, M.BLACK);
       for (let k = 0; k < 10; k++) f.box(tu + Math.floor(k * 0.8), TH + 1 + k * 2, tv0 + Math.floor(k * 0.8), tu + 15 - Math.floor(k * 0.8), TH + 2 + k * 2, tv1 - Math.floor(k * 0.8), M.COPPER);
       f.box(tu + 7, TH + 21, Math.floor((tv0 + tv1) / 2), tu + 8, TH + 27, Math.floor((tv0 + tv1) / 2), M.BRASS);
+      b.tag = 0;
       mark(49, 94, 71, 103);
       info.landmarks.push({ name: 'Kirkvell Church', x: 60, z: 98 });
     }
@@ -346,6 +347,7 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
       s++;
     }
     for (let x = 66; x < 80; x += 6) lampPost(b, v(x), gy(x, 115.6), v(115.6), 0, -1);
+    info.spawns.buggy.push([65, 0, 107]);
     info.landmarks.push({ name: 'Kirkvell', x: 70, z: 108 });
   }
 
@@ -397,9 +399,6 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
     townhouse(f, { w: 30, d: 24, floors: 2, wall: M.STONE, trim: M.PLASTER_W, roof: M.TILE, shutter: M.SHEET_GREEN, seed: 701, chimney: true, ridgeAlongU: true });
     b.tag = 0;
     mark(fx - 5, fz - 4, fx + 4, fz + 4);
-    const g = b.frame(v(fx + 6), maxGy(fx + 6, fz - 2, fx + 16, fz + 6), v(fz - 2), 0);
-    warehouse(g, 40, 32, 18, 33, M.PAINT_R, M.SHEET);
-    mark(fx + 5, fz - 3, fx + 17, fz + 7);
     // fields with stone walls
     const fields: [number, number, number, number, number][] = [[98, 74, 112, 90, M.WHEAT], [138, 86, 160, 100, M.LAVENDER], [112, 98, 132, 112, M.WHEAT], [100, 112, 112, 124, M.GRASS2]];
     for (const [x0, z0, x1, z1, m] of fields) {
@@ -476,7 +475,8 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
     b.tag = 0;
     mark(167, 35, 177, 45);
     // gravel heaps and the truck
-    for (const [x, z, r] of [[184, 62, 3.5], [189, 66, 2.5], [150, 36, 3]] as [number, number, number][]) {
+    // clear of the hopper's tee and its truck run-up (hole 15)
+    for (const [x, z, r] of [[176, 72, 3.5], [171, 76, 2.5], [150, 36, 3]] as [number, number, number][]) {
       const y = gy(x, z);
       for (let k = 0; k < 10; k++) b.cylinder(v(x), v(z), y + k, y + k, (r - k * r / 10) * INV_VS, M.GRAVEL);
     }
@@ -538,19 +538,21 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
     for (let i = 0; i < 7; i++) {
       const x = 216 + (i % 2) * 4, z = 96 + i * 6;
       const y = gy(x, z);
-      if (y * VS < SEA + 0.2) continue;
+      if (y * VS < SEA + 0.2 || Math.abs(z - BACK.pier.z) < 5) continue;
       b.box(v(x), y, v(z), v(x), y + 9, v(z), M.PAINT_W);
       const m = i % 2 ? M.AWNING_R : M.AWNING_B;
       for (let k = 0; k < 3; k++) b.cylinder(v(x) + 0.5, v(z) + 0.5, y + 10 + k, y + 10 + k, 6 - k * 2, k === 0 ? m : (i % 2 ? M.PAINT_W : m));
     }
-    // lifeguard tower
+    // lifeguard tower (protected on hole 17)
     {
+      b.tag = TAG.extra(5);
       const x = v(221), z = v(112), y = gy(221, 112);
       for (const [dx, dz] of [[0, 0], [7, 0], [0, 7], [7, 7]]) b.box(x + dx, y - 2, z + dz, x + dx, y + 12, z + dz, M.WOOD_PALE);
       b.box(x - 1, y + 13, z - 1, x + 8, y + 13, z + 8, M.WOOD);
       b.box(x, y + 14, z, x + 7, y + 19, z, M.PAINT_R); b.box(x, y + 14, z + 7, x + 7, y + 19, z + 7, M.PAINT_R);
       b.box(x, y + 14, z, x, y + 19, z + 7, M.PAINT_W);
       b.box(x - 1, y + 20, z - 1, x + 8, y + 20, z + 8, M.PAINT_R);
+      b.tag = 0;
     }
     info.spawns.buggy.push([192, 0, 122]);
     info.landmarks.push({ name: 'Coral Strand', x: 206, z: 118 });

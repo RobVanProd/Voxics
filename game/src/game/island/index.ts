@@ -3,6 +3,7 @@
 import { VoxelWorld, INV_VS } from '../../engine/world';
 import { buildTerrain, Terrain } from './terrain';
 import { buildHoles, HoleSpec } from './holes';
+import { buildBackNine } from './backnine';
 import { buildDistricts, DistrictInfo } from './districts';
 import { Builder } from './build';
 import { WORLD_W, WORLD_D, WORLD_H } from './plan';
@@ -51,6 +52,7 @@ export function generateIsland(): Island {
   const t1 = performance.now();
   const b = new Builder(world);
   const holes = buildHoles(b, terrain);
+  holes.push(...buildBackNine(b, terrain));
   const t2 = performance.now();
   const districts = buildDistricts(b, terrain);
   const t3 = performance.now();
@@ -72,6 +74,7 @@ export async function generateIslandAsync(progress: (label: string, frac: number
   progress('Building the condemned', 0.4); await nextFrame();
   const b = new Builder(world);
   const holes = buildHoles(b, terrain);
+  holes.push(...buildBackNine(b, terrain));
   const t2 = performance.now();
   progress('Laying out the districts', 0.55); await nextFrame();
   const districts = buildDistricts(b, terrain);

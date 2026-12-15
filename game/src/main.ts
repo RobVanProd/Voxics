@@ -7,7 +7,7 @@ import { WorldRenderer } from './render/renderer';
 import { CLUBS } from './game/clubs';
 import { Course, CourseUI } from './game/course';
 import { UI, MapMarker, showLoading, clearLoading } from './game/ui';
-import { Vehicles } from './game/vehicles';
+import { Vehicles, Vehicle } from './game/vehicles';
 import { Audio } from './game/audio';
 import { LoadScan, computeLoad } from './game/loadscan';
 import { MATERIALS } from './engine/materials';
@@ -26,6 +26,8 @@ class App {
   readonly ui: UI;
   readonly course: Course;
   readonly vehicles: Vehicles;
+  /** the last ram, for tests */
+  lastRam: { x: number; y: number; z: number; speed: number; kind: string; tag: number; strokesBefore: number } | null = null;
   readonly audio = new Audio();
   readonly scan = new LoadScan();
   private quietUnlock = false;
@@ -53,13 +55,14 @@ class App {
     this.vehicles = new Vehicles(game.world, island.terrain, game.destruction, r.opaqueMat, r.glassMat,
       { buggy: sp.buggy.map((s, i) => [s[0], s[1], s[2], i === 0 ? -Math.PI / 2 : 0]), truck: sp.truck.map((s) => [s[0], s[1], s[2], Math.PI]), skiff: sp.skiff.map((s) => [s[0], s[1], s[2], Math.PI]) },
       {
-        canRam: (tag) => this.mode === 'free' || !((tag >= 1 && tag <= 9) || tag >= 21),
+        canRam: (tag, kind) => this.course.canRam(tag, kind),
         toast: (m, k) => this.ui.toast(m, k),
         thud: (s) => { this.audio.thud(s); this.game.shake = Math.max(this.game.shake, Math.min(0.5, s * 0.04)); },
-        ram: (_x, _y, _z, s) => { this.game.shake = Math.max(this.game.shake, Math.min(0.7, s * 0.05)); },
+        ram: (x, y, z, s, kind, tag) => { this.lastRam = { x, y, z, speed: s, kind, tag, strokesBefore: this.course.strokes }; this.game.shake = Math.max(this.game.shake, Math.min(0.7, s * 0.05)); this.course.onRam(x, y, z, s, kind); },
       });
     r.scene.add(this.vehicles.group, this.scan.group);
     game.leaveVehicle = () => this.exitVehicle();
+    game.parkVehicle = (kind, x, z, yaw) => { this.vehicles.park(kind, x, z, yaw); };
     game.vehiclePos = () => { const v = this.vehicles.active; return v ? new THREE.Vector3(v.x, v.y, v.z) : null; };
     const phys = game.destruction.physics;
     game.player.extra = { overlapsBox: (a, b, c, d, e, f) => phys.overlapsBox(a, b, c, d, e, f) || this.vehicles.overlapsBox(a, b, c, d, e, f) };
@@ -285,6 +288,21 @@ class App {
     return true;
   }
 
+  /** one fixed step of driving the occupied vehicle (the frame loop and the bot both use it) */
+  driveTick(f: number, s: number, brake = false, mouseDX = 0): void {
+    const v = this.vehicles.active;
+    if (!v) return;
+    this.vehicles.drive(DT, f, s, brake, mouseDX);
+    const p = this.game.player;
+    p.x = v.x; p.z = v.z; p.y = v.y + 0.3;
+  }
+
+  /** get into a vehicle (debug and bot) */
+  enterVehicle(v: Vehicle): void {
+    this.vehicles.enter(v);
+    this.game.camMode = 'drive';
+  }
+
   exitVehicle(): void {
     if (!this.vehicles.active) return;
     const spot = this.vehicles.exit();
@@ -370,9 +388,7 @@ class App {
         if (this.vehicles.active && !frozen) {
           const f = (inp.key('KeyW') || inp.key('ArrowUp') ? 1 : 0) - (inp.key('KeyS') || inp.key('ArrowDown') ? 1 : 0);
           const s = (inp.key('KeyA') || inp.key('ArrowLeft') ? 1 : 0) - (inp.key('KeyD') || inp.key('ArrowRight') ? 1 : 0);
-          this.vehicles.drive(DT, f, s, inp.key('Space'), inp.looking ? inp.mouseDX : 0);
-          const v = this.vehicles.active;
-          g.player.x = v.x; g.player.z = v.z; g.player.y = v.y + 0.3;
+          this.driveTick(f, s, inp.key('Space'), inp.looking ? inp.mouseDX : 0);
         } else {
           this.vehicles.drive(DT, 0, 0, true, 0);
           if (!frozen && !this.vehicles.active) g.walkInput(DT);
@@ -474,6 +490,38 @@ async function boot(): Promise<void> {
     key(code: string, down = true) { game.input.inject(code, down); },
     cam(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { game.cine = { pos: new THREE.Vector3(px, py, pz), look: new THREE.Vector3(tx, ty, tz), t: 0, dur: 1 }; game.renderer.camera.position.set(px, py, pz); game.renderer.camera.lookAt(tx, ty, tz); },
     caddie(n: number) { return caddieLines(island.holes[n - 1], island.terrain); },
+    /**
+     * Drive the real truck at one ram of a hole's first caddie line: park it
+     * `back` metres short along the line's direction, hold W through the real
+     * vehicle controller, and report the contact and what the course made of it.
+     */
+    ramRun(n: number, k = 0, back = 9, offset = 0) {
+      const c = app.course, h = island.holes[n - 1];
+      if (c.holeIdx !== n - 1 || (c.phase !== 'plan' && c.phase !== 'settle')) {
+        if (app.mode !== 'course') app.action('start');
+        if (c.playing) c.pickUp();
+        c.travelTo(n - 1, true);
+        let guard = 0;
+        while (c.phase !== 'intro' && guard++ < 30) { game.updateAim(); game.step(DT); }
+        c.play();
+      }
+      const q = caddieLines(h, island.terrain)[0].charges[k];
+      const d = q.dir ?? [0, 0, -1];
+      const rx = -d[2], rz = d[0]; // right of travel, for a lateral miss
+      const tr = app.vehicles.park('truck', q.x - d[0] * back + rx * offset, q.z - d[2] * back + rz * offset, Math.atan2(-d[0], -d[2]), 0);
+      if (!tr) return { error: 'no idle truck' };
+      app.enterVehicle(tr);
+      app.lastRam = null;
+      const s0 = c.strokes;
+      let t = 0, maxSp = 0;
+      while (!app.lastRam && t < 10 && c.phase === 'plan') { app.driveTick(1, 0); game.step(DT); t += DT; maxSp = Math.max(maxSp, tr.speed); }
+      const ram = app.lastRam as { x: number; y: number; z: number; speed: number; tag: number } | null;
+      const at = { x: +tr.x.toFixed(2), y: +tr.y.toFixed(2), z: +tr.z.toFixed(2), speed: +tr.speed.toFixed(2) };
+      let settle = 0;
+      while ((c.phase === 'settle' || c.phase === 'firing') && settle++ < 2400) { app.driveTick(0, 0, true); game.step(DT); }
+      app.exitVehicle();
+      return { hole: n, k, t: +t.toFixed(2), maxSpeed: +maxSp.toFixed(2), truck: at, ram: ram && { x: +ram.x.toFixed(2), y: +ram.y.toFixed(2), z: +ram.z.toFixed(2), speed: +ram.speed.toFixed(2), tag: ram.tag }, aimed: [q.x, +q.y.toFixed(2), q.z], strokes: c.strokes - s0, phase: c.phase, standing: +(c.standingFrac * 100).toFixed(1), result: c.lastResult && { total: c.lastResult.total, label: c.lastResult.label, green: +(c.lastResult.greenFrac * 100).toFixed(1) } };
+    },
     /** play the whole course with the caddie's first line, through the real state machine */
     autoplay(only?: number[]) {
       const c = app.course, out: unknown[] = [];
@@ -485,26 +533,38 @@ async function boot(): Promise<void> {
         while (c.phase !== 'intro' && guard++ < 30) { game.updateAim(); game.step(DT); }
         c.play();
         const line = caddieLines(island.holes[i], island.terrain)[0];
-        const inRegion = line.charges.map((q) => c.canPlace(q.x, q.y, q.z));
-        for (const q of line.charges) {
-          const club = CLUBS.find((k) => k.id === q.club)!;
-          const d = q.dir ?? [0, 0, -1];
-          game.addCharge(q.x, q.y, q.z, 0, 1, 0, d[0], d[1], d[2], club);
-        }
-        game.fire();
         const t0 = performance.now();
+        const rams: unknown[] = [];
+        let inRegion: boolean[] = [];
+        if (line.charges.every((q) => q.club === 'ram')) {
+          // ram lines are driven: the real truck, the real controller, one run per ram
+          for (let k = 0; k < line.charges.length && c.phase === 'plan'; k++) rams.push((this as unknown as { ramRun(n: number, k: number): unknown }).ramRun(i + 1, k));
+        } else {
+          inRegion = line.charges.map((q) => c.canPlace(q.x, q.y, q.z));
+          for (const q of line.charges) {
+            const club = CLUBS.find((k) => k.id === q.club)!;
+            const d = q.dir ?? [0, 0, -1];
+            game.addCharge(q.x, q.y, q.z, 0, 1, 0, d[0], d[1], d[2], club);
+          }
+          game.fire();
+        }
         guard = 0;
         while (c.phase !== 'result' && c.phase !== 'plan' && guard++ < 2400) game.step(DT);
         const leftInPlay = c.phase === 'plan';
         if (leftInPlay) c.pickUp();
         const r = c.lastResult;
-        out.push({ hole: i + 1, notDown: leftInPlay, inRegion: inRegion.every(Boolean), strokes: c.strokes, total: r?.total, label: r?.label, green: r ? +(r.greenFrac * 100).toFixed(1) : null, pen: r?.penalties.map((p) => p.reason), wallMs: Math.round(performance.now() - t0) });
+        out.push({ hole: i + 1, notDown: leftInPlay, inRegion: inRegion.every(Boolean), rams: rams.length ? rams : undefined, strokes: c.strokes, total: r?.total, label: r?.label, green: r ? +(r.greenFrac * 100).toFixed(1) : null, pen: r?.penalties.map((p) => p.reason), wallMs: Math.round(performance.now() - t0) });
         if (c.phase === 'result') { app.ui.hideCards(); c.phase = 'result'; }
       }
       return out;
     },
     /** timed bot round: real controller, live state machine, game-time seconds (lower bound, no human time) */
-    timedRound(sprint = true) { return timedRound(game, app.course, island, { sprint, start: () => { if (app.mode !== 'course') app.action('start'); } }); },
+    timedRound(sprint = true, from?: number, to?: number) {
+      return timedRound(game, app.course, island, {
+        sprint, from, to, start: () => { if (app.mode !== 'course') app.action('start'); },
+        drive: { vehicles: app.vehicles, enter: (v) => app.enterVehicle(v), exit: () => app.exitVehicle(), tick: (f, s, b) => app.driveTick(f, s, b) },
+      });
+    },
     stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
   };
 }

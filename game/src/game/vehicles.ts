@@ -26,11 +26,19 @@ interface Spec {
   cam: { dist: number; height: number };
 }
 
-const SPECS: Record<VehicleKind, Spec> = {
+export const SPECS: Record<VehicleKind, Spec> = {
   buggy: { name: 'Club buggy', len: 2.5, wid: 1.5, hgt: 2.0, maxSpeed: 15, reverse: 5, accel: 7, brake: 14, steerRate: 1.9, grip: 7, mass: 450, ramSpeed: 8, ramRadius: 0.65, ramPower: 2500, cam: { dist: 6.5, height: 2.6 } },
   truck: { name: 'Works truck', len: 4.75, wid: 2.25, hgt: 2.75, maxSpeed: 13, reverse: 4, accel: 4.5, brake: 10, steerRate: 1.25, grip: 6, mass: 4200, ramSpeed: 5, ramRadius: 1.05, ramPower: 7000, cam: { dist: 9.5, height: 3.6 } },
   skiff: { name: 'Harbour skiff', len: 4.0, wid: 1.75, hgt: 1.4, maxSpeed: 11, reverse: 3, accel: 4, brake: 4, steerRate: 1.1, grip: 1.6, mass: 350, ramSpeed: 99, ramRadius: 0, ramPower: 0, cam: { dist: 8, height: 3.2 } },
 };
+
+/** The blast a vehicle makes when it rams at `speed` heading (fx, fz). The
+ *  caddie harness (tools/holes-check.ts) uses the same function, so a ram
+ *  line verified headless is the blast the game makes for that speed. */
+export function ramBlast(kind: VehicleKind, speed: number, fx: number, fz: number): { radius: number; power: number; opts: { terrainFactor: number; push: [number, number, number]; pushImpulse: number } } {
+  const s = SPECS[kind];
+  return { radius: s.ramRadius * Math.min(1.5, speed / s.ramSpeed), power: s.ramPower, opts: { terrainFactor: 0, push: [fx, 0.1, fz], pushImpulse: s.ramPower * 0.6 } };
+}
 
 /** voxel model, local forward is -z, origin at the bottom centre */
 function model(kind: VehicleKind): { grid: Uint8Array; sx: number; sy: number; sz: number } {
@@ -124,11 +132,11 @@ export class Vehicle {
 }
 
 export interface VehicleHooks {
-  /** may a vehicle carve this voxel? (course rules) */
-  canRam(tag: number): boolean;
+  /** may this vehicle carve a voxel with this tag? (course rules) */
+  canRam(tag: number, kind: VehicleKind): boolean;
   toast(msg: string, kind?: 'info' | 'good' | 'bad'): void;
   thud?(speed: number): void;
-  ram?(x: number, y: number, z: number, speed: number): void;
+  ram?(x: number, y: number, z: number, speed: number, kind: VehicleKind, tag: number): void;
 }
 
 export class Vehicles {
@@ -160,6 +168,23 @@ export class Vehicles {
     const top = Math.floor(yRef * INV_VS);
     for (let y = top; y >= Math.max(0, top - 16); y--) if (w.solid(vx, y, vz)) return (y + 1) * VS;
     return null;
+  }
+
+  /**
+   * Bring an idle vehicle of this kind to (x, z) facing `yaw`, unless one of
+   * that kind is already within `within` metres (within 0 always moves one).
+   * Ram holes use it so a truck lost in a pit never makes a hole unplayable.
+   */
+  park(kind: VehicleKind, x: number, z: number, yaw: number, within = 40): Vehicle | null {
+    const own = this.list.filter((v) => v.kind === kind);
+    if (own.some((v) => Math.hypot(v.x - x, v.z - z) < within)) return null;
+    const v = own.find((o) => !o.occupied);
+    if (!v) return null;
+    v.x = x; v.z = z; v.yaw = yaw; v.pitch = 0; v.roll = 0;
+    v.speed = 0; v.slip = 0; v.vy = 0; v.steer = 0; v.throttle = 0; v.airborne = false; v.bump = 0;
+    v.y = this.groundUnder(x, z, this.terrain.heightAt(x, z) + 3) ?? this.terrain.heightAt(x, z);
+    v.sync();
+    return v;
   }
 
   nearest(px: number, py: number, pz: number, within = 3.4): Vehicle | null {
@@ -272,12 +297,13 @@ export class Vehicles {
       const sp = Math.abs(v.speed);
       const tag = this.world.getTag(hit[0], hit[1], hit[2]) & TAG_ID_MASK;
       const mat = this.world.get(hit[0], hit[1], hit[2]);
-      const rammable = !isAnchor[mat] && sp >= s.ramSpeed && v.occupied && this.ramAllowed(hit, s.ramRadius);
+      const rammable = !isAnchor[mat] && sp >= s.ramSpeed && v.occupied && this.ramAllowed(hit, s.ramRadius, v.kind);
       if (rammable) {
         const hx = (hit[0] + 0.5) * VS, hy = (hit[1] + 0.5) * VS, hz = (hit[2] + 0.5) * VS;
-        this.destruction.blast(hx, Math.max(hy, v.y + 0.7), hz, s.ramRadius * Math.min(1.5, sp / s.ramSpeed), s.ramPower, { terrainFactor: 0, push: [fx * lead, 0.1, fz * lead], pushImpulse: s.ramPower * 0.6 });
+        const rb = ramBlast(v.kind, sp, fx * lead, fz * lead);
+        this.destruction.blast(hx, Math.max(hy, v.y + 0.7), hz, rb.radius, rb.power, rb.opts);
         this.destruction.flush();
-        this.hooks.ram?.(hx, hy, hz, sp);
+        this.hooks.ram?.(hx, hy, hz, sp, v.kind, tag);
         v.speed *= 0.55;
       } else {
         if (sp > 3) this.hooks.thud?.(sp);
@@ -308,7 +334,7 @@ export class Vehicles {
     v.sync();
   }
 
-  private ramAllowed(hit: [number, number, number], radius: number): boolean {
+  private ramAllowed(hit: [number, number, number], radius: number, kind: VehicleKind): boolean {
     const w = this.world;
     const r = Math.ceil(radius * INV_VS * 1.5) + 1;
     for (let y = hit[1] - r; y <= hit[1] + r; y++)
@@ -316,7 +342,7 @@ export class Vehicles {
         for (let x = hit[0] - r; x <= hit[0] + r; x++) {
           if (w.get(x, y, z) === 0) continue;
           const t = w.getTag(x, y, z) & TAG_ID_MASK;
-          if (t && !this.hooks.canRam(t)) return false;
+          if (t && !this.hooks.canRam(t, kind)) return false;
         }
     return true;
   }

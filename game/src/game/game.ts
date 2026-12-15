@@ -71,6 +71,8 @@ export class Game {
   /** set by the app: step out of any vehicle, and where the driven vehicle is */
   leaveVehicle?: () => void;
   vehiclePos?: () => THREE.Vector3 | null;
+  /** bring a vehicle of this kind to a waiting spot (ram holes) */
+  parkVehicle?: (kind: 'truck' | 'buggy', x: number, z: number, yaw: number) => void;
 
   constructor(canvas: HTMLCanvasElement, world: VoxelWorld, terrain: Terrain) {
     this.canvas = canvas;

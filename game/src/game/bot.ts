@@ -1,10 +1,17 @@
-// Timed course bot: plays the nine holes through the live Course state machine
+// Timed course bot: plays every hole through the live Course state machine
 // in game time, moving the real Player controller (collisions, step-up, jump,
 // swimming) along A* routes. It knows every answer (the caddie's first line)
 // and never hesitates, so its time is a lower bound on a round: movement,
 // detonation and settling only. Reading cards, looking around and aiming are
 // human time and are not measured here.
+//
+// Ram holes are driven: the bot walks to the works truck, gets in and drives
+// it with the same per-step vehicle controller the keyboard drives (W/S
+// throttle, A/D steer), through a staging point, a three-point turn if it
+// needs one, and a full-throttle run at the target. Its driving is a crude
+// pursuit controller, not an optimal line, and it is counted as drive time.
 import { Game } from './game';
+import { Vehicle, Vehicles } from './vehicles';
 import { Course } from './course';
 import { Island } from './island';
 import { CLUBS } from './clubs';
@@ -117,9 +124,21 @@ function route(grid: WalkGrid, sx: number, sz: number, sy: number, goal: (i: num
 /** closest approach of the last failed route: its path and the remaining gap in metres */
 export let lastPartial: { path: [number, number, number][]; gap: number; expanded: number } | null = null;
 
-export interface BotHole { hole: number; label: string; strokes: number; total: number | null; travelS: number; travelM: number; walkS: number; walkM: number; fireS: number; assists: number; routeFail: number; replans: number; fails: string[] }
+export interface BotHole { hole: number; label: string; strokes: number; total: number | null; travelS: number; travelM: number; walkS: number; walkM: number; driveS: number; driveM: number; fireS: number; assists: number; routeFail: number; replans: number; rams: number; fails: string[] }
 
-export function timedRound(game: Game, course: Course, island: Island, opts: { sprint?: boolean; start?: () => void } = {}): { holes: BotHole[]; totalS: number; travelS: number; walkS: number; fireS: number; assists: number; routeFail: number; replans: number } {
+/** what the bot needs from the app to drive: the vehicles, and one fixed step of the occupied one */
+export interface BotDriver {
+  vehicles: Vehicles;
+  enter(v: Vehicle): void;
+  exit(): void;
+  /** throttle f (-1..1), steer s (+1 is left), brake; one DT of vehicle motion, without the world step */
+  tick(f: number, s: number, brake: boolean): void;
+}
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+export function timedRound(game: Game, course: Course, island: Island, opts: { sprint?: boolean; start?: () => void; drive?: BotDriver; from?: number; to?: number } = {}): { holes: BotHole[]; totalS: number; travelS: number; walkS: number; driveS: number; fireS: number; assists: number; routeFail: number; replans: number } {
   const sprint = opts.sprint ?? true;
   const speed = sprint ? LAND_V : WALK_V;
   const grid = new WalkGrid(game);
@@ -170,11 +189,95 @@ export function timedRound(game: Game, course: Course, island: Island, opts: { s
     return [t, m];
   };
 
+  /** settle after a stroke, game time counted as fire time */
+  const settle = (rec: BotHole, drive: boolean) => {
+    let guard = 0;
+    while ((course.phase === 'settle' || course.phase === 'firing') && guard++ < 3000) {
+      if (drive) opts.drive!.tick(0, 0, true);
+      game.step(DT); rec.fireS += DT;
+    }
+  };
+
+  /** a ram hole: walk to the truck, drive each ram of the line */
+  const ramHole = (rams: { x: number; y: number; z: number; dir?: [number, number, number] }[], rec: BotHole) => {
+    const drv = opts.drive;
+    if (!drv) { rec.fails.push('ram hole without a driver: picked up'); course.pickUp(); return; }
+    const trucks = drv.vehicles.list.filter((v) => v.kind === 'truck');
+    if (!trucks.length) { rec.fails.push('no truck: picked up'); course.pickUp(); return; }
+    const tr = trucks.reduce((a, b) => (Math.hypot(a.x - p.x, a.z - p.z) <= Math.hypot(b.x - p.x, b.z - p.z) ? a : b));
+    // walk to it
+    const ti = tr.x / CELL - 0.5, tj = tr.z / CELL - 0.5;
+    const toTruck = () => route(grid, p.x, p.z, p.y, (a, b) => Math.hypot(a - ti, b - tj) * CELL < 4.2, (a, b) => Math.max(0, Math.hypot(a - ti, b - tj) * CELL - 4.2), speed);
+    const wp = toTruck();
+    if (!wp) rec.routeFail++;
+    else if (wp.length > 1) { const [s, m] = follow(wp, () => Math.hypot(tr.x - p.x, tr.z - p.z) < 4.6, rec, toTruck); rec.walkS += s; rec.walkM += m; }
+    if (Math.hypot(tr.x - p.x, tr.z - p.z) > 5.5) { rec.fails.push(`could not reach the truck at (${tr.x.toFixed(1)},${tr.z.toFixed(1)})`); course.pickUp(); return; }
+    drv.enter(tr);
+    const step = (f: number, st: number, brake = false) => {
+      const ox = tr.x, oz = tr.z;
+      drv.tick(f, st, brake);
+      game.step(DT);
+      rec.driveS += DT; rec.driveM += Math.hypot(tr.x - ox, tr.z - oz);
+    };
+    const stop = () => { let g = 0; while (Math.abs(tr.speed) > 0.2 && g++ < 240) step(0, 0, true); };
+    const yawTo = (x: number, z: number) => Math.atan2(-(x - tr.x), -(z - tr.z));
+    for (let k = 0; k < rams.length && course.phase === 'plan'; k++) {
+      const q = rams[k];
+      const d = q.dir ?? [0, 0, -1];
+      const back = 9;
+      const sx = q.x - d[0] * back, sz = q.z - d[2] * back;
+      let done = false;
+      for (let attempt = 0; attempt < 4 && !done && course.phase === 'plan'; attempt++) {
+        // 1. to the staging point, under ramming speed, forward or backward
+        let t = 0;
+        while (Math.hypot(sx - tr.x, sz - tr.z) > 1.6 && t < 30 && course.phase === 'plan') {
+          const e = wrap(yawTo(sx, sz) - tr.yaw);
+          const rev = Math.abs(e) > 1.9 && Math.hypot(sx - tr.x, sz - tr.z) < 14;
+          const er = wrap(Math.atan2(sx - tr.x, sz - tr.z) - tr.yaw);
+          const f = Math.abs(tr.speed) > 3.5 ? 0 : rev ? -1 : 1;
+          step(f, rev ? -clamp(er * 2.5, -1, 1) : clamp(e * 2.5, -1, 1));
+          t += DT;
+        }
+        stop();
+        // 2. face the target: three-point turn
+        t = 0;
+        let dirn = 1, leg = 0;
+        while (Math.abs(wrap(yawTo(q.x, q.z) - tr.yaw)) > 0.22 && t < 20 && course.phase === 'plan') {
+          const e = wrap(yawTo(q.x, q.z) - tr.yaw);
+          const f = Math.abs(tr.speed) > 2.5 ? 0 : dirn;
+          step(f, dirn > 0 ? Math.sign(e) : -Math.sign(e));
+          t += DT; leg += DT;
+          if (leg > 1.6) { stop(); dirn = -dirn; leg = 0; }
+        }
+        stop();
+        // 3. the run: full throttle, steering at the target, until a ram counts or the run dies
+        const s0 = course.strokes;
+        t = 0;
+        let slow = 0;
+        while (course.phase === 'plan' && t < 6) {
+          const e = wrap(yawTo(q.x, q.z) - tr.yaw);
+          step(1, clamp(e * 3, -1, 1));
+          t += DT;
+          if (t > 1.5 && Math.abs(tr.speed) < 1) { if ((slow += DT) > 0.6) break; } else slow = 0;
+        }
+        if ((course.phase as string) === 'settle' || course.strokes > s0) { rec.rams++; done = true; settle(rec, true); }
+        else rec.fails.push(`ram ${k + 1} attempt ${attempt + 1}: no stroke, truck at (${tr.x.toFixed(1)},${tr.z.toFixed(1)}) speed ${tr.speed.toFixed(1)}`);
+        // back off for the next run
+        if (course.phase === 'plan') { let g = 0; while (g++ < 90) step(-1, 0); stop(); }
+      }
+    }
+    drv.exit();
+    if (course.phase === 'plan') course.pickUp();
+  };
+
   opts.start?.();
   const phase = (): string => course.phase;
-  for (let i = 0; i < island.holes.length; i++) {
+  // a partial round (testing): teleport to the first tee wanted; the walk there is not timed
+  const first = Math.max(1, opts.from ?? 1), lastHole = Math.min(island.holes.length, opts.to ?? island.holes.length);
+  if (first > 1) course.travelTo(first - 1, true);
+  for (let i = first - 1; i < lastHole; i++) {
     const h = island.holes[i];
-    const rec: BotHole = { hole: h.n, label: '', strokes: 0, total: null, travelS: 0, travelM: 0, walkS: 0, walkM: 0, fireS: 0, assists: 0, routeFail: 0, replans: 0, fails: [] };
+    const rec: BotHole = { hole: h.n, label: '', strokes: 0, total: null, travelS: 0, travelM: 0, walkS: 0, walkM: 0, driveS: 0, driveM: 0, fireS: 0, assists: 0, routeFail: 0, replans: 0, rams: 0, fails: [] };
     holes.push(rec);
     if (course.phase !== 'travel' || course.holeIdx !== i) throw new Error(`bot: expected travel to hole ${i + 1}, got ${course.phase} ${course.holeIdx + 1}`);
     // travel: route to the tee; arrival is decided by the course (7 m)
@@ -195,6 +298,14 @@ export function timedRound(game: Game, course: Course, island: Island, opts: { s
     course.play();
     // plan: walk within reach of each charge, then set it
     const line = caddieLines(h, island.terrain)[0];
+    if (line.charges.length && line.charges.every((q) => q.club === 'ram')) {
+      ramHole(line.charges, rec);
+      grid.reset();
+      const r = course.lastResult;
+      rec.strokes = course.strokes; rec.total = r?.total ?? null; rec.label = r?.label ?? '';
+      course.next();
+      continue;
+    }
     for (const q of line.charges) {
       const reach = game.reach - 0.6;
       const qi = q.x / CELL - 0.5, qj = q.z / CELL - 0.5;
@@ -221,6 +332,6 @@ export function timedRound(game: Game, course: Course, island: Island, opts: { s
     course.next();
   }
   const sum = (f: (h: BotHole) => number) => holes.reduce((a, h) => a + f(h), 0);
-  const travelS = sum((h) => h.travelS), walkS = sum((h) => h.walkS), fireS = sum((h) => h.fireS);
-  return { holes, totalS: travelS + walkS + fireS, travelS, walkS, fireS, assists: sum((h) => h.assists), routeFail: sum((h) => h.routeFail), replans: sum((h) => h.replans) };
+  const travelS = sum((h) => h.travelS), walkS = sum((h) => h.walkS), driveS = sum((h) => h.driveS), fireS = sum((h) => h.fireS);
+  return { holes, totalS: travelS + walkS + driveS + fireS, travelS, walkS, driveS, fireS, assists: sum((h) => h.assists), routeFail: sum((h) => h.routeFail), replans: sum((h) => h.replans) };
 }

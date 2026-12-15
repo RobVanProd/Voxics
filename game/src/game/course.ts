@@ -12,9 +12,10 @@ import { Island } from './island';
 import { HoleSpec } from './island/holes';
 import { SEA } from './island/plan';
 import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, HoleResult } from './score';
-import { BoxSnapshot, VS, INV_VS } from '../engine/world';
+import { BoxSnapshot, VS, INV_VS, TAG_ID_MASK } from '../engine/world';
 import { caddieLines } from './caddie';
 import { CLUBS } from './clubs';
+import { ramBlast, VehicleKind } from './vehicles';
 
 export type Phase = 'title' | 'travel' | 'intro' | 'plan' | 'firing' | 'settle' | 'result' | 'finished' | 'free';
 
@@ -45,7 +46,8 @@ export interface CourseSound {
 
 interface Protected { tag: number; name: string; coords: Int32Array; initial: number; out: boolean }
 
-const STORE = 'keystone-isle-v1';
+// v2: eighteen holes (v1 bests were for the nine-hole course and do not carry over)
+const STORE = 'keystone-isle-v2';
 export const PICK_UP_OVER = 4;
 
 interface Saved { bestTotal: number | null; holeBest: (number | null)[]; rounds: number }
@@ -85,7 +87,9 @@ export class Course implements GameHooks {
   private targetMarker: THREE.Mesh;
   private greenLine: THREE.Line | null = null;
   private protBoxes: THREE.Box3Helper[] = [];
-  private ghosts: THREE.Mesh[] = [];
+  private ghosts: THREE.Object3D[] = [];
+  /** seconds until another ram can count as a stroke (one contact, one stroke) */
+  private ramCool = 0;
   caddieShown = false;
   /** total strokes in free play, just for the HUD */
   freeShots = 0;
@@ -218,6 +222,7 @@ export class Course implements GameHooks {
     // step up to the tee: the same framing every time
     this.game.leaveVehicle?.();
     p.x = tee.x; p.z = tee.z; p.y = tee.y + 0.05; p.vx = p.vy = p.vz = 0;
+    if (h.ram && h.truckAt) this.game.parkVehicle?.(h.ram, h.truckAt[0], h.truckAt[1], h.truckAt[2]);
     const tc = this.targetCentre(h);
     const dx = tc.x - p.x, dz = tc.z - p.z;
     p.yaw = Math.atan2(-dx, -dz);
@@ -325,8 +330,57 @@ export class Course implements GameHooks {
     this.sound.ui?.('arm');
   }
 
+  /**
+   * May this vehicle ram a voxel carrying this tag? Free play: anything.
+   * On the course the condemned structure of a ram hole takes the matching
+   * vehicle while the hole is in play; every other hole's structure and every
+   * protected building (tags >= 21, the boats included) bounce the vehicle.
+   * Untagged scenery stays rammable.
+   */
+  canRam(tag: number, kind: VehicleKind): boolean {
+    if (this.phase === 'free') return true;
+    if (tag >= 21) return false;
+    if (tag >= 1 && tag <= 18) {
+      const h = this.hole;
+      return tag === h.n && h.ram === kind && (this.phase === 'plan' || this.phase === 'settle');
+    }
+    return true;
+  }
+
+  /**
+   * A ram landed. On a ram hole a ram whose blast reaches the target is a
+   * stroke, like a charge: the hole goes to settle and is judged as usual.
+   */
+  onRam(x: number, y: number, z: number, speed: number, kind: VehicleKind): void {
+    if (this.phase !== 'plan' && this.phase !== 'settle') return;
+    const h = this.hole;
+    if (h.ram !== kind || this.ramCool > 0) return;
+    const r = ramBlast(kind, speed, 0, 0).radius;
+    const w = this.game.world, n = Math.ceil(r * INV_VS);
+    const cx = Math.floor(x * INV_VS), cy = Math.floor(y * INV_VS), cz = Math.floor(z * INV_VS);
+    let hit = false;
+    for (let dy = -n; dy <= n && !hit; dy++) for (let dz = -n; dz <= n && !hit; dz++) for (let dx = -n; dx <= n; dx++) {
+      if ((w.getTag(cx + dx, cy + dy, cz + dz) & TAG_ID_MASK) === h.n) { hit = true; break; }
+    }
+    // the blast has already removed what it reached: a hit on the last voxel of a leg leaves no tag behind,
+    // so a ram whose centre sat inside the structure's box also counts
+    if (!hit) {
+      const b = this.island.tagBox.get(h.n);
+      if (b && cx >= b[0] - n && cx <= b[3] + n && cy >= b[1] - n && cy <= b[4] + n && cz >= b[2] - n && cz <= b[5] + n) hit = true;
+    }
+    if (!hit) return;
+    this.strokes += 1;
+    this.ramCool = 1.2;
+    this.removeGhosts();
+    if (this.phase === 'plan') this.sound.ui?.('arm');
+    this.phase = 'settle';
+    this.phaseT = 0;
+    this.calm = 0;
+  }
+
   update(dt: number): void {
     this.phaseT += dt;
+    this.ramCool = Math.max(0, this.ramCool - dt);
     const g = this.game;
     switch (this.phase) {
       case 'travel': {
@@ -493,6 +547,19 @@ export class Course implements GameHooks {
     if (!lines.length) return;
     const line = lines[0];
     for (const c of line.charges) {
+      if (c.club === 'ram') {
+        const d = c.dir ?? [0, 0, -1];
+        const rb = ramBlast('truck', c.speed ?? 8, d[0], d[2]);
+        const m = new THREE.Mesh(new THREE.SphereGeometry(rb.radius, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.35, depthTest: false, depthWrite: false }));
+        m.position.set(c.x, c.y, c.z);
+        m.renderOrder = 45;
+        // the arrow shows the way the truck must be travelling when it hits
+        const a = new THREE.ArrowHelper(new THREE.Vector3(d[0], 0, d[2]).normalize(), new THREE.Vector3(c.x - d[0] * 5, c.y, c.z - d[2] * 5), 4.2, 0xffb020, 1.1, 0.7);
+        a.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthTest = false; mm.transparent = true; mm.opacity = 0.7; } o.renderOrder = 45; });
+        this.ghosts.push(m, a);
+        this.group.add(m, a);
+        continue;
+      }
       const club = CLUBS.find((k) => k.id === c.club)!;
       const m = new THREE.Mesh(new THREE.SphereGeometry(club.radius, 18, 12), new THREE.MeshBasicMaterial({ color: club.color, transparent: true, opacity: 0.35, depthTest: false, depthWrite: false }));
       m.position.set(c.x, c.y, c.z);
@@ -501,12 +568,15 @@ export class Course implements GameHooks {
       this.group.add(m);
     }
     this.caddieShown = true;
-    const names = line.charges.map((c) => CLUBS.find((k) => k.id === c.club)!.name);
+    const names = line.charges.map((c) => c.club === 'ram' ? 'Truck ram' : CLUBS.find((k) => k.id === c.club)!.name);
     this.ui.toast(`Caddie: "${this.hole.tip}" Ghosts show ${names.join(', ')}.`, 'info');
   }
 
   private removeGhosts(): void {
-    for (const m of this.ghosts) { this.group.remove(m); m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+    for (const g of this.ghosts) {
+      this.group.remove(g);
+      g.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
+    }
     this.ghosts = [];
   }
 }

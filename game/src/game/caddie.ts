@@ -6,8 +6,12 @@
 import { HoleSpec } from './island/holes';
 import { Terrain } from './island/terrain';
 import { SEA } from './island/plan';
+import { BACK } from './island/backnine';
 
-export interface PlannedCharge { club: 'driver' | 'iron' | 'wedge' | 'putter'; x: number; y: number; z: number; dir?: [number, number, number] }
+/** A charge, or on a ram hole a run with the works truck ('ram'): the truck's
+ *  blast at the impact point for `speed` m/s heading along `dir` (vehicles.ts
+ *  ramBlast, the same function the game uses). */
+export interface PlannedCharge { club: 'driver' | 'iron' | 'wedge' | 'putter' | 'ram'; x: number; y: number; z: number; dir?: [number, number, number]; speed?: number }
 export interface Line { name: string; charges: PlannedCharge[] }
 
 export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
@@ -72,6 +76,60 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
       { name: 'south crane legs, high', charges: [
         { club: 'iron', x: 169.25, y: 11.3, z: 169.75 }, { club: 'iron', x: 172.75, y: 11.3, z: 169.75 }] },
     ];
+    // ------------------------------------------------------------ back nine
+    case 10: return [
+      // a round tower goes over only once more than half its ring is gone:
+      // one driver on the south face, one on the west (6/6 seeds, 2026-12-15)
+      { name: 'south and west faces', charges: [
+        { club: 'driver', x: 168.0, y: 10.4, z: 199.65 }, { club: 'driver', x: 166.35, y: 10.4, z: 198.0 }] },
+      { name: 'south-east and west faces', charges: [
+        { club: 'driver', x: 168.26, y: 10.4, z: 199.63 }, { club: 'driver', x: 166.37, y: 10.4, z: 197.74 }] },
+    ];
+    case 11: return [
+      // the two steel gunwales across the crack slot (deck - 1 .. deck)
+      { name: 'both gunwales', charges: [
+        { club: 'iron', x: 70.25, y: 9.25, z: 203.5 }, { club: 'iron', x: 70.25, y: 9.25, z: 206.5 }] },
+    ];
+    case 12: {
+      const b = gmax([[64, 167], [72, 167], [64, 171], [72, 171]]);
+      // the south portal's two posts, at the foot (pad top b, posts from b + 0.25)
+      return [
+        { name: 'both south posts', charges: [{ club: 'iron', x: 66.5, y: b + 0.85, z: 170.75 }, { club: 'iron', x: 69.5, y: b + 0.85, z: 170.75 }] },
+        { name: 'one driver between', charges: [{ club: 'driver', x: 68.0, y: b + 0.85, z: 170.75 }] },
+      ];
+    }
+    case 13: return [
+      { name: 'three stilts', charges: [104.5, 110.0, 115.25].map((z) => ({ club: 'iron' as const, x: BACK.garden.x0 + 3.25, y: g(BACK.garden.x0 + 3.25, z) + 0.6, z })) },
+    ];
+    case 14: {
+      const b = g(124, 93);
+      return [
+        { name: 'two south legs', charges: [{ club: 'iron', x: 122.1, y: b + 0.6, z: 94.9 }, { club: 'iron', x: 125.9, y: b + 0.6, z: 94.9 }] },
+      ];
+    }
+    case 15: return [
+      // rams: the truck's blast at the face of each steel back leg it hits,
+      // northbound at 8 m/s (the blast sits 0.7 m above the truck's wheels)
+      { name: 'ram both back legs, northbound', charges: [BACK.hopper[0] - 2.6, BACK.hopper[0] + 2.6].map((x) => ({ club: 'ram' as const, x, y: g(x, BACK.hopper[1] + 4.5) + 0.7, z: BACK.hopper[1] + 3.125, dir: [0, 0, -1] as [number, number, number], speed: 8 })) },
+    ];
+    case 16: {
+      const b = gmax([[140, 63], [152, 63], [140, 73], [152, 73]]);
+      return [
+        { name: 'ram the south posts, northbound', charges: [140.25, 146.0, 151.75].map((x) => ({ club: 'ram' as const, x, y: b + 0.7, z: 72.875, dir: [0, 0, -1] as [number, number, number], speed: 8 })) },
+      ];
+    }
+    case 17: return [
+      { name: 'two north piles', charges: [{ club: 'iron', x: 228.75, y: 9.0, z: 98.0 }, { club: 'iron', x: 236.25, y: 9.0, z: 98.0 }] },
+    ];
+    case 18: {
+      const pts: [number, number][] = [];
+      for (let z = 148; z <= 156; z++) for (let x = 95; x <= 104; x++) pts.push([x, z]);
+      const y = gmax(pts) + 1.25;
+      return [
+        { name: 'the four west piers', charges: [[95.375, 148.875], [97.875, 148.875], [95.375, 155.125], [97.875, 155.125]].map(([x, z]) => ({ club: 'iron' as const, x, y, z })) },
+        { name: 'two drivers between', charges: [{ club: 'driver', x: 96.625, y, z: 148.875 }, { club: 'driver', x: 96.625, y, z: 155.125 }] },
+      ];
+    }
   }
   return [];
 }

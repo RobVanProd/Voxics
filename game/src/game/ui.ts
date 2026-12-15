@@ -270,7 +270,7 @@ export class UI {
     this.showCard('title', `
       <div class="logo">KEYSTONE ISLE</div>
       <div class="tag">Demolition golf on a condemned island</div>
-      <p>Nine structures are coming down. Every charge you fire is a stroke. Drop each one on its green, keep the neighbours standing, and go round in as few as you can.</p>
+      <p>Eighteen structures are coming down. Every charge you fire is a stroke, and on the ram holes so is every run with the works truck. Drop each one on its green, keep the neighbours standing, and go round in as few as you can.</p>
       <div class="btns">
         <button data-a="start" class="primary">Play the course <small>par ${par}</small></button>
         <button data-a="free">Free play</button>
@@ -292,6 +292,7 @@ export class UI {
             <li>The hole is finished when the target is down. It must land on the <b>green</b> (the bright outline), or take +1.</li>
             <li>Damage a <b>protected</b> building (red box) and you are out of bounds: +2.</li>
             <li>Structures fail for real: cut what carries the load and the rest follows its centre of mass.</li>
+            <li><b>Ram holes</b> (15 and 16): the works truck is a club. Every run that hits the target at ramming speed (18 km/h and up) is a stroke.</li>
           </ul>
           <h3>Clubs</h3>
           <ul>${CLUBS.map((c) => `<li><b>${c.key} ${c.name}</b>: ${c.blurb}</li>`).join('')}</ul>
@@ -334,7 +335,7 @@ export class UI {
 
   result(h: HoleSpec, r: HoleResult, pickedUp: boolean, course: Course): void {
     const cls = pickedUp ? 'bad' : r.diff < 0 ? 'great' : r.diff === 0 ? 'good' : 'bad';
-    const rows = [`<tr><td>Charges fired</td><td>${r.strokes}</td></tr>`]
+    const rows = [`<tr><td>${h.ram ? 'Strokes (charges and rams)' : 'Charges fired'}</td><td>${r.strokes}</td></tr>`]
       .concat(r.penalties.map((p) => `<tr class="pen"><td>${esc(p.reason)}</td><td>+${p.strokes}</td></tr>`));
     if (pickedUp) rows.push(`<tr class="pen"><td>Picked up: scored as par + 4</td><td></td></tr>`);
     const last = course.holeIdx + 1 >= course.island.holes.length;
@@ -385,13 +386,26 @@ export class UI {
       return `<td><span class="sc ${c}">${r.total}</span></td>`;
     };
     const tp = course.toPar();
-    return `<table class="scorecard">
-      <tr><th>Hole</th>${hs.map((h, i) => `<th class="${i === course.holeIdx ? 'cur' : ''}">${h.n}</th>`).join('')}<th>Tot</th></tr>
-      <tr><td class="l">Par</td>${hs.map((h) => `<td>${h.par}</td>`).join('')}<td>${course.coursePar}</td></tr>
-      <tr><td class="l">Score</td>${course.records.map(cell).join('')}<td><b>${tp.played ? tp.total : ''}</b></td></tr>
-      <tr><td class="l">Time</td>${course.records.map((r) => `<td class="dim">${r.time >= 1 ? fmtClock(r.time) : ''}</td>`).join('')}<td class="dim">${course.roundTime >= 1 ? fmtClock(course.roundTime) : ''}</td></tr>
-      <tr><td class="l">Best</td>${course.saved.holeBest.map((b) => `<td class="dim">${b ?? ''}</td>`).join('')}<td class="dim">${course.saved.bestTotal ?? ''}</td></tr>
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    // a nine per table: Out, then In with the round total
+    const nines: number[][] = [];
+    for (let i = 0; i < hs.length; i += 9) nines.push(hs.slice(i, i + 9).map((_, k) => i + k));
+    const names = nines.length > 1 ? ['Out', 'In'] : ['Tot'];
+    return nines.map((ix, t) => {
+      const last = t === nines.length - 1;
+      const recs = ix.map((i) => course.records[i]);
+      const played = recs.filter((r) => r.total !== null);
+      const bests = ix.map((i) => course.saved.holeBest[i]);
+      const time = sum(recs.map((r) => r.time));
+      const tot = (a: string, b: string) => (names[t] === 'Tot' ? '' : a) + (last && names[t] !== 'Tot' ? b : '');
+      return `<table class="scorecard nine">
+      <tr><th>Hole</th>${ix.map((i) => `<th class="${i === course.holeIdx ? 'cur' : ''}">${hs[i].n}</th>`).join('')}<th class="sum">${names[t]}</th>${last && names[t] !== 'Tot' ? '<th class="sum">Tot</th>' : ''}</tr>
+      <tr><td class="l">Par</td>${ix.map((i) => `<td>${hs[i].par}</td>`).join('')}${names[t] === 'Tot' ? `<td>${course.coursePar}</td>` : tot(`<td>${sum(ix.map((i) => hs[i].par))}</td>`, `<td>${course.coursePar}</td>`)}</tr>
+      <tr><td class="l">Score</td>${recs.map(cell).join('')}${names[t] === 'Tot' ? `<td><b>${tp.played ? tp.total : ''}</b></td>` : tot(`<td><b>${played.length ? sum(played.map((r) => r.total!)) : ''}</b></td>`, `<td><b>${tp.played ? tp.total : ''}</b></td>`)}</tr>
+      <tr><td class="l">Time</td>${recs.map((r) => `<td class="dim">${r.time >= 1 ? fmtClock(r.time) : ''}</td>`).join('')}${names[t] === 'Tot' ? `<td class="dim">${course.roundTime >= 1 ? fmtClock(course.roundTime) : ''}</td>` : tot(`<td class="dim">${time >= 1 ? fmtClock(time) : ''}</td>`, `<td class="dim">${course.roundTime >= 1 ? fmtClock(course.roundTime) : ''}</td>`)}</tr>
+      <tr><td class="l">Best</td>${bests.map((b) => `<td class="dim">${b ?? ''}</td>`).join('')}${names[t] === 'Tot' ? `<td class="dim">${course.saved.bestTotal ?? ''}</td>` : tot(`<td class="dim">${bests.every((b) => b !== null && b !== undefined) ? sum(bests as number[]) : ''}</td>`, `<td class="dim">${course.saved.bestTotal ?? ''}</td>`)}</tr>
     </table>`;
+    }).join('');
   }
 
   scorecard(course: Course): void {
