@@ -1,7 +1,8 @@
 // Headless solvability check: plays every caddie line on every hole with the
 // real destruction loop and prints the scorecard each line would earn.
 // node dist/holes-check.mjs [hole numbers...]
-//   SEEDS=n   replay every line over destruction RNG seeds 1..n and print the spread
+//   SEEDS=n   replay every line over destruction RNG seeds SEED0..SEED0+n-1 and print the spread
+//   SEED0=k   first seed (default 1); held-out selection uses seeds the acceptance runs do not
 //   EXTRA='[{"name":..,"charges":[..]}]'   extra candidate lines for the listed holes
 //   WARM=x    override Physics.warmStart (0 = off)
 
@@ -23,6 +24,8 @@ const world = isl.world;
 const d = new Destruction(world, SEA);
 if (process.env.WARM !== undefined) d.physics.warmStart = +process.env.WARM;
 const SEEDS = +(process.env.SEEDS ?? 0);
+const SEED0 = +(process.env.SEED0 ?? 1);
+const SEED1 = SEED0 + SEEDS - 1;
 const EXTRA = process.env.EXTRA ? JSON.parse(process.env.EXTRA) : [];
 const baked: BakedEntry[] = [];
 d.events.bake = (b) => { for (const e of bakeEntries(b)) baked.push(e); };
@@ -41,7 +44,7 @@ for (const h of isl.holes) {
     .filter(({ b }) => b[0] <= h.region[3] && b[3] >= h.region[0] && b[2] <= h.region[5] && b[5] >= h.region[2] && b[1] <= h.region[4] && b[4] >= h.region[1])
     .map((o) => ({ ...o, coords: collectTagged(world, o.b, o.tag) }));
   const lines = caddieLines(h, isl.terrain).concat(only.includes(h.n) ? EXTRA : []);
-  for (const line of lines) for (let seed = SEEDS ? 1 : 0; seed <= SEEDS; seed++) {
+  for (const line of lines) for (let seed = SEEDS ? SEED0 : 0; seed <= (SEEDS ? SEED1 : 0); seed++) {
     if (SEEDS) d.rng = mulberry32(seed);
     baked.length = 0;
     const w0 = performance.now();
@@ -95,7 +98,7 @@ for (const h of isl.holes) {
     rows.push(row);
     if (SEEDS) {
       spread.push({ green: res.greenFrac, total: res.down ? res.total : Infinity, par: h.par, collat: collat.reduce((a, o) => a + o.lost, 0) });
-      if (seed === SEEDS) {
+      if (seed === SEED1) {
         const g = spread.map((e) => e.green * 100).sort((a, b) => a - b);
         const atPar = spread.filter((e) => e.total <= e.par).length;
         console.log(`hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | par or better ${atPar}/${SEEDS} | green min ${g[0].toFixed(1)} median ${g[Math.floor(g.length / 2)].toFixed(1)} max ${g[g.length - 1].toFixed(1)} (need ${(h.greenNeed * 100).toFixed(0)})${spread.some((e) => e.collat) ? ` | COLLATERAL on ${spread.filter((e) => e.collat).length}/${SEEDS}, max ${Math.max(...spread.map((e) => e.collat))} voxels` : ''}`);

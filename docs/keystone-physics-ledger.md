@@ -275,3 +275,53 @@ signatures, not the collapse.
   - No first line that was 10/10 under F1 drops below 9/10.
 - **Acceptance.** A1–A5 unchanged. A3 must be measured with nothing else
   running.
+
+### F2 result (commit `a3e3849`): FAILED (A2)
+
+- **A1 PASS.** `make game-check`: 17/17 tests, all first lines at par, tees
+  and cameras pass, default max step 25 ms.
+- **A2 FAIL.** `SEEDS=10`: hole 17 is par on **5/10** (green median 56.7%,
+  min 17.3%; F1 was 4/10 with median 49.3%). Other first lines:
+  - hole 15: 9/10 (min 42.4%; baseline 10/10);
+  - hole 6: 10/10 (F1 9/10);
+  - every other first line 10/10.
+  - Hole 1's second line is 8/10, outside A2.
+- **A3 PASS.** Measured with nothing else running: `SEEDS=10` total 128.4 s
+  (bound 139.2) and default max step 25 ms (bound 32).
+- **A4 PASS.** Hole 8: 4 fractures, 39 target bodies at 10 s. The hotel
+  first breaks at severity 1.38 into 20 pieces. Hole 17: 1 fracture. The
+  pavilion again breaks at t = 0.35 s, severity 1.08, now into 9 pieces
+  instead of 15; the largest is 1,998 voxels. Holes 13 and 18: 0 fractures
+  on the default seed.
+- **Prediction outcome.** As predicted, fewer cells at the stub drop; hole 8
+  is unaffected. The uncertain prediction (hole 17 ≥ 9/10) failed: larger
+  pieces still rest on the north stubs in half the seeds.
+- **Reading.** A pavilion dropping onto two cut stubs is a concentrated-load
+  impact. If a bigger, slower building breaks, this one should break too.
+  The physics gives no grounds to spare it. What is no longer reliable is
+  the hole's published line, which relied on the whole deck pivoting off
+  the stubs in one piece.
+
+## Candidate F3 (attempt 3 of 3, pre-registered before any run)
+
+- **Physics.** F2 exactly (commit `a3e3849`); no engine change.
+- **Content.** Re-author only hole 17's first caddie line and, if it no
+  longer describes the play, its tip. Par stays 2.
+- **Selection on held-out seeds.** `holes-check` gains `SEED0` (first seed;
+  default 1). Each candidate below runs on seeds 11–20. Seeds 1–10 are not
+  used for selection.
+  - L1: the two north piles, irons at y 8.5 (default line y 9.0).
+  - L2: the two north piles, irons at y 8.0.
+  - L3: the two north piles, drivers at y 9.0.
+  - L4: the two east piles, irons at y 9.0.
+  - L5: the two west piles, irons at y 9.0.
+  - L6: the two north piles, irons at y 8.5, 0.4 m north of pile centre.
+
+  Pick the candidate with the most par-or-better seeds; break ties by
+  minimum green. If none reaches 10/10 on seeds 11–20, F3 has failed
+  without an acceptance run.
+- **Acceptance.** A1–A5 unchanged, on seeds 1–10. A2 includes the new hole
+  17 line. A3 must be measured with nothing else running.
+- **If F3 fails.** Case F reverts: the engine goes back to the pre-F
+  threshold and cell rule, and hole 17 to its original line. The case closes
+  as a documented limitation.
