@@ -291,7 +291,8 @@ export class Game {
     this.water.update(this.time);
     const cam = this.renderer.camera;
     const focus = this.follow ? this.follow.pos : this.cine ? this.cine.look : cam.position.clone().add(cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(25));
-    this.renderer.updateSun(focus);
+    const dynamic = this.destruction.physics.activeCount > 0 || this.firing.length > 0 || !!this.follow || this.particles.chipsMesh.count > 0;
+    this.renderer.updateSun(focus, dynamic);
     this.updatePreview();
     // underwater tint
     const under = cam.position.y < SEA - 0.05;

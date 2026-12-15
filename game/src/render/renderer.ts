@@ -54,13 +54,18 @@ export class WorldRenderer {
   world: VoxelWorld | null = null;
   shadowSize = 70;
   remeshBudgetMs = 6;
-  stats = { remeshed: 0, triangles: 0 };
+  stats = { remeshed: 0, triangles: 0, calls: 0, shadowRenders: 0, frames: 0 };
+  private shadowKey = '';
+  private remeshedSinceShadow = true;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // the world is static between edits: re-render the shadow map only when something changed
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -205,11 +210,22 @@ export class WorldRenderer {
       if (!all && performance.now() - t0 > budgetMs) break;
     }
     this.stats.remeshed += n;
+    if (n) this.remeshedSinceShadow = true;
     return n;
   }
 
-  /** Move the shadow frustum with the focus point, snapped to texels. */
-  updateSun(focus: THREE.Vector3): void {
+  /** Move the shadow frustum with the focus point (quantised to 4 m, then snapped to texels).
+   *  The shadow map is re-rendered only when the frustum moved, chunks were remeshed, or
+   *  something dynamic (debris, a driven vehicle) is moving. */
+  updateSun(focusIn: THREE.Vector3, dynamic = false): void {
+    const q = 4;
+    const focus = new THREE.Vector3(Math.round(focusIn.x / q) * q, Math.round(focusIn.y / q) * q, Math.round(focusIn.z / q) * q);
+    const key = `${focus.x},${focus.y},${focus.z}`;
+    if (dynamic || key !== this.shadowKey || this.remeshedSinceShadow) {
+      this.renderer.shadowMap.needsUpdate = true;
+      this.shadowKey = key; this.remeshedSinceShadow = false;
+      this.stats.shadowRenders++;
+    }
     const d = this.sunDir;
     const texel = (this.shadowSize * 2) / this.sun.shadow.mapSize.x;
     // snap in light space to avoid shimmering
@@ -228,5 +244,7 @@ export class WorldRenderer {
     this.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
     this.stats.triangles = this.renderer.info.render.triangles;
+    this.stats.calls = this.renderer.info.render.calls;
+    this.stats.frames++;
   }
 }
