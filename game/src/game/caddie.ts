@@ -57,9 +57,9 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
       ];
     }
     case 7: {
-      const g1 = g(182.25, 40), g2 = g(190.25, 40);
+      const z = 37.5, g1 = g(182.25, z), g2 = g(190.25, z);
       return [{ name: 'belt, two trestles', charges: [
-        { club: 'iron', x: 177.4, y: 18.4, z: 40.0 }, { club: 'iron', x: 182.25, y: g1 + 0.6, z: 40.0 }, { club: 'iron', x: 190.25, y: g2 + 0.6, z: 40.0 }] }];
+        { club: 'iron', x: 177.4, y: 18.4, z }, { club: 'iron', x: 182.25, y: g1 + 0.6, z }, { club: 'iron', x: 190.25, y: g2 + 0.6, z }] }];
     }
     case 8: {
       const b = gmax([[188, 105], [204, 115], [188, 115], [204, 105]]);

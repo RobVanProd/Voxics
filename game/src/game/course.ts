@@ -11,7 +11,7 @@ import { Game, Charge, GameHooks } from './game';
 import { Island } from './island';
 import { HoleSpec } from './island/holes';
 import { SEA } from './island/plan';
-import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, HoleResult } from './score';
+import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, bodyTagCount, BakedEntry, HoleResult } from './score';
 import { BoxSnapshot, VS, INV_VS, TAG_ID_MASK, TAG_RUBBLE } from '../engine/world';
 import { caddieLines } from './caddie';
 import { CLUBS } from './clubs';
@@ -77,6 +77,8 @@ export class Course implements GameHooks {
   private calm = 0;
   private settleTick = 0;
   private snap: BoxSnapshot | null = null;
+  /** every hole's structure as built: voxel coordinates and materials, for the tee-off repair */
+  private pristine: { coords: Int32Array; mats: Uint8Array }[] = [];
   private orbit = 0;
   private introY = 0;
   sound: CourseSound = {};
@@ -99,6 +101,12 @@ export class Course implements GameHooks {
     this.saved = loadSaved(island.holes.length);
     game.hooks.push(this);
     game.destruction.events.bake = (b) => { for (const e of bakeEntries(b)) this.baked.push(e); };
+    for (const h of island.holes) {
+      const coords = collectTagged(game.world, island.tagBox.get(h.targetTag)!, h.targetTag);
+      const mats = new Uint8Array(coords.length / 3);
+      for (let i = 0; i < mats.length; i++) mats[i] = game.world.get(coords[i * 3], coords[i * 3 + 1], coords[i * 3 + 2]);
+      this.pristine.push({ coords, mats });
+    }
     // tee beacon: a soft column of light the player can see from across the island
     const beamMat = new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
     this.beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 70, 16, 1, true), beamMat);
@@ -192,6 +200,7 @@ export class Course implements GameHooks {
     const h = this.hole;
     const w = this.game.world;
     const swept = this.sweepGreen(h);
+    const repaired = this.repairTarget(h);
     this.snap = w.snapshot(...h.region);
     const tb = this.island.tagBox.get(h.targetTag)!;
     this.target = collectTagged(w, tb, h.targetTag);
@@ -212,7 +221,42 @@ export class Course implements GameHooks {
     this.game.clearCharges();
     this.showHoleVisuals();
     this.ui.intro(h, this.saved.holeBest[this.holeIdx]);
-    if (swept > 200) this.ui.toast(`The ground crew has cleared the green of earlier wreckage (${swept} voxels).`, 'info');
+    if (repaired > 0) this.ui.toast(`The ground crew has made good earlier damage to ${h.name.replace(/^The /, 'the ')} (${repaired} voxels)${swept > 200 ? ' and cleared the green' : ''}.`, 'info');
+    else if (swept > 200) this.ui.toast(`The ground crew has cleared the green of earlier wreckage (${swept} voxels).`, 'info');
+  }
+
+  /**
+   * Every hole starts with its structure as built. Debris from an earlier
+   * hole can chip a later target: hole 7's conveyor used to land on hole 15's
+   * hopper, and the 10 rim voxels it took cut hole 15's par rate on a fresh
+   * island from 16/16 to 4/16 seeds. At tee-off any voxel of the target that
+   * is missing, or buried under settled rubble, is put back, and loose
+   * wreckage of the target or sitting in it is removed. Returns the voxels
+   * put back; nothing is touched when the target is intact.
+   */
+  private repairTarget(h: HoleSpec): number {
+    const p = this.pristine[this.holeIdx], w = this.game.world, d = this.game.destruction;
+    const tag = h.targetTag;
+    let n = 0;
+    for (let i = 0; i < p.mats.length; i++) {
+      const x = p.coords[i * 3], y = p.coords[i * 3 + 1], z = p.coords[i * 3 + 2];
+      if (w.get(x, y, z) === p.mats[i] && w.getTag(x, y, z) === tag) continue;
+      if (w.get(x, y, z) !== 0 && !(w.getTag(x, y, z) & TAG_RUBBLE)) continue; // never overwrite standing work
+      w.set(x, y, z, p.mats[i], tag);
+      n++;
+    }
+    if (n === 0) return 0;
+    // its old wreckage, and anything loose inside its box, goes
+    const b = this.island.tagBox.get(tag)!;
+    const inBox = (x: number, y: number, z: number) => x >= b[0] * VS - 2 && x <= (b[3] + 1) * VS + 2 && y >= b[1] * VS - 2 && y <= (b[4] + 1) * VS + 2 && z >= b[2] * VS - 2 && z <= (b[5] + 1) * VS + 2;
+    for (const body of [...d.physics.bodies]) {
+      if (body.user.keep || body.kinematic) continue;
+      if (bodyTagCount(body, tag) > 0 || inBox(body.px, body.py, body.pz)) d.physics.remove(body);
+    }
+    const [x0, y0, z0, x1, y1, z1] = h.region;
+    for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++)
+      if (w.getTag(x, y, z) === (TAG_RUBBLE | tag) && w.get(x, y, z)) w.set(x, y, z, 0, 0);
+    return n;
   }
 
   /**

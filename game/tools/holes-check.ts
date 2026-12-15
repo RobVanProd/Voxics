@@ -28,7 +28,7 @@ const baked: BakedEntry[] = [];
 d.events.bake = (b) => { for (const e of bakeEntries(b)) baked.push(e); };
 const DT = 1 / 60;
 const rows: string[] = [];
-const spread: { green: number; total: number; par: number }[] = [];
+const spread: { green: number; total: number; par: number; collat: number }[] = [];
 
 for (const h of isl.holes) {
   if (only.length && !only.includes(h.n)) continue;
@@ -36,6 +36,10 @@ for (const h of isl.holes) {
   const snap = world.snapshot(...h.region);
   const target = collectTagged(world, tb, h.targetTag);
   const prot = h.protect.map((p) => { const b = isl.tagBox.get(p.tag)!; return { ...p, coords: collectTagged(world, b, p.tag) }; });
+  // other holes' structures inside this hole's region: a line must not damage them
+  const others = isl.holes.filter((o) => o.n !== h.n).map((o) => ({ n: o.n, b: isl.tagBox.get(o.targetTag)!, tag: o.targetTag }))
+    .filter(({ b }) => b[0] <= h.region[3] && b[3] >= h.region[0] && b[2] <= h.region[5] && b[5] >= h.region[2] && b[1] <= h.region[4] && b[4] >= h.region[1])
+    .map((o) => ({ ...o, coords: collectTagged(world, o.b, o.tag) }));
   const lines = caddieLines(h, isl.terrain).concat(only.includes(h.n) ? EXTRA : []);
   for (const line of lines) for (let seed = SEEDS ? 1 : 0; seed <= SEEDS; seed++) {
     if (SEEDS) d.rng = mulberry32(seed);
@@ -84,15 +88,17 @@ for (const h of isl.holes) {
     const fallen = fallenOf(d.physics.bodies, baked, h.targetTag, h.green);
     const res = evaluate(h, rams ? used : line.charges.length, standing, target.length / 3,
       fallen, prot.map((p) => ({ name: p.name, initial: p.coords.length / 3, standing: countStanding(world, p.coords, p.tag) })));
-    const row = `hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | strokes ${res.strokes} -> ${res.down ? res.total + ' ' + res.label.padEnd(12) : 'NOT DOWN       '} | down ${res.down ? 'Y' : 'N'} standing ${(res.standingFrac * 100).toFixed(1)}% | green ${(res.greenFrac * 100).toFixed(1)}% of fallen ${fallen.total} | prot ${res.protectedLoss.map((p) => p.lost).join(',')} | sim ${simT.toFixed(1)} s wall ${((performance.now() - w0) / 1000).toFixed(1)} s maxStep ${maxStep.toFixed(0)} ms bodies ${d.physics.bodies.length}`;
+    const collat = others.map((o) => ({ n: o.n, lost: o.coords.length / 3 - countStanding(world, o.coords, o.tag) })).filter((o) => o.lost > 0);
+    const collatStr = collat.length ? ` | COLLATERAL ${collat.map((o) => `hole ${o.n} -${o.lost}`).join(', ')}` : '';
+    const row = `hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | strokes ${res.strokes} -> ${res.down ? res.total + ' ' + res.label.padEnd(12) : 'NOT DOWN       '} | down ${res.down ? 'Y' : 'N'} standing ${(res.standingFrac * 100).toFixed(1)}% | green ${(res.greenFrac * 100).toFixed(1)}% of fallen ${fallen.total} | prot ${res.protectedLoss.map((p) => p.lost).join(',')} | sim ${simT.toFixed(1)} s wall ${((performance.now() - w0) / 1000).toFixed(1)} s maxStep ${maxStep.toFixed(0)} ms bodies ${d.physics.bodies.length}${collatStr}`;
     if (!SEEDS) console.log(row);
     rows.push(row);
     if (SEEDS) {
-      spread.push({ green: res.greenFrac, total: res.down ? res.total : Infinity, par: h.par });
+      spread.push({ green: res.greenFrac, total: res.down ? res.total : Infinity, par: h.par, collat: collat.reduce((a, o) => a + o.lost, 0) });
       if (seed === SEEDS) {
         const g = spread.map((e) => e.green * 100).sort((a, b) => a - b);
         const atPar = spread.filter((e) => e.total <= e.par).length;
-        console.log(`hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | par or better ${atPar}/${SEEDS} | green min ${g[0].toFixed(1)} median ${g[Math.floor(g.length / 2)].toFixed(1)} max ${g[g.length - 1].toFixed(1)} (need ${(h.greenNeed * 100).toFixed(0)})`);
+        console.log(`hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | par or better ${atPar}/${SEEDS} | green min ${g[0].toFixed(1)} median ${g[Math.floor(g.length / 2)].toFixed(1)} max ${g[g.length - 1].toFixed(1)} (need ${(h.greenNeed * 100).toFixed(0)})${spread.some((e) => e.collat) ? ` | COLLATERAL on ${spread.filter((e) => e.collat).length}/${SEEDS}, max ${Math.max(...spread.map((e) => e.collat))} voxels` : ''}`);
         spread.length = 0;
       }
     }

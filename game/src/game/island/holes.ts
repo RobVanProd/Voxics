@@ -122,7 +122,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(92, 146, 114, 186, 2, 22),
       tee: [103, 159], teeYaw: Math.PI,
-      cam: { pos: [114, 14, 160], look: [101, 9, 171] },
+      cam: { pos: [98, 24, 195], look: [103, 10, 171] }, // firing camera: tools/cam-check.ts
       marker: [cx, SEA + 6, cz],
     });
   }
@@ -165,7 +165,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.4, downAt: 0.3,
       region: regionAround(2, 184, 34, 212, 0, 40),
       tee: [24, 194], teeYaw: Math.PI / 2,
-      cam: { pos: [34, 24, 186], look: [14, 16, 198] },
+      cam: { pos: [10, 29, 173], look: [15, 19, 197] }, // firing camera: tools/cam-check.ts
       marker: [cx, SEA_STACK.h + 16, cz],
       vehicleHint: 'Take the skiff from the harbour slipway.',
     });
@@ -271,7 +271,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.45, downAt: 0.3,
       region: regionAround(28, 8, 68, 56, 4, 52),
       tee: [cx + 5, cz + 8], teeYaw: Math.PI * 0.85,
-      cam: { pos: [cx + 22, 36, cz + 10], look: [cx, 30, cz - 6] },
+      cam: { pos: [28, 38, -6], look: [48, 25, 21] }, // firing camera: tools/cam-check.ts
       marker: [cx, ground * VS + 20, cz],
     });
   }
@@ -342,7 +342,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(cx - 16, cz - 32, cx + 14, cz + 20, 8, 40),
       tee: [163, 67], teeYaw: Math.PI * 0.8,
-      cam: { pos: [cx + 22, 22, cz - 8], look: [cx, 18, cz - 10] },
+      cam: { pos: [124, 34, 42], look: [156, 23, 37] }, // firing camera: tools/cam-check.ts
       marker: [cx, 38, cz],
     });
   }
@@ -381,8 +381,9 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       protect: [{ tag: TAG.protect(7), name: 'Crusher house' }],
       green: { x0: 178, z0: 30, x1: 206, z1: 58, yMax: 13, label: 'Quarry floor' },
       greenNeed: 0.5, downAt: 0.35,
-      region: regionAround(cx - 16, cz - 16, cx + 24, cz + 18, 6, 34),
-      tee: [cx - 6, cz + 6], teeYaw: Math.PI * 0.65,
+      // the belt moved 2.5 m north off the hopper; tee and reset box stay where they were
+      region: regionAround(cx - 16, 24, cx + 24, 58, 6, 34),
+      tee: [178, 60.5], teeYaw: -Math.PI * 0.11, // south rim: the whole belt in view (tee-check)
       cam: { pos: [cx + 6, 26, cz + 20], look: [cx + 6, 14, cz] },
       marker: [cx + 6, 26, cz],
     });
@@ -443,7 +444,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.65, downAt: 0.3,
       region: regionAround(cx - 16, cz - 12, cx + 22, cz + 22, 6, 36),
       tee: [cx - 12, cz - 8], teeYaw: -Math.PI * 0.75,
-      cam: { pos: [cx - 22, 18, cz - 18], look: [cx, 14, cz] },
+      cam: { pos: [209, 22, 130], look: [196, 16, 110] }, // firing camera: tools/cam-check.ts
       marker: [cx, 32, cz],
     });
   }

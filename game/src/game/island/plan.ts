@@ -117,7 +117,7 @@ export const SITES = {
   stack: [156, 44] as V2,
   worksOffice: [146, 56] as V2,
   crusher: [176, 36] as V2,
-  conveyor: [180, 40] as V2,
+  conveyor: [180, 37.5] as V2, // 2.5 m north of its first site: clear of the hole-15 hopper it used to land on
   silos: [172, 64] as V2,
   hotel: [196, 110] as V2,
   beachBar: [214, 128] as V2,

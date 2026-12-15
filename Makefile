@@ -326,4 +326,4 @@ game:
 	cd game && node build.mjs
 
 game-check:
-	cd game && node build.mjs --tests && node dist/tests.mjs && node dist/holes-check.mjs && node dist/tee-check.mjs
+	cd game && node build.mjs --tests && node dist/tests.mjs && node dist/holes-check.mjs && node dist/tee-check.mjs && node dist/cam-check.mjs

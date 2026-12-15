@@ -25,6 +25,7 @@ function clear(x: number, y: number, z: number): boolean {
   return true;
 }
 
+let bad = 0;
 for (const h of isl.holes) {
   const b = isl.tagBox.get(h.targetTag)!;
   const samples: number[] = [];
@@ -63,5 +64,9 @@ for (const h of isl.holes) {
     if (e && (!best || e.score + r * 0.4 < best.score)) best = { ...e, score: e.score + r * 0.4 };
   }
   console.log(`hole ${h.n} ${h.name.padEnd(18)} authored ${cur ? fmt(cur) : 'no ground'}`);
+  // an authored tee must stand on open dry ground, off its green, with most of the target in view
+  if (!cur || !cur.open || cur.water || cur.onGreen || cur.los < 0.6) { bad++; console.log(`${''.padEnd(26)}BAD TEE`); }
   if (best && best !== cur) console.log(`${''.padEnd(26)}best     ${fmt(best)}`);
 }
+console.log(bad ? `${bad} bad tee(s)` : 'all tees pass');
+process.exitCode = bad ? 1 : 0;

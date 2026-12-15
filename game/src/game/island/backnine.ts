@@ -492,7 +492,7 @@ export function buildBackNine(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(176, 30, 208, 70, 4, 30),
       tee: [hx - 9, hz + 9], teeYaw: -Math.PI * 0.25,
-      cam: { pos: [hx - 18, 20, hz + 16], look: [hx + 2, 13, hz - 2] },
+      cam: { pos: [193, 19, 23], look: [193, 13, 47] }, // firing camera: tools/cam-check.ts
       marker: [hx, 26, hz],
       vehicleHint: 'The works truck waits at the gravel yard by the haul road.',
       ram: 'truck', truckAt: [hx - 5, hz + 21, 0],
@@ -614,7 +614,7 @@ export function buildBackNine(b: Builder, t: Terrain): HoleSpec[] {
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(206, 84, 240, 118, 2, 26),
       tee: [217.5, 81.5], teeYaw: -Math.PI * 0.79, // on the strand, off the green (tee audit)
-      cam: { pos: [mx - 14, 16, P.z + 20], look: [mx, 10, P.z] },
+      cam: { pos: [208, 25, 95], look: [232, 11, 100] }, // firing camera: tools/cam-check.ts
       marker: [mx, 20, P.z],
     });
   }

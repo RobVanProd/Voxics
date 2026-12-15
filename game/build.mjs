@@ -13,7 +13,7 @@ if (args.has('--tests')) {
     entryPoints: ['tests/run.ts'], bundle: true, platform: 'node', format: 'esm',
     outfile: 'dist/tests.mjs', target: 'node20', sourcemap: 'inline', logLevel: 'warning',
   });
-  for (const t of ['holes-check', 'tee-check']) {
+  for (const t of ['holes-check', 'tee-check', 'cam-check']) {
     await esbuild.build({
       entryPoints: [`tools/${t}.ts`], bundle: true, platform: 'node', format: 'esm',
       outfile: `dist/${t}.mjs`, target: 'node20', sourcemap: 'inline', logLevel: 'warning',

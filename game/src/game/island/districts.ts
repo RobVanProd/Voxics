@@ -470,7 +470,9 @@ export function buildDistricts(b: Builder, t: Terrain): DistrictInfo {
       f.box(0, H + 1, -1, W - 1, H + 1, D, M.SHEET);
       for (const [u, vv] of [[0, 0], [W - 2, 0], [0, D - 2], [W - 2, D - 2]]) f.box(u, 0, vv, u + 1, H, vv + 1, M.STEEL);
       f.box(10, 3, 0, 20, 14, 0, M.RUST);
-      f.box(W - 1, v(16) - base, 12, W - 1, v(20) - base, 20, 0); // conveyor port
+      // conveyor port, centred on the belt (hole 7): the belt passes through it clear of the walls
+      const pz = v(SITES.conveyor[1]) - z0;
+      f.box(W - 1, v(16) - base, pz - 4, W - 1, v(20) - base, pz + 4, 0);
     }
     b.tag = 0;
     mark(167, 35, 177, 45);
