@@ -59,3 +59,26 @@ export function generateIsland(): Island {
   world.compact();
   return { world, terrain, holes, districts, tagBox: b.tagBox, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
 }
+
+const nextFrame = () => new Promise<void>((r) => setTimeout(r, 0));
+
+/** the same generation in stages, yielding to the page between them */
+export async function generateIslandAsync(progress: (label: string, frac: number) => void): Promise<Island> {
+  const t0 = performance.now();
+  progress('Raising the island', 0.05); await nextFrame();
+  const world = new VoxelWorld(WORLD_W * INV_VS, WORLD_H * INV_VS, WORLD_D * INV_VS);
+  const terrain = buildTerrain(world);
+  const t1 = performance.now();
+  progress('Building the condemned', 0.4); await nextFrame();
+  const b = new Builder(world);
+  const holes = buildHoles(b, terrain);
+  const t2 = performance.now();
+  progress('Laying out the districts', 0.55); await nextFrame();
+  const districts = buildDistricts(b, terrain);
+  const t3 = performance.now();
+  progress('Checking every wall stands', 0.8); await nextFrame();
+  const settle = settleWorld(world);
+  const t4 = performance.now();
+  world.compact();
+  return { world, terrain, holes, districts, tagBox: b.tagBox, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
+}

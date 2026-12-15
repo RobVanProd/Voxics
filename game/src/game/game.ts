@@ -66,6 +66,9 @@ export class Game {
   follow: { pos: THREE.Vector3; yaw: number; dist: number; height: number } | null = null;
   fpsSmoothed = 60;
   listeners: { explosion?: (x: number, y: number, z: number, r: number) => void } = {};
+  /** set by the app: step out of any vehicle, and where the driven vehicle is */
+  leaveVehicle?: () => void;
+  vehiclePos?: () => THREE.Vector3 | null;
 
   constructor(canvas: HTMLCanvasElement, world: VoxelWorld, terrain: Terrain) {
     this.canvas = canvas;
@@ -235,7 +238,16 @@ export class Game {
       // keep the camera out of terrain
       const ty = this.terrain.heightAt(want.x, want.z) + 1.2;
       if (want.y < ty) want.y = ty;
-      cam.position.lerp(want, 1 - Math.exp(-dt * 6));
+      // and in front of walls: pull it in along the ray from the vehicle
+      const eye = new THREE.Vector3(target.x, target.y + 1.2, target.z);
+      const ray = want.clone().sub(eye);
+      const len = ray.length();
+      ray.divideScalar(len || 1);
+      const hit = raycastVoxels(this.world, eye.x * INV_VS, eye.y * INV_VS, eye.z * INV_VS, ray.x, ray.y, ray.z, len * INV_VS);
+      if (hit) {
+        want.copy(eye).addScaledVector(ray, Math.max(0.6, hit.t * VS - 0.35));
+        cam.position.copy(want);
+      } else cam.position.lerp(want, 1 - Math.exp(-dt * 6));
       cam.lookAt(target.x, target.y + 1.2, target.z);
     } else {
       const p = this.player;

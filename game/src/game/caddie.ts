@@ -1,4 +1,5 @@
-// The caddie's book: one reference line per hole, used by the headless
+// The caddie's book: reference lines per hole (the first is the verified par
+// line the in-game caddie shows), used by the headless
 // solvability check and offered in game as a hint. Positions are blast
 // centres in world metres; heights are relative to the local ground.
 
@@ -47,8 +48,8 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
     case 6: {
       const b = g(156, 44);
       return [
-        { name: 'one driver north', charges: [{ club: 'driver', x: 156, y: b + 2.0, z: 42.4 }] },
         { name: 'two drivers north', charges: [{ club: 'driver', x: 155.1, y: b + 2.0, z: 42.5 }, { club: 'driver', x: 156.9, y: b + 2.0, z: 42.5 }] },
+        { name: 'one driver north', charges: [{ club: 'driver', x: 156, y: b + 2.0, z: 42.4 }] },
       ];
     }
     case 7: {
