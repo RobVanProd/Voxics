@@ -435,9 +435,10 @@ export class Destruction {
       // fracture of the moving body
       const b = e.body;
       if (fbudget > 0 && !fractured.has(b) && !b.removed && b.voxelCount >= 8 && !b.noFracture) {
-        const dom = dominantMaterial(b);
-        // small pieces are tougher than big ones (shorter lever arms)
-        const fs = fractureSpeedOf(dom) * Math.min(1.5, Math.max(0.65, Math.pow(64 / b.voxelCount, 0.15)));
+        // small pieces are tougher than big ones (shorter lever arms); past
+        // 1000 voxels self-weight stress keeps growing with size (square-cube)
+        const n = b.voxelCount;
+        const fs = weakestLinkSpeed(b) * Math.min(1.5, Math.max(0.65, Math.pow(64 / n, 0.15))) * (n > 1000 ? Math.cbrt(1000 / n) : 1);
         const sev = e.speed / fs;
         if (sev > 1) {
           fractured.add(b);
@@ -477,6 +478,26 @@ export class Destruction {
     this.chips.clearBox(x0, y0, z0, x1, y1, z1);
     this.seeds = [];
   }
+}
+
+/**
+ * Fracture speed of a mixed body: it breaks where its weakest major material
+ * does. The lowest fractureSpeedOf among materials that make up at least 15%
+ * of its voxels (by count), else that of the most common material. A timber
+ * pavilion with a copper roof is not as tough as a steel beam.
+ */
+export function weakestLinkSpeed(b: Body): number {
+  const counts = new Map<number, number>();
+  const g = b.grid;
+  const step = Math.max(1, Math.floor(g.length / 4000));
+  let total = 0;
+  for (let i = 0; i < g.length; i += step) if (g[i]) { counts.set(g[i], (counts.get(g[i]) ?? 0) + 1); total++; }
+  let best = Infinity, common = 0, cc = -1;
+  for (const [m, c] of counts) {
+    if (c > cc) { cc = c; common = m; }
+    if (c >= total * 0.15) best = Math.min(best, fractureSpeedOf(m));
+  }
+  return best === Infinity ? fractureSpeedOf(common) : best;
 }
 
 export function dominantMaterial(b: Body): number {
