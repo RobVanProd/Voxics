@@ -1,0 +1,79 @@
+// Headless solvability check: plays every caddie line on every hole with the
+// real destruction loop and prints the scorecard each line would earn.
+// node dist/holes-check.mjs [hole numbers...]
+
+import { generateIsland } from '../src/game/island';
+import { Destruction } from '../src/engine/destruction';
+import { CLUBS } from '../src/game/clubs';
+import { caddieLines } from '../src/game/caddie';
+import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, bodyTagCount } from '../src/game/score';
+import { SEA } from '../src/game/island/plan';
+import { VS } from '../src/engine/world';
+
+const only = process.argv.slice(2).map(Number).filter((n) => n > 0);
+const t0 = performance.now();
+const isl = generateIsland();
+console.log(`island ${isl.ms.total.toFixed(0)} ms`);
+const world = isl.world;
+const d = new Destruction(world, SEA);
+const baked: BakedEntry[] = [];
+d.events.bake = (b) => { for (const e of bakeEntries(b)) baked.push(e); };
+const DT = 1 / 60;
+const rows: string[] = [];
+
+for (const h of isl.holes) {
+  if (only.length && !only.includes(h.n)) continue;
+  const tb = isl.tagBox.get(h.targetTag)!;
+  const snap = world.snapshot(...h.region);
+  const target = collectTagged(world, tb, h.targetTag);
+  const prot = h.protect.map((p) => { const b = isl.tagBox.get(p.tag)!; return { ...p, coords: collectTagged(world, b, p.tag) }; });
+  for (const line of caddieLines(h, isl.terrain)) {
+    baked.length = 0;
+    const w0 = performance.now();
+    let simT = 0, maxStep = 0;
+    const step = () => { const s = performance.now(); d.update(DT); maxStep = Math.max(maxStep, performance.now() - s); simT += DT; };
+    for (const c of line.charges) {
+      const club = CLUBS.find((k) => k.id === c.club)!;
+      d.blast(c.x, c.y, c.z, club.radius, club.power, club.push ? { push: c.dir ?? [0, 0, -1], pushImpulse: club.push } : {});
+      d.flush();
+      for (let i = 0; i < 10; i++) step();
+    }
+    let calm = 0;
+    while (simT < 16) {
+      step();
+      const f = fallenOf(d.physics.bodies, baked, h.targetTag, h.green);
+      calm = f.moving === 0 ? calm + DT : 0;
+      if (calm > 1.5 && simT > 3) break;
+    }
+    const standing = countStanding(world, target, h.targetTag);
+    const fallen = fallenOf(d.physics.bodies, baked, h.targetTag, h.green);
+    const res = evaluate(h, line.charges.length, standing, target.length / 3,
+      fallen, prot.map((p) => ({ name: p.name, initial: p.coords.length / 3, standing: countStanding(world, p.coords, p.tag) })));
+    const row = `hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | strokes ${res.strokes} -> ${res.down ? res.total + ' ' + res.label.padEnd(12) : 'NOT DOWN       '} | down ${res.down ? 'Y' : 'N'} standing ${(res.standingFrac * 100).toFixed(1)}% | green ${(res.greenFrac * 100).toFixed(1)}% of fallen ${fallen.total} | prot ${res.protectedLoss.map((p) => p.lost).join(',')} | sim ${simT.toFixed(1)} s wall ${((performance.now() - w0) / 1000).toFixed(1)} s maxStep ${maxStep.toFixed(0)} ms bodies ${d.physics.bodies.length}`;
+    console.log(row);
+    rows.push(row);
+    if (process.env.VERBOSE) {
+      const bs = d.physics.bodies.map((b) => ({ b, n: bodyTagCount(b, h.targetTag) })).filter((e) => e.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+      for (const { b, n } of bs) console.log(`    body n=${n} at (${b.px.toFixed(1)}, ${b.py.toFixed(1)}, ${b.pz.toFixed(1)}) ${b.sleeping ? 'asleep' : 'awake'} v=${Math.hypot(b.vx, b.vy, b.vz).toFixed(2)} sub=${b.submerged.toFixed(2)}`);
+      let sx = 0, sy = 0, sz = 0, sn = 0, x0 = 1e9, x1 = -1e9;
+      for (let i = 0; i < target.length; i += 3) if (world.getTag(target[i], target[i + 1], target[i + 2]) === h.targetTag && world.get(target[i], target[i + 1], target[i + 2])) { sx += target[i]; sy += target[i + 1]; sz += target[i + 2]; sn++; x0 = Math.min(x0, target[i]); x1 = Math.max(x1, target[i]); }
+      if (sn) console.log(`    standing ${sn} centroid (${(sx / sn * VS).toFixed(1)}, ${(sy / sn * VS).toFixed(1)}, ${(sz / sn * VS).toFixed(1)}) x ${(x0 * VS).toFixed(1)}..${(x1 * VS).toFixed(1)}`);
+      for (const p of prot) {
+        let n = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (let i = 0; i < p.coords.length; i += 3) {
+          const [x, y, z] = [p.coords[i], p.coords[i + 1], p.coords[i + 2]];
+          if (world.getTag(x, y, z) === p.tag && world.get(x, y, z)) continue;
+          n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+        }
+        if (n) console.log(`    ${p.name} lost ${n} in x ${(x0 * VS).toFixed(1)}..${(x1 * VS).toFixed(1)} y ${(y0 * VS).toFixed(1)}..${(y1 * VS).toFixed(1)} z ${(z0 * VS).toFixed(1)}..${(z1 * VS).toFixed(1)}`);
+      }
+      const bk = baked.filter((e) => e.tag === h.targetTag);
+      if (bk.length) console.log(`    baked ${bk.reduce((a, e) => a + e.n, 0)} in ${bk.length} entries, mean (${(bk.reduce((a, e) => a + e.x * e.n, 0) / bk.reduce((a, e) => a + e.n, 0)).toFixed(1)}, ${(bk.reduce((a, e) => a + e.z * e.n, 0) / bk.reduce((a, e) => a + e.n, 0)).toFixed(1)})`);
+    }
+    // reset the hole
+    const [x0, y0, z0, x1, y1, z1] = h.region;
+    d.clearBox(x0 * VS - 40, y0 * VS - 40, z0 * VS - 40, x1 * VS + 40, y1 * VS + 40, z1 * VS + 40);
+    world.restore(snap);
+  }
+}
+console.log(`total ${((performance.now() - t0) / 1000).toFixed(1)} s`);

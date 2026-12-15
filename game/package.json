@@ -1,0 +1,18 @@
+{
+  "name": "voxics-keystone-isle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keystone Isle: a demolition-golf game on the Voxics web runtime",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node build.mjs --tests && node dist/tests.mjs"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.24.2",
+    "three": "^0.187.0",
+    "typescript": "5.7"
+  }
+}
