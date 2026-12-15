@@ -210,3 +210,68 @@ signatures, not the collapse.
     reported.
 - **Budget.** At most three attempts. If all fail, F reverts, and the case
   is closed as a documented limitation.
+
+### F1 result (commit `9e21d76`): FAILED (A2)
+
+- **A1 PASS.** `make game-check`: 17/17 tests, every first line at par, all
+  tees and firing cameras pass.
+- **A2 FAIL.** `SEEDS=10` first lines: hole 17 is par on **4/10** (green
+  median 49.3%, min 30.4%, need 50) and hole 6 on 9/10 (min 45.9%). Every
+  other first line is 10/10. Hole 1's second line drops to 8/10, but second
+  lines are not part of A2.
+- **A3 not met, measurement invalid.** `SEEDS=10` total was 154.7 s (bound
+  139.2) and the default max step 34 ms (bound 32). Both ran while another
+  job and the browser were using the CPU. A3 is moot because A2 failed.
+- **A4 PASS.** Hole 8: 10 fractures, up to 75 target bodies, progressive
+  break-up. Hole 17: 3 fractures, 22 bodies. Hole 5 also fractures (16).
+- **A5 PASS on its terms.** The browser sequence is all 18 at par or better
+  with 0 errors. Inspected after-shots (left before F1, right F1):
+  - hole 8: the hotel's east end opens up;
+  - hole 13: the glasshouse breaks apart and its frames spill into the sea;
+  - hole 17: little visible change;
+  - hole 18: the clubroom roof breaks away.
+- **Prediction misses.**
+  - Pavilion (hole 17). I predicted a fracture at 5.37 m/s with severity
+    1.19 when it lands. It actually broke 0.35 s after the blast, when it
+    dropped about 0.5 m onto its own cut piles: 3.17 m/s, severity 1.08. A
+    material in the 6.5 m/s class makes up at least 15% of its voxels (I had
+    assumed timber, 10 m/s).
+  - Glasshouse (hole 13). I predicted no fracture. The headless default seed
+    shows none, but the browser sequence broke it.
+- **Mechanism of the A2 failure.** At severity 1.08 the 3,029-voxel pavilion
+  gets the maximum 12 Voronoi cells and splits into 14 bodies. The pieces
+  over the pile stubs stay on the pier. VERBOSE shows 6–10 bodies asleep at
+  y 10–13 with zero submersion.
+- **Threshold-only repair ruled out.**
+  - Measured contact speeds: hotel 2.49 m/s, pavilion stub drop 3.17 m/s,
+    same weakest-link class.
+  - A threshold that breaks the hotel but spares the stub drop needs a size
+    law between them. The quasi-static law (v ∝ L^-1/2, i.e. n^-1/6) leaves
+    a 3.7% window for its constant.
+  - Any such fit would be tuned to two data points and fragile across seeds.
+    It is not attempted.
+
+## Candidate F2 (attempt 2 of 3, frozen before its first run)
+
+- **Hypothesis.** The cell count `clamp(round(n/180 · sev) + 2, 2, 12)` jumps
+  from one piece just below threshold to up to 12 just above it. In impact
+  fragmentation, a body near threshold splits into a few large pieces, and
+  the fragment count grows with the impact energy beyond the threshold. That
+  energy scales as sev² − 1.
+- **Change.** Only the cell count in `fracture()`. Its only caller is
+  `handleImpacts`.
+  - The new count is `clamp(round(n/180 · min(sev, sev² − 1)) + 2, 2, 12)`.
+  - When sev ≥ φ ≈ 1.618 this equals the old rule. Below that it gives fewer
+    pieces, tapering to 2 as sev → 1.
+  - It never increases a fragment count.
+  - F1's threshold, the seeds, the fragment spread and everything else stay
+    the same.
+- **Predictions.**
+  - The pavilion stub drop (sev 1.08) gives 5 cells instead of 12. Its larger
+    pieces tip off the stubs into the sea. Hole 17's first line is par on
+    ≥ 9/10. This is the uncertain prediction: about even odds.
+  - The hotel's first fracture (sev ≈ 1.49) still saturates at 12 cells, so
+    A4 holds for hole 8.
+  - No first line that was 10/10 under F1 drops below 9/10.
+- **Acceptance.** A1–A5 unchanged. A3 must be measured with nothing else
+  running.
