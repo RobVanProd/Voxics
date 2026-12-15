@@ -311,7 +311,7 @@ class App {
     this.ui.updateHud({
       phase: c.phase, hole: h, strokes: c.strokes, charges: g.charges.length, club: g.clubIndex, toPar: c.toPar(),
       standing: c.standingFrac, dist: Math.hypot(dx, dz), bearing, driving: this.vehicles.active?.spec.name ?? null,
-      speed: this.vehicles.active?.speed ?? 0, prompt, free: this.mode === 'free', freeShots: c.freeShots, penalties: pen, scan: this.scan.visible,
+      speed: this.vehicles.active?.speed ?? 0, prompt, free: this.mode === 'free', freeShots: c.freeShots, penalties: pen, scan: this.scan.visible, inReach: !!g.aim,
     });
     this.mapTimer -= dt;
     if (this.mapTimer <= 0) {

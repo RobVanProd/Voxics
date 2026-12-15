@@ -205,7 +205,7 @@ export class UI {
 
   updateHud(s: {
     phase: string; hole: HoleSpec; strokes: number; charges: number; club: number; toPar: { total: number; par: number; played: number };
-    standing: number; dist: number; bearing: string; driving: string | null; speed: number; prompt: string; free: boolean; freeShots: number; penalties: number; scan: boolean;
+    standing: number; dist: number; bearing: string; driving: string | null; speed: number; prompt: string; free: boolean; freeShots: number; penalties: number; scan: boolean; inReach: boolean;
   }): void {
     const h = s.hole;
     if (s.free) {
@@ -226,7 +226,7 @@ export class UI {
     const playing = s.phase === 'plan' || s.free;
     this.clubs.classList.toggle('hidden', !playing || !!s.driving);
     this.crosshair.classList.toggle('hidden', !!s.driving || s.phase === 'firing' || s.phase === 'settle');
-    this.set(this.chargeInfo, playing && !s.driving ? (s.charges ? `${s.charges} charge${s.charges > 1 ? 's' : ''} set · <b>F</b> to fire` : '<b>Click</b> to place a charge') : '');
+    this.set(this.chargeInfo, playing && !s.driving ? (s.charges ? `${s.charges} charge${s.charges > 1 ? 's' : ''} set · <b>F</b> to fire` : s.inReach ? '<b>Click</b> to place a charge' : 'Walk closer to place a charge (7 m reach)') : '');
     let hint = '';
     if (s.driving) hint = '<b>W/S</b> drive · <b>A/D</b> steer · <b>Space</b> brake · <b>E</b> get out';
     else if (s.phase === 'plan') hint = `<b>1–4</b> club · <b>Z</b> undo · <b>R</b> ${s.scan ? 'hide' : 'read the'} load · <b>H</b> caddie · <b>Tab</b> card · <b>Backspace</b> replay · <b>P</b> pick up`;
