@@ -117,8 +117,20 @@ moored boats, and the hole's own target are never touched.
 This rule exists because holes 7 and 15 share the quarry pit. In one
 measured autoplay sequence, hole 15 scored 0% on its green while hole 7's
 wreckage was in the pit, and 47.3% after the sweep (2,090 voxels cleared).
-Hole 15 is still under its 50% line in that sequence: see the known
-weaknesses.
+
+**Every hole starts as built.** At tee-off, any voxel of the hole's target
+that is missing or buried under settled rubble is put back, and loose
+wreckage of the target or lying inside its box is removed, with a toast.
+An intact target is not touched.
+
+Why this rule exists: the sweep was not enough for hole 15.
+- The bin perched on its front legs because hole 7's falling conveyor had
+  chipped 10 voxels off the bin's rim.
+- On a fresh island, with real truck drives, hole 15 scores par on 16/16
+  seeds.
+- With only those 10 voxels removed it scores par on 4/16.
+- With the rule on and the voxels removed it scores 16/16 again, with the
+  same green fractions as fresh.
 
 Saved bests use a new storage key, because nine-hole bests do not carry
 over.
@@ -144,17 +156,20 @@ A **timed course bot** (`__vx.timedRound()`, `game/src/game/bot.ts`) plays all
 
   | Part of the round | Measured game time |
   |---|---|
-  | Travel between tees | 206.2 s |
-  | Walking up to charges and to the truck | 37.5 s |
+  | Travel between tees | 201.9 s |
+  | Walking up to charges and to the truck | 39.6 s |
   | Driving on the ram holes | 67.6 s |
-  | Firing and settling | 159.5 s |
-  | **Total** | **470.8 s (7.8 min)** |
+  | Firing and settling | 162.6 s |
+  | **Total** | **471.7 s (7.9 min)** |
 
-  - Score: 46 against par 45. Hole 3 is a birdie; holes 7 and 15 are
-    bogeys. Both are explained under known weaknesses.
-  - Navigation: 0 route failures, 10 re-plans and 7 navigation assists.
-    Assists are counted teleports along the route, after 3 s stuck against
-    debris bodies the walk grid does not see.
+  - Score: 44 against par 45. Hole 3 is a birdie and every other hole is
+    par. The previous build's round was 470.8 s and 46: holes 7 and 15
+    were bogeys before the hole 7 move and the tee-off repair.
+  - Navigation: 0 route failures, 9 re-plans and 6 navigation assists.
+    - An assist is a counted teleport along the route after 3 s without
+      progress.
+    - 3 happened within 6.5 m of debris the walk grid does not see.
+    - 3 were the bot's own route-following stalls, away from debris.
   - 0 console errors.
 
 Human steps come from the **Keystroke-Level Model**
@@ -173,8 +188,8 @@ On this accounting the front nine alone comes to 216.1 s, where the earlier
 nine-hole estimate was 196.7 s. The difference is from the method: this one
 also counts club selection and the result card.
 
-**A player who already knows every answer takes about 918.7 s, or 15.3
-minutes, per round.** That is 470.8 s of measured game time plus 447.9 s of
+**A player who already knows every answer takes about 919.6 s, or 15.3
+minutes, per round.** That is 471.7 s of measured game time plus 447.9 s of
 modelled human time.
 
 **The first-round time is not measured.** A first-time player has to find
@@ -204,17 +219,34 @@ The headless checks below run the real `Destruction` loop and the same
   same lines through the live course state machine; ram lines are driven
   with `ramRun`. All 18 holes finished with every charge inside its hole
   region and 0 console errors.
-  - 16 holes at par or better.
-  - Hole 7 was a bogey at 18.7% green.
-  - Hole 15 was a bogey at 47.3% green, after the clean-green sweep.
+  - Final build: all 18 holes at par or better (hole 3 a birdie), 0 errors.
+    Hole 7 scored 96.1% green and hole 15 100%.
+  - Before the hole 7 move, holes 7 and 15 were bogeys (18.7% and 47.3%).
 - **Green fractions vary with the RNG history.** Debris and fracture use a
   seeded RNG, and its state depends on everything that happened before. Hole
   6, for example, scored a 74.9% green in the harness and 84.3% in the
   sequential browser run. Both are par.
 - **Tee audit** (`node dist/tee-check.mjs`). Every tee is open ground with
-  84–100% line of sight to its target. The audit flagged four back-nine
+  84–100% line of sight to its target. The audit now fails `make
+  game-check` when an authored tee is not open dry ground, stands on its
+  green, or sees less than 60% of its target. The audit flagged four back-nine
   tees (holes 10, 11, 17 and 18) as standing on their own green. They were
   moved to the audit's off-green spots.
+- **Firing-camera audit** (`node dist/cam-check.mjs`, part of `make
+  game-check`). On detonation the game cuts to the hole's camera, so that
+  view is the collapse the player watches. Each camera must:
+  - sit in open air;
+  - see at least 85% of the target and 60% of the green;
+  - frame both.
+
+  Seven cameras failed the first run and were moved (holes 1, 2, 4, 6, 8,
+  15 and 17). Hole 6's stack was behind a roof, and hole 15's camera sat
+  inside a silo. All 18 now pass.
+- **Visual audit.** Every hole was screenshotted from its firing camera
+  before and after its first line, in one browser sequence (36 images), plus
+  a 12-view tour of the districts and the island. All were inspected. The
+  camera and hole 7 fixes came from this audit, and so did the weak
+  finishes listed below.
 - **Unit tests** (`node dist/tests.mjs`): 17/17 pass.
   - R4 is the masonry-drop settle check. Measured over seeds 1..20, 16/20
     seeds meet its 80%-asleep-at-5 s threshold. Time until every fragment
@@ -228,14 +260,15 @@ The headless checks below run the real `Destruction` loop and the same
 - **Par-line robustness** (`SEEDS=10 node dist/holes-check.mjs`). Each first
   caddie line is replayed over 10 destruction RNG seeds, with each hole
   reset in between:
-  - every hole except 7: par or better on 10/10;
-  - hole 7: par or better on 8/10, with min/median green 14.7/96.0%. The
-    same min and median as the nine-hole build's 9/10; one borderline seed
-    flipped.
+  - every hole: par or better on 10/10 (final build). Hole 7 was 8/10
+    (min green 14.7%) until its conveyor moved off the hopper; it is now
+    10/10, and 20/20 in a 20-seed run (min 92.9%).
   - Hole 9's line moved to the crane leg bases after the sweep showed the
     old line at 7/10.
   - The harness resets each hole. It cannot see one hole's wreckage on
     another's green, which the browser runs can.
+  - It does report **collateral**: voxels of other holes' structures inside
+    a hole's region that the line destroys. Every first line shows none.
 - **Swimming out.** The bot found that a swimmer could not leave the water
   at the harbour quay or the Stack jetty. Space now climbs onto a supported
   spot up to 3.75 m above, with a prompt.
@@ -286,10 +319,26 @@ The headless checks below run the real `Destruction` loop and the same
   316.6 / 400.1 ms, 1,146 calls and 793k triangles. That is a
   software-renderer floor, not a hardware figure.
 
-## Back nine: changes made after measurement
+## Changes made after measurement
 
 These design changes were made after a run had measured a failure, so each
 is listed with the data that prompted it.
+
+- **Hole 7 (Conveyor).** Its conveyor head stood 2.5 m from hole 15's
+  hopper, which was added with the back nine. The falling belt came to rest
+  on the bin, above the green's 13 m height limit. Both browser sequences
+  ended at 18.7% green, and the harness was 15/20 seeds, with hopper
+  damage on 5/20.
+  1. The belt moved 2.5 m north. This failed: 0/20. The deck now met the
+     crusher house wall beside the wall's conveyor port and hung from it.
+  2. The port moved with the belt. Result: 20/20 (min 92.9%), with no
+     collateral in the harness; hole 15 is unchanged at 20/20.
+
+  Hole 7's tee and reset box keep their old absolute places. The tee then
+  moved to the open south rim (100% line of sight), after the tee audit
+  showed it had moved into the crusher house with the belt. In the browser
+  sequence the belt still took 17 voxels off the hopper. The tee-off repair
+  put them back.
 
 - **Hole 10 (Old Light).** The 2,600-voxel concrete pad was tagged as part
   of the target, so the tower could never reach its down fraction. The pad
@@ -334,21 +383,33 @@ is listed with the data that prompted it.
 
 ### Known weaknesses
 
-- **Hole 15 in a full round.** Holes 7 and 15 share the quarry pit. Played
-  in sequence, hole 7's wreckage lowers hole 15's green:
-  - 57% after hole 7, against 78.5% alone, in one bot pair;
-  - one full bot round and one autoplay ended in a bogey, the autoplay at
-    47.3% after the clean-green sweep.
+- **Big structures come down in one piece.** Holes 8, 13, 17 and 18 end with
+  the target largely intact:
+  - the hotel drops one storey;
+  - the winter garden slides down the bank;
+  - the pier pavilion and the clubroom tilt.
 
-  The three-attempt limit for this hole is reached. A next step would be to
-  give hole 15 a landing zone hole 7 does not use. It has not been tried.
-- **Hole 7.** Par or better on 8/10 seeds in the harness. Both browser
-  sequences ended at 18.7% green.
+  They score correctly. The cause, measured with
+  `tools/scratch/fracstat.ts`, is that impact fracture never fires on them:
+
+  | Hole | Body | Contact speed | Threshold |
+  |---|---|---|---|
+  | 8 | 16,089 voxels, concrete | 3.2 m/s | 5.85 m/s |
+  | 13 | 4,802 voxels, white steel frame | 3.5 m/s | 10.4 m/s |
+  | 17 | 3,029 voxels, copper roof (metal) | 5.4 m/s | 10.4 m/s |
+  | 18 | 5,805-voxel clubroom | — | — |
+
+  The hole 18 clubroom hinges down slowly and never registers an impact.
+  Making large bodies weaker would catch the hotel only. Its pieces would
+  still rest stacked in place, so the change was not made. A real fix needs
+  progressive crushing, which the game's physics does not model.
 - **Hole 18 finish.** Take the four west piers and the clubroom drops onto
-  its west end and rests at about 20°, largely in one piece. The scoring
-  counts it as down and 100% on the green; it is not a spectacular
-  collapse. A 5 m loggia was tried and reverted: it still came to rest as
-  one 5,924-voxel body.
+  its west end and rests at about 20°. A 5 m loggia was tried and reverted:
+  it still came to rest as one 5,924-voxel body.
+- **Collateral in sequence.** The harness shows no collateral for any first
+  line, but in the browser sequence hole 7 still chipped the hopper (17
+  voxels). The tee-off repair makes this harmless to scoring. It shows that
+  seed sweeps alone do not cover the course's shared state.
 
 ### Rejected engine experiment: support rules in the layer sweep
 
