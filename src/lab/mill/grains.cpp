@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cmath>
 #include <mutex>
+#include <unordered_map>
 
 namespace voxics::lab::mill {
 namespace {
@@ -17,6 +18,13 @@ constexpr int nx=(sx+binSize-1)/binSize,nz=(sz+binSize-1)/binSize;
 constexpr int bins=nx*nz*((sy+binSize-1)/binSize);
 constexpr int bin(Cell c) {
     return (c%sx)/binSize+nx*((c/sx%sz)/binSize+nz*(c/plane/binSize));
+}
+// Glass breaks into shards of about two cells across, never mixed with
+// other material.
+constexpr int shardSize=2;
+constexpr int shardBin(Cell c) {
+    constexpr int mx=(sx+shardSize-1)/shardSize,mz=(sz+shardSize-1)/shardSize;
+    return (c%sx)/shardSize+mx*((c/sx%sz)/shardSize+mz*(c/plane/shardSize));
 }
 struct Cluster {
     int slot,count{};
@@ -129,19 +137,22 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Origin orig
     const auto first=int(aggregate->grains.size());
     stats.transfers+=int(cells.size());
     a.batch.clear();
+    std::unordered_map<int,int> shards; // glass bin -> batch index + 1
     for(Cell c:cells) {
         if(owner[c]!=parentId || parentId<0) throw std::logic_error("invalid grain transfer");
-        int k=bin(c);
-        bool speck=(scatter(unsigned(c)*23)%181)==0;
-        if(speck || !a.slots[k]) {
-            auto& item=a.batch.emplace_back();
-            item.slot=speck?-1:k;
-            item.seed=scatter(unsigned(c)+1871u*unsigned(tick));
-            if(!speck) a.slots[k]=int(a.batch.size());
-        }
-        auto& item=speck?a.batch.back():a.batch[a.slots[k]-1];
-        Vec3 p=center(c);
         auto material=site[c].material;
+        bool glass=cfg.brittleGlass && material==Material::Glass;
+        int k=bin(c);
+        int& slot=glass?shards[shardBin(c)]:a.slots[k];
+        bool speck=!glass && (scatter(unsigned(c)*23)%181)==0;
+        if(speck || !slot) {
+            auto& item=a.batch.emplace_back();
+            item.slot=speck||glass?-1:k;
+            item.seed=scatter(unsigned(c)+1871u*unsigned(tick));
+            if(!speck) slot=int(a.batch.size());
+        }
+        auto& item=speck?a.batch.back():a.batch[slot-1];
+        Vec3 p=center(c);
         double m=properties(material).mass;
         item.p+=p*m;
         item.mass+=m;
@@ -177,6 +188,11 @@ void Engine::disperse(std::span<const Cell> cells,const Body* parent,Origin orig
             double scale=(2+5.*variation(seed+9))*activity;
             v+=(dir*.87+edit.normal*(.45+signedNoise(seed+12)*1.15)+random3(seed)*.52+axes[1]*.38)*scale;
             spin+=random3(seed+3)*(6+variation(seed+7)*16);
+        }
+        if(cfg.brittleGlass && item.material==Material::Glass) {
+            // Released strain energy scatters the shards a little.
+            v+=random3(seed+21)*.6+axes[1]*.15;
+            spin+=random3(seed+24)*(4+variation(seed+27)*10);
         }
         double size=cubeRoot(item.count)*pitch;
         Vec3 shape=(item.box.max-item.box.min+Vec3{pitch,pitch,pitch})/size;

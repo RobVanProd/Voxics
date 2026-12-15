@@ -1,0 +1,3 @@
+[
+  {"name": "timed-round", "js": "(() => { const r = __vx.timedRound(true); return { totalS: +r.totalS.toFixed(1), travelS: +r.travelS.toFixed(1), walkS: +r.walkS.toFixed(1), driveS: +r.driveS.toFixed(1), fireS: +r.fireS.toFixed(1), assists: r.assists, routeFail: r.routeFail, replans: r.replans, holes: r.holes.map(h => ({ hole: h.hole, label: h.label, strokes: h.strokes, total: h.total, travelS: +h.travelS.toFixed(1), travelM: Math.round(h.travelM), walkS: +h.walkS.toFixed(1), driveS: +h.driveS.toFixed(1), driveM: Math.round(h.driveM), rams: h.rams, fireS: +h.fireS.toFixed(1), assists: h.assists, notes: h.fails })) }; })()"}
+]

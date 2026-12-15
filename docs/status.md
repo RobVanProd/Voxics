@@ -1,6 +1,59 @@
 # Voxics research status
 
+## Gate 2 structural solver (2026-12-14)
+
+**Not qualified: 72 of 73 frozen criteria pass.** `voxics::structure` is a
+read-only rigid-body-spring equilibrium analysis over a BrickMap, preregistered
+in [the protocol](gate2-structure-protocol.md). The cantilever, fixed-fixed,
+column, shear, tilted-friction and two-story undercut cases all pass. The B1
+edge-4 control fails at 5.7e-3: a section split into node layers has a root
+stress that is not determinate, so the preregistered exactness claim was
+wrong for it. Gate 1 timing remains failed and is not relabelled.
+Decision (2026-12-14): Gate 2 stays failed on this case set. The criterion
+is not amended after the fact. Any retest would be a new case set,
+written and frozen before running, as Gate 2b.
+[Result and diagnosis](gate2-structure-result.md)
+
+**Gate 2 release wiring (S-series, 2026-12-14): passes, attempt 1.** An
+opt-in lab call, `lab::releaseStructure`, analyses a static World body and
+moves each detached component into a new dynamic body, atomically. Against
+pre-registered expected sets:
+* the 940-voxel B1 beam and the 2,048-voxel F1 left bay detach exactly;
+* mass and pose are exact to 1e-14;
+* the bay falls freely with 3.6e-16 m overlap;
+* 42 hashes match across repeats and 1 or 4 threads.
+
+The solve takes about 1 ms, but the World side does not: each `cutVoxel`
+on the frame costs 645 ms and each split 0.1–0.6 s, all in collision-field
+rebuilds. This is not a Gate 2 qualification.
+[Result](gate2-release-result.md)
+
 ## PRP-05 interactive experiment
+
+**Mill brittle glass (opt-in, `--glass`, 2026-12-14).** Panes now fail whole
+and break into glass-only shards. The default Mill is unchanged bit for bit.
+Glass stays opt-in (decided 2026-12-14).
+
+A pre-registered sweep of 24 distinct x shifts finds glass neutral for the
+demonstration collapse:
+* 23 shifts collapse in both modes;
+* none collapses only with glass off;
+* at one shift the *default* misses its own check;
+* the median drop difference is +0.0124.
+
+The exact take's glass miss (drop 0.1827) is attributed to a fragile
+collapse check, which is inferred. The first sweep was degenerate (only 4
+distinct trajectories) and is not used as evidence.
+[Details](research/mill-glass.md)
+
+**Mill support-solve cost (measured for the UGE exchange, 2026-12-14).**
+The Mill solves one scalar unknown per patch: 1,554 free patches and
+4,161 springs at the start. Each solve is a warm-started CG taking about
+1 ms (1.6–2.0 ms P99), at most once per tick and only after a
+structural change: 325 solves in 2,700 ticks. Bending enters through a
+heuristic pass, not the solve. The Gate 2 6-DOF solver costs 237 ms on
+1,908 nodes, so this cheapness is partly the scalar model.
+[Details](research/mill-support-cost.md)
 
 The opt-in four-story Yard 04 game runs with `make -j2 play` on
 `research/prp05-multistory-playable`. It uses a dedicated modular collision

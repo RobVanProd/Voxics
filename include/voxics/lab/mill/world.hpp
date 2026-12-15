@@ -85,6 +85,7 @@ struct Metrics {
     int removed{},crushed{},shed{},released{},fractures{},bonds_failed{},bodies{},awake{},debris{};
     int fixed{},detached{},grains{},patches{},pairs{},witnesses{},rubble_hits{},impacts{};
     int substeps{},retries{},active_chips{};
+    int shattered{}; // glass cells converted to shards this step
     double overlap{},travel{},max_speed{},stress{},vertical_loss{};
 };
 struct Settings {
@@ -93,6 +94,12 @@ struct Settings {
     Vec3 gravity{0,-9.81,0};
     bool sleep{true};
     bool prepareReleases{true};
+    // Brittle glass (docs/research/mill-glass.md): a pane fails as a whole
+    // on a tool cut, on any counted impact of the body that carries it, or
+    // when debris strikes standing material within 0.5 m, and breaks into
+    // shards about two cells across. Off by default: the demonstration
+    // take's collapse check and the archived hashes assume the old rule.
+    bool brittleGlass{false};
 };
 struct Engine;
 

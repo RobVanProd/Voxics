@@ -1,0 +1,112 @@
+B1 cantilever (Benchmark B), concrete 0.4 x 0.5 m, edge 8
+  [L=4.0] nodes 6 interfaces 5 dofs 30 envelope 249 rounds 1 breaks 0 residual 3.673e-13 build 0.076 ms solve 0.028 ms
+  ok   solve succeeded
+  ok   L=4.0 root moment 37670.4 N m vs wL^2/2 37670.4, rel 8.96e-14
+  ok   L=4.0 extreme tension 2260224 Pa vs 3 rho g L^2/h 2260224, rel 8.99e-14 (ratio 0.753408)
+  ok   L=4.0 holds (max ratio 0.753408, breaks 0)
+  [L=4.5] nodes 7 interfaces 6 dofs 36 envelope 306 rounds 1 breaks 0 residual 4.377e-13 build 0.090 ms solve 0.016 ms
+  ok   solve succeeded
+  ok   L=4.5 root moment 47676.6 N m vs wL^2/2 47676.6, rel 1.83e-13
+  ok   L=4.5 extreme tension 2860596 Pa vs 3 rho g L^2/h 2860596, rel 1.83e-13 (ratio 0.953532)
+  ok   L=4.5 holds (max ratio 0.953532, breaks 0)
+  [L=4.6] nodes 7 interfaces 6 dofs 36 envelope 306 rounds 1 breaks 0 residual 3.328e-13 build 0.067 ms solve 0.014 ms
+  ok   solve succeeded
+  ok   L=4.6 root moment 49819.104 N m vs wL^2/2 49819.104, rel 1.22e-13
+  ok   L=4.6 extreme tension 2989146.24 Pa vs 3 rho g L^2/h 2989146.24, rel 1.22e-13 (ratio 0.996382)
+  ok   L=4.6 holds (max ratio 0.996382, breaks 0)
+  [L=4.7] nodes 7 interfaces 6 dofs 36 envelope 306 rounds 2 breaks 1 residual 1.117e-13 build 0.065 ms solve 0.022 ms
+  ok   solve succeeded
+  ok   L=4.7 root moment 52008.696 N m vs wL^2/2 52008.696, rel 9.82e-14
+  ok   L=4.7 extreme tension 3120521.76 Pa vs 3 rho g L^2/h 3120521.76, rel 9.80e-14 (ratio 1.040174)
+  ok   L=4.7 fails at the root interface first (breaks 1)
+  ok   L=4.7 whole free beam (940 voxels) detaches in one component after break 1 (pieces 1, first 940 voxels)
+  [L=5.0] nodes 8 interfaces 7 dofs 42 envelope 363 rounds 2 breaks 1 residual 1.110e-12 build 0.072 ms solve 0.018 ms
+  ok   solve succeeded
+  ok   L=5.0 root moment 58860 N m vs wL^2/2 58860, rel 1.50e-14
+  ok   L=5.0 extreme tension 3531600 Pa vs 3 rho g L^2/h 3531600, rel 1.51e-14 (ratio 1.177200)
+  ok   L=5.0 fails at the root interface first (breaks 1)
+  ok   L=5.0 whole free beam (1000 voxels) detaches in one component after break 1 (pieces 1, first 1000 voxels)
+  [L=15.0] nodes 20 interfaces 19 dofs 114 envelope 1047 rounds 2 breaks 1 residual 8.528e-11 build 0.241 ms solve 0.079 ms
+  ok   solve succeeded
+  ok   L=15.0 root moment 529740 N m vs wL^2/2 529740, rel 5.04e-12
+  ok   L=15.0 extreme tension 31784400 Pa vs 3 rho g L^2/h 31784400, rel 5.04e-12 (ratio 10.594800)
+  ok   L=15.0 fails at the root interface first (breaks 1)
+  ok   L=15.0 whole free beam (3000 voxels) detaches in one component after break 1 (pieces 1, first 3000 voxels)
+B1 determinate controls at L = 15 m (base ratio 10.594800000)
+  [width 0.3] nodes 20 interfaces 19 dofs 114 envelope 1047 rounds 2 breaks 1 residual 4.968e-11 build 0.151 ms solve 0.041 ms
+  ok   width 0.3 root moment rel 6.93e-12
+  ok   width 0.3 ratio 10.594800000 vs 10.594800000, rel 1.20e-11
+  [width 1.2] nodes 40 interfaces 58 dofs 228 envelope 3426 rounds 3 breaks 2 residual 1.388e-10 build 0.813 ms solve 0.409 ms
+  ok   width 1.2 root moment rel 2.01e-11
+  ok   width 1.2 ratio 10.594800000 vs 10.594800000, rel 1.51e-11
+  [E/2] nodes 20 interfaces 19 dofs 114 envelope 1047 rounds 2 breaks 1 residual 6.748e-11 build 0.210 ms solve 0.050 ms
+  ok   E/2 root moment rel 2.93e-12
+  ok   E/2 ratio 10.594800000 vs 10.594800000, rel 7.97e-12
+  [edge 4] nodes 80 interfaces 118 dofs 456 envelope 6960 rounds 3 breaks 2 residual 1.824e-09 build 0.396 ms solve 0.426 ms
+  ok   edge 4 root moment rel 2.61e-10
+  FAIL edge 4 ratio 10.534443730 vs 10.594800000, rel 5.70e-03
+B1 h = 0.3 m: L_crit = 3.5696 m
+  [h=0.3 L=3.5] nodes 6 interfaces 5 dofs 30 envelope 249 rounds 1 breaks 0 residual 3.229e-13 build 0.038 ms solve 0.010 ms
+  ok   h=0.3 L=3.5 ratio 0.961380000 vs 0.961380000
+  ok   h=0.3 L=3.5 holds
+  [h=0.3 L=3.6] nodes 6 interfaces 5 dofs 30 envelope 249 rounds 2 breaks 1 residual 7.541e-13 build 0.034 ms solve 0.011 ms
+  ok   h=0.3 L=3.6 ratio 1.017100800 vs 1.017100800
+  ok   h=0.3 L=3.6 fails at the root first
+B2 fixed-fixed beam, concrete 0.4 x 0.5 m, clear span 6.4 m
+  [edge 8] nodes 10 interfaces 9 dofs 48 envelope 420 rounds 1 breaks 0 residual 1.027e-13 build 0.102 ms solve 0.018 ms
+  ok   edge 8 solves and holds (max ratio 0.316431)
+  ok   edge 8 end moments 15821.568 and 15821.568 N m, rel 2.09e-14
+    edge 8: end 15821.6 (wL^2/12 16072.7, error 1.5625%), midspan 8287.49 (wL^2/24 8036.35, error 3.1250%), end+mid 24109.1 vs wL^2/8 24109.1
+  [edge 4] nodes 40 interfaces 58 dofs 192 envelope 2868 rounds 1 breaks 0 residual 1.012e-12 build 0.189 ms solve 0.087 ms
+  ok   edge 4 solves and holds (max ratio 0.308290)
+  ok   edge 4 end moments 16009.92 and 16009.92 N m, rel 4.10e-14
+    edge 4: end 16009.9 (wL^2/12 16072.7, error 0.3906%), midspan 8099.14 (wL^2/24 8036.35, error 0.7812%), end+mid 24109.1 vs wL^2/8 24109.1
+  [edge 2] nodes 240 interfaces 514 dofs 1152 envelope 48420 rounds 1 breaks 0 residual 1.012e-11 build 0.711 ms solve 1.124 ms
+  ok   edge 2 solves and holds (max ratio 0.345720)
+  ok   edge 2 end moments 16057.008 and 16057.008 N m, rel 2.23e-14
+    edge 2: end 16057 (wL^2/12 16072.7, error 0.0977%), midspan 8052.05 (wL^2/24 8036.35, error 0.1953%), end+mid 24109.1 vs wL^2/8 24109.1
+  ok   end moment error decreases strictly 8 > 4 > 2: 1.5625% 0.3906% 0.0977%
+  ok   midspan error decreases strictly 8 > 4 > 2: 3.1250% 0.7812% 0.1953%
+  ok   edge 2 errors at most 1%: end 0.0977% midspan 0.1953%
+B3 column compression, sigma_c 0.2 MPa, 0.4 x 0.4 m, edge 4, H_crit 8.4947 m
+  [H=8.0] nodes 21 interfaces 20 dofs 120 envelope 1104 rounds 1 breaks 0 residual 3.169e-14 build 0.118 ms solve 0.042 ms
+  ok   H=8.0 base stress 188352 Pa vs rho g H 188352, rel 7.57e-15
+  ok   H=8.0 bending ratio 5.336e-16 below 1e-6 of axial 0.941760
+  ok   H=8.0 holds (compression ratio 0.941760)
+  [H=9.0] nodes 24 interfaces 23 dofs 138 envelope 1275 rounds 2 breaks 1 residual 7.032e-14 build 0.123 ms solve 0.049 ms
+  ok   H=9.0 base stress 211896 Pa vs rho g H 211896, rel 5.49e-16
+  ok   H=9.0 bending ratio 6.112e-16 below 1e-6 of axial 1.059480
+  ok   H=9.0 fails at the base by compression first (ratio 1.059480, mode compression)
+B4 shear limit, mu = 0, cantilever 0.8 x 0.8 x 0.4 m, edge 8, tau = 18835.2 Pa
+  [c=19000] nodes 2 interfaces 1 dofs 6 envelope 21 rounds 1 breaks 0 residual 4.527e-16 build 0.054 ms solve 0.004 ms
+  ok   c=19000 shear ratio 0.991326316 vs rho g L / c 0.991326316, rel 1.79e-15
+  ok   c=19 kPa holds
+  [c=18000] nodes 2 interfaces 1 dofs 6 envelope 21 rounds 2 breaks 1 residual 4.527e-16 build 0.027 ms solve 0.005 ms
+  ok   c=18000 shear ratio 1.046400000 vs rho g L / c 1.046400000, rel 1.70e-15
+  ok   c=18 kPa fails by shear at the root (mode shear)
+B5 Mohr-Coulomb, gravity tilted 10 deg, c = 500 Pa; tau 1635.35 Pa, least corner compression 4368.48 Pa
+  [mu=0.0] nodes 2 interfaces 1 dofs 6 envelope 21 rounds 2 breaks 1 residual 1.532e-16 build 0.009 ms solve 0.003 ms
+  ok   mu=0.0 whole base in compression (least compressed corner -4368.48 Pa vs analytic -4368.48)
+  ok   mu=0.0 corner shear utilization 3.270698156 vs 3.270698156, rel 2.85e-15
+  ok   mu=0 fails by shear
+  [mu=0.6] nodes 2 interfaces 1 dofs 6 envelope 21 rounds 1 breaks 0 residual 1.532e-16 build 0.008 ms solve 0.002 ms
+  ok   mu=0.6 whole base in compression (least compressed corner -4368.48 Pa vs analytic -4368.48)
+  ok   mu=0.6 corner shear utilization 0.523967804 vs 0.523967804, rel 8.69e-15
+  ok   mu=0.6 holds (utilization 0.5240)
+F1 two-story frame, concrete, edge 4
+  [intact] nodes 93 interfaces 94 dofs 540 envelope 10890 rounds 1 breaks 0 residual 3.160e-13 build 0.639 ms solve 0.269 ms
+  ok   intact frame holds (max ratio 0.127438)
+  [undercut] nodes 89 interfaces 89 dofs 516 envelope 13938 rounds 3 breaks 2 residual 5.554e-11 build 0.595 ms solve 0.634 ms
+  ok   undercut solves
+  ok   middle column base compression rises 56161.2 -> 120368 N
+    undercut max ratio before any break 1.269644
+    break 1: interface 31 axis 0 plane 4.00 centroid (4.00, 3.80, 0.20) tension ratio 1.269644
+    break 2: interface 78 axis 0 plane 4.00 centroid (4.00, 7.40, 0.20) tension ratio 4.030733
+  ok   first break is a left-span beam interface with its plane at x in [3.6, 4.0]
+    detached piece after break 2: 2048 voxels, 4915.2 kg, centroid (1.325, 5.250)
+  ok   detached centroid x 1.3250 m < 4.0
+  ok   every voxel left of x = 3.6 above y = 2.0 is detached (0 of 1920 missing)
+  ok   remainder keeps 8755.2 of 13670.4 kg (64.0%)
+  ok   every remaining interface ratio <= 1 (max 0.113790)
+  ok   two runs identical hashes 256da89f6e19ddaa 256da89f6e19ddaa
+FAIL structure: 1 criteria failed

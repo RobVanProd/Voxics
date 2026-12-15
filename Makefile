@@ -34,6 +34,21 @@ build/repro_missing_contact: reports/repro_missing_contact.cpp $(OBJ) $(wildcard
 build/diagnose_gate1: apps/diagnose_gate1.cpp $(OBJ) tests/overlap_oracle.hpp | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(OBJ) $(LDFLAGS) -o $@
 
+# Gate 2 structural solver (docs/gate2-structure-protocol.md). Linked only
+# into its own test; the Gate 1 binaries do not include it. Kept out of TESTS
+# because candidate 1 fails one frozen criterion (docs/gate2-structure-result.md):
+# structure-check exits 1 until that is resolved, and `make test` stays a
+# regression suite for the existing components.
+build/test_structure: tests/test_structure.cpp build/structure.o build/brickmap.o include/voxics/structure.hpp include/voxics/brickmap.hpp include/voxics/math.hpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< build/structure.o build/brickmap.o $(LDFLAGS) -o $@
+
+.PHONY: structure-check
+structure-check: build/test_structure
+	./build/test_structure
+
+build/gate2_split_section: reports/gate2/split_section.cpp build/structure.o build/brickmap.o include/voxics/structure.hpp | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< build/structure.o build/brickmap.o $(LDFLAGS) -o $@
+
 test: $(TESTS)
 	@set -e; for t in $(TESTS); do ./$$t; done
 
@@ -95,6 +110,13 @@ fragment-check: build/test_fragment_handoff
 	./build/test_fragment_handoff
 
 .PHONY: live-split-check
+# Gate 2 release wiring S-series (docs/gate2-release-protocol.md); opt-in lab call.
+RELEASE_SRC := src/lab/structural_release.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp src/structure.cpp
+build/test_structural_release: tests/test_structural_release.cpp tests/overlap_oracle.hpp $(RELEASE_SRC) include/voxics/structure.hpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< $(RELEASE_SRC) $(OBJ) $(LDFLAGS) -o $@
+.PHONY: release-check
+release-check: build/test_structural_release
+	./build/test_structural_release
 build/test_live_split: tests/test_live_split.cpp src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(wildcard include/voxics/lab/*.hpp) $(OBJ) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(THREADFLAGS) $< src/lab/live_split.cpp src/lab/fragments.cpp src/lab/connectivity.cpp $(OBJ) $(LDFLAGS) -o $@
 live-split-check: build/test_live_split
@@ -295,3 +317,13 @@ build/test_publication: tests/test_publication.cpp $(PUBLISH_OBJ) build/narrowph
 publication-check: build/test_publication
 	./build/test_publication
 mill-check: publication-check
+
+# Keystone Isle, the browser game in game/ (separate from the default build).
+# game: production single-file build; game-check: unit tests, the nine-hole
+# solvability harness and the tee audit. Needs node and the game's npm deps.
+.PHONY: game game-check
+game:
+	cd game && node build.mjs
+
+game-check:
+	cd game && node build.mjs --tests && node dist/tests.mjs && node dist/holes-check.mjs && node dist/tee-check.mjs && node dist/cam-check.mjs

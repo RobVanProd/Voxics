@@ -970,8 +970,114 @@ void prepareControls(const Site& site) {
 }
 #endif
 
-void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_t>& hashes) {
-    Player p(s,workers);
+// Brittle glass (Settings::brittleGlass). The oracle pane is an
+// independent six-neighbour walk over Site glass, not the engine's.
+std::vector<Cell> paneOf(const Site& s,Cell seed) {
+    std::vector<Cell> pane{seed};
+    std::vector<unsigned char> seen(lab::mill::capacity,0);
+    seen[seed]=1;
+    for(std::size_t i=0;i<pane.size();++i) for(int d:lab::mill::adj) {
+        Cell n=pane[i]+d;
+        if(seen[n] || s[n].material!=lab::mill::Material::Glass) continue;
+        seen[n]=1;
+        pane.push_back(n);
+    }
+    return pane;
+}
+
+void glassControls(const Site& s) {
+    using lab::mill::capacity;using lab::mill::center;
+    int glass=0,panes=0,checked=0;
+    std::vector<unsigned char> visited(capacity,0);
+    for(Cell c:s.cells) glass+=s[c].material==lab::mill::Material::Glass;
+    check(glass>1000,"asset has glass");
+    for(Cell seed:s.cells) {
+        if(s[seed].material!=lab::mill::Material::Glass || visited[seed]) continue;
+        auto pane=paneOf(s,seed);
+        for(Cell c:pane) visited[c]=1;
+        ++panes;
+        // Cut the cell nearest the middle of every seventh pane.
+        if(panes%7!=1) continue;
+        Vec3 mid{};
+        for(Cell c:pane) mid+=center(c);
+        mid=mid/double(pane.size());
+        Cell target=pane.front();
+        for(Cell c:pane) if(lengthSquared(center(c)-mid)<lengthSquared(center(target)-mid)) target=c;
+        Edit brush{center(target),{0,0,1},.08};
+        lab::mill::World off(s,{.workers=1}),on(s,{.workers=1,.brittleGlass=true});
+        auto mo=off.step(brush),mn=on.step(brush);
+        std::vector<unsigned char> inPane(capacity,0);
+        int standingOff=0;
+        for(Cell c:pane) {
+            inPane[c]=1;
+            standingOff+=off.owners()[c]==0;
+        }
+        check(standingOff>0,"control: the default rule leaves part of a cut pane standing");
+        for(Cell c:pane) check(on.owners()[c]<0,"brittle pane fails as a whole");
+        for(Cell c:s.cells)
+            check((on.owners()[c]<0)==(off.owners()[c]<0 || inPane[c]),"brittle glass changes only the struck pane");
+        check(mn.shattered==standingOff && mn.removed==mo.removed+standingOff && !mo.shattered,"shattered count");
+        // Shards: glass only, at most two cells across.
+        std::vector<int> cells(on.contributions().size()),glassy(cells.size());
+        std::vector<std::vector<Cell>> members;
+        for(auto [cell,chip]:on.contributions()) {
+            if(std::size_t(chip)>=members.size()) members.resize(std::size_t(chip)+1);
+            members[std::size_t(chip)].push_back(cell);
+        }
+        int shards=0;
+        for(auto& m:members) {
+            int g=0;
+            for(Cell c:m) g+=s[c].material==lab::mill::Material::Glass;
+            if(!g) continue;
+            ++shards;
+            check(g==int(m.size()) && m.size()<=8,"glass shards are glass only and two cells across");
+        }
+        check(shards*8>=int(pane.size()),"pane broke into shards");
+        Frame f;
+        on.capture(f);
+        check(f.inventory[std::size_t(lab::mill::Material::Glass)].total()==glass,"glass inventory conserved");
+        // Replay and worker invariance over the following second.
+        lab::mill::World again(s,{.workers=1,.brittleGlass=true}),wide(s,{.workers=2,.brittleGlass=true});
+        again.step(brush);wide.step(brush);
+        for(int i=0;i<60;++i) {on.step();again.step();wide.step();}
+        check(on.hash()==again.hash() && on.hash()==wide.hash(),"brittle glass replay and workers");
+        ++checked;
+    }
+    check(checked>=4,"too few panes checked");
+    // Standing panes struck by debris. The rigid solver records the
+    // contact centre; inject one directly and compare with the oracle:
+    // every pane with a glass cell within 0.5 m of it, and nothing else.
+    int struck=0;
+    for(Cell seed:s.cells) {
+        if(s[seed].material!=lab::mill::Material::Glass || (++struck)%401!=1) continue;
+        Vec3 point=center(seed)+Vec3{.03,-.02,.04};
+        std::vector<unsigned char> expected(capacity,0);
+        for(Cell c:s.cells)
+            if(s[c].material==lab::mill::Material::Glass && !expected[c] && lengthSquared(center(c)-point)<=.25)
+                for(Cell p:paneOf(s,c)) expected[p]=1;
+        for(bool brittle:{false,true}) {
+            lab::mill::Engine e(s,{.workers=1,.brittleGlass=brittle});
+            e.glassHits.push_back(point);
+            auto m=e.step({});
+            int count=0;
+            for(Cell c:s.cells) {
+                count+=expected[c];
+                check((e.owner[c]<0)==(brittle && expected[c]),"debris strike shatters exactly the nearby panes");
+            }
+            check(m.shattered==(brittle?count:0) && e.glassHits.empty(),"debris strike count");
+            if(brittle) for(auto [cell,chip]:e.contributions) {
+                auto& g=e.aggregate->grains[std::size_t(chip)];
+                check(g.origin==lab::mill::Origin::Impact && g.parent==0 &&
+                      g.chip.material==lab::mill::Material::Glass,"debris strike shards");
+            }
+        }
+    }
+    std::cout<<"PASS brittle glass: "<<checked<<" of "<<panes<<" panes cut; whole-pane failure, unchanged surroundings, "
+               "glass-only shards, inventory, replay and workers; "<<(struck+400)/401<<" debris strikes on standing panes\n";
+}
+
+void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_t>& hashes,bool glass=false) {
+    Player p(s,workers,true,glass);
     p.reset(demonstration());
     auto& world=p.simulation();
     Frame f;
@@ -1088,7 +1194,23 @@ void longTake(const Site& s,bool audit,unsigned workers,std::vector<std::uint64_
                        <<'/'<<r.retained*1000<<'/'<<r.floor*1000<<" peak at tick "<<r.tick
                        <<" ids "<<r.worstA<<'/'<<r.worstB<<'\n';
     check(!p.pending() && !misses && p.played()==int(demonstration().size()),"incomplete take");
-    check(f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25,"missing collapse");
+    if(glass) {
+        // The demonstration's collapse thresholds were authored for the
+        // default rule. With brittle glass this exact take stops short
+        // (docs/research/mill-glass.md); report it rather than assert it.
+        bool collapse=f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25;
+        const auto& g=f.inventory[std::size_t(lab::mill::Material::Glass)];
+        int standing=0;
+        for(auto [cell,chip]:world.contributions())
+            if(s[cell].material==lab::mill::Material::Glass && world.fragment(std::size_t(chip)).origin==lab::mill::Origin::Impact &&
+               world.fragment(std::size_t(chip)).parent==0) ++standing;
+        std::cout<<"brittle glass: demonstration collapse check "<<(collapse?"met":"NOT met")
+                 <<" (drop "<<f.drop<<"); glass fixed "<<g.fixed<<" riding "<<g.rigid<<" cut "<<g.chips[0]
+                 <<" impact "<<g.chips[2]<<" (standing "<<standing<<") island "<<g.chips[3]<<'\n';
+        check(g.total()==int(std::count_if(s.cells.begin(),s.cells.end(),
+              [&](Cell c){return s[c].material==lab::mill::Material::Glass;})),"glass inventory conserved");
+        check(g.chips[2]>0,"no pane shattered on impact");
+    } else check(f.loose>10 && f.retained>.12 && f.retained<.7 && f.drop>.25,"missing collapse");
     check(hits>0 && fractures>0,"no secondary fracture / rubble interaction");
     check(!f.awake,"rigid bodies still awake at end");
     check(chips>0 && chips<=2640,"secondary debris did not settle and stay still for a second");
@@ -1116,6 +1238,7 @@ int main(int argc,char** argv) {
         debrisSupports(site,4,673);
 #endif
         controls(site);
+        glassControls(site);
         if(argc>1) {
 #ifndef __EMSCRIPTEN__
             prepareControls(site);
@@ -1124,6 +1247,9 @@ int main(int argc,char** argv) {
             std::vector<std::uint64_t> hashes;
             longTake(site,true,1,hashes);
             if(std::string_view(argv[1])=="--full") longTake(site,false,4,hashes);
+            std::vector<std::uint64_t> glassHashes;
+            longTake(site,true,1,glassHashes,true);
+            if(std::string_view(argv[1])=="--full") longTake(site,false,4,glassHashes,true);
         }
         return 0;
     } catch(const std::exception& e) {

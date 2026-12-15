@@ -34,7 +34,7 @@ constexpr int warm=60;
 struct Options {
     int w=1280,h=720,frames=2220;
     unsigned draw=3,physics=2;
-    bool prepareReleases=true;
+    bool prepareReleases=true,glass=false;
     bool bench{},demo{},headless{},bare{},paced{},hash{},orbit{},none{},direct{},gl{};
     std::string csv,raw,plan;
 };
@@ -63,6 +63,7 @@ Options parse(int argc,char** argv) {
         else if(arg=="--paced") o.paced=true;
         else if(arg=="--direct") o.direct=true;
         else if(arg=="--no-prepare") o.prepareReleases=false;
+        else if(arg=="--glass") o.glass=true;
         else if(arg=="--verify") o.hash=true;
         else if(arg=="--orbit") o.orbit=true;
         else if(arg=="--frames") o.frames=number(1,216000);
@@ -82,6 +83,7 @@ Options parse(int argc,char** argv) {
                         "  --width N --height N --workers N --physics-workers N --no-hud\n"
                         "  --direct    Paint each completed tick without overlapping physics\n"
                         "  --no-prepare    Build release products only when the split occurs\n"
+                        "  --glass    Brittle glass: panes shatter whole into shards\n"
                         "  --bench [--headless] [--none] [--orbit] [--paced] [--verify]\n"
                         "          [--frames N] [--csv path] [--raw path-or-dash]\n";
             std::exit(0);
@@ -437,7 +439,7 @@ int run(const Options& o) {
     Window window(o);
     std::unique_ptr<Renderer> renderer;
     if(!o.gl) renderer=std::make_unique<Renderer>(o.w,o.h,o.draw);
-    Player player(site,o.physics,o.prepareReleases);
+    Player player(site,o.physics,o.prepareReleases,o.glass);
     Pipeline pipe(player);
     Input in;
     auto& ui=in.ui;

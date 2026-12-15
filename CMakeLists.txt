@@ -27,6 +27,10 @@ foreach(component math brickmap collision world overlap cycle2_geometry manifold
     target_link_libraries(test_${component} PRIVATE voxics)
     add_test(NAME ${component} COMMAND test_${component})
 endforeach()
+add_library(voxics_structure STATIC src/structure.cpp)
+target_link_libraries(voxics_structure PUBLIC voxics)
+add_executable(test_structure tests/test_structure.cpp)
+target_link_libraries(test_structure PRIVATE voxics_structure)
 add_executable(gate1_bench apps/gate1_bench.cpp)
 target_link_libraries(gate1_bench PRIVATE voxics)
 target_include_directories(gate1_bench PRIVATE tests)
@@ -67,6 +71,12 @@ target_link_libraries(voxics_lab_live_split PUBLIC voxics_lab_fragments)
 add_executable(test_live_split tests/test_live_split.cpp)
 target_link_libraries(test_live_split PRIVATE voxics_lab_live_split)
 add_test(NAME live_split COMMAND test_live_split)
+
+# Gate 2 release wiring S-series (docs/gate2-release-protocol.md).
+add_library(voxics_lab_structural_release STATIC src/lab/structural_release.cpp)
+target_link_libraries(voxics_lab_structural_release PUBLIC voxics_lab_live_split voxics_structure)
+add_executable(test_structural_release tests/test_structural_release.cpp)
+target_link_libraries(test_structural_release PRIVATE voxics_lab_structural_release)
 
 add_executable(test_staged_wall tests/test_staged_wall.cpp)
 target_link_libraries(test_staged_wall PRIVATE voxics_lab_live_split)

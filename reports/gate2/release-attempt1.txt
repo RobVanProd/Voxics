@@ -1,0 +1,43 @@
+C cantilever 0.4 x 0.5 m, edge 8
+  [L=4.6] analyze 0.125 ms split 0.000 ms rounds 1 breaks 0 detached 0 residual 3.328e-13
+  ok   L=4.6 S1 holds: no body added, source voxels and stateHash unchanged
+  [L=4.7] analyze 0.138 ms split 109.464 ms rounds 2 breaks 1 detached 1 residual 1.117e-13
+  ok   L=4.7 S2 exactly one child (1)
+  ok   L=4.7 S2 child voxels equal the expected set (940 vs 940)
+  ok   L=4.7 S2 retained voxels equal source minus set (160 vs 160)
+  ok   L=4.7 S2 every child voxel keeps its packed value
+  ok   L=4.7 S3 child mass 2256.000000 kg vs 2256.000000 (rel 0.0e+00), COM err 4.2e-15, inertia rel 3.8e-14
+      child centroid (3.150000, 0.250000, 0.200000) m
+  ok   L=4.7 S3 initial velocities exactly zero
+  ok   L=4.7 S3 voxel world positions unchanged (max err 8.9e-16 m)
+  ok   L=4.7 S3 retained mass 384.000000 vs 384.000000 (rel 5.9e-16), COM err 4.0e-14
+F two-story frame, edge 4, undercut in the World
+  ok   F undercut S2 exactly one child (1)
+  ok   F undercut S2 child voxels equal the expected set (2048 vs 2048)
+  ok   F undercut S2 retained voxels equal source minus set (3648 vs 3648)
+  ok   F undercut S2 every child voxel keeps its packed value
+  ok   F undercut S3 child mass 4915.200000 kg vs 4915.200000 (rel 0.0e+00), COM err 2.4e-15, inertia rel 3.7e-14
+      child centroid (1.325000, 5.250000, 0.200000) m
+  ok   F undercut S3 initial velocities exactly zero
+  ok   F undercut S3 voxel world positions unchanged (max err 8.9e-16 m)
+  ok   F undercut S3 retained mass 8755.200000 vs 8755.200000 (rel 0.0e+00), COM err 2.4e-15
+  [intact] analyze 0.910 ms split 0.000 ms rounds 1 breaks 0 detached 0 residual 3.160e-13
+  [undercut] analyze 1.239 ms split 600.706 ms rounds 3 breaks 2 detached 1 residual 5.554e-11
+  ok   F intact S1 holds: no body added, source voxels and stateHash unchanged
+  ok   F S4 World::step raised no guard
+  ok   F S4 descent 1.236469 m vs discrete free fall 1.236469 m (ratio 1.000000000)
+  ok   F S4 horizontal COM motion x 0.000e+00 m, z 0.000e+00 m
+  ok   F S4 rotation 0.000000 deg
+  ok   F S4 max child/static voxel overlap 3.608e-16 m over 31 states
+  ok   F S5 repeat run: 42 identical state hashes
+  ok   F S5 1 vs 4 narrowphase threads: 42 identical state hashes
+S6 atomic rejection
+  ok   dynamic source: threw (structural release needs a static voxel parent), stateHash and body count unchanged
+  ok   unoccupied anchor: threw (structural release needs occupied anchors), stateHash and body count unchanged
+  ok   queued source events: threw (queued source edits must be resolved before release), stateHash and body count unchanged
+  ok   block_edge 3: threw (structure: block_edge must be 2, 4 or 8), stateHash and body count unchanged
+PASS: 0 failure(s)
+
+real	17m7.791s
+user	17m5.397s
+sys	0m0.368s

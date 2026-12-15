@@ -130,6 +130,9 @@ struct Engine {
     std::unique_ptr<Rigid> dynamics;
     std::unique_ptr<Aggregate> aggregate;
     std::vector<Dust> dust;
+    // Impacts of mobile bodies on standing material, recorded by the rigid
+    // solver and consumed by the next step's damage pass (glass panes).
+    std::vector<Vec3> glassHits;
     Metrics stats{};
     double fixedMass{},fixedHeight{},debrisMass{};
     int fixedCount{},debrisCount{};
@@ -151,6 +154,8 @@ struct Engine {
     void damage();
     void prepareRelease();
     void breakUp(int id,std::vector<Cell> remainder,const Edit* tool);
+    void wholePanes(std::vector<Cell>& cells,int id) const;
+    void shatterStanding();
 };
 
 struct Support {

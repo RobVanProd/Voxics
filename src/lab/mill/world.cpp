@@ -5,6 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <ctime>
+#include <unordered_set>
 
 namespace voxics::lab::mill {
 namespace {
@@ -257,6 +258,51 @@ void Engine::breakUp(int id,std::vector<Cell> cells,const Edit* tool) {
     changed=true;
 }
 
+// Glass is brittle: a pane (a lite between trim bars) fails as a whole.
+// Grow every glass cell in `cells` to its 6-connected glass component of
+// the same owner. Order is the breadth-first order from the given cells.
+void Engine::wholePanes(std::vector<Cell>& cells,int id) const {
+    std::vector<Cell> queue;
+    std::unordered_set<Cell> seen(cells.begin(),cells.end());
+    for(Cell c:cells) if(site[c].material==Material::Glass) queue.push_back(c);
+    for(std::size_t q=0;q<queue.size();++q) for(int d:adj) {
+        Cell n=queue[q]+d;
+        if(owner[n]!=id || site[n].material!=Material::Glass || !seen.insert(n).second) continue;
+        queue.push_back(n);
+        cells.push_back(n);
+    }
+}
+
+// A mobile body that struck standing material shatters standing panes
+// within half a metre of the contact centre on the next step.
+void Engine::shatterStanding() {
+    if(!cfg.brittleGlass) glassHits.clear();
+    if(glassHits.empty()) return;
+    constexpr double reach=.5;
+    std::vector<Cell> panes;
+    std::unordered_set<Cell> taken;
+    for(Vec3 point:glassHits) {
+        std::vector<Cell> seeds;
+        for(auto& batch:tiles) {
+            if(!batch.skin) continue;
+            const auto& box=batch.skin->bounds;
+            if(lengthSquared(point-min(box.max,max(box.min,point)))>reach*reach) continue;
+            for(Cell c:batch.cells)
+                if(!owner[c] && site[c].material==Material::Glass && !taken.count(c) &&
+                   lengthSquared(center(c)-point)<=reach*reach) seeds.push_back(c);
+        }
+        if(seeds.empty()) continue;
+        std::sort(seeds.begin(),seeds.end());
+        wholePanes(seeds,0);
+        for(Cell c:seeds) if(taken.insert(c).second) panes.push_back(c);
+    }
+    glassHits.clear();
+    if(panes.empty()) return;
+    stats.shattered+=int(panes.size());
+    for(Cell c:panes) cutCell(c);
+    disperse(panes,nullptr,Origin::Impact);
+}
+
 void Engine::edit(const Edit& e) {
     double r=e.radius;
     if(!finite(e.point) || !finite(e.normal) || !(r>=.08 && r<=5.) || lengthSquared(e.normal)>1.01)
@@ -276,6 +322,9 @@ void Engine::edit(const Edit& e) {
     for(auto& batch:tiles) if(batch.skin && nearby(batch.skin->bounds,e.point))
         for(Cell c:batch.cells) if(!owner[c] && hit(e.point,c)) removed.push_back(c);
     if(!removed.empty()) {
+        auto hit_cells=removed.size();
+        if(cfg.brittleGlass) wholePanes(removed,0);
+        stats.shattered+=int(removed.size()-hit_cells);
         stats.removed+=int(removed.size());
         disperse(removed,nullptr,Origin::Cut,e);
     }
@@ -290,6 +339,13 @@ void Engine::edit(const Edit& e) {
         std::vector<Cell> keep;
         for(Cell c:b.cells) (hit(p,c)?removed:keep).push_back(c);
         if(!removed.empty()) {
+            auto hit_cells=removed.size();
+            if(cfg.brittleGlass) wholePanes(removed,id);
+            if(removed.size()>hit_cells) {
+                stats.shattered+=int(removed.size()-hit_cells);
+                std::unordered_set<Cell> gone(removed.begin()+std::ptrdiff_t(hit_cells),removed.end());
+                std::erase_if(keep,[&](Cell c){return gone.count(c)>0;});
+            }
             stats.removed+=int(removed.size());
             disperse(removed,&b,Origin::Cut,e);
             breakUp(id,std::move(keep),&e);
@@ -321,6 +377,7 @@ Damage assess(const Body& b,double strength) {
 } // namespace
 
 void Engine::damage() {
+    shatterStanding();
     size_t n=live.size();
     for(size_t i=0;i<n;++i) {
         int id=live[i];
@@ -330,6 +387,22 @@ void Engine::damage() {
         b.strain=next.strain;
         if(next.loaded) b.quiet=0;
         if(b.load>0) b.load=b.peakLoad=0;
+        // Any contact the solver counts as an impact (closing speed of at
+        // least 1.25 m/s) shatters every pane the body carries. The frame
+        // that remains is regrouped, and fractures if the impact demands.
+        if(cfg.brittleGlass && b.shock>0) {
+            std::vector<Cell> glass,keep;
+            for(Cell c:b.cells) (site[c].material==Material::Glass?glass:keep).push_back(c);
+            if(!glass.empty()) {
+                stats.shattered+=int(glass.size());
+                disperse(glass,&b,Origin::Impact);
+                if(next.fracture) b.stressPoint=next.hit;
+                const Edit regroup{};
+                breakUp(id,std::move(keep),next.fracture?nullptr:&regroup);
+                b.shock=0;
+                continue;
+            }
+        }
         if(next.fracture) {
             b.stressPoint=next.hit;
             breakUp(id,std::move(b.cells),nullptr);
@@ -505,6 +578,10 @@ std::uint64_t Engine::hash() const {
         hashReal(h,b.shock);hashVec(h,b.stressPoint);
         hashReal(h,b.strain);hashReal(h,b.load);hashReal(h,b.peakLoad);
         hashVec(h,b.fulcrum);
+    }
+    if(cfg.brittleGlass) {
+        mixHash(h,glassHits.size());
+        for(Vec3 p:glassHits) hashVec(h,p);
     }
     mixHash(h,aggregate->grains.size());
     for(auto& g:aggregate->grains) {

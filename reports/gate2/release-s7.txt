@@ -1,0 +1,64 @@
+# S7 at f385cf6 (attempt 1), 2026-12-14T04:55:02Z
+## make test (exit 0)
+cycle6_parallel shared_dispatch=true
+cycle6_parallel world_1vs4=120/120 warm_copy=true queued_cut=true replay=80/80
+cycle6_parallel empty_world=true incoming_sleeping_support=true
+PASS cycle6_parallel
+contact block eligibility, component isolation, rollback, replay and wake passed
+linked support: profile, load, gap and admission controls passed
+PASS fixed_history rounds 8192 lookups 223548 prior 200098 stale 118793 retained 65419 empty 159239 equal 157867 beyond 157693 queried 153241 corruptions 7
+coverage geometry, rejection and mode controls passed
+
+real	0m9.068s
+user	0m8.737s
+sys	0m0.084s
+## build/test_live_split (Make build, exit 0)
+real	0m1.321s
+user	0m1.322s
+sys	0m0.000s
+## build/research-correctness/test_structural_debris (CMake build, exit 0)
+
+real	0m0.787s
+user	0m0.773s
+sys	0m0.020s
+## ctest, suites linking live_split.cpp (exit 0)
+Internal ctest changing into directory: /home/user/Voxics/build/research-correctness
+Test project /home/user/Voxics/build/research-correctness
+      Start 32: live_split
+ 1/15 Test #32: live_split .......................   Passed    1.29 sec
+      Start 33: staged_wall
+ 2/15 Test #33: staged_wall ......................   Passed    1.02 sec
+      Start 34: rubble_contact
+ 3/15 Test #34: rubble_contact ...................   Passed    0.92 sec
+      Start 36: rubble_chain
+ 4/15 Test #36: rubble_chain .....................   Passed    2.68 sec
+      Start 37: rubble_spread
+ 5/15 Test #37: rubble_spread ....................   Passed    3.31 sec
+      Start 40: gate2_support_graph
+ 6/15 Test #40: gate2_support_graph ..............   Passed    0.41 sec
+      Start 41: gate2_support_cascade
+ 7/15 Test #41: gate2_support_cascade ............   Passed    1.22 sec
+      Start 42: structural_debris
+ 8/15 Test #42: structural_debris ................   Passed    0.80 sec
+      Start 43: multimodule_isolation
+ 9/15 Test #43: multimodule_isolation ............   Passed    1.56 sec
+      Start 44: gate2_support_batch
+10/15 Test #44: gate2_support_batch ..............   Passed   10.90 sec
+      Start 45: field_reuse_corpus
+11/15 Test #45: field_reuse_corpus ...............   Passed    2.34 sec
+      Start 47: toy_building_replay_cli
+12/15 Test #47: toy_building_replay_cli ..........   Passed   10.76 sec
+      Start 48: toy_building_airborne
+13/15 Test #48: toy_building_airborne ............   Passed    7.74 sec
+      Start 49: batch_checkpoint_cli
+14/15 Test #49: batch_checkpoint_cli .............   Passed   12.83 sec
+      Start 57: toy_building
+15/15 Test #57: toy_building .....................   Passed    6.39 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =  64.18 sec
+
+real	1m4.569s
+user	1m4.452s
+sys	0m1.010s

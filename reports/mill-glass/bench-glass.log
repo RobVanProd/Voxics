@@ -1,0 +1,21 @@
+1280x720 workers 3+2 before motion warmup 60 steps 2220 discarded 0 elapsed 5690.24 ms
+all 2220 samples at 390.176 work fps
+  whole median 2.41131 p95 3.91801 p99 5.29678 max 11.019 above 16.6667 ms 0
+  physics median 0.189452 p95 2.78895 p99 3.80271 max 10.1105 above 4.5 ms 12
+  render median 2.17591 p95 3.41563 p99 4.25284 max 6.62543 above 16.6667 ms 0
+moving 599 samples at 299.362 work fps
+  whole median 3.10242 p95 4.53102 p99 8.43197 max 11.019 above 16.6667 ms 0
+  physics median 1.79875 p95 3.46776 p99 6.84748 max 10.1105 above 4.5 ms 12
+  render median 2.83425 p95 3.79719 p99 5.60458 max 6.62543 above 16.6667 ms 0
+slowest window ticks 1393-1692
+window 300 samples at 291.161 work fps
+  whole median 3.52838 p95 4.19064 p99 7.4566 max 9.37322 above 16.6667 ms 0
+  physics median 1.57218 p95 3.07349 p99 6.57273 max 9.16554 above 4.5 ms 6
+  render median 2.68169 p95 3.7086 p99 5.33789 max 6.62543 above 16.6667 ms 0
+material updates 53
+  step to ready median 1.57264 p95 5.20907 p99 7.09252 max 7.09252 above 16.6667 ms 0
+  frame to commit median 1.60863 p95 5.23029 p99 7.15911 max 7.15911 above 16.6667 ms 0
+  frame to submission median 4.3066 p95 9.04044 p99 11.0185 max 11.0185 above 16.6667 ms 0
+  changed frame median 4.31385 p95 9.37322 p99 11.019 max 11.019 above 16.6667 ms 0
+largest transfer tick 1611 cells 95888 commit 5.23029 submit 8.56323 whole 8.56377 ms
+tick 2220 hash 13465076527946883147 edits 10 missed 0 pending 0

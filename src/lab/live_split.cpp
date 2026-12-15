@@ -4,6 +4,7 @@
 #include "voxics/narrowphase_executor.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -50,6 +51,64 @@ std::vector<BodyId> StaticSplitExperiment::cutTransaction(World& world,const Cut
     auto children=applyPrepared(staged,std::move(cut),field_build);
     static_assert(std::is_nothrow_move_assignable_v<World>);
     world = std::move(staged);
+    return children;
+}
+std::vector<BodyId> StaticSplitExperiment::detach(World& world,BodyId source,
+        std::span<const std::vector<IVec3>> pieces,std::span<const IVec3> anchors) {
+    const auto& parent=world.body(source);
+    if (parent.kind != BodyKind::Voxel || !parent.is_static)
+        throw std::invalid_argument("structural release needs a static voxel parent");
+    const auto& map=parent.map;
+    if (anchors.empty() || std::any_of(anchors.begin(),anchors.end(),[&](IVec3 a) {
+            return !map.inBounds(a) || !map.occupied(a);
+        }))
+        throw std::invalid_argument("structural release needs occupied anchors");
+    if (hasQueuedSourceEvents(world,source))
+        throw std::invalid_argument("queued source edits must be resolved before release");
+    if (pieces.empty()) return {};
+    const IVec3 dims=map.dimensions();
+    const auto key=[&](IVec3 p) {
+        return (static_cast<std::size_t>(p.z)*static_cast<std::size_t>(dims.y)+static_cast<std::size_t>(p.y))
+               *static_cast<std::size_t>(dims.x)+static_cast<std::size_t>(p.x);
+    };
+    // 0: not listed, k: piece k-1. Anchors are marked so that a piece
+    // containing one is rejected.
+    std::vector<std::uint32_t> owner(static_cast<std::size_t>(dims.x)*dims.y*dims.z,0);
+    constexpr std::uint32_t anchor_mark=std::numeric_limits<std::uint32_t>::max();
+    for (auto a:anchors) owner[key(a)]=anchor_mark;
+    IVec3 first=pieces.front().empty()?IVec3{}:pieces.front().front(),last=first;
+    for (std::size_t k=0;k<pieces.size();++k) {
+        if (pieces[k].empty()) throw std::invalid_argument("structural release piece is empty");
+        for (auto p:pieces[k]) {
+            if (!map.inBounds(p) || !map.occupied(p))
+                throw std::invalid_argument("structural release piece holds an unoccupied voxel");
+            auto& o=owner[key(p)];
+            if (o==anchor_mark) throw std::invalid_argument("structural release piece holds an anchor");
+            if (o) throw std::invalid_argument("structural release pieces overlap");
+            o=static_cast<std::uint32_t>(k+1);
+            for (int a=0;a<3;++a) {first[a]=std::min(first[a],p[a]);last[a]=std::max(last[a],p[a]);}
+        }
+    }
+    const auto pose=parent.gridTransform();
+    BrickMap retained=map; // Preserve the parent's rollback journal and revision.
+    std::vector<PreparedFragment> fragments;
+    fragments.reserve(pieces.size());
+    for (std::size_t k=0;k<pieces.size();++k) {
+        BrickMap only=map;
+        for (auto p:map.solidVoxels()) if (owner[key(p)]!=k+1) only.setVoxel(p,0);
+        auto made=prepareFragments(only,{},pose);
+        if (made.size()!=1 || made.front().anchored_cells)
+            throw std::invalid_argument("structural release piece is not one face-connected island");
+        fragments.push_back(std::move(made.front()));
+    }
+    for (const auto& piece:pieces) for (auto p:piece) retained.setVoxel(p,0);
+    if (retained.solidVoxelCount()==0) throw std::invalid_argument("structural release leaves no retained voxel");
+    const auto mass=retained.massProperties();
+    PreparedCut cut{source,std::move(retained),mass,pose,std::move(fragments),{},{},first,last};
+    cut.retained_shape=buildCutField(cut.retained,CollisionFieldBuild::Reference,nullptr,first,last);
+    World staged=world;
+    auto children=applyPrepared(staged,std::move(cut),CollisionFieldBuild::Reference);
+    world=std::move(staged);
     return children;
 }
 StaticSplitExperiment::PreparedCut StaticSplitExperiment::prepare(const World& world,const CutRequest& request,
