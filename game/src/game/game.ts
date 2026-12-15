@@ -154,14 +154,33 @@ export class Game {
     return m;
   }
 
-  placeCharge(club = this.club): Charge | null {
+  /**
+   * Place a charge where a screen point looks (touch: where the player
+   * tapped). ndcX and ndcY are normalised device coordinates. The ray starts
+   * at the eye with the same reach as the crosshair aim.
+   */
+  placeChargeAtScreen(ndcX: number, ndcY: number, club = this.club): Charge | null | 'far' {
+    const cam = this.renderer.camera;
+    const d = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(cam).sub(cam.position).normalize();
+    const e = this.eye();
+    const hit = raycastVoxels(this.world, e.x * INV_VS, e.y * INV_VS, e.z * INV_VS, d.x, d.y, d.z, this.reach * INV_VS);
+    if (!hit) return 'far';
+    const t = hit.t * VS;
+    const saved = this.aim;
+    this.aim = { ...hit, px: e.x + d.x * t, py: e.y + d.y * t, pz: e.z + d.z * t };
+    const c = this.placeCharge(club, d);
+    this.aim = saved;
+    return c;
+  }
+
+  placeCharge(club = this.club, dir?: THREE.Vector3): Charge | null {
     const a = this.aim;
     if (!a) return null;
     const r = club.radius;
     const embed = Math.min(r * 0.45, 0.35);
     const x = a.px - a.nx * embed, y = a.py - a.ny * embed, z = a.pz - a.nz * embed;
     for (const h of this.hooks) if (h.canPlace && !h.canPlace(x, y, z)) return null;
-    const d = this.lookDir();
+    const d = dir ?? this.lookDir();
     return this.addCharge(x, y, z, a.nx, a.ny, a.nz, d.x, d.y, d.z, club, a.px, a.py, a.pz);
   }
 
@@ -239,9 +258,12 @@ export class Game {
       p.pitch -= inp.mouseDY * this.sensitivity;
       p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch));
     }
-    const f = (inp.key('KeyW') ? 1 : 0) - (inp.key('KeyS') ? 1 : 0);
-    const s = (inp.key('KeyD') ? 1 : 0) - (inp.key('KeyA') ? 1 : 0);
-    p.update(dt, f, s, inp.key('Space'), inp.key('ShiftLeft') || inp.key('ShiftRight'));
+    let f = (inp.key('KeyW') ? 1 : 0) - (inp.key('KeyS') ? 1 : 0);
+    let s = (inp.key('KeyD') ? 1 : 0) - (inp.key('KeyA') ? 1 : 0);
+    const st = inp.stick;
+    if (st) { f = Math.max(-1, Math.min(1, f + st.y)); s = Math.max(-1, Math.min(1, s + st.x)); }
+    // on a stick, pushing to the rim runs
+    p.update(dt, f, s, inp.key('Space'), inp.key('ShiftLeft') || inp.key('ShiftRight') || (!!st && Math.hypot(st.x, st.y) > 0.92));
   }
 
   updateCamera(dt: number): void {

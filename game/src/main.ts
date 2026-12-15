@@ -6,6 +6,7 @@ import { Game } from './game/game';
 import { WorldRenderer } from './render/renderer';
 import { CLUBS } from './game/clubs';
 import { PlayLog } from './game/framelog';
+import { TouchControls, isTouchDevice } from './game/touch';
 import { Course, CourseUI } from './game/course';
 import { UI, MapMarker, showLoading, clearLoading } from './game/ui';
 import { Vehicles, Vehicle } from './game/vehicles';
@@ -40,6 +41,9 @@ class App {
   private slow = 1;
   /** frame times, slow motion and quality during the current round, for Copy round */
   private playLog = new PlayLog();
+  /** phones and tablets: on-screen stick, look drag, tap to place, buttons */
+  readonly touch: TouchControls;
+  private rotateHinted = false;
   private mapTimer = 0;
   frameMs = 0;
 
@@ -82,7 +86,13 @@ class App {
     ev.shatter = (x, y, z, n) => this.audio.glass(x, y, z, n);
     ev.splash = (x, y, z, s) => this.audio.splash(x, y, z, s);
     this.ui.onAction = (a, n) => this.action(a, n);
+    this.touch = new TouchControls(game.input, document.getElementById('ui')!);
+    this.touch.onFirstTouch = () => { this.audio.start(); this.enableTouch(); };
+    this.touch.onAction = (a) => { if (a === 'pause' && this.mode !== 'title' && !this.ui.cardOpen) this.pause(); };
+    // a finger anywhere (a card button included) switches to touch; so does a phone at load
+    window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.enableTouch(); }, { capture: true });
     this.loadSettings();
+    if (isTouchDevice()) this.enableTouch();
     // pointer lock and pause
     const canvas = game.canvas;
     canvas.addEventListener('mousedown', () => { this.audio.start(); });
@@ -106,6 +116,15 @@ class App {
 
   private saveSettings(): void {
     try { localStorage.setItem(SETTINGS, JSON.stringify({ sens: this.game.sensitivity, vol: this.audio.volume, quality: this.qualityMode })); } catch { /* ignore */ }
+  }
+
+  /** switch to touch controls; on first switch, start a phone at Low quality unless a level is fixed */
+  enableTouch(): void {
+    const inp = this.game.input;
+    if (inp.touch) return;
+    inp.touch = true;
+    document.body.classList.add('touch');
+    if (this.qualityMode === -1) this.game.renderer.setQuality(Math.max(this.game.renderer.quality, 2));
   }
 
   unlockQuiet(): void {
@@ -136,7 +155,7 @@ class App {
     p.yaw = Math.atan2(-(tx - p.x), -(tz - p.z)); p.pitch = 0.02;
   }
 
-  private pause(): void {
+  pause(): void {
     this.prevCard = 'pause';
     this.ui.pause(this.course, this.game.sensitivity, this.audio.volume, this.mode === 'course', this.qualityMode, this.game.renderer.quality);
   }
@@ -163,7 +182,8 @@ class App {
         this.ui.showHud(true);
         this.ui.toast('Free play: anything goes. Esc for the menu.', 'info');
         break;
-      case 'help': this.prevCard = this.ui.cardKind; this.ui.help(); break;
+      case 'club': if (n !== undefined) this.game.clubIndex = n; break;
+      case 'help': this.prevCard = this.ui.cardKind; this.ui.help(this.game.input.touch); break;
       case 'back':
         if (this.prevCard === 'pause') this.pause();
         else this.ui.title(this.course.saved.bestTotal, this.course.coursePar, this.course.saved.rounds);
@@ -229,6 +249,7 @@ class App {
   private sinceUp = 1e9;
   private fastT = 0;
   private qCeiling = 0;
+  private slowRun = 0;
 
   setQualityMode(m: number): void {
     this.qualityMode = m;
@@ -240,8 +261,12 @@ class App {
    *  a step down soon after a probe up fixes the ceiling so it cannot oscillate */
   private autoQuality(wall: number): void {
     if (this.qualityMode !== -1) return;
-    const ms = wall * 1000;
-    if (ms <= 0 || ms > 250) return; // tab switches and loading hitches
+    let ms = wall * 1000;
+    if (ms <= 0) return;
+    if (ms > 250) { // a tab switch or loading hitch, unless it keeps happening: then the device is slow
+      if (++this.slowRun < 5) return;
+      ms = 250;
+    } else this.slowRun = 0;
     this.ftEma += (ms - this.ftEma) * 0.05;
     this.qCool -= wall; this.sinceUp += wall;
     const r = this.game.renderer;
@@ -375,7 +400,11 @@ class App {
     if (planning) {
       for (let i = 0; i < CLUBS.length; i++) if (inp.pressed('Digit' + (i + 1))) g.clubIndex = i;
       if (inp.wheel) g.clubIndex = (g.clubIndex + (inp.wheel > 0 ? 1 : CLUBS.length - 1)) % CLUBS.length;
-      if (inp.clicked(0)) { if (!inp.locked && !inp.lockFailed) inp.lock(); else g.placeCharge(); }
+      if (inp.clicked(0)) {
+        if (inp.touch) this.placeAtTap();
+        else if (!inp.locked && !inp.lockFailed) inp.lock();
+        else g.placeCharge();
+      }
       if ((inp.clicked(2) && !inp.lockFailed) || inp.pressed('KeyZ')) g.removeLastCharge();
       if (inp.pressed('KeyF') && g.charges.length) { this.scan.clear(); g.fire(); }
     } else if (inp.clicked(0) && !inp.locked) inp.lock();
@@ -386,6 +415,15 @@ class App {
       if (inp.pressed('KeyP')) { this.scan.clear(); c.pickUp(); }
     }
     if (c.phase === 'travel' && inp.pressed('KeyT')) { c.travelTo(c.holeIdx, true); ui.toast(`Skipped ahead to the tee of hole ${c.hole.n}.`, 'info'); }
+  }
+
+  /** touch: place a charge where the finger tapped, and say why when it cannot go there */
+  private placeAtTap(): void {
+    const g = this.game, inp = g.input, r = g.canvas.getBoundingClientRect();
+    const nx = ((inp.tapX - r.left) / r.width) * 2 - 1, ny = -(((inp.tapY - r.top) / r.height) * 2 - 1);
+    const c = g.placeChargeAtScreen(nx, ny);
+    if (c === 'far') { this.ui.toast('Too far: walk within 7 m and tap the structure.', 'info'); this.audio.ui('deny'); }
+    else if (!c) { this.ui.toast('Charges only go on this hole\'s structure and the ground around it.', 'info'); this.audio.ui('deny'); }
   }
 
   toggleScan(): void {
@@ -429,8 +467,9 @@ class App {
         const c = this.course;
         const frozen = this.ui.cardOpen || this.ui.bigMapOpen || c.phase === 'intro' || c.phase === 'firing' || c.phase === 'settle' || c.phase === 'result' || c.phase === 'finished';
         if (this.vehicles.active && !frozen) {
-          const f = (inp.key('KeyW') || inp.key('ArrowUp') ? 1 : 0) - (inp.key('KeyS') || inp.key('ArrowDown') ? 1 : 0);
-          const s = (inp.key('KeyA') || inp.key('ArrowLeft') ? 1 : 0) - (inp.key('KeyD') || inp.key('ArrowRight') ? 1 : 0);
+          let f = (inp.key('KeyW') || inp.key('ArrowUp') ? 1 : 0) - (inp.key('KeyS') || inp.key('ArrowDown') ? 1 : 0);
+          let s = (inp.key('KeyA') || inp.key('ArrowLeft') ? 1 : 0) - (inp.key('KeyD') || inp.key('ArrowRight') ? 1 : 0);
+          if (inp.stick) { f = Math.max(-1, Math.min(1, f + inp.stick.y)); s = Math.max(-1, Math.min(1, s - inp.stick.x)); }
           this.driveTick(f, s, inp.key('Space'), inp.looking ? inp.mouseDX : 0);
         } else {
           this.vehicles.drive(DT, 0, 0, true, 0);
@@ -476,13 +515,29 @@ class App {
       if (nv) prompt = `<b>E</b> ${nv.spec.name}`;
       else if (p.climbable) prompt = '<b>Space</b> climb out';
     }
-    if (!g.input.locked && !this.ui.cardOpen && !this.vehicles.active) prompt = prompt || (g.input.lockFailed ? 'Hold the right mouse button to look around' : 'Click to look around');
+    if (g.input.touch) {
+      if (prompt) prompt = prompt.replace('<b>E</b>', '<b>Get in</b>').replace('<b>Space</b>', '<b>Jump</b> to');
+      if (!this.ui.cardOpen && !this.vehicles.active && !(this.touch.looked && this.touch.walked)) prompt = prompt || 'Left thumb to walk · drag on the right to look';
+    } else if (!g.input.locked && !this.ui.cardOpen && !this.vehicles.active) prompt = prompt || (g.input.lockFailed ? 'Hold the right mouse button to look around' : 'Click to look around');
+    if (g.input.touch) {
+      const moving = g.firing.length > 0 || g.destruction.physics.activeCount > 0;
+      this.touch.update({
+        hidden: this.mode === 'title' || this.ui.cardOpen || this.ui.bigMapOpen || !!this.bench,
+        planning: c.phase === 'plan' || this.mode === 'free', plan: c.phase === 'plan', travel: c.phase === 'travel' && this.mode === 'course',
+        driving: !!this.vehicles.active, charges: g.charges.length, nearVehicle: !!this.vehicles.nearest(p.x, p.y, p.z), moving: moving && (c.phase === 'firing' || c.phase === 'settle' || this.mode === 'free'),
+        intro: c.phase === 'intro', course: this.mode === 'course',
+      });
+      // a phone held upright: say once per turn that sideways is better
+      const portrait = innerHeight > innerWidth;
+      if (portrait && !this.rotateHinted && this.mode !== 'title' && !this.ui.cardOpen) { this.ui.toast('Turn your phone sideways for the best view'); this.rotateHinted = true; }
+      else if (!portrait) this.rotateHinted = false;
+    }
     let pen = 0;
     for (const pr of c.prot) if (pr.out) pen += 2;
     this.ui.updateHud({
       phase: c.phase, hole: h, strokes: c.strokes, charges: g.charges.length, club: g.clubIndex, toPar: c.toPar(),
       standing: c.standingFrac, dist: Math.hypot(dx, dz), bearing, driving: this.vehicles.active?.spec.name ?? null,
-      speed: this.vehicles.active?.speed ?? 0, prompt, free: this.mode === 'free', freeShots: c.freeShots, penalties: pen, scan: this.scan.visible, inReach: !!g.aim,
+      speed: this.vehicles.active?.speed ?? 0, prompt, free: this.mode === 'free', freeShots: c.freeShots, penalties: pen, scan: this.scan.visible, inReach: !!g.aim, touch: g.input.touch,
     });
     this.mapTimer -= dt;
     if (this.mapTimer <= 0) {

@@ -1,4 +1,5 @@
-// Keyboard and mouse state with pointer lock.
+// Keyboard and mouse state with pointer lock, plus what the touch layer
+// feeds in (src/game/touch.ts): an analog stick, look deltas and taps.
 
 export class Input {
   readonly down = new Set<string>();
@@ -13,6 +14,16 @@ export class Input {
   /** pointer lock was refused (sandboxed embed): look by dragging with the right button */
   lockFailed = false;
   enabled = true;
+  /** touch mode: no pointer lock; looking, moving and placing come from the touch layer */
+  touch = false;
+  /** a finger is dragging to look */
+  touchLooking = false;
+  private touchMoved = false;
+  /** analog stick: x to the right, y forward, each in -1..1; null when no thumb is on it */
+  stick: { x: number; y: number } | null = null;
+  /** where the last tap landed, in CSS pixels (clicked(0) is set with it) */
+  tapX = 0;
+  tapY = 0;
 
   constructor(private el: HTMLElement) {
     window.addEventListener('keydown', (e) => {
@@ -44,7 +55,7 @@ export class Input {
   }
 
   lock(): void {
-    if (this.locked || this.lockFailed) return;
+    if (this.locked || this.lockFailed || this.touch) return;
     if (!this.el.requestPointerLock) { this.lockFailed = true; return; }
     try {
       const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined;
@@ -53,7 +64,13 @@ export class Input {
   }
 
   /** mouse look is live: captured pointer, or right-drag when capture is refused */
-  get looking(): boolean { return this.locked || (this.buttons & 4) !== 0; }
+  get looking(): boolean { return this.locked || (this.buttons & 4) !== 0 || this.touchLooking || this.touchMoved; }
+
+  /** a look drag from the touch layer, already scaled to mouse pixels */
+  look(dx: number, dy: number): void { this.mouseDX += dx; this.mouseDY += dy; this.touchMoved = true; }
+
+  /** a tap from the touch layer: a left click at a screen point */
+  tap(x: number, y: number): void { this.tapX = x; this.tapY = y; this.clickQ.add(0); }
 
   unlock(): void { if (this.locked) document.exitPointerLock(); }
 
@@ -71,6 +88,7 @@ export class Input {
     this.mouseDX = 0;
     this.mouseDY = 0;
     this.wheel = 0;
+    this.touchMoved = false;
   }
 
   /** synthetic input for automated tests */

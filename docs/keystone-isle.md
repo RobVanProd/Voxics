@@ -590,3 +590,116 @@ aid, and the game's failure decisions never use it.
 | Backspace | Replay hole |
 | P | Pick up or skip (par + 4) |
 | Esc | Menu |
+
+### Phones and tablets
+
+Rob tried the published link on a phone and reported that it was not phone
+friendly. That was accurate. The game had no touch input at all. On an
+iPhone 13 held sideways (750×342 CSS px), the objective line ran over the
+hole panel and the minimap took a large corner of the screen. The key hints
+sat over the club bar, and the prompt said "Click to look around".
+
+Touch mode switches on in either of two cases:
+* at load, when the primary pointer is coarse (or the device has touch and no
+  fine pointer);
+* on the first finger press anywhere, including a card button.
+
+In touch mode, auto quality starts at Low. A touch layer sits under the HUD,
+so cards and the club bar stay on top.
+
+| Touch | Action |
+|---|---|
+| Left thumb (left 42% of the screen) | Floating stick: walk, or drive; push to the rim to run |
+| Drag on the right | Look |
+| Tap the structure | Place a charge there (same 7 m reach as the mouse) |
+| Club bar | Tap a club |
+| Fire, Undo, Caddie, Load | Buttons, shown only in the plan phase |
+| Slow motion (hold) | Shown while things are falling |
+| Get in / Get out, Brake, Jump, Skip to tee | Shown when they apply |
+| Menu, Map, Card | Top-left row under the hole panel |
+
+**Small screens.** A media query below 520 px tall or 720 px wide shrinks
+the hole panel, the minimap, the clubs and the cards.
+* The objective line sits between the hole panel and the minimap instead of
+  centring over both.
+* The touch layer places the Menu row from the hole panel's measured
+  height.
+* Long cards scroll, and their main button stays pinned at the bottom.
+* Holding the phone upright stacks the HUD under the top corners, puts the
+  clubs in a column on the left, and shows a one-off toast suggesting
+  sideways.
+
+**One input bug found and fixed.** The tap rule (at most 10 px of movement,
+under 400 ms) originally timed the press with `performance.now()` inside the
+handlers. Any slow frame between finger down and finger up therefore
+lengthened the press and dropped the tap. A probe dispatched a 60–80 ms
+press through CDP during the headless renderer's ~0.5–0.9 s frames:
+* the event timestamps were 80.1 ms apart;
+* the handler times were 548–648 ms apart.
+
+The old rule drops that tap; the new rule, which uses `event.timeStamp`,
+keeps it. A phone running at a low frame rate is exactly where this would
+have bitten.
+
+The auto-quality controller used to ignore every frame over 250 ms as a hitch.
+Five such frames in a row now count as a slow device (clamped to 250 ms),
+so a very slow phone still steps quality down.
+
+**Checks** (`tools/scratch/touch-check.mjs`, real touch events through CDP,
+each tap sent as a 60 ms press):
+
+| Check | Criterion |
+|---|---|
+| T1 | Stick forward 1.5 s moves the player more than 3 m |
+| T2 | A drag on the right changes yaw |
+| T3 | A tap on the screen point of a caddie charge spot places a charge within 0.75 m of it |
+| T4 | A tap on a club selects it |
+| T5 | The Fire button fires; holding Slow motion brings the time scale under 0.5 |
+| T6 | Map opens and closes; Menu opens the pause card |
+| T7 | No console errors |
+| T8 | The result card's main button is on screen without scrolling, and a tap on it moves on |
+| L1 | No two visible HUD boxes overlap by more than 4 px² in the travel, placed and slow-motion states |
+
+`tools/scratch/scroll-check.mjs` adds S1: a finger drag scrolls the How to play
+card, and its Back button stays on screen.
+
+**Results on the final build** (emulated devices, headless Chromium, software GL):
+
+| Profile | Viewport | T1 moved | T2 Δyaw | T3 offset | T4–T6 | T5 slow | T8 | L1 overlaps | Errors |
+|---|---|---|---|---|---|---|---|---|---|
+| iPhone 13, sideways | 750×342 | 10.19 m | 0.387 | 0.103 m | pass | 0.25 | pass | 0 | 0 |
+| iPhone 13, upright | 390×664 | 10.09 m | 0.387 | 0.103 m | pass | 0.25 | pass | 0 | 0 |
+| Pixel 7, sideways | 863×360 | 10.15 m | 0.387 | 0.103 m | pass | 0.25 | pass | 0 | 0 |
+
+Notes on the results:
+* Every profile scores hole 1 at Par 3 through touch.
+* S1 passes on four profiles (iPhone 13 and Pixel 7, each upright and sideways): a 250 px drag scrolls the card by 156–235 px, and Back stays on screen.
+* Desktop is unchanged:
+  * `make game-check` passes 18/18 tests;
+  * all 27 hole rows are identical apart from wall-clock fields;
+  * every tee and firing camera passes;
+  * the timed round is still 471.7 s, 44 strokes, 0 errors.
+
+**How the checks got here.** Earlier runs of the same harness failed, and the
+failures are kept on record:
+* The first version of L1 found the objective over the hole panel in
+  sideways mode.
+* In upright mode it found the hole panel over the Menu row, the clubs over
+  Fire, and the rotate banner over Undo.
+* T8 found the result card's Next button below the fold.
+* T3 failed on the Pixel 7 profile, and then on the iPhone 13 sideways profile
+  too, once the harness waited for real event timing. That failure exposed
+  the tap-timing bug above.
+* Before the harness sent explicit event times, its taps arrived about 1 s
+  long. Passes from that period were luck of frame timing, and do not count
+  as evidence.
+
+**Not verified.** No real phone has run this; no device is attached to this
+session.
+* Safari's own gestures, notch safe areas and real GPU frame times are
+  unmeasured.
+* The emulated frame times here are software rendering, and say nothing
+  about a phone.
+* After a round on a phone, **Copy round** records that phone's GPU string,
+  frame-time histogram and round length. That is the first real
+  measurement available.

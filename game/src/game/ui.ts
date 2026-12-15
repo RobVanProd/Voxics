@@ -64,6 +64,8 @@ export class UI {
     for (const c of CLUBS) {
       const e = el('div', 'club', this.clubs, `<span class="key">${c.key}</span><span class="sw" style="background:#${c.color.toString(16).padStart(6, '0')}"></span><span class="nm">${c.name}</span>`);
       e.title = c.blurb;
+      const i = this.clubEls.length;
+      e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); this.onAction('club', i); });
       this.clubEls.push(e);
     }
     this.chargeInfo = el('div', 'charge-info', this.hud);
@@ -83,6 +85,7 @@ export class UI {
     });
     this.bigmap = el('div', 'bigmap hidden', this.root);
     this.bigCanvas = el('canvas', 'big', this.bigmap);
+    this.bigmap.addEventListener('pointerdown', () => this.toggleBigMap(false)); // touch: tap to close
     this.bigCanvas.width = 720; this.bigCanvas.height = 648;
     this.base = this.renderBase();
   }
@@ -205,7 +208,7 @@ export class UI {
 
   updateHud(s: {
     phase: string; hole: HoleSpec; strokes: number; charges: number; club: number; toPar: { total: number; par: number; played: number };
-    standing: number; dist: number; bearing: string; driving: string | null; speed: number; prompt: string; free: boolean; freeShots: number; penalties: number; scan: boolean; inReach: boolean;
+    standing: number; dist: number; bearing: string; driving: string | null; speed: number; prompt: string; free: boolean; freeShots: number; penalties: number; scan: boolean; inReach: boolean; touch?: boolean;
   }): void {
     const h = s.hole;
     if (s.free) {
@@ -226,7 +229,9 @@ export class UI {
     const playing = s.phase === 'plan' || s.free;
     this.clubs.classList.toggle('hidden', !playing || !!s.driving);
     this.crosshair.classList.toggle('hidden', !!s.driving || s.phase === 'firing' || s.phase === 'settle');
-    this.set(this.chargeInfo, playing && !s.driving ? (s.charges ? `${s.charges} charge${s.charges > 1 ? 's' : ''} set · <b>F</b> to fire` : s.inReach ? '<b>Click</b> to place a charge' : 'Walk closer to place a charge (7 m reach)') : '');
+    this.set(this.chargeInfo, playing && !s.driving ? (s.touch
+      ? (s.charges ? `${s.charges} charge${s.charges > 1 ? 's' : ''} set · tap <b>Fire</b>` : '<b>Tap</b> the structure (within 7 m) to place a charge')
+      : (s.charges ? `${s.charges} charge${s.charges > 1 ? 's' : ''} set · <b>F</b> to fire` : s.inReach ? '<b>Click</b> to place a charge' : 'Walk closer to place a charge (7 m reach)')) : '');
     let hint = '';
     if (s.driving) hint = '<b>W/S</b> drive · <b>A/D</b> steer · <b>Space</b> brake · <b>E</b> get out';
     else if (s.phase === 'plan') hint = `<b>1–4</b> club · <b>Z</b> undo · <b>R</b> ${s.scan ? 'hide' : 'read the'} load · <b>H</b> caddie · <b>Tab</b> card · <b>Backspace</b> replay · <b>P</b> pick up`;
@@ -281,7 +286,7 @@ export class UI {
       <div class="foot">Voxics engine · every structure is simulated voxel by voxel · <button data-a="bench" class="linkish">Benchmark</button></div>`);
   }
 
-  help(): void {
+  help(touch = false): void {
     this.showCard('help', `
       <h2>How to play</h2>
       <div class="cols">
@@ -289,7 +294,7 @@ export class UI {
           <h3>The game</h3>
           <ul>
             <li>Each hole is a condemned structure. Walk or drive to its <b>tee</b> (the column of light).</li>
-            <li>Place charges on the structure, then fire them all with <b>F</b>. Each charge fired is one <b>stroke</b>.</li>
+            <li>Place charges on the structure, then fire them all with ${touch ? 'the <b>Fire</b> button' : '<b>F</b>'}. Each charge fired is one <b>stroke</b>.</li>
             <li>The hole is finished when the target is down. It must land on the <b>green</b> (the bright outline), or take +1.</li>
             <li>Damage a <b>protected</b> building (red box) and you are out of bounds: +2.</li>
             <li>Structures fail for real: cut what carries the load and the rest follows its centre of mass.</li>
@@ -300,7 +305,18 @@ export class UI {
         </div>
         <div>
           <h3>Controls</h3>
-          <table class="keys">
+          ${touch ? `<table class="keys">
+            <tr><td>Left thumb</td><td>Walk (push to the rim to run) or drive</td></tr>
+            <tr><td>Drag on the right</td><td>Look</td></tr>
+            <tr><td>Tap the structure</td><td>Place a charge there (within 7 m)</td></tr>
+            <tr><td>Club bar</td><td>Tap a club to choose it</td></tr>
+            <tr><td>Fire · Undo</td><td>Fire all charges · remove the last one</td></tr>
+            <tr><td>Caddie · Load</td><td>Ask the caddie · read the load (X-ray)</td></tr>
+            <tr><td>Hold Slow motion</td><td>While things are falling</td></tr>
+            <tr><td>Get in · Brake</td><td>Vehicles</td></tr>
+            <tr><td>Menu · Map · Card</td><td>Replay or pick up a hole is in Menu</td></tr>
+          </table>
+          <p>Hold the phone sideways.</p>` : `<table class="keys">
             <tr><td>Mouse</td><td>Look (click to capture)</td></tr>
             <tr><td>WASD, Shift, Space</td><td>Walk, run, jump / swim; Space climbs out of the water</td></tr>
             <tr><td>Left click</td><td>Place charge</td></tr>
@@ -315,7 +331,7 @@ export class UI {
             <tr><td>T</td><td>Skip to the next tee</td></tr>
             <tr><td>Backspace / P</td><td>Replay hole / pick up</td></tr>
             <tr><td>Esc</td><td>Menu</td></tr>
-          </table>
+          </table>`}
         </div>
       </div>
       <div class="btns"><button data-a="back" class="primary">Back</button></div>`);
@@ -451,7 +467,7 @@ export class UI {
       </div>
       ${inCourse && !course.playing ? `<div class="goto"><span>Go to tee:</span>${holes}</div>` : ''}
       <div class="sliders">
-        <label>Mouse <input type="range" min="0.6" max="4" step="0.1" value="${(sens * 1000).toFixed(1)}" data-s="sens"></label>
+        <label>Look speed <input type="range" min="0.6" max="4" step="0.1" value="${(sens * 1000).toFixed(1)}" data-s="sens"></label>
         <label>Volume <input type="range" min="0" max="1" step="0.05" value="${vol}" data-s="vol"></label>
         <label>Quality <select data-s="quality">${qopts}</select></label>
       </div>

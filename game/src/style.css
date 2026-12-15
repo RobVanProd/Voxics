@@ -120,3 +120,82 @@ table.scorecard td.dim { color: #9a9a8a; }
 .card select { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 6px; border: 1px solid #cdbf9f; background: #fffaf0; color: #1f3b2a; pointer-events: auto; }
 .scorecard.bench td { text-align: left; }
 .scorecard.bench td.l { width: 42%; }
+
+/* --------------------------------------------------------------- touch */
+/* the touch layer sits between the canvas and #ui: the HUD lets touches through, cards and clubs take them */
+.touch-layer { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.t-zone { position: absolute; inset: 0; touch-action: none; }
+.t-base { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); background: rgba(16,24,28,0.25); pointer-events: none; display: none; }
+.t-ghost { left: 92px; top: calc(100% - 92px); opacity: 0.45; }
+.t-knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,0.6); box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.t-top { position: absolute; left: 14px; top: 96px; display: flex; gap: 6px; }
+.t-pad { position: absolute; right: 14px; bottom: 14px; max-height: calc(100% - 150px); display: flex; flex-direction: column-reverse; flex-wrap: wrap-reverse; align-items: flex-end; align-content: flex-start; gap: 8px; }
+.t-btn { pointer-events: auto; touch-action: none; height: 42px; min-width: 64px; padding: 0 14px; border-radius: 21px; border: 1px solid rgba(255,255,255,0.28); background: rgba(16,24,28,0.62); color: #fff; font: 600 13px/1.1 inherit; font-family: inherit; backdrop-filter: blur(6px); -webkit-tap-highlight-color: transparent; }
+.t-btn.small { height: 34px; min-width: 0; padding: 0 12px; font-size: 12px; border-radius: 17px; }
+.t-btn.big { width: 72px; height: 72px; min-width: 0; padding: 0; border-radius: 50%; font-size: 15px; }
+.t-btn.fire { background: rgba(200,69,47,0.88); border-color: rgba(255,220,200,0.6); }
+.t-btn.slow { background: rgba(60,110,170,0.85); font-size: 12px; }
+.t-btn.brake { background: rgba(120,120,120,0.75); }
+.t-btn.down { transform: scale(0.93); filter: brightness(1.25); }
+.t-btn[hidden] { display: none; }
+body.touch .club { pointer-events: auto; touch-action: none; }
+body.touch .bigmap { pointer-events: auto; }
+body.touch .hint, body.touch .crosshair { display: none; }
+body.touch, body.touch #view { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+
+/* --------------------------------------------------- small screens */
+.card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; }
+@media (max-height: 520px), (max-width: 720px) {
+  .hole-panel { left: 10px; top: 10px; padding: 6px 10px; min-width: 0; max-width: 34vw; }
+  .hole-panel .t { font-size: 14px; }
+  .hole-panel .t b { min-width: 20px; height: 20px; line-height: 20px; font-size: 12px; }
+  .hole-panel .sub { font-size: 10px; }
+  .hole-panel .row { font-size: 12px; gap: 10px; margin-top: 4px; }
+  /* between the hole panel (at most 34vw) and the minimap, never under either */
+  .objective { top: 10px; left: calc(34vw + 22px); right: 140px; transform: none; font-size: 12px; white-space: normal; line-height: 1.35; }
+  .toasts { top: 100px; max-width: 60vw; }
+  .toast { font-size: 12px; padding: 5px 10px; }
+  .mini-wrap { right: 10px; top: 10px; }
+  .mini { width: 118px; height: 107px; }
+  .clubs { bottom: 30px; gap: 5px; }
+  .club { padding: 5px 9px 5px 6px; font-size: 12px; gap: 5px; }
+  .club .key { display: none; }
+  .charge-info { bottom: 8px; font-size: 11px; white-space: nowrap; }
+  .prompt { font-size: 13px; top: 58%; white-space: nowrap; }
+  .speedo { right: 100px; bottom: 12px; }
+  .speedo b { font-size: 24px; }
+  .t-top { top: 76px; left: 10px; }
+  .card { padding: 14px 18px 14px; font-size: 13px; width: calc(100vw - 24px); }
+  .card h2 { font-size: 22px; }
+  .card .facts { gap: 6px; margin: 8px 0 2px; }
+  .card .facts div { padding: 5px 8px; font-size: 12px; }
+  .card .btns { margin-top: 10px; }
+  .card p { margin: 6px 0; }
+  /* the main button stays on screen while the card scrolls */
+  .card .btns:not(.col) { position: sticky; bottom: -14px; margin-bottom: -14px; padding: 8px 0 14px; background: #f5eedb; z-index: 1; }
+  .card .btns.col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .card .label { font-size: 30px; margin: 0 0 2px; }
+  .card table.tally { font-size: 13px; }
+  .card table.tally td { padding: 2px; }
+  table.scorecard { margin-top: 8px; font-size: 11px; }
+  table.scorecard th, table.scorecard td { padding: 2px 0; }
+  table.scorecard.nine th:first-child, table.scorecard.nine td.l { width: 44px; }
+  .sc { min-width: 16px; line-height: 16px; }
+}
+@media (max-width: 560px) {
+  .card .cols { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (max-height: 420px) {
+  .hole-panel .sub { display: none; }
+  .mini { width: 96px; height: 87px; }
+  .objective { right: 118px; }
+  .t-top { top: 62px; }
+}
+/* portrait phones: everything stacks under the top-corner HUD (--hud-b, set by the touch layer) */
+@media (orientation: portrait) and (max-width: 720px) {
+  .hole-panel { max-width: 55vw; }
+  .objective { top: calc(var(--hud-b, 124px) + 6px); left: 10px; right: 10px; }
+  .toasts { top: calc(var(--hud-b, 124px) + 56px); max-width: 86vw; }
+  .clubs { left: 10px; top: 42%; bottom: auto; transform: none; flex-direction: column; align-items: flex-start; }
+  .club.on { transform: translateX(4px); }
+}
