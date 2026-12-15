@@ -111,6 +111,34 @@ export class WorldRenderer {
     this.scene.add(this.sky);
   }
 
+  /** render quality levels: pixel-ratio cap and shadow-map resolution */
+  static readonly QUALITY = [
+    { name: 'High', ratio: 2, shadow: 4096 },
+    { name: 'Medium', ratio: 1.25, shadow: 2048 },
+    { name: 'Low', ratio: 1, shadow: 2048 },
+    { name: 'Lowest', ratio: 0.75, shadow: 1024 },
+  ];
+  quality = 0;
+
+  setQuality(level: number): void {
+    const q = WorldRenderer.QUALITY[Math.max(0, Math.min(WorldRenderer.QUALITY.length - 1, level))];
+    this.quality = WorldRenderer.QUALITY.indexOf(q);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.ratio));
+    if (this.sun.shadow.mapSize.x !== q.shadow) {
+      this.sun.shadow.mapSize.set(q.shadow, q.shadow);
+      this.sun.shadow.map?.dispose();
+      (this.sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+  }
+
+  /** GPU name as the browser reports it (unmasked where allowed) */
+  gpuName(): string {
+    const gl = this.renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    try { return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch { return 'unknown'; }
+  }
+
   resize(w: number, h: number): void {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;

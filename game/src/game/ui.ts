@@ -277,7 +277,7 @@ export class UI {
         <button data-a="help">How to play</button>
       </div>
       ${best !== null ? `<div class="best">Best round: <b>${best}</b> (${fmtToPar(best - par)}) · ${rounds} round${rounds === 1 ? '' : 's'} played</div>` : ''}
-      <div class="foot">Voxics engine · every structure is simulated voxel by voxel</div>`);
+      <div class="foot">Voxics engine · every structure is simulated voxel by voxel · <button data-a="bench" class="linkish">Benchmark</button></div>`);
   }
 
   help(): void {
@@ -401,7 +401,26 @@ export class UI {
       <div class="btns"><button data-a="close" class="primary">Close <small>Tab</small></button></div>`);
   }
 
-  pause(course: Course, sens: number, vol: number, inCourse: boolean): void {
+  benchCard(r: Record<string, unknown>): void {
+    const row = (k: string, v: unknown) => `<tr><td class="l">${esc(k)}</td><td>${esc(String(v))}</td></tr>`;
+    this.showCard('bench', `
+      <h2>Benchmark</h2>
+      <p>A fixed 20-second flight over the harbour, the Works and Coral Strand, timed on this machine.</p>
+      <table class="scorecard bench">
+        ${row('Median frame', `${r.medianMs} ms (${r.medianFps} fps)`)}
+        ${row('95th percentile', `${r.p95Ms} ms`)}
+        ${row('Worst frame', `${r.worstMs} ms`)}
+        ${row('Draw calls / triangles', `${r.meanDrawCalls} / ${Number(r.meanTriangles).toLocaleString()}`)}
+        ${row('Quality', `${r.quality}, pixel ratio ${r.pixelRatio}, ${r.canvas}`)}
+        ${row('GPU', r.gpu)}
+      </table>
+      <div class="btns"><button data-a="benchcopy">Copy result</button><button data-a="benchdone" class="primary">Done</button></div>`);
+  }
+
+  pause(course: Course, sens: number, vol: number, inCourse: boolean, qualityMode = -1, level = 0): void {
+    const qn = ['High', 'Medium', 'Low', 'Lowest'];
+    const qopts = [`<option value="-1"${qualityMode === -1 ? ' selected' : ''}>Auto (now ${qn[level]})</option>`]
+      .concat(qn.map((n, i) => `<option value="${i}"${qualityMode === i ? ' selected' : ''}>${n}</option>`)).join('');
     const holes = course.island.holes.map((h, i) => `<button data-a="goto" data-n="${i}" class="mini-b ${course.records[i].total !== null ? 'done' : ''}">${h.n}</button>`).join('');
     this.showCard('pause', `
       <h2>Paused</h2>
@@ -416,7 +435,9 @@ export class UI {
       <div class="sliders">
         <label>Mouse <input type="range" min="0.6" max="4" step="0.1" value="${(sens * 1000).toFixed(1)}" data-s="sens"></label>
         <label>Volume <input type="range" min="0" max="1" step="0.05" value="${vol}" data-s="vol"></label>
-      </div>`);
+        <label>Quality <select data-s="quality">${qopts}</select></label>
+      </div>
+      <div class="foot"><button data-a="bench" class="linkish">Run the 20 s benchmark</button></div>`);
   }
 
 }

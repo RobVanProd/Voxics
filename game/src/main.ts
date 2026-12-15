@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { generateIslandAsync, Island } from './game/island';
 import { Game } from './game/game';
+import { WorldRenderer } from './render/renderer';
 import { CLUBS } from './game/clubs';
 import { Course, CourseUI } from './game/course';
 import { UI, MapMarker, showLoading, clearLoading } from './game/ui';
@@ -91,11 +92,12 @@ class App {
       const s = JSON.parse(localStorage.getItem(SETTINGS) || '{}');
       if (s.sens) this.game.sensitivity = s.sens;
       if (s.vol !== undefined) this.audio.setVolume(s.vol);
+      if (typeof s.quality === 'number') this.setQualityMode(s.quality);
     } catch { /* ignore */ }
   }
 
   private saveSettings(): void {
-    try { localStorage.setItem(SETTINGS, JSON.stringify({ sens: this.game.sensitivity, vol: this.audio.volume })); } catch { /* ignore */ }
+    try { localStorage.setItem(SETTINGS, JSON.stringify({ sens: this.game.sensitivity, vol: this.audio.volume, quality: this.qualityMode })); } catch { /* ignore */ }
   }
 
   unlockQuiet(): void {
@@ -128,7 +130,7 @@ class App {
 
   private pause(): void {
     this.prevCard = 'pause';
-    this.ui.pause(this.course, this.game.sensitivity, this.audio.volume, this.mode === 'course');
+    this.ui.pause(this.course, this.game.sensitivity, this.audio.volume, this.mode === 'course', this.qualityMode, this.game.renderer.quality);
   }
 
   action(a: string, n?: number): void {
@@ -166,7 +168,109 @@ class App {
       case 'goto': this.ui.hideCards(); this.course.travelTo(n ?? 0, true); break;
       case 'sens': this.game.sensitivity = (n ?? 2.2) / 1000; this.saveSettings(); break;
       case 'vol': this.audio.setVolume(n ?? 0.8); this.saveSettings(); break;
+      case 'quality': this.setQualityMode(n ?? -1); this.saveSettings(); break;
+      case 'bench': this.startBench(); break;
+      case 'benchdone':
+        if (this.mode === 'title') this.ui.title(this.course.saved.bestTotal, this.course.coursePar, this.course.saved.rounds);
+        else this.ui.hideCards();
+        break;
+      case 'benchcopy': {
+        const txt = JSON.stringify(this.benchResult);
+        try { navigator.clipboard.writeText(txt).then(() => this.ui.toast('Benchmark result copied.', 'info'), () => this.ui.toast('Copy was refused; the numbers are on the card.', 'info')); }
+        catch { this.ui.toast('Copy was refused; the numbers are on the card.', 'info'); }
+        break;
+      }
     }
+  }
+
+  // ------------------------------------------------------- render quality
+
+  /** -1 = automatic, else a fixed WorldRenderer.QUALITY level */
+  qualityMode = -1;
+  private ftEma = 16.7;
+  private qCool = 2;
+  private sinceUp = 1e9;
+  private fastT = 0;
+  private qCeiling = 0;
+
+  setQualityMode(m: number): void {
+    this.qualityMode = m;
+    if (m >= 0) this.game.renderer.setQuality(m);
+    else { this.qCeiling = 0; this.qCool = 2; }
+  }
+
+  /** automatic quality: step down when frames run long, probe back up when they sit at vsync;
+   *  a step down soon after a probe up fixes the ceiling so it cannot oscillate */
+  private autoQuality(wall: number): void {
+    if (this.qualityMode !== -1) return;
+    const ms = wall * 1000;
+    if (ms <= 0 || ms > 250) return; // tab switches and loading hitches
+    this.ftEma += (ms - this.ftEma) * 0.05;
+    this.qCool -= wall; this.sinceUp += wall;
+    const r = this.game.renderer;
+    this.fastT = this.ftEma < 17.5 ? this.fastT + wall : 0;
+    if (this.qCool > 0) return;
+    if (this.ftEma > 24 && r.quality < WorldRenderer.QUALITY.length - 1) {
+      r.setQuality(r.quality + 1);
+      if (this.sinceUp < 15) this.qCeiling = r.quality;
+      this.qCool = 3; this.ftEma = 16.7; this.fastT = 0;
+    } else if (this.fastT > 10 && r.quality > this.qCeiling) {
+      r.setQuality(r.quality - 1);
+      this.qCool = 3; this.sinceUp = 0; this.fastT = 0;
+    }
+  }
+
+  // ------------------------------------------------------------ benchmark
+
+  private bench: { t: number; ms: number[]; calls: number; tris: number; n: number; hud: boolean } | null = null;
+  benchResult: Record<string, unknown> | null = null;
+  static readonly BENCH_S = 20;
+
+  private startBench(): void {
+    this.ui.hideCards();
+    this.unlockQuiet();
+    this.bench = { t: 0, ms: [], calls: 0, tris: 0, n: 0, hud: this.mode !== 'title' };
+    this.ui.showHud(false);
+  }
+
+  /** camera along a fixed path over the districts: high orbit, Harbour Street, the Works, Coral Strand */
+  private benchCamera(t: number): { pos: THREE.Vector3; look: THREE.Vector3 } {
+    const seg = Math.min(3, Math.floor(t / 5)), u = Math.min(1, (t - seg * 5) / 5);
+    const L = (a: number, b: number) => a + (b - a) * u;
+    if (seg === 0) {
+      const a = L(0.6, 1.4);
+      return { pos: new THREE.Vector3(122 + Math.sin(a) * 140, 70, 106 + Math.cos(a) * 140), look: new THREE.Vector3(122, 10, 106) };
+    }
+    if (seg === 1) { const x = L(95, 170); return { pos: new THREE.Vector3(x, 15, 152), look: new THREE.Vector3(x + 20, 11, 149) }; }
+    if (seg === 2) { const x = L(130, 175), z = L(80, 50); return { pos: new THREE.Vector3(x, 30, z), look: new THREE.Vector3(165, 12, 45) }; }
+    const z = L(80, 135);
+    return { pos: new THREE.Vector3(205, 14, z), look: new THREE.Vector3(185, 10, z + 10) };
+  }
+
+  private benchFrame(wall: number): void {
+    const b = this.bench!;
+    b.t += wall;
+    const g = this.game;
+    const c = this.benchCamera(b.t);
+    g.cine = { pos: c.pos, look: c.look, t: 0, dur: 1 };
+    g.renderer.camera.position.copy(c.pos);
+    g.renderer.camera.lookAt(c.look);
+    if (b.t > 0.75) { b.ms.push(wall * 1000); b.calls += g.renderer.stats.calls; b.tris += g.renderer.stats.triangles; b.n++; }
+    if (b.t < App.BENCH_S) return;
+    const ms = b.ms.slice().sort((x, y) => x - y);
+    const q = (f: number) => ms[Math.min(ms.length - 1, Math.floor(f * ms.length))];
+    const r = g.renderer;
+    this.benchResult = {
+      frames: ms.length, medianMs: +q(0.5).toFixed(1), p95Ms: +q(0.95).toFixed(1), worstMs: +ms[ms.length - 1].toFixed(1),
+      medianFps: +(1000 / q(0.5)).toFixed(0), meanDrawCalls: Math.round(b.calls / Math.max(1, b.n)), meanTriangles: Math.round(b.tris / Math.max(1, b.n)),
+      quality: WorldRenderer.QUALITY[r.quality].name, pixelRatio: +r.renderer.getPixelRatio().toFixed(2),
+      canvas: `${r.renderer.domElement.width}x${r.renderer.domElement.height}`, gpu: r.gpuName(), date: new Date().toISOString().slice(0, 10),
+    };
+    try { localStorage.setItem('keystone-isle-bench', JSON.stringify(this.benchResult)); } catch { /* ignore */ }
+    this.bench = null;
+    g.cine = null;
+    if (b.hud) this.ui.showHud(true);
+    this.ui.benchCard(this.benchResult);
   }
 
   // -------------------------------------------------------------- vehicles
@@ -199,7 +303,7 @@ class App {
     const g = this.game, inp = g.input, ui = this.ui, c = this.course;
     if (ui.cardOpen) {
       if (inp.pressed('Enter') || inp.pressed('NumpadEnter')) {
-        const map: Record<string, string> = { title: 'start', intro: 'play', result: 'next', finished: 'free', scorecard: 'close', help: 'back', pause: 'resume' };
+        const map: Record<string, string> = { title: 'start', intro: 'play', result: 'next', finished: 'free', scorecard: 'close', help: 'back', pause: 'resume', bench: 'benchdone' };
         const a = map[ui.cardKind!];
         if (a) this.action(a);
       }
@@ -253,7 +357,9 @@ class App {
       g.renderer.camera.position.copy(g.cine.pos);
       g.renderer.camera.lookAt(g.cine.look);
     }
-    if (this.mode === 'course' && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') this.course.clock(wall);
+    if (this.bench) this.benchFrame(wall);
+    else this.autoQuality(wall);
+    if (this.mode === 'course' && !this.bench && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') this.course.clock(wall);
     this.acc += dt;
     let steps = 0;
     while (this.acc >= DT && steps < 4) {

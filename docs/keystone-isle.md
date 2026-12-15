@@ -183,6 +183,29 @@ The headless checks below run the real `Destruction` loop and the same
   - **GPU frame time on real hardware is unmeasured.** Only a software
     rasteriser is available here. Its timings show a 2.3–2.4× lower frame
     cost with the cached shadow pass, but treat that as relative only.
+- **Adaptive quality.** Four levels, each a pixel ratio and shadow-map size:
+  High 2 / 4096, Medium 1.25 / 2048, Low 1 / 2048, Lowest 0.75 / 1024.
+  - Auto is the default. It steps down one level when the smoothed frame
+    time exceeds 24 ms (3 s cooldown), and probes back up after 10 s
+    below 17.5 ms.
+  - A step down within 15 s of a step up caps the level, so it does not
+    oscillate.
+  - The pause menu can fix a level instead. Fixed levels persist with the
+    other settings.
+  - Under the software rasteriser, Auto fell to Lowest and held, and a
+    fixed Medium held. Neither tells us what happens on a real GPU.
+- **Benchmark (the instrument for the unmeasured number).** Title →
+  Benchmark, or Pause → Run the 20 s benchmark. It flies a fixed 20 s path
+  over the harbour, the Works and Coral Strand. It reports:
+  - median, 95th-percentile and worst frame time;
+  - mean draw calls and triangles;
+  - quality level, pixel ratio and canvas size;
+  - the WebGL renderer string.
+
+  It records from 0.75 s in, and "Copy result" puts the result on the
+  clipboard. Headless SwiftShader gives a median of 316.6 ms, p95
+  400.1 ms, 1,146 calls and 793k triangles at High, ratio 1, 1280×720.
+  That is a software-renderer floor, not a hardware figure.
 
 ## Physics honesty
 
