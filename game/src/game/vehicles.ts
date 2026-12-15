@@ -105,6 +105,8 @@ export class Vehicle {
   occupied = false;
   airborne = false;
   bump = 0;
+  /** seconds before this vehicle can ram again: one run, one hit */
+  ramCool = 0;
 
   constructor(readonly kind: VehicleKind, opaque: THREE.Material, glass: THREE.Material) {
     this.spec = SPECS[kind];
@@ -287,6 +289,7 @@ export class Vehicles {
 
   private move(v: Vehicle, dt: number): void {
     const s = v.spec;
+    v.ramCool = Math.max(0, v.ramCool - dt);
     const fx = v.fwdX, fz = v.fwdZ;
     const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
     const dx = (fx * v.speed + rx * v.slip) * dt, dz = (fz * v.speed + rz * v.slip) * dt;
@@ -297,17 +300,21 @@ export class Vehicles {
       const sp = Math.abs(v.speed);
       const tag = this.world.getTag(hit[0], hit[1], hit[2]) & TAG_ID_MASK;
       const mat = this.world.get(hit[0], hit[1], hit[2]);
-      const rammable = !isAnchor[mat] && sp >= s.ramSpeed && v.occupied && this.ramAllowed(hit, s.ramRadius, v.kind);
+      const rammable = !isAnchor[mat] && sp >= s.ramSpeed && v.occupied && v.ramCool <= 0 && this.ramAllowed(hit, s.ramRadius, v.kind);
       if (rammable) {
         const hx = (hit[0] + 0.5) * VS, hy = (hit[1] + 0.5) * VS, hz = (hit[2] + 0.5) * VS;
         const rb = ramBlast(v.kind, sp, fx * lead, fz * lead);
         this.destruction.blast(hx, Math.max(hy, v.y + 0.7), hz, rb.radius, rb.power, rb.opts);
         this.destruction.flush();
         this.hooks.ram?.(hx, hy, hz, sp, v.kind, tag);
-        v.speed *= 0.55;
+        // the hit takes most of the way out of it: below ramming speed, and no
+        // second blast for a moment, so carrying on into the wreck is a shove,
+        // not another ram (a 9 m/s hit used to keep 5 m/s and ram again)
+        v.speed = Math.min(v.speed * 0.55, s.ramSpeed * 0.6);
+        v.ramCool = 0.8;
       } else {
         if (sp > 3) this.hooks.thud?.(sp);
-        if (v.occupied && sp >= s.ramSpeed && !isAnchor[mat] && tag && this.toastCool <= 0) {
+        if (v.occupied && sp >= s.ramSpeed && v.ramCool <= 0 && !isAnchor[mat] && tag && this.toastCool <= 0) {
           this.hooks.toast('Course property: that one takes charges, not bumpers.', 'bad');
           this.toastCool = 3;
         }

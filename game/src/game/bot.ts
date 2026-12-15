@@ -224,7 +224,8 @@ export function timedRound(game: Game, course: Course, island: Island, opts: { s
     for (let k = 0; k < rams.length && course.phase === 'plan'; k++) {
       const q = rams[k];
       const d = q.dir ?? [0, 0, -1];
-      const back = 9;
+      // run-up: long enough for full ram radius (7.5 m/s) where the ground allows; the barn yard is short
+      const back = rec.hole === 15 ? 16 : 9;
       const sx = q.x - d[0] * back, sz = q.z - d[2] * back;
       let done = false;
       for (let attempt = 0; attempt < 4 && !done && course.phase === 'plan'; attempt++) {
@@ -261,7 +262,19 @@ export function timedRound(game: Game, course: Course, island: Island, opts: { s
           if (t > 1.5 && Math.abs(tr.speed) < 1) { if ((slow += DT) > 0.6) break; } else slow = 0;
         }
         if ((course.phase as string) === 'settle' || course.strokes > s0) { rec.rams++; done = true; settle(rec, true); }
-        else rec.fails.push(`ram ${k + 1} attempt ${attempt + 1}: no stroke, truck at (${tr.x.toFixed(1)},${tr.z.toFixed(1)}) speed ${tr.speed.toFixed(1)}`);
+        else {
+          // what is in front of the bumper: material/tag/rubble, for the record
+          const w = game.world, seen = new Set<string>();
+          for (const r of [-0.9, 0, 0.9]) for (let f = 2.4; f <= 3.2; f += 0.4) for (let y = tr.y + 0.3; y <= tr.y + 2.7; y += 0.25) {
+            const px = tr.x + tr.fwdX * f + Math.cos(tr.yaw) * r, pz = tr.z + tr.fwdZ * f - Math.sin(tr.yaw) * r;
+            const vx = Math.floor(px * INV_VS), vy = Math.floor(y * INV_VS), vz = Math.floor(pz * INV_VS);
+            const m = w.get(vx, vy, vz);
+            if (m) seen.add(`${m}/${w.getTag(vx, vy, vz)}@${(y - tr.y).toFixed(1)}`);
+          }
+          let near = Infinity;
+          for (const bd of game.destruction.physics.bodies) near = Math.min(near, Math.hypot(bd.px - tr.x, bd.pz - tr.z));
+          rec.fails.push(`ram ${k + 1} attempt ${attempt + 1}: no stroke, truck at (${tr.x.toFixed(1)},${tr.y.toFixed(2)},${tr.z.toFixed(1)}) yaw ${tr.yaw.toFixed(2)} speed ${tr.speed.toFixed(1)}; ahead ${[...seen].slice(0, 8).join(' ')}; nearest body ${near.toFixed(1)} m`);
+        }
         // back off for the next run
         if (course.phase === 'plan') { let g = 0; while (g++ < 90) step(-1, 0); stop(); }
       }

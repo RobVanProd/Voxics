@@ -292,7 +292,7 @@ export class UI {
             <li>The hole is finished when the target is down. It must land on the <b>green</b> (the bright outline), or take +1.</li>
             <li>Damage a <b>protected</b> building (red box) and you are out of bounds: +2.</li>
             <li>Structures fail for real: cut what carries the load and the rest follows its centre of mass.</li>
-            <li><b>Ram holes</b> (15 and 16): the works truck is a club. Every run that hits the target at ramming speed (18 km/h and up) is a stroke.</li>
+            <li><b>Ram holes</b> (15 and 16): the works truck is a club. Every run that hits the target at ramming speed (18 km/h and up) is a stroke; the truck hits hardest from 27 km/h.</li>
           </ul>
           <h3>Clubs</h3>
           <ul>${CLUBS.map((c) => `<li><b>${c.key} ${c.name}</b>: ${c.blurb}</li>`).join('')}</ul>

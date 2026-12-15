@@ -439,7 +439,11 @@ export function buildBackNine(b: Builder, t: Terrain): HoleSpec[] {
     // A loading bin cantilevered out north over the pit edge. Two timber
     // front legs carry it; two steel back legs hold its tail down. Lose the
     // back legs and the load takes it over the front legs into the pit.
-    const legs: [number, number, number][] = [[-12, -3, M.WOOD_DARK], [9, -3, M.WOOD_DARK], [-12, 10, M.RUST], [9, 10, M.RUST]];
+    // The front legs stand back under the tail (about 1.4 m behind the load's
+    // centre of mass) so the bin goes over them instead of coming to rest on
+    // them, and 2.5 m from the back legs so a ram cannot take them too. At
+    // 1.9 m the steel could not hold the tail down (it tipped at generation).
+    const legs: [number, number, number][] = [[-12, -1, M.WOOD_DARK], [9, -1, M.WOOD_DARK], [-12, 10, M.STEEL], [9, 10, M.STEEL]];
     const BX0 = -11, BX1 = 10, BZ0 = -22, BZ1 = 9;
     // The truck's run-up: a gravel apron level with the back legs for 8 m,
     // then a 21 m ramp up to the haul road. Without it the ground steps a
@@ -482,7 +486,7 @@ export function buildBackNine(b: Builder, t: Terrain): HoleSpec[] {
     holes.push({
       n: 15, name: 'The Hopper', district: 'Quarry', par: 2, targetTag: 15,
       intro: 'A ram hole: the works truck is a club here, and every run you make at the hopper at ramming speed counts as a stroke. The loading bin hangs out over the pit on two timber legs, and two steel back legs hold its tail down. Put the lot into the pit.',
-      tip: 'Ram the two steel back legs, from the road side, at speed (anything over 18 km/h). With its tail free the load takes the bin over the front legs.',
+      tip: 'Ram the two steel back legs from the road side. 18 km/h counts as a stroke, but only 27 km/h and up hits with the truck\'s full weight: come down the apron flat out. With its tail free the load takes the bin over the front legs.',
       protect: [],
       green: { x0: 178, z0: 30, x1: 206, z1: 56, yMax: 13, label: 'The quarry pit' },
       greenNeed: 0.5, downAt: 0.3,

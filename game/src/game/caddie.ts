@@ -107,11 +107,20 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
         { name: 'two south legs', charges: [{ club: 'iron', x: 122.1, y: b + 0.6, z: 94.9 }, { club: 'iron', x: 125.9, y: b + 0.6, z: 94.9 }] },
       ];
     }
-    case 15: return [
-      // rams: the truck's blast at the face of each steel back leg it hits,
-      // northbound at 8 m/s (the blast sits 0.7 m above the truck's wheels)
-      { name: 'ram both back legs, northbound', charges: [BACK.hopper[0] - 2.6, BACK.hopper[0] + 2.6].map((x) => ({ club: 'ram' as const, x, y: g(x, BACK.hopper[1] + 4.5) + 0.7, z: BACK.hopper[1] + 3.125, dir: [0, 0, -1] as [number, number, number], speed: 8 })) },
-    ];
+    case 15: {
+      // rams: the truck's blast where a real drive meets each steel back leg
+      // (__vx.ramRun: contact 0.63 m above the gravel apron, 0.27 m inboard
+      // of the truck's centre line), northbound at 8 m/s. The ram radius is
+      // full from 7.5 m/s; a 16 m run-up gives 9.2 m/s, a 9 m one only 6.8,
+      // and at 6.8 this line made par in 2 of 10 seeds (full radius: 10/10)
+      const xc = Math.round(BACK.hopper[0] * 4), zc = Math.round(BACK.hopper[1] * 4);
+      let ay = 1e9;
+      for (const dx of [-12, 9]) for (let a = 0; a < 3; a++) for (let c = 0; c < 3; c++) ay = Math.min(ay, t.topY(xc + dx + a, zc + 10 + c));
+      const y = (ay + 1) / 4 + 0.63;
+      return [
+        { name: 'ram both back legs, northbound', charges: [BACK.hopper[0] - 2.87, BACK.hopper[0] + 2.38].map((x) => ({ club: 'ram' as const, x, y, z: BACK.hopper[1] + 3.125, dir: [0, 0, -1] as [number, number, number], speed: 8 })) },
+      ];
+    }
     case 16: {
       const b = gmax([[140, 63], [152, 63], [140, 73], [152, 73]]);
       return [

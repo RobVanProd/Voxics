@@ -495,7 +495,7 @@ async function boot(): Promise<void> {
      * `back` metres short along the line's direction, hold W through the real
      * vehicle controller, and report the contact and what the course made of it.
      */
-    ramRun(n: number, k = 0, back = 9, offset = 0) {
+    ramRun(n: number, k = 0, back = n === 15 ? 16 : 9, offset = 0) {
       const c = app.course, h = island.holes[n - 1];
       if (c.holeIdx !== n - 1 || (c.phase !== 'plan' && c.phase !== 'settle')) {
         if (app.mode !== 'course') app.action('start');

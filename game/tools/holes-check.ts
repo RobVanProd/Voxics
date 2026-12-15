@@ -43,11 +43,29 @@ for (const h of isl.holes) {
     const w0 = performance.now();
     let simT = 0, maxStep = 0;
     const step = () => { const s = performance.now(); d.update(DT); maxStep = Math.max(maxStep, performance.now() - s); simT += DT; };
+    // Charges in a line are fired together. Rams are not: each is a stroke of
+    // its own and the course settles and judges between them (course.ts), so
+    // the harness does the same and stops early if the target is down.
+    const rams = line.charges.every((c) => c.club === 'ram');
+    let used = 0;
     for (const c of line.charges) {
+      used++;
       if (c.club === 'ram') {
         const [fx, , fz] = c.dir ?? [0, 0, -1];
         const rb = ramBlast('truck', c.speed ?? 8, fx, fz);
         d.blast(c.x, c.y, c.z, rb.radius, rb.power, rb.opts);
+        d.flush();
+        if (rams && used < line.charges.length) {
+          let t = 0, calm = 0;
+          while (t < 16) {
+            step(); t += DT;
+            const f = fallenOf(d.physics.bodies, baked, h.targetTag, h.green);
+            calm = f.moving === 0 ? calm + DT : 0;
+            if (calm > 1.5 && t > 2.5) break;
+          }
+          if (countStanding(world, target, h.targetTag) / (target.length / 3) <= h.downAt) break;
+        }
+        continue;
       } else {
         const club = CLUBS.find((k) => k.id === c.club)!;
         d.blast(c.x, c.y, c.z, club.radius, club.power, club.push ? { push: c.dir ?? [0, 0, -1], pushImpulse: club.push } : {});
@@ -64,7 +82,7 @@ for (const h of isl.holes) {
     }
     const standing = countStanding(world, target, h.targetTag);
     const fallen = fallenOf(d.physics.bodies, baked, h.targetTag, h.green);
-    const res = evaluate(h, line.charges.length, standing, target.length / 3,
+    const res = evaluate(h, rams ? used : line.charges.length, standing, target.length / 3,
       fallen, prot.map((p) => ({ name: p.name, initial: p.coords.length / 3, standing: countStanding(world, p.coords, p.tag) })));
     const row = `hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | strokes ${res.strokes} -> ${res.down ? res.total + ' ' + res.label.padEnd(12) : 'NOT DOWN       '} | down ${res.down ? 'Y' : 'N'} standing ${(res.standingFrac * 100).toFixed(1)}% | green ${(res.greenFrac * 100).toFixed(1)}% of fallen ${fallen.total} | prot ${res.protectedLoss.map((p) => p.lost).join(',')} | sim ${simT.toFixed(1)} s wall ${((performance.now() - w0) / 1000).toFixed(1)} s maxStep ${maxStep.toFixed(0)} ms bodies ${d.physics.bodies.length}`;
     if (!SEEDS) console.log(row);
