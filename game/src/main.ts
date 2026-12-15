@@ -478,6 +478,7 @@ async function boot(): Promise<void> {
   const island = await generateIslandAsync((label, f) => showLoading(label, f * 0.7));
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   const game = new Game(canvas, island.world, island.terrain);
+  game.setAmbient(island.chimneys);
   const total = island.world.dirty.size;
   game.renderer.camera.position.set(122 + Math.sin(0.6) * 150, 72, 106 + Math.cos(0.6) * 150);
   while (island.world.dirty.size) {
@@ -580,7 +581,7 @@ async function boot(): Promise<void> {
         drive: { vehicles: app.vehicles, enter: (v) => app.enterVehicle(v), exit: () => app.exitVehicle(), tick: (f, s, b) => app.driveTick(f, s, b) },
       });
     },
-    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
+    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, calls: game.renderer.stats.calls, ambient: game.ambient ? { chimneys: game.ambient.chimneyCount, smoking: game.ambient.smokingCount, puffs: game.ambient.puffCount } : null, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
   };
 }
 

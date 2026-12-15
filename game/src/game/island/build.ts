@@ -10,6 +10,8 @@ export class Builder {
   tag = 0;
   /** voxel bounding box of everything written with each tag */
   readonly tagBox = new Map<number, [number, number, number, number, number, number]>();
+  /** chimney caps for ambient smoke: (x, y, z, x2, z2) voxel corners of each cap */
+  readonly chimneys: number[] = [];
   constructor(public w: VoxelWorld) {}
 
   set(x: number, y: number, z: number, m: number): void {

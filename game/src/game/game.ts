@@ -7,6 +7,7 @@ import { Destruction } from '../engine/destruction';
 import { Input } from '../engine/input';
 import { WorldRenderer } from '../render/renderer';
 import { Water } from '../render/water';
+import { Ambient } from '../render/ambient';
 import { BodyRenderer, ParticleRenderer } from '../render/dynamic';
 import { Player } from './player';
 import { CLUBS, Club } from './clubs';
@@ -37,6 +38,8 @@ export class Game {
   readonly destruction: Destruction;
   readonly renderer: WorldRenderer;
   readonly water: Water;
+  /** gulls and chimney smoke (render-only); set by setAmbient */
+  ambient: Ambient | null = null;
   readonly bodies: BodyRenderer;
   readonly particles: ParticleRenderer;
   readonly player: Player;
@@ -286,12 +289,19 @@ export class Game {
     (this.previewRing.material as THREE.MeshBasicMaterial).color.setHex(this.club.color);
   }
 
+  /** start the ambient layer: chimneys are Island.chimneys */
+  setAmbient(chimneys: number[]): void {
+    this.ambient = new Ambient(this.world, chimneys);
+    this.renderer.scene.add(this.ambient.group);
+  }
+
   render(dt: number): void {
     this.renderer.updateChunks();
     this.bodies.sync(this.destruction.physics.bodies);
     this.particles.update();
     this.water.update(this.time);
     const cam = this.renderer.camera;
+    this.ambient?.update(dt, this.time, cam.position);
     const focus = this.follow ? this.follow.pos : this.cine ? this.cine.look : cam.position.clone().add(cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(25));
     const dynamic = this.destruction.physics.activeCount > 0 || this.firing.length > 0 || !!this.follow || this.particles.chipsMesh.count > 0;
     this.renderer.updateSun(focus, dynamic);

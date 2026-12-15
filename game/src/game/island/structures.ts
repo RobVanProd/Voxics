@@ -165,6 +165,8 @@ export function townhouse(f: Frame, o: HouseOpts): { top: number; height: number
     const cv = Math.floor(D / 2) + (ridgeAlongU ? 1 : 3);
     f.box(cu, top + 1, cv, cu + 1, rt + roofLayers + 2, cv + 1, M.BRICK);
     f.box(cu - 1 + 1, rt + roofLayers + 3, cv, cu + 1, rt + roofLayers + 3, cv + 1, M.BRICK_DARK);
+    const [xa, za] = f.map(cu, cv), [xb, zb] = f.map(cu + 1, cv + 1);
+    f.b.chimneys.push(xa, f.oy + rt + roofLayers + 3, za, xb, zb);
   }
   return { top, height: rt + roofLayers };
 }

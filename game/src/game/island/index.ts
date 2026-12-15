@@ -16,6 +16,8 @@ export interface Island {
   holes: HoleSpec[];
   districts: DistrictInfo;
   tagBox: Map<number, [number, number, number, number, number, number]>;
+  /** chimney caps (Builder.chimneys) for ambient smoke */
+  chimneys: number[];
   ms: { terrain: number; holes: number; districts: number; settle: number; total: number };
   /** generator residue removed by the settle pass, and loose pieces left in place */
   settle: { removedPieces: number; removedVoxels: number; loose: { n: number; at: [number, number, number] }[] };
@@ -59,7 +61,7 @@ export function generateIsland(): Island {
   const settle = settleWorld(world);
   const t4 = performance.now();
   world.compact();
-  return { world, terrain, holes, districts, tagBox: b.tagBox, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
+  return { world, terrain, holes, districts, tagBox: b.tagBox, chimneys: b.chimneys, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
 }
 
 const nextFrame = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -83,5 +85,5 @@ export async function generateIslandAsync(progress: (label: string, frac: number
   const settle = settleWorld(world);
   const t4 = performance.now();
   world.compact();
-  return { world, terrain, holes, districts, tagBox: b.tagBox, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
+  return { world, terrain, holes, districts, tagBox: b.tagBox, chimneys: b.chimneys, settle, ms: { terrain: t1 - t0, holes: t2 - t1, districts: t3 - t2, settle: t4 - t3, total: performance.now() - t0 } };
 }

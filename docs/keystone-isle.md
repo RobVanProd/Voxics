@@ -56,6 +56,28 @@ districts and a sea stack:
 - **Gannet Ledge and Cove Lawn:** the west shore, with a wrecked coaster on
   the ledge and the fairground wheel on the lawn above the cove.
 
+**Ambient life** (`src/render/ambient.ts`) is render-only.
+
+- **Gulls.** Twenty voxel gulls circle five coastal places: the harbour, the
+  pier head, Gull Point, the Stack and Gannet Ledge.
+  - Each flies above the tallest thing under its circle and banks into its
+    turn.
+  - It switches between flapping and gliding.
+- **Chimney smoke.** The 17 chimneys of the island's houses put up soft
+  voxel smoke that drifts downwind.
+  - A chimney smokes only while its cap stands and is open to the sky, so
+    knocking it down or burying it in rubble stops the smoke.
+  - A hole reset rebuilds the chimney, and the smoke comes back.
+- **Effect on the game.** None. The layer has its own RNG and never writes to
+  the world, the destruction loop or the score. Generation only records
+  where the chimney caps are.
+  - `make game-check` rows are identical to the build before it, apart from
+    wall time.
+  - The browser timed round is identical: 471.7 s, 44 against par 45,
+    0 errors.
+  - The layer costs 4 draw calls and casts no shadows. The shadow map is
+    still only re-rendered when the world changes.
+
 Vehicles:
 
 | Vehicle | Where it starts |
