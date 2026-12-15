@@ -56,6 +56,8 @@ export class Game {
   sensitivity = 0.0022;
   aim: (RayHit & { px: number; py: number; pz: number }) | null = null;
   reach = 7;
+  /** the app turns the charge preview on only while a charge can be placed */
+  previewEnabled = true;
   private preview: THREE.Mesh;
   private previewRing: THREE.Mesh;
   private chargeGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
@@ -209,7 +211,7 @@ export class Game {
   walkInput(dt: number): void {
     const inp = this.input;
     const p = this.player;
-    if (inp.locked) {
+    if (inp.looking) {
       p.yaw -= inp.mouseDX * this.sensitivity;
       p.pitch -= inp.mouseDY * this.sensitivity;
       p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch));
@@ -267,7 +269,7 @@ export class Game {
 
   updatePreview(): void {
     const a = this.aim;
-    const show = a && this.camMode === 'walk' && !this.cine;
+    const show = a && this.previewEnabled && this.camMode === 'walk' && !this.cine;
     this.preview.visible = !!show;
     this.previewRing.visible = !!show;
     if (!show || !a) return;

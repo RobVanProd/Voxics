@@ -10,6 +10,8 @@ export class Input {
   buttons = 0;
   private clickQ = new Set<number>();
   locked = false;
+  /** pointer lock was refused (sandboxed embed): look by dragging with the right button */
+  lockFailed = false;
   enabled = true;
 
   constructor(private el: HTMLElement) {
@@ -29,7 +31,7 @@ export class Input {
     });
     window.addEventListener('mouseup', (e) => { this.buttons &= ~(1 << e.button); });
     window.addEventListener('mousemove', (e) => {
-      if (!this.locked) return;
+      if (!this.locked && !(this.buttons & 4)) return;
       this.mouseDX += e.movementX;
       this.mouseDY += e.movementY;
     });
@@ -38,14 +40,20 @@ export class Input {
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === el;
     });
+    document.addEventListener('pointerlockerror', () => { this.lockFailed = true; });
   }
 
   lock(): void {
-    if (!this.locked) {
+    if (this.locked || this.lockFailed) return;
+    if (!this.el.requestPointerLock) { this.lockFailed = true; return; }
+    try {
       const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined;
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    }
+      if (p && typeof p.catch === 'function') p.catch(() => { this.lockFailed = true; });
+    } catch { this.lockFailed = true; }
   }
+
+  /** mouse look is live: captured pointer, or right-drag when capture is refused */
+  get looking(): boolean { return this.locked || (this.buttons & 4) !== 0; }
 
   unlock(): void { if (this.locked) document.exitPointerLock(); }
 

@@ -206,10 +206,9 @@ export class Course implements GameHooks {
     const h = this.hole;
     const p = this.game.player;
     const tee = this.teePos();
-    if (Math.hypot(p.x - tee.x, p.z - tee.z) > 10 || this.game.camMode !== 'walk') {
-      this.game.leaveVehicle?.();
-      p.x = tee.x; p.z = tee.z; p.y = tee.y + 0.3; p.vx = p.vy = p.vz = 0;
-    }
+    // step up to the tee: the same framing every time
+    this.game.leaveVehicle?.();
+    p.x = tee.x; p.z = tee.z; p.y = tee.y + 0.05; p.vx = p.vy = p.vz = 0;
     const tc = this.targetCentre(h);
     const dx = tc.x - p.x, dz = tc.z - p.z;
     p.yaw = Math.atan2(-dx, -dz);
@@ -242,8 +241,9 @@ export class Course implements GameHooks {
     this.ui.toast(`Hole ${h.n} reset. Strokes back to 0.`, 'info');
   }
 
+  /** give up on the hole (also how a hole is skipped): scored as par + 4 */
   pickUp(): void {
-    if (this.phase !== 'plan' || this.strokes === 0) return;
+    if (this.phase !== 'plan') return;
     this.judge(true);
   }
 
@@ -363,6 +363,7 @@ export class Course implements GameHooks {
     const fade = Math.max(0, Math.min(1, (bd - 10) / 45));
     (this.beacon.material as THREE.MeshBasicMaterial).opacity = (0.2 + Math.sin(t * 3) * 0.05) * fade;
     this.beacon.visible = this.phase === 'travel' && fade > 0.01;
+    this.beaconRing.visible = this.phase === 'travel';
   }
 
   /** measure the target, the green and the neighbours */

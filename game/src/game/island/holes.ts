@@ -334,7 +334,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       green: { x0: cx - 9, z0: 0, x1: cx + 9, z1: cz + 2, label: 'North haul yard and the shore below' },
       greenNeed: 0.5, downAt: 0.3,
       region: regionAround(cx - 16, cz - 32, cx + 14, cz + 20, 8, 40),
-      tee: [cx + 7, cz + 7], teeYaw: Math.PI * 0.8,
+      tee: [163, 67], teeYaw: Math.PI * 0.8,
       cam: { pos: [cx + 22, 22, cz - 8], look: [cx, 18, cz - 10] },
       marker: [cx, 38, cz],
     });
@@ -505,7 +505,7 @@ export function buildHoles(b: Builder, t: Terrain): HoleSpec[] {
       green: { x0: 140, z0: 162.5, x1: 186, z1: 192, water: true, label: 'Harbour water' },
       greenNeed: 0.45, downAt: 0.3,
       region: regionAround(136, 146, 190, 200, 2, 46),
-      tee: [158, 158], teeYaw: Math.PI * 0.85,
+      tee: [177, 147], teeYaw: Math.PI * 0.85,
       cam: { pos: [150, 22, 186], look: [166, 14, 168] },
       marker: [168, 26, 168],
     });

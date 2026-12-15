@@ -270,3 +270,17 @@ per-edit collision-field rebuild:
 
 Batching edits into one field rebuild per tick is proposed engine
 performance work. It is not started.
+
+## Current direction (2026-12-15): Keystone Isle, a game of its own
+
+Rob's goal (verbatim): "continue developing this into its own game engine now
+seperate from uge. The idea is to turn this into an interesting destruction
+game. ... we don't want to be another teardown. So we need our own unique
+angle. ... districts ... vehicles, and some water ... Make the setting
+interesting like an island maybe ... about 15 20 min of missions".
+
+The game lives in `game/` (TypeScript + three.js; `make game`, `make game-check`).
+Read `docs/keystone-isle.md`. Its runtime physics is game-grade and is not a
+Gate 1/2 qualification; never present it as one. The C++ core, its frozen
+fixtures and the default `make` build are unchanged by this work. UGE
+coordination rules above still apply (read-only, nothing posted on UGE #3).

@@ -218,8 +218,8 @@ class App {
     if (planning) {
       for (let i = 0; i < CLUBS.length; i++) if (inp.pressed('Digit' + (i + 1))) g.clubIndex = i;
       if (inp.wheel) g.clubIndex = (g.clubIndex + (inp.wheel > 0 ? 1 : CLUBS.length - 1)) % CLUBS.length;
-      if (inp.clicked(0)) { if (!inp.locked) inp.lock(); else g.placeCharge(); }
-      if (inp.clicked(2) || inp.pressed('KeyZ')) g.removeLastCharge();
+      if (inp.clicked(0)) { if (!inp.locked && !inp.lockFailed) inp.lock(); else g.placeCharge(); }
+      if ((inp.clicked(2) && !inp.lockFailed) || inp.pressed('KeyZ')) g.removeLastCharge();
       if (inp.pressed('KeyF') && g.charges.length) { this.scan.clear(); g.fire(); }
     } else if (inp.clicked(0) && !inp.locked) inp.lock();
     if (c.phase === 'plan') {
@@ -261,7 +261,7 @@ class App {
         if (this.vehicles.active && !frozen) {
           const f = (inp.key('KeyW') || inp.key('ArrowUp') ? 1 : 0) - (inp.key('KeyS') || inp.key('ArrowDown') ? 1 : 0);
           const s = (inp.key('KeyA') || inp.key('ArrowLeft') ? 1 : 0) - (inp.key('KeyD') || inp.key('ArrowRight') ? 1 : 0);
-          this.vehicles.drive(DT, f, s, inp.key('Space'), inp.locked ? inp.mouseDX : 0);
+          this.vehicles.drive(DT, f, s, inp.key('Space'), inp.looking ? inp.mouseDX : 0);
           const v = this.vehicles.active;
           g.player.x = v.x; g.player.z = v.z; g.player.y = v.y + 0.3;
         } else {
@@ -276,6 +276,7 @@ class App {
       steps++;
     }
     if (this.acc > DT * 4) this.acc = 0;
+    g.previewEnabled = (this.course.phase === 'plan' || this.mode === 'free') && !this.ui.cardOpen && !this.vehicles.active;
     // camera
     const v = this.vehicles.active;
     g.follow = v && !g.cine ? this.vehicles.followTarget() : null;
@@ -304,7 +305,7 @@ class App {
       const nv = this.vehicles.nearest(p.x, p.y, p.z);
       if (nv) prompt = `<b>E</b> ${nv.spec.name}`;
     }
-    if (!g.input.locked && !this.ui.cardOpen && !this.vehicles.active) prompt = prompt || 'Click to look around';
+    if (!g.input.locked && !this.ui.cardOpen && !this.vehicles.active) prompt = prompt || (g.input.lockFailed ? 'Hold the right mouse button to look around' : 'Click to look around');
     let pen = 0;
     for (const pr of c.prot) if (pr.out) pen += 2;
     this.ui.updateHud({

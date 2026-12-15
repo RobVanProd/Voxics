@@ -317,3 +317,13 @@ build/test_publication: tests/test_publication.cpp $(PUBLISH_OBJ) build/narrowph
 publication-check: build/test_publication
 	./build/test_publication
 mill-check: publication-check
+
+# Keystone Isle, the browser game in game/ (separate from the default build).
+# game: production single-file build; game-check: unit tests, the nine-hole
+# solvability harness and the tee audit. Needs node and the game's npm deps.
+.PHONY: game game-check
+game:
+	cd game && node build.mjs
+
+game-check:
+	cd game && node build.mjs --tests && node dist/tests.mjs && node dist/holes-check.mjs && node dist/tee-check.mjs

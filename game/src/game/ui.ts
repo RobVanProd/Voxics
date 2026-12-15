@@ -405,7 +405,7 @@ export class UI {
       <h2>Paused</h2>
       <div class="btns col">
         <button data-a="resume" class="primary">Resume</button>
-        ${inCourse && course.playing ? '<button data-a="retry">Replay this hole</button><button data-a="pickup">Pick up (par + 4)</button>' : ''}
+        ${inCourse && course.playing ? '<button data-a="retry">Replay this hole</button><button data-a="pickup">Pick up / skip hole (par + 4)</button>' : ''}
         ${inCourse ? '' : '<button data-a="start">Play the course</button>'}
         <button data-a="help">How to play</button>
         <button data-a="title">Quit to title</button>
