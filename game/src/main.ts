@@ -177,6 +177,21 @@ class App {
         if (this.mode === 'title') this.ui.title(this.course.saved.bestTotal, this.course.coursePar, this.course.saved.rounds);
         else this.ui.hideCards();
         break;
+      case 'roundcopy': {
+        // a playtest record: per-hole strokes and wall time, plus the last
+        // benchmark on this machine if one was run
+        const c = this.course;
+        let bench = this.benchResult;
+        try { bench ??= JSON.parse(localStorage.getItem('keystone-isle-bench') || 'null'); } catch { /* storage unavailable */ }
+        const txt = JSON.stringify({
+          game: 'keystone-isle', round: c.saved.rounds, par: c.coursePar, roundTime: +c.roundTime.toFixed(1),
+          holes: c.records.map((r) => ({ n: r.n, par: r.par, total: r.total, strokes: r.strokes, penalties: r.penalties, pickedUp: r.pickedUp, time: +r.time.toFixed(1) })),
+          bench,
+        });
+        try { navigator.clipboard.writeText(txt).then(() => this.ui.toast('Round copied.', 'info'), () => this.ui.toast('Copy was refused; the times are on the card.', 'info')); }
+        catch { this.ui.toast('Copy was refused; the times are on the card.', 'info'); }
+        break;
+      }
       case 'benchcopy': {
         const txt = JSON.stringify(this.benchResult);
         try { navigator.clipboard.writeText(txt).then(() => this.ui.toast('Benchmark result copied.', 'info'), () => this.ui.toast('Copy was refused; the numbers are on the card.', 'info')); }

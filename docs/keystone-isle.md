@@ -194,8 +194,18 @@ modelled human time.
 
 **The first-round time is not measured.** A first-time player has to find
 the lines, misfire and replay, so their round is longer than this floor. No
-person has been timed. The game measures it, though: the scorecard and the
-round-complete card show per-hole and round wall time, with pauses excluded.
+person has been timed. The game measures it, though:
+
+- The scorecard and the round-complete card show per-hole and round wall
+  time, with pauses excluded.
+- **Copy round** on the round-complete card puts a JSON record on the
+  clipboard. It holds:
+  - the round number on this browser (`round: 1` is a first round);
+  - per-hole strokes, penalties and wall time;
+  - the last frame benchmark run on that machine, if any.
+
+  One pasted record from a first-time player answers both open questions:
+  round length and real-hardware frame time.
 
 ## Evidence
 

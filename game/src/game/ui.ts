@@ -365,6 +365,7 @@ export class UI {
       <div class="btns">
         <button data-a="free" class="primary">Free play the island</button>
         <button data-a="start">Play again</button>
+        <button data-a="roundcopy">Copy round</button>
         <button data-a="title">Title</button>
       </div>`);
   }
