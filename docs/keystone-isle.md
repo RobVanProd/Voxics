@@ -703,3 +703,47 @@ session.
 * After a round on a phone, **Copy round** records that phone's GPU string,
   frame-time histogram and round length. That is the first real
   measurement available.
+
+### Round records saved to the artifact
+
+A real round's length and a real device's frame times are the two numbers
+this project still cannot measure, so the published game saves its round
+record to the artifact's own database. The record is the same as **Copy
+round**, plus:
+* the round id and start time;
+* the wall time since Play the course, with pauses included;
+* the device's touch flag, viewport and pixel ratio.
+
+The record is saved:
+* at every hole result;
+* at the finish;
+* on quitting to the title, so a partial round still records how far it got.
+
+| Item | Value |
+|---|---|
+| Module | `src/game/roundsync.ts` |
+| Collection | `rounds/<id>` |
+| Read and write | admin rules: the owner and editors only |
+| Where it works | only inside the Claude artifact viewer, which provides `window.claude.use('db')` |
+| Elsewhere | a local file or the test harness does nothing |
+| Off switch | a box in the pause menu, which says what is saved; the setting is kept between visits |
+
+**Checks** (`tools/scratch/sync-check.mjs`), against a fake `db` built to the
+documented `doc(path).set(value)` API:
+
+| Check | Result |
+|---|---|
+| D2 | Hole 1, played through frames, saves once at its result (1 write) |
+| D2, switch off | Hole 2 saves nothing (still 1) |
+| D2, switch back on | Saves again (2) |
+| Quitting | Saved the partial round: 2 holes played |
+| D1 | A full bot round ends with a record in phase `finished`: 18 holes, totals summing to 44, about 2 KB |
+| D3 | 0 errors |
+
+The bot does not advance the per-frame course clock, so D1's round time is 0
+on both sides. That part of the check is vacuous. A human round fills it in.
+
+**Not verified:** the real viewer's database. The viewer check here has WebGL
+switched off, so the game stops at renderer creation and the save path never
+runs. The database is declared and readable (it is empty). The first real
+round is the end-to-end test.

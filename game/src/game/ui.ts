@@ -81,7 +81,7 @@ export class UI {
     });
     this.card.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement;
-      if (t.dataset.s) this.onAction(t.dataset.s, +t.value);
+      if (t.dataset.s) this.onAction(t.dataset.s, t.type === 'checkbox' ? (t.checked ? 1 : 0) : +t.value);
     });
     this.bigmap = el('div', 'bigmap hidden', this.root);
     this.bigCanvas = el('canvas', 'big', this.bigmap);
@@ -451,7 +451,8 @@ export class UI {
       <div class="btns"><button data-a="benchcopy">Copy result</button><button data-a="benchdone" class="primary">Done</button></div>`);
   }
 
-  pause(course: Course, sens: number, vol: number, inCourse: boolean, qualityMode = -1, level = 0): void {
+  pause(course: Course, sens: number, vol: number, inCourse: boolean, qualityMode = -1, level = 0,
+    sync?: { enabled: boolean; available: boolean; saved: number; error: string }): void {
     const qn = ['High', 'Medium', 'Low', 'Lowest'];
     const qopts = [`<option value="-1"${qualityMode === -1 ? ' selected' : ''}>Auto (now ${qn[level]})</option>`]
       .concat(qn.map((n, i) => `<option value="${i}"${qualityMode === i ? ' selected' : ''}>${n}</option>`)).join('');
@@ -471,6 +472,8 @@ export class UI {
         <label>Volume <input type="range" min="0" max="1" step="0.05" value="${vol}" data-s="vol"></label>
         <label>Quality <select data-s="quality">${qopts}</select></label>
       </div>
+      ${sync && sync.available ? `<label class="sync"><input type="checkbox" data-s="sync"${sync.enabled ? ' checked' : ''}> Save round records to this artifact for Claude
+        <small>Per-hole strokes and times, frame times and the GPU name; nothing else. ${sync.error ? 'Last save failed.' : sync.saved ? `Saved ${sync.saved} time${sync.saved === 1 ? '' : 's'} this session.` : 'Saved after each hole.'}</small></label>` : ''}
       <div class="foot"><button data-a="bench" class="linkish">Run the 20 s benchmark</button></div>`);
   }
 

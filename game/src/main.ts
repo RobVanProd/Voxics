@@ -7,6 +7,7 @@ import { WorldRenderer } from './render/renderer';
 import { CLUBS } from './game/clubs';
 import { PlayLog } from './game/framelog';
 import { TouchControls, isTouchDevice } from './game/touch';
+import { RoundSync, roundId } from './game/roundsync';
 import { Course, CourseUI } from './game/course';
 import { UI, MapMarker, showLoading, clearLoading } from './game/ui';
 import { Vehicles, Vehicle } from './game/vehicles';
@@ -44,6 +45,12 @@ class App {
   /** phones and tablets: on-screen stick, look drag, tap to place, buttons */
   readonly touch: TouchControls;
   private rotateHinted = false;
+  /** round records to the artifact's database (in the Claude viewer only) */
+  readonly sync = new RoundSync();
+  private roundKey = '';
+  private roundStartMs = 0;
+  private roundStartIso = '';
+  private lastPhase = '';
   private mapTimer = 0;
   frameMs = 0;
 
@@ -111,11 +118,12 @@ class App {
       if (s.sens) this.game.sensitivity = s.sens;
       if (s.vol !== undefined) this.audio.setVolume(s.vol);
       if (typeof s.quality === 'number') this.setQualityMode(s.quality);
+      if (s.sync === false) this.sync.enabled = false;
     } catch { /* ignore */ }
   }
 
   private saveSettings(): void {
-    try { localStorage.setItem(SETTINGS, JSON.stringify({ sens: this.game.sensitivity, vol: this.audio.volume, quality: this.qualityMode })); } catch { /* ignore */ }
+    try { localStorage.setItem(SETTINGS, JSON.stringify({ sens: this.game.sensitivity, vol: this.audio.volume, quality: this.qualityMode, sync: this.sync.enabled })); } catch { /* ignore */ }
   }
 
   /** switch to touch controls; on first switch, start a phone at Low quality unless a level is fixed */
@@ -134,6 +142,7 @@ class App {
   // ---------------------------------------------------------------- modes
 
   toTitle(): void {
+    if (this.mode === 'course') this.syncRound(); // a partial round still says how far it got
     this.mode = 'title';
     this.exitVehicle();
     this.course.phase = 'title';
@@ -157,7 +166,9 @@ class App {
 
   pause(): void {
     this.prevCard = 'pause';
-    this.ui.pause(this.course, this.game.sensitivity, this.audio.volume, this.mode === 'course', this.qualityMode, this.game.renderer.quality);
+    const sy = this.sync;
+    this.ui.pause(this.course, this.game.sensitivity, this.audio.volume, this.mode === 'course', this.qualityMode, this.game.renderer.quality,
+      { enabled: sy.enabled, available: sy.available, saved: sy.saved, error: sy.lastError });
   }
 
   action(a: string, n?: number): void {
@@ -166,6 +177,7 @@ class App {
     switch (a) {
       case 'start':
         this.playLog = new PlayLog();
+        this.roundKey = roundId(); this.roundStartMs = performance.now(); this.roundStartIso = new Date().toISOString();
         this.mode = 'course';
         this.ui.hideCards();
         this.game.cine = null;
@@ -198,23 +210,14 @@ class App {
       case 'sens': this.game.sensitivity = (n ?? 2.2) / 1000; this.saveSettings(); break;
       case 'vol': this.audio.setVolume(n ?? 0.8); this.saveSettings(); break;
       case 'quality': this.setQualityMode(n ?? -1); this.saveSettings(); break;
+      case 'sync': this.sync.enabled = !!n; this.saveSettings(); if (this.sync.enabled) this.syncRound(); break;
       case 'bench': this.startBench(); break;
       case 'benchdone':
         if (this.mode === 'title') this.ui.title(this.course.saved.bestTotal, this.course.coursePar, this.course.saved.rounds);
         else this.ui.hideCards();
         break;
       case 'roundcopy': {
-        // a playtest record: per-hole strokes and wall time, plus the last
-        // benchmark on this machine if one was run
-        const c = this.course;
-        let bench = this.benchResult;
-        try { bench ??= JSON.parse(localStorage.getItem('keystone-isle-bench') || 'null'); } catch { /* storage unavailable */ }
-        const txt = JSON.stringify({
-          game: 'keystone-isle', round: c.saved.rounds, par: c.coursePar, roundTime: +c.roundTime.toFixed(1),
-          holes: c.records.map((r) => ({ n: r.n, par: r.par, total: r.total, strokes: r.strokes, penalties: r.penalties, pickedUp: r.pickedUp, time: +r.time.toFixed(1) })),
-          play: this.playSummary(),
-          bench,
-        });
+        const txt = JSON.stringify(this.roundRecord());
         try { navigator.clipboard.writeText(txt).then(() => this.ui.toast('Round copied.', 'info'), () => this.ui.toast('Copy was refused; the times are on the card.', 'info')); }
         catch { this.ui.toast('Copy was refused; the times are on the card.', 'info'); }
         break;
@@ -226,6 +229,29 @@ class App {
         break;
       }
     }
+  }
+
+  /** a playtest record: per-hole strokes and wall time, how the round ran
+   *  here, and the last benchmark on this machine if one was run */
+  roundRecord(): Record<string, unknown> {
+    const c = this.course;
+    let bench = this.benchResult;
+    try { bench ??= JSON.parse(localStorage.getItem('keystone-isle-bench') || 'null'); } catch { /* storage unavailable */ }
+    return {
+      game: 'keystone-isle', id: this.roundKey, startedAt: this.roundStartIso, phase: c.phase,
+      round: c.saved.rounds, par: c.coursePar, roundTime: +c.roundTime.toFixed(1),
+      // wall time since Play the course, pauses and cards included
+      elapsedS: this.roundStartMs ? +((performance.now() - this.roundStartMs) / 1000).toFixed(1) : null,
+      device: { touch: this.game.input.touch, viewport: `${innerWidth}x${innerHeight}`, dpr: +devicePixelRatio.toFixed(2) },
+      holes: c.records.map((r) => ({ n: r.n, par: r.par, total: r.total, strokes: r.strokes, penalties: r.penalties, pickedUp: r.pickedUp, time: +r.time.toFixed(1) })),
+      play: this.playSummary(),
+      bench,
+    };
+  }
+
+  /** save this round's record so far (after each hole, at the end, on quitting) */
+  private syncRound(): void {
+    if (this.roundKey && this.sync.enabled) this.sync.save(this.roundKey, this.roundRecord());
   }
 
   /** how this round ran here: frame times in play (not a benchmark path), slow motion, quality */
@@ -453,6 +479,10 @@ class App {
       this.course.clock(wall);
       const ph = this.course.phase;
       this.playLog.add(wall, this.course.holeIdx, ph === 'firing' || ph === 'settle', this.slow < 0.999, WorldRenderer.QUALITY[g.renderer.quality].name);
+    }
+    if (this.mode === 'course') {
+      const ph = this.course.phase;
+      if (ph !== this.lastPhase) { if (ph === 'result' || ph === 'finished') this.syncRound(); this.lastPhase = ph; }
     }
     const watchable = this.mode !== 'title' && !this.ui.cardOpen && !this.bench && (g.firing.length > 0 || g.destruction.physics.activeCount > 0);
     const want = watchable && inp.key('KeyQ') ? 0.25 : 1;

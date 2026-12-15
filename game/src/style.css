@@ -103,6 +103,9 @@ table.scorecard td.dim { color: #9a9a8a; }
 .card .mini-b.done { opacity: 0.55; }
 .card .sliders { display: flex; gap: 20px; margin-top: 16px; font-size: 13px; color: #5a6b55; }
 .card .sliders input { vertical-align: middle; margin-left: 6px; accent-color: #1f5a36; }
+.card label.sync { display: block; margin-top: 12px; font-size: 13px; color: #3c4c38; }
+.card label.sync input { accent-color: #1f5a36; vertical-align: middle; margin: 0 6px 0 0; }
+.card label.sync small { display: block; margin-left: 22px; color: #7a8a72; font-size: 11px; }
 
 /* ------------------------------------------------------------- big map */
 .bigmap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8,14,18,0.55); }
