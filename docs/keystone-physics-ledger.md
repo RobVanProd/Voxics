@@ -162,3 +162,51 @@ signatures, not the collapse.
   - Sequential autoplay is back to 22 (−1), with every hole at par or
     better. The timed bot round is 190.1 s.
 - This case is closed. All three attempts are used.
+
+## Case: large structures land in one piece (pre-registered 2026-12-15)
+
+- **Observation.** In the visual audit, holes 8, 13, 17 and 18 end with the
+  target largely intact. `tools/scratch/fracstat.ts` records 0 impact
+  fractures on all four. `tools/scratch/fallstat.ts` measures each falling
+  body:
+
+  | Hole | Body | Contact approach speed (max) | Current fracture threshold |
+  |---|---|---|---|
+  | 8 | 16,089 voxels | 2.49 m/s | 5.85 m/s |
+  | 13 | 4,802 voxels | 3.09 m/s | 10.4 m/s |
+  | 17 | 3,029 voxels | 5.37 m/s | 10.4 m/s |
+  | 18 | 5,805 voxels | 2.28 m/s | 10.4 m/s |
+
+- **Hypothesis.**
+  - The threshold uses the material that dominates by mass. Buildings with
+    sheet-metal or copper roofs are classed as steel (16 m/s before the size
+    factor).
+  - The size factor `clamp(pow(64/n, 0.15), 0.65, 1.5)` stops weakening
+    bodies above about 1,100 voxels. Self-weight stress keeps growing with
+    size.
+- **Candidate F1** (frozen before its first run). It changes only the
+  threshold in `handleImpacts`:
+  1. **Weakest link.** The material is the one with the lowest
+     `fractureSpeedOf` among materials that make up at least 15% of the
+     body's voxels by count. If none does, the most common one is used.
+  2. **Square-cube.** For n > 1000 voxels the size factor is also
+     multiplied by `cbrt(1000/n)`.
+
+  Cell count, seed placement and everything else are unchanged.
+- **Predictions** (from the measured speeds; before running):
+  - fractures: hotel (severity 1.49), pavilion (1.19), and the windmill's
+    main body (1.04);
+  - no fracture: glasshouse (3.09 against 3.85), clubroom (2.28 against
+    2.35), smokestack, wheel.
+- **Acceptance.**
+  - A1: `make game-check` passes.
+  - A2: `SEEDS=10` has every one of the 18 first lines at par or better on
+    at least 9/10 seeds. The baseline is 10/10 for all.
+  - A3: `SEEDS=10` total time ≤ 1.5 × 92.8 s, and the default-seed max step
+    ≤ 32 ms.
+  - A4: the hole 8 and hole 17 targets each fracture at least once.
+  - A5: in the browser sequence all 18 holes are at par or better, with 0
+    errors, and the after-shots of 8, 13, 17 and 18 are inspected and
+    reported.
+- **Budget.** At most three attempts. If all fail, F reverts, and the case
+  is closed as a documented limitation.
