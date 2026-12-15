@@ -130,4 +130,35 @@ signatures, not the collapse.
     candidate.
 - **Acceptance:** identical to attempts 1 and 2. If it fails, warm starting
   returns to off and this case is closed as a known limitation.
-- **Result:** pending.
+- **Result: PASSED its pre-registered acceptance** (frozen at `173c524`).
+  - The 20-seed sweep passes 20/20. Time to all-asleep: median 5.0 s, max
+    7.7 s (baseline 9.8 s).
+  - `dist/tests.mjs`: 17/17.
+  - Every hole's first caddie line in `holes-check` scores par or better
+    with no penalty.
+  - Step time is unchanged: `holes-check` wall time 9.1 s (baseline 9.4 s),
+    max step 20 ms (baseline 21 ms).
+- **Regression outside the frozen criteria.** In the sequential in-browser
+  runs (autoplay and timed bot), hole 9's first line missed its green: 37%
+  against 45%, a bogey. Its default-seed harness result had dropped from
+  90.6% to 48.0%.
+- **A seed sweep of all par lines** (`holes-check` with `SEEDS=10`, a new
+  option) shows the course was already RNG-sensitive. It is roughly equal
+  under both physics:
+
+  | First caddie line | Baseline: par on | Attempt 3: par on |
+  |---|---|---|
+  | Hole 7 | 8/10 seeds | 9/10 seeds |
+  | Hole 9 | 9/10 seeds | 7/10 seeds |
+  | All nine holes | 87/90 | 86/90 |
+
+- **Decision.** Keep attempt 3 (warm start on, 0.9). Hole robustness is
+  separate content work with a stated bar: each first caddie line at par or
+  better on ≥ 9/10 seeds, and in the sequential browser runs.
+  - Hole 9's line moved to the leg bases (irons at y 9.8 instead of 10.3).
+    It now scores par on 10/10 seeds, with at least 97.6% on the green. The
+    y 11.3 variant also scores 10/10 and is kept as the alternate.
+  - Two drivers score 0/10.
+  - Sequential autoplay is back to 22 (−1), with every hole at par or
+    better. The timed bot round is 190.1 s.
+- This case is closed. All three attempts are used.

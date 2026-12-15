@@ -1,6 +1,9 @@
 // Headless solvability check: plays every caddie line on every hole with the
 // real destruction loop and prints the scorecard each line would earn.
 // node dist/holes-check.mjs [hole numbers...]
+//   SEEDS=n   replay every line over destruction RNG seeds 1..n and print the spread
+//   EXTRA='[{"name":..,"charges":[..]}]'   extra candidate lines for the listed holes
+//   WARM=x    override Physics.warmStart (0 = off)
 
 import { generateIsland } from '../src/game/island';
 import { Destruction } from '../src/engine/destruction';
@@ -9,6 +12,7 @@ import { caddieLines } from '../src/game/caddie';
 import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, bodyTagCount } from '../src/game/score';
 import { SEA } from '../src/game/island/plan';
 import { VS } from '../src/engine/world';
+import { mulberry32 } from '../src/engine/noise';
 
 const only = process.argv.slice(2).map(Number).filter((n) => n > 0);
 const t0 = performance.now();
@@ -16,10 +20,14 @@ const isl = generateIsland();
 console.log(`island ${isl.ms.total.toFixed(0)} ms`);
 const world = isl.world;
 const d = new Destruction(world, SEA);
+if (process.env.WARM !== undefined) d.physics.warmStart = +process.env.WARM;
+const SEEDS = +(process.env.SEEDS ?? 0);
+const EXTRA = process.env.EXTRA ? JSON.parse(process.env.EXTRA) : [];
 const baked: BakedEntry[] = [];
 d.events.bake = (b) => { for (const e of bakeEntries(b)) baked.push(e); };
 const DT = 1 / 60;
 const rows: string[] = [];
+const spread: { green: number; total: number; par: number }[] = [];
 
 for (const h of isl.holes) {
   if (only.length && !only.includes(h.n)) continue;
@@ -27,7 +35,9 @@ for (const h of isl.holes) {
   const snap = world.snapshot(...h.region);
   const target = collectTagged(world, tb, h.targetTag);
   const prot = h.protect.map((p) => { const b = isl.tagBox.get(p.tag)!; return { ...p, coords: collectTagged(world, b, p.tag) }; });
-  for (const line of caddieLines(h, isl.terrain)) {
+  const lines = caddieLines(h, isl.terrain).concat(only.includes(h.n) ? EXTRA : []);
+  for (const line of lines) for (let seed = SEEDS ? 1 : 0; seed <= SEEDS; seed++) {
+    if (SEEDS) d.rng = mulberry32(seed);
     baked.length = 0;
     const w0 = performance.now();
     let simT = 0, maxStep = 0;
@@ -50,8 +60,17 @@ for (const h of isl.holes) {
     const res = evaluate(h, line.charges.length, standing, target.length / 3,
       fallen, prot.map((p) => ({ name: p.name, initial: p.coords.length / 3, standing: countStanding(world, p.coords, p.tag) })));
     const row = `hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | strokes ${res.strokes} -> ${res.down ? res.total + ' ' + res.label.padEnd(12) : 'NOT DOWN       '} | down ${res.down ? 'Y' : 'N'} standing ${(res.standingFrac * 100).toFixed(1)}% | green ${(res.greenFrac * 100).toFixed(1)}% of fallen ${fallen.total} | prot ${res.protectedLoss.map((p) => p.lost).join(',')} | sim ${simT.toFixed(1)} s wall ${((performance.now() - w0) / 1000).toFixed(1)} s maxStep ${maxStep.toFixed(0)} ms bodies ${d.physics.bodies.length}`;
-    console.log(row);
+    if (!SEEDS) console.log(row);
     rows.push(row);
+    if (SEEDS) {
+      spread.push({ green: res.greenFrac, total: res.down ? res.total : Infinity, par: h.par });
+      if (seed === SEEDS) {
+        const g = spread.map((e) => e.green * 100).sort((a, b) => a - b);
+        const atPar = spread.filter((e) => e.total <= e.par).length;
+        console.log(`hole ${h.n} par ${h.par} | ${line.name.padEnd(26)} | par or better ${atPar}/${SEEDS} | green min ${g[0].toFixed(1)} median ${g[Math.floor(g.length / 2)].toFixed(1)} max ${g[g.length - 1].toFixed(1)} (need ${(h.greenNeed * 100).toFixed(0)})`);
+        spread.length = 0;
+      }
+    }
     if (process.env.VERBOSE) {
       const bs = d.physics.bodies.map((b) => ({ b, n: bodyTagCount(b, h.targetTag) })).filter((e) => e.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
       for (const { b, n } of bs) console.log(`    body n=${n} at (${b.px.toFixed(1)}, ${b.py.toFixed(1)}, ${b.pz.toFixed(1)}) ${b.sleeping ? 'asleep' : 'awake'} v=${Math.hypot(b.vx, b.vy, b.vz).toFixed(2)} sub=${b.submerged.toFixed(2)}`);

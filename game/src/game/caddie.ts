@@ -65,8 +65,12 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
       ];
     }
     case 9: return [
-      { name: 'south crane legs', charges: [
-        { club: 'iron', x: 169.25, y: 10.3, z: 169.75 }, { club: 'iron', x: 172.75, y: 10.3, z: 169.75 }] },
+      // low on the leg bases: par on 10/10 destruction seeds (holes-check SEEDS=10, 2026-12-15);
+      // the old mid-height line (y 10.3) made par on 7/10
+      { name: 'south crane legs, low', charges: [
+        { club: 'iron', x: 169.25, y: 9.8, z: 169.75 }, { club: 'iron', x: 172.75, y: 9.8, z: 169.75 }] },
+      { name: 'south crane legs, high', charges: [
+        { club: 'iron', x: 169.25, y: 11.3, z: 169.75 }, { club: 'iron', x: 172.75, y: 11.3, z: 169.75 }] },
     ];
   }
   return [];

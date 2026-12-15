@@ -148,11 +148,18 @@ The headless checks below run the real `Destruction` loop and the same
   - R4 is the masonry-drop settle check. Measured over seeds 1..20, 16/20
     seeds meet its 80%-asleep-at-5 s threshold. Time until every fragment
     sleeps ranges from 3.0 to 9.8 s.
-  - Cause: the cold-started sequential-impulse solve does not converge for
-    stacked fragments. More iterations help; more substeps do not.
-  - Two pre-registered warm-start attempts failed their acceptance; see
-    `docs/keystone-physics-ledger.md`. Warm starting is off by default, and
-    the baseline reproduces exactly. The threshold is unchanged.
+  - Cause: the cold-started sequential-impulse solve did not converge for
+    stacked fragments.
+  - Attempt 3 of a pre-registered three-attempt sequence fixed it: warm
+    starting only bodies that are already settling. R4 now passes 20/20
+    seeds, and the max time to all-asleep is 7.7 s. See
+    `docs/keystone-physics-ledger.md`. The threshold is unchanged.
+- **Par-line robustness** (`SEEDS=10 node dist/holes-check.mjs`). Each first
+  caddie line is replayed over 10 destruction RNG seeds:
+  - holes 1–6, 8 and 9: par or better on 10/10;
+  - hole 7: par or better on 9/10.
+  - Hole 9's line moved to the crane leg bases after the sweep showed the
+    old line at 7/10.
 - **Swimming out.** The bot found that a swimmer could not leave the water
   at the harbour quay or the Stack jetty. Space now climbs onto a supported
   spot up to 3.75 m above, with a prompt.
