@@ -12,7 +12,7 @@ import { Island } from './island';
 import { HoleSpec } from './island/holes';
 import { SEA } from './island/plan';
 import { collectTagged, countStanding, fallenOf, evaluate, bakeEntries, BakedEntry, HoleResult } from './score';
-import { BoxSnapshot, VS, INV_VS, TAG_ID_MASK } from '../engine/world';
+import { BoxSnapshot, VS, INV_VS, TAG_ID_MASK, TAG_RUBBLE } from '../engine/world';
 import { caddieLines } from './caddie';
 import { CLUBS } from './clubs';
 import { ramBlast, VehicleKind } from './vehicles';
@@ -191,6 +191,7 @@ export class Course implements GameHooks {
   beginHole(): void {
     const h = this.hole;
     const w = this.game.world;
+    const swept = this.sweepGreen(h);
     this.snap = w.snapshot(...h.region);
     const tb = this.island.tagBox.get(h.targetTag)!;
     this.target = collectTagged(w, tb, h.targetTag);
@@ -211,6 +212,42 @@ export class Course implements GameHooks {
     this.game.clearCharges();
     this.showHoleVisuals();
     this.ui.intro(h, this.saved.holeBest[this.holeIdx]);
+    if (swept > 200) this.ui.toast(`The ground crew has cleared the green of earlier wreckage (${swept} voxels).`, 'info');
+  }
+
+  /**
+   * Wreckage from earlier holes that lies on this hole's green is cleared at
+   * tee-off: loose bodies of course structures whose centre is over the green
+   * and their settled rubble (TAG_RUBBLE) inside its box. Without it, holes that share a drop zone
+   * (7 and 15 share the quarry pit) are scored on top of each other's
+   * debris. Standing structures, terrain and this hole's target are never
+   * touched; the physics is not involved. Returns the voxels cleared.
+   */
+  private sweepGreen(h: HoleSpec): number {
+    const g = h.green, w = this.game.world, d = this.game.destruction;
+    const [, ry0, , , ry1] = h.region;
+    let n = 0;
+    // only wreckage of course structures (tags 1-49): untagged loose scenery,
+    // such as the boats moored in the harbour, stays where it is
+    const course = (b: { tag: number; tags: Uint8Array | null }) => {
+      const t0 = b.tag & TAG_ID_MASK;
+      if (t0 >= 1 && t0 < 50) return true;
+      if (b.tags) for (let i = 0; i < b.tags.length; i++) { const t = b.tags[i] & TAG_ID_MASK; if (t >= 1 && t < 50) return true; }
+      return false;
+    };
+    for (const b of [...d.physics.bodies]) {
+      if (b.user.keep || b.kinematic || !course(b)) continue;
+      if (b.px >= g.x0 && b.px <= g.x1 && b.pz >= g.z0 && b.pz <= g.z1) { n += b.voxelCount; d.physics.remove(b); }
+    }
+    const x0 = Math.floor(g.x0 * INV_VS), x1 = Math.floor(g.x1 * INV_VS), z0 = Math.floor(g.z0 * INV_VS), z1 = Math.floor(g.z1 * INV_VS);
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) for (let y = ry0; y <= ry1; y++) {
+      const t = w.getTag(x, y, z);
+      const id = t & TAG_ID_MASK;
+      if ((t & TAG_RUBBLE) && id >= 1 && id < 50 && id !== h.targetTag && w.get(x, y, z)) { w.set(x, y, z, 0, 0); n++; }
+    }
+    d.chips.clearBox(g.x0, ry0 * VS, g.z0, g.x1, ry1 * VS, g.z1);
+    this.baked = this.baked.filter((e) => e.tag === h.targetTag || e.x < g.x0 || e.x > g.x1 || e.z < g.z0 || e.z > g.z1);
+    return n;
   }
 
   /** leave the intro card and play */
@@ -568,8 +605,16 @@ export class Course implements GameHooks {
       this.group.add(m);
     }
     this.caddieShown = true;
-    const names = line.charges.map((c) => c.club === 'ram' ? 'Truck ram' : CLUBS.find((k) => k.id === c.club)!.name);
-    this.ui.toast(`Caddie: "${this.hole.tip}" Ghosts show ${names.join(', ')}.`, 'info');
+    // "two truck rams", "three Drivers", "two Irons and a Wedge"
+    const counts = new Map<string, number>();
+    for (const c of line.charges) {
+      const name = c.club === 'ram' ? 'truck ram' : CLUBS.find((k) => k.id === c.club)!.name;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    const words = ['', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+    const parts = [...counts].map(([name, n]) => `${words[n] ?? n} ${name}${n > 1 ? 's' : ''}`);
+    const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+    this.ui.toast(`Caddie: "${this.hole.tip}" The ghosts show ${list}.`, 'info');
   }
 
   private removeGhosts(): void {
