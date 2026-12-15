@@ -63,12 +63,22 @@ districts and a sea stack:
   - Each flies above the tallest thing under its circle and banks into its
     turn.
   - It switches between flapping and gliding.
+  - Every 2.5–8.5 s, one gull within 80 m of the camera calls: one to four
+    synthesised "kyow" syllables (`Audio.gull`), panned and delayed from
+    where that gull is. The choice uses its own RNG, so flight paths are
+    unchanged. At the hole 1 tee this gives about 4 calls in 30 s; away
+    from the coast there are none.
+  - Checks:
+    - an offline render of a 3-syllable call at 10 m lasts 0.89 s, peaks at
+      0.10 and is panned toward the gull;
+    - a 30 s real-time run at the hole 1 tee had 4 calls and 0 console
+      errors.
 - **Chimney smoke.** The 17 chimneys of the island's houses put up soft
   voxel smoke that drifts downwind.
   - A chimney smokes only while its cap stands and is open to the sky, so
     knocking it down or burying it in rubble stops the smoke.
   - A hole reset rebuilds the chimney, and the smoke comes back.
-- **Effect on the game.** None. The layer has its own RNG and never writes to
+- **Effect on the game.** None. The layer has its own RNGs and never writes to
   the world, the destruction loop or the score. Generation only records
   where the chimney caps are.
   - `make game-check` rows are identical to the build before it, apart from

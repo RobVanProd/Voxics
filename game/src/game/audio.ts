@@ -252,6 +252,32 @@ export class Audio {
     e.gain.gain.setTargetAtTime((kind === 'buggy' ? 0.05 : 0.08) * (0.5 + load * 0.5), now, 0.08);
   }
 
+  /** a herring-gull-ish call: n nasal 'kyow' syllables from a world position */
+  gull(x: number, y: number, z: number, n: number): void {
+    const ctx = this.ctx; if (!ctx || this.muted) return;
+    const s = this.spatial(x, y, z, 14);
+    if (s.gain < 0.08) return;
+    const o = this.out(s.pan);
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = Math.min(s.cutoff, 1900); f.Q.value = 1.4;
+    const g = ctx.createGain(); g.gain.value = 0.11 * s.gain;
+    f.connect(g).connect(o);
+    const base = 780 + Math.random() * 160;
+    let t = ctx.currentTime + s.delay + 0.02;
+    for (let k = 0; k < n; k++) {
+      const len = k === 0 ? 0.32 : 0.2 + Math.random() * 0.06;
+      const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(base * 0.8, t);
+      osc.frequency.exponentialRampToValueAtTime(base * (k === 0 ? 1.55 : 1.4), t + len * 0.3);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.95, t + len);
+      const e = ctx.createGain();
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + 0.025);
+      e.gain.setValueAtTime(1, t + len * 0.55); e.gain.exponentialRampToValueAtTime(0.001, t + len);
+      osc.connect(e).connect(f);
+      osc.start(t); osc.stop(t + len + 0.02);
+      t += len + 0.05 + Math.random() * 0.05;
+    }
+  }
+
   private ambience(): void {
     const ctx = this.ctx!;
     // wind: slow band-passed noise

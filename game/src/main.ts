@@ -487,6 +487,7 @@ async function boot(): Promise<void> {
     await nextFrame();
   }
   const app = new App(game, island);
+  if (game.ambient) game.ambient.onCall = (x, y, z, n) => app.audio.gull(x, y, z, n);
   clearLoading();
   const loop = (t: number) => { app.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -581,7 +582,7 @@ async function boot(): Promise<void> {
         drive: { vehicles: app.vehicles, enter: (v) => app.enterVehicle(v), exit: () => app.exitVehicle(), tick: (f, s, b) => app.driveTick(f, s, b) },
       });
     },
-    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, calls: game.renderer.stats.calls, ambient: game.ambient ? { chimneys: game.ambient.chimneyCount, smoking: game.ambient.smokingCount, puffs: game.ambient.puffCount } : null, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
+    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, calls: game.renderer.stats.calls, ambient: game.ambient ? { chimneys: game.ambient.chimneyCount, smoking: game.ambient.smokingCount, puffs: game.ambient.puffCount, gullCalls: game.ambient.calls } : null, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
   };
 }
 

@@ -66,6 +66,12 @@ export class Ambient {
   private readonly puffs: Puff[] = [];
   private readonly chimneys: { x: number; y: number; z: number; cx: number; cy: number; cz: number; t: number; live: boolean }[] = [];
   private checkT = 0;
+  /** gull calls: own RNG so the flight paths are unchanged; listener hook set by the app */
+  private readonly callRng = mulberry32(0xca11);
+  private callT = 3;
+  private gullPos = new Float32Array(0);
+  onCall: ((x: number, y: number, z: number, n: number) => void) | null = null;
+  calls = 0;
   private readonly m = new THREE.Matrix4();
   private readonly m2 = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
@@ -143,6 +149,7 @@ export class Ambient {
 
   update(dt: number, time: number, cam: THREE.Vector3): void {
     dt = Math.min(dt, 0.1);
+    if (this.gullPos.length !== this.gulls.length * 3) this.gullPos = new Float32Array(this.gulls.length * 3);
     // ------------------------------------------------------------- gulls
     for (let i = 0; i < this.gulls.length; i++) {
       const g = this.gulls[i];
@@ -157,6 +164,7 @@ export class Ambient {
       this.e.set(Math.sin(time * 0.5 + g.phase) * 0.06, Math.atan2(dx, dz), sgn * 0.32); // bank into the turn
       this.q.setFromEuler(this.e);
       this.v.set(x, y, z);
+      this.gullPos[i * 3] = x; this.gullPos[i * 3 + 1] = y; this.gullPos[i * 3 + 2] = z;
       this.m.compose(this.v, this.q, this.s);
       this.body.setMatrixAt(i, this.m);
       const flap = g.flapping ? 0.15 + 0.55 * Math.sin(time * 15 + g.phase * 3) : 0.14;
@@ -168,6 +176,21 @@ export class Ambient {
     this.body.instanceMatrix.needsUpdate = true;
     this.wingL.instanceMatrix.needsUpdate = true;
     this.wingR.instanceMatrix.needsUpdate = true;
+    // a gull within earshot calls now and then (sound only)
+    this.callT -= dt;
+    if (this.callT <= 0) {
+      this.callT = 2.5 + this.callRng() * 6;
+      let near = 0, pick = -1;
+      for (let i = 0; i < this.gulls.length; i++) {
+        if (Math.hypot(this.gullPos[i * 3] - cam.x, this.gullPos[i * 3 + 1] - cam.y, this.gullPos[i * 3 + 2] - cam.z) >= 80) continue;
+        near++;
+        if (this.callRng() * near < 1) pick = i; // reservoir: uniform among those in earshot
+      }
+      if (pick >= 0 && this.onCall) {
+        this.calls++;
+        this.onCall(this.gullPos[pick * 3], this.gullPos[pick * 3 + 1], this.gullPos[pick * 3 + 2], 1 + Math.floor(this.callRng() * 4));
+      }
+    }
 
     // ------------------------------------------------------------- smoke
     this.checkT -= dt;
