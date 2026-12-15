@@ -399,20 +399,34 @@ is listed with the data that prompted it.
   - the winter garden slides down the bank;
   - the pier pavilion and the clubroom tilt.
 
-  They score correctly. The cause, measured with
-  `tools/scratch/fracstat.ts`, is that impact fracture never fires on them:
+  They score correctly, but impact fracture never fires on them. The
+  falling bodies' contact speeds stay below their thresholds
+  (`tools/scratch/fallstat.ts`):
 
-  | Hole | Body | Contact speed | Threshold |
+  | Hole | Falling body | Contact speed | Threshold |
   |---|---|---|---|
-  | 8 | 16,089 voxels, concrete | 3.2 m/s | 5.85 m/s |
-  | 13 | 4,802 voxels, white steel frame | 3.5 m/s | 10.4 m/s |
-  | 17 | 3,029 voxels, copper roof (metal) | 5.4 m/s | 10.4 m/s |
-  | 18 | 5,805-voxel clubroom | — | — |
+  | 8 | 16,089 voxels | 2.49 m/s | 5.85 m/s |
+  | 13 | 4,802 voxels | 3.09 m/s | 10.4 m/s |
+  | 17 | 3,029 voxels | 5.37 m/s | 10.4 m/s |
+  | 18 | 5,805 voxels | 2.28 m/s | 10.4 m/s |
 
-  The hole 18 clubroom hinges down slowly and never registers an impact.
-  Making large bodies weaker would catch the hotel only. Its pieces would
-  still rest stacked in place, so the change was not made. A real fix needs
-  progressive crushing, which the game's physics does not model.
+  A pre-registered fix, fracture case F in `docs/keystone-physics-ledger.md`,
+  used all three attempts. All three failed and were reverted:
+  1. **F1: weakest-material threshold, and weaker large bodies.**
+     - What worked: the hotel breaks into up to 75 pieces, the glasshouse
+       spills into the sea and the clubroom roof breaks away.
+     - What failed: the pier pavilion breaks when it drops 0.5 m onto its
+       own cut piles, and its pieces stay on the pier. Hole 17 is par on
+       4/10 seeds.
+  2. **F2: F1 with fewer pieces near the threshold.** Hole 17 is par on
+     5/10 seeds.
+  3. **F3: F2 with hole 17 cut at the waterline.** Hole 17 is reliable
+     again (10/10), but the pavilion then never breaks (0/10 seeds).
+
+  One impact-speed threshold cannot tell a building slamming down from a
+  structure settling onto its own supports. Separating the two needs the
+  stress path through the body, which the game's rigid-body model does not
+  carry.
 - **Hole 18 finish.** Take the four west piers and the clubroom drops onto
   its west end and rests at about 20°. A 5 m loggia was tried and reverted:
   it still came to rest as one 5,924-voxel body.

@@ -7,7 +7,9 @@ import { caddieLines } from '../../src/game/caddie';
 import { ramBlast } from '../../src/game/vehicles';
 import { SEA } from '../../src/game/island/plan';
 import { bodyTagCount } from '../../src/game/score';
+import { mulberry32 } from '../../src/engine/noise';
 const isl = generateIsland(); const w = isl.world; const d = new Destruction(w, SEA);
+if (process.env.SEED) d.rng = mulberry32(+process.env.SEED);
 const DT = 1 / 60;
 for (const n of process.argv.slice(2).map(Number)) {
   const h = isl.holes[n - 1]; const snap = w.snapshot(...h.region);

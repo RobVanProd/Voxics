@@ -325,3 +325,54 @@ signatures, not the collapse.
 - **If F3 fails.** Case F reverts: the engine goes back to the pre-F
   threshold and cell rule, and hole 17 to its original line. The case closes
   as a documented limitation.
+
+### F3 result (commit `8696b62`): FAILED (A4); case F closed and reverted
+
+- **Selection** (seeds 11–20, hole 17 only):
+  - The published line is 6/10 on these seeds.
+  - L1, L2 and L6 are each 10/10 with every green at 100%.
+  - L3 (drivers), L4 (east pair) and L5 (west pair) are each 0/10.
+  - The pre-registered tie-break (minimum green) left L1, L2 and L6 tied.
+    L1 was taken because it changes the published line least (y only).
+    That last tie-break was not pre-registered.
+- **A1 PASS.** 17/17 tests, all first lines par, tees and cameras pass,
+  default max step 25 ms.
+- **A2 PASS.** `SEEDS=10` on seeds 1–10:
+  - hole 17 (new line): 10/10, min green 100%;
+  - hole 15: 9/10 (min 42.4%);
+  - every other first line 10/10.
+- **A3 PASS.** 116.3 s total with nothing else running (bound 139.2);
+  default max step 25 ms.
+- **A4 FAIL.**
+  - Hole 17's target does not fracture: 0 fractures on the default seed, and
+    0 on each of seeds 1–10 (`fracstat`, new `SEED` option). The pavilion and
+    deck, 3,265 voxels, go into the sea whole.
+  - Hole 8 still fractures: 4 fractures, 24 bodies.
+- **A5 not run.** The candidate had already failed.
+
+**Closure.** All three attempts are spent and none met the frozen
+acceptance. Case F reverts as pre-registered:
+- the engine goes back to the dominant-by-mass threshold and the original
+  cell rule;
+- hole 17 goes back to its original line and tip.
+
+What the three attempts show:
+1. Lowering thresholds for big bodies does produce the intended break-up.
+   Under F1 the hotel breaks into up to 75 pieces. In the browser the
+   glasshouse spills into the sea and the clubroom roof breaks away.
+2. A single impact-speed threshold puts two impacts in the same class:
+   - a building slamming down (hotel, 2.49 m/s);
+   - a structure settling onto its own cut supports (pavilion, 3.17 m/s at
+     t = 0.35 s).
+
+   No size law robustly breaks the first and spares the second (F1 record).
+   Counting the pieces differently does not change where they rest (F2).
+3. On hole 17, A2 and A4 cannot both pass. The pavilion breaks exactly when
+   it lands on the stubs (F1, F2). Avoiding the stubs, which makes the hole
+   reliable, also avoids the fracture (F3: 0/10 seeds).
+
+The model lacks the quantity that would separate these cases: the stress path
+through a body, meaning load concentration at the contact and the section
+that carries it. Progressive crushing, or a stress-based fracture criterion
+evaluated on the falling body, is the candidate for future work. It is not
+started.

@@ -128,9 +128,7 @@ export function caddieLines(h: HoleSpec, t: Terrain): Line[] {
       ];
     }
     case 17: return [
-      // cut at the waterline: cut higher and the pavilion comes down on the
-      // stumps and breaks there (fracture case F3, held-out seeds 11-20)
-      { name: 'two north piles, waterline', charges: [{ club: 'iron', x: 228.75, y: 8.5, z: 98.0 }, { club: 'iron', x: 236.25, y: 8.5, z: 98.0 }] },
+      { name: 'two north piles', charges: [{ club: 'iron', x: 228.75, y: 9.0, z: 98.0 }, { club: 'iron', x: 236.25, y: 9.0, z: 98.0 }] },
     ];
     case 18: {
       const pts: [number, number][] = [];
