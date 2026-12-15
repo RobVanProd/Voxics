@@ -80,8 +80,15 @@ The vehicles are arcade controllers, not rigid bodies. They do the following:
 | 8 | Hotel Coral | Coral Strand | 3 | Its own footprint |
 | 9 | The Harbour Crane | Saltmouth Harbour | 2 | Harbour water |
 
-Course par is 23. A round takes about 15–25 minutes with travel. `T` skips
-travel to the next tee.
+Course par is 23. `T` skips travel to the next tee.
+
+Round length is an estimate, not a timed human playtest. The straight-line
+legs from the spawn through the nine tees total 543 m: about 2 minutes on
+foot at 4.6 m/s, or 70 s sprinting. Roads and the skiff leg to hole 2 add
+some of that back. The rest of a round is reading each structure, walking
+up to it (charges reach 7 m), and watching 23+ strokes settle (2.5–16 s
+each). We expect 15–25 minutes for a first round; a timed playtest would
+settle it.
 
 ## Evidence
 
