@@ -80,4 +80,29 @@ committed before its first measured run, with thresholds unchanged.
 
   This is the ordering Box2D uses: restitution velocity before `WarmStart`.
 - **Acceptance:** identical to attempt 1.
-- **Result:** pending.
+- **Result: FAILED** (frozen at `4e8ccf7`).
+  - The 20-seed sweep passes 18/20, against a required 19. Max time to
+    all-asleep is 9.6 s.
+  - `dist/tests.mjs`: 17/17.
+  - **Hole 2's first caddie line drops from par to bogey.** The tower now
+    falls as one body and lands entirely off its green (0.0%, against 85.1%
+    at baseline). The other first lines still score par.
+  - The ordering fix removed the fracture explosion. For example, hole 5's
+    first line went from 247 bodies in attempt 1 to 57; the baseline is 53.
+
+### Decision after two attempts
+
+- The third attempt is **not** spent. Any solver change moves these chaotic
+  collapses, and holes may not be retuned under the frozen acceptance.
+- The remaining cost is play-visible but small: in about 4 of 20 drops,
+  fragments rock for a few extra seconds before sleeping.
+- `Physics.warmStart` stays in the code, **off (0) by default**.
+- With it off, the baseline reproduces exactly:
+  - the sweep passes 16/20, max 9.8 s;
+  - 17/17 unit tests;
+  - every hole result and green fraction is identical to before. For
+    example, hole 2 is 85.1%, hole 5 is 81.0%, hole 6 is 74.9% and hole 9 is
+    90.6%.
+- R4 stays a documented known limitation, with its threshold unchanged.
+- **What would change this.** A future cycle that may retune hole lines
+  could re-run attempt 2 together with a re-verified course.

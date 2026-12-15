@@ -268,8 +268,9 @@ export class Physics {
   private pool: Contact[] = [];
   iterations = 10;
   substeps = 2;
-  /** fraction of last substep's contact impulse pre-applied (0 disables warm starting) */
-  warmStart = 0.9;
+  /** fraction of last substep's contact impulse pre-applied. 0 (off) by default: warm-start attempts 1
+   *  and 2 failed their pre-registered acceptance (docs/keystone-physics-ledger.md); kept for study */
+  warmStart = 0;
   private warm = new Map<number, Map<number, [number, number, number]>>();
   seaLevel = -1e9;
   sleepLinear = 0.12;
