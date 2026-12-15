@@ -32,6 +32,8 @@ export interface Contact {
   vn0: number;
   /** world voxel hit (static contacts) */
   wx: number; wy: number; wz: number; wmat: number;
+  /** warm-start key: (sample owner, other body or world) pair and sample index; sg = -1 when a is not the owner */
+  kp: number; ks: number; sg: number;
 }
 
 let nextBodyId = 1;
@@ -266,6 +268,9 @@ export class Physics {
   private pool: Contact[] = [];
   iterations = 10;
   substeps = 2;
+  /** fraction of last substep's contact impulse pre-applied (0 disables warm starting) */
+  warmStart = 0.9;
+  private warm = new Map<number, Map<number, [number, number, number]>>();
   seaLevel = -1e9;
   sleepLinear = 0.12;
   sleepAngular = 0.18;
@@ -298,7 +303,7 @@ export class Physics {
     return {
       a: null as unknown as Body, b: null, px: 0, py: 0, pz: 0, nx: 0, ny: 0, nz: 0, depth: 0,
       rax: 0, ray: 0, raz: 0, rbx: 0, rby: 0, rbz: 0, massN: 0, tx: 0, ty: 0, tz: 0, massT: 0,
-      bx: 0, by: 0, bz: 0, massB: 0, jn: 0, jt: 0, jb: 0, bias: 0, vn0: 0, wx: 0, wy: 0, wz: 0, wmat: 0,
+      bx: 0, by: 0, bz: 0, massB: 0, jn: 0, jt: 0, jb: 0, bias: 0, vn0: 0, wx: 0, wy: 0, wz: 0, wmat: 0, kp: 0, ks: 0, sg: 1,
     };
   }
 
@@ -385,6 +390,21 @@ export class Physics {
     // solve
     for (const c of this.contacts) this.prepare(c, dt);
     for (let it = 0; it < this.iterations; it++) for (const c of this.contacts) this.solve(c);
+    // remember each contact's impulse (world space, sample owner's frame) for the next substep
+    if (this.warmStart > 0) {
+      const next = new Map<number, Map<number, [number, number, number]>>();
+      for (const c of this.contacts) {
+        if (c.jn <= 0) continue;
+        const k = c.sg;
+        const jx = (c.jn * c.nx + c.jt * c.tx + c.jb * c.bx) * k;
+        const jy = (c.jn * c.ny + c.jt * c.ty + c.jb * c.by) * k;
+        const jz = (c.jn * c.nz + c.jt * c.tz + c.jb * c.bz) * k;
+        let m = next.get(c.kp);
+        if (!m) { m = new Map(); next.set(c.kp, m); }
+        m.set(c.ks, [jx, jy, jz]);
+      }
+      this.warm = next;
+    }
     // impacts
     for (const c of this.contacts) {
       if (-c.vn0 > this.impactSpeed && c.jn > 0) {
@@ -485,6 +505,7 @@ export class Physics {
       c.depth = d;
       c.wx = Math.floor(p[0] * INV_VS); c.wy = Math.floor(p[1] * INV_VS); c.wz = Math.floor(p[2] * INV_VS);
       c.wmat = this.world.get(c.wx, c.wy, c.wz);
+      c.kp = b.id * 1048576; c.ks = i; c.sg = 1;
       local.push(c);
       count++;
     }
@@ -531,6 +552,7 @@ export class Physics {
             c.nx = nrm[0] * sg; c.ny = nrm[1] * sg; c.nz = nrm[2] * sg;
             c.depth = Math.min(d, 0.2);
             c.wx = c.wy = c.wz = 0; c.wmat = 0;
+            c.kp = P.id * 1048576 + Q.id; c.ks = k; c.sg = sg;
             local.push(c);
           }
           if (local.length === 0) continue;
@@ -567,6 +589,24 @@ export class Physics {
     c.vn0 = vn;
     const e = vn < -2.0 ? a.restitution : 0;
     c.bias = -e * vn;
+    // warm start from the previous substep's impulse at this sample
+    if (this.warmStart > 0) {
+      const J = this.warm.get(c.kp)?.get(c.ks);
+      if (J) {
+        const k = c.sg * this.warmStart;
+        const jx = J[0] * k, jy = J[1] * k, jz = J[2] * k;
+        const jn = Math.max(0, jx * nx + jy * ny + jz * nz);
+        if (jn > 0) {
+          const lim = a.friction * jn;
+          const jt = Math.max(-lim, Math.min(lim, jx * c.tx + jy * c.ty + jz * c.tz));
+          const jb = Math.max(-lim, Math.min(lim, jx * c.bx + jy * c.by + jz * c.bz));
+          c.jn = jn; c.jt = jt; c.jb = jb;
+          this.apply(c, jn, nx, ny, nz);
+          if (jt) this.apply(c, jt, c.tx, c.ty, c.tz);
+          if (jb) this.apply(c, jb, c.bx, c.by, c.bz);
+        }
+      }
+    }
     void dt; tl = 0;
   }
 
