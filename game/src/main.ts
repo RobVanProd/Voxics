@@ -35,6 +35,8 @@ class App {
   private titleAngle = 0.6;
   private last = performance.now();
   private acc = 0;
+  /** slow motion: hold Q while a shot is going off or debris is moving (display rate only; same physics steps) */
+  private slow = 1;
   private mapTimer = 0;
   frameMs = 0;
 
@@ -393,7 +395,12 @@ class App {
     if (this.bench) this.benchFrame(wall);
     else this.autoQuality(wall);
     if (this.mode === 'course' && !this.bench && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') this.course.clock(wall);
-    this.acc += dt;
+    const watchable = this.mode !== 'title' && !this.ui.cardOpen && !this.bench && (g.firing.length > 0 || g.destruction.physics.activeCount > 0);
+    const want = watchable && inp.key('KeyQ') ? 0.25 : 1;
+    this.slow += (want - this.slow) * Math.min(1, dt * 8);
+    if (Math.abs(this.slow - want) < 0.005) this.slow = want;
+    this.acc += dt * this.slow;
+    g.timeScale = this.slow; // before stepping: steps record start poses for drawing between them
     let steps = 0;
     while (this.acc >= DT && steps < 4) {
       if (this.mode !== 'title') {
@@ -416,6 +423,8 @@ class App {
       steps++;
     }
     if (this.acc > DT * 4) this.acc = 0;
+    g.renderLag = this.slow < 1 ? Math.min(1, (1 - this.slow) / 0.75) * Math.max(0, Math.min(DT, DT - this.acc)) : 0;
+    this.audio.setSlow(this.slow);
     g.previewEnabled = (this.course.phase === 'plan' || this.mode === 'free') && !this.ui.cardOpen && !this.vehicles.active;
     // camera
     const v = this.vehicles.active;

@@ -45,10 +45,17 @@ export class BodyRenderer {
   private q = new THREE.Quaternion();
   private p = new THREE.Vector3();
   private one = new THREE.Vector3(1, 1, 1);
+  private dq = new THREE.Quaternion();
 
   constructor(private opaque: THREE.Material, private glass: THREE.Material) {}
 
-  sync(bodies: Body[]): void {
+  /**
+   * back (0..1, in steps) draws each moving body that fraction of a step
+   * behind its current pose, interpolating from prev (the pose at the start
+   * of step stepNo). It is 0 except in slow motion, where the physics steps
+   * less often than frames are drawn. Display only.
+   */
+  sync(bodies: Body[], back = 0, prev?: WeakMap<Body, Float64Array>, stepNo = 0): void {
     const live = new Set(bodies);
     for (const [b, o] of this.objs) {
       if (!live.has(b)) { this.dispose(o.obj); this.objs.delete(b); }
@@ -67,6 +74,13 @@ export class BodyRenderer {
       }
       this.q.set(b.qx, b.qy, b.qz, b.qw);
       this.p.set(b.px, b.py, b.pz);
+      const pr = back > 0 && !b.sleeping ? prev?.get(b) : undefined;
+      if (pr && pr[7] === stepNo) {
+        const a = 1 - back;
+        this.p.set(pr[0] + (b.px - pr[0]) * a, pr[1] + (b.py - pr[1]) * a, pr[2] + (b.pz - pr[2]) * a);
+        this.dq.set(pr[3], pr[4], pr[5], pr[6]).slerp(this.q, a);
+        this.q.copy(this.dq);
+      }
       this.m4.compose(this.p, this.q, this.one);
       this.off.makeTranslation(-b.cx * VS, -b.cy * VS, -b.cz * VS);
       o.obj.matrix.multiplyMatrices(this.m4, this.off);
@@ -136,12 +150,14 @@ export class ParticleRenderer {
     this.dustMat.uniforms.uScale.value = h / (2 * Math.tan((fovDeg * Math.PI) / 360));
   }
 
-  update(): void {
+  /** lag: see BodyRenderer.sync (chips only; dust is too slow to show it) */
+  update(lag = 0): void {
     const c = this.chips;
     const d = this.dummy;
     for (let i = 0; i < c.n; i++) {
-      d.position.set(c.pos[i * 3], c.pos[i * 3 + 1], c.pos[i * 3 + 2]);
-      d.rotation.set(c.rot[i * 3], c.rot[i * 3 + 1], c.rot[i * 3 + 2]);
+      const l = c.resting[i] ? 0 : lag;
+      d.position.set(c.pos[i * 3] - c.vel[i * 3] * l, c.pos[i * 3 + 1] - c.vel[i * 3 + 1] * l, c.pos[i * 3 + 2] - c.vel[i * 3 + 2] * l);
+      d.rotation.set(c.rot[i * 3] - c.spin[i * 3] * l, c.rot[i * 3 + 1] - c.spin[i * 3 + 1] * l, c.rot[i * 3 + 2] - c.spin[i * 3 + 2] * l);
       const s = c.size[i] * Math.min(1, c.life[i] * 2);
       d.scale.set(s, s, s);
       d.updateMatrix();

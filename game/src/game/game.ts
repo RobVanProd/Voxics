@@ -8,7 +8,7 @@ import { Input } from '../engine/input';
 import { WorldRenderer } from '../render/renderer';
 import { Water } from '../render/water';
 import { Ambient } from '../render/ambient';
-import { ImpactEvent } from '../engine/rigid';
+import { Body, ImpactEvent } from '../engine/rigid';
 import { MATERIALS } from '../engine/materials';
 import { mulberry32 } from '../engine/noise';
 import { BodyRenderer, ParticleRenderer } from '../render/dynamic';
@@ -43,6 +43,12 @@ export class Game {
   readonly water: Water;
   /** gulls and chimney smoke (render-only); set by setAmbient */
   ambient: Ambient | null = null;
+  /** slow motion, set by the app: sim seconds per real second, and how far behind the last step to draw */
+  timeScale = 1;
+  renderLag = 0;
+  /** in slow motion: each body's pose at the start of the latest step, [px,py,pz,qx,qy,qz,qw,stepNo] (display only) */
+  private readonly prevPose = new WeakMap<Body, Float64Array>();
+  private stepNo = 0;
   readonly bodies: BodyRenderer;
   readonly particles: ParticleRenderer;
   readonly player: Player;
@@ -199,6 +205,15 @@ export class Game {
 
   /** fixed-step simulation */
   step(dt: number): void {
+    this.stepNo++;
+    if (this.timeScale < 1) {
+      for (const b of this.destruction.physics.bodies) {
+        if (b.sleeping) continue;
+        let pr = this.prevPose.get(b);
+        if (!pr) { pr = new Float64Array(8); this.prevPose.set(b, pr); }
+        pr[0] = b.px; pr[1] = b.py; pr[2] = b.pz; pr[3] = b.qx; pr[4] = b.qy; pr[5] = b.qz; pr[6] = b.qw; pr[7] = this.stepNo;
+      }
+    }
     this.time += dt;
     if (this.firing.length) {
       this.fireTimer -= dt;
@@ -333,11 +348,11 @@ export class Game {
 
   render(dt: number): void {
     this.renderer.updateChunks();
-    this.bodies.sync(this.destruction.physics.bodies);
-    this.particles.update();
+    this.bodies.sync(this.destruction.physics.bodies, this.renderLag / (1 / 60), this.prevPose, this.stepNo);
+    this.particles.update(this.renderLag);
     this.water.update(this.time);
     const cam = this.renderer.camera;
-    this.ambient?.update(dt, this.time, cam.position);
+    this.ambient?.update(dt * this.timeScale, this.time, cam.position);
     const focus = this.follow ? this.follow.pos : this.cine ? this.cine.look : cam.position.clone().add(cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(25));
     const dynamic = this.destruction.physics.activeCount > 0 || this.firing.length > 0 || !!this.follow || this.particles.chipsMesh.count > 0;
     this.renderer.updateSun(focus, dynamic);

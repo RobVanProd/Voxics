@@ -98,6 +98,39 @@ ground and shakes the camera, scaled by impulse and distance.
 - It does not make big structures break. They still land whole (see Known
   weaknesses), but the landing now reads as heavy.
 
+**Slow motion** (hold Q while a shot is going off or debris is moving).
+Time eases down to a quarter of real speed. The physics, particles and
+course logic still advance in the same fixed 1/60 s steps; the game just
+takes fewer of them per second.
+- Bodies are drawn between the pose at the start of the latest step and
+  the pose after it, so they move every frame. Chips are drawn back along
+  their velocity, and the sound is muffled.
+- It is display only: the steps, and so the outcome and the score, are the
+  same. The checks are in `tools/scratch/slowmo-check.mjs`, with criteria
+  fixed before running:
+  - **V1 (outcome): pass.** Hole 1's caddie line played through the real
+    frame loop, once with Q held for the whole shot and once without,
+    matches at the moment the course judges it: 209 steps from fire to
+    judge, the same hashes of the hole region (materials and tags), of the
+    body poses and of the chip positions, and Par at 7.1% standing.
+  - **V2 (rate 0.22–0.28× in real time): failed as measured, 0.066–0.069×.**
+    Headless SwiftShader draws 2.6–2.7 frames per second during the
+    collapse. Below 10 frames per second the loop clamps each frame to
+    0.1 s, at any speed, which predicts 0.065×. With the frame loop
+    driven by a synthetic 60 Hz clock, the rate is 0.250×.
+  - **V3 (smooth drawing): pass on the synthetic 60 Hz clock.** A moving
+    body's drawn position changed on 96 of 98 frames while physics stepped
+    on 24. A first version drew bodies back along their velocity and
+    jumped 0.36 m in one frame after an impulse. Interpolating between
+    stored poses spreads that jump over five frames of 0.03–0.09 m.
+    In real time headless, physics steps every frame, so this cannot be
+    seen there.
+  - **V4:** 0 console errors.
+  - **V5:** `game-check` rows are unchanged, and so is the timed round
+    (471.7 s, 44).
+  - Real-time smoothness on a real GPU is unmeasured, like the rest of the
+    frame-time questions.
+
 Vehicles:
 
 | Vehicle | Where it starts |
@@ -522,6 +555,7 @@ aid, and the game's failure decisions never use it.
 | WASD, Shift, Space | Walk, run, jump or swim; Space climbs out of the water |
 | Left click | Place charge |
 | F | Fire |
+| Q (hold) | Slow motion while things are falling |
 | Z or right click | Remove last charge |
 | 1–4 or wheel | Choose club |
 | R | Load scan |

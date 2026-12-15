@@ -11,6 +11,8 @@ export class Audio {
   private engine: { osc: OscillatorNode; osc2: OscillatorNode; filter: BiquadFilterNode; gain: GainNode; kind: string } | null = null;
   private wind: GainNode | null = null;
   private surf: GainNode | null = null;
+  private slowFilter: BiquadFilterNode | null = null;
+  private slowNow = 1;
   listener: Listener = { x: 0, y: 0, z: 0, yaw: 0 };
   volume = 0.8;
   private debrisBudget = 0;
@@ -27,7 +29,9 @@ export class Audio {
     this.master.gain.value = this.volume;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
-    this.master.connect(comp).connect(ctx.destination);
+    this.slowFilter = ctx.createBiquadFilter();
+    this.slowFilter.type = 'lowpass'; this.slowFilter.frequency.value = 20000; this.slowFilter.Q.value = 0.5;
+    this.master.connect(this.slowFilter).connect(comp).connect(ctx.destination);
     this.sfx = ctx.createGain();
     this.sfx.connect(this.master);
     const len = ctx.sampleRate * 2;
@@ -298,6 +302,13 @@ export class Audio {
     sl.connect(sg).connect(this.surf.gain);
     s.connect(sf).connect(this.surf).connect(this.master);
     s.start(); sl.start();
+  }
+
+  /** slow motion (1 = normal): muffle the whole mix as time slows */
+  setSlow(k: number): void {
+    if (!this.ctx || !this.slowFilter || Math.abs(k - this.slowNow) < 0.01) return;
+    this.slowNow = k;
+    this.slowFilter.frequency.setTargetAtTime(k >= 0.999 ? 20000 : 700 + 19300 * Math.pow((k - 0.25) / 0.75, 2), this.ctx.currentTime, 0.05);
   }
 
   /** per frame: refill budgets, surf louder near the shore */

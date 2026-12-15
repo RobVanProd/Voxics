@@ -230,7 +230,8 @@ export class UI {
     let hint = '';
     if (s.driving) hint = '<b>W/S</b> drive · <b>A/D</b> steer · <b>Space</b> brake · <b>E</b> get out';
     else if (s.phase === 'plan') hint = `<b>1–4</b> club · <b>Z</b> undo · <b>R</b> ${s.scan ? 'hide' : 'read the'} load · <b>H</b> caddie · <b>Tab</b> card · <b>Backspace</b> replay · <b>P</b> pick up`;
-    else if (s.free) hint = '<b>1–4</b> club · <b>Z</b> undo · <b>F</b> fire · <b>E</b> vehicles · <b>M</b> map · <b>Esc</b> menu';
+    else if (s.free) hint = '<b>1–4</b> club · <b>Z</b> undo · <b>F</b> fire · <b>Q</b> slow-mo · <b>E</b> vehicles · <b>M</b> map · <b>Esc</b> menu';
+    else if (s.phase === 'firing' || s.phase === 'settle') hint = '<b>Hold Q</b> slow motion';
     else if (s.phase === 'travel') hint = '<b>WASD</b> walk · <b>Shift</b> run · <b>E</b> vehicles · <b>M</b> map · <b>T</b> skip to tee · <b>Tab</b> card';
     this.set(this.hint, hint);
     this.set(this.prompt, s.prompt);
@@ -304,6 +305,7 @@ export class UI {
             <tr><td>WASD, Shift, Space</td><td>Walk, run, jump / swim; Space climbs out of the water</td></tr>
             <tr><td>Left click</td><td>Place charge</td></tr>
             <tr><td>F</td><td>Fire all charges</td></tr>
+            <tr><td>Hold Q</td><td>Slow motion while things are falling</td></tr>
             <tr><td>Z / right click</td><td>Remove last charge</td></tr>
             <tr><td>1–4, wheel</td><td>Choose club</td></tr>
             <tr><td>R</td><td>Read the load (load path X-ray)</td></tr>
