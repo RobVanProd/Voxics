@@ -5,6 +5,7 @@ import { generateIslandAsync, Island } from './game/island';
 import { Game } from './game/game';
 import { WorldRenderer } from './render/renderer';
 import { CLUBS } from './game/clubs';
+import { PlayLog } from './game/framelog';
 import { Course, CourseUI } from './game/course';
 import { UI, MapMarker, showLoading, clearLoading } from './game/ui';
 import { Vehicles, Vehicle } from './game/vehicles';
@@ -37,6 +38,8 @@ class App {
   private acc = 0;
   /** slow motion: hold Q while a shot is going off or debris is moving (display rate only; same physics steps) */
   private slow = 1;
+  /** frame times, slow motion and quality during the current round, for Copy round */
+  private playLog = new PlayLog();
   private mapTimer = 0;
   frameMs = 0;
 
@@ -46,7 +49,7 @@ class App {
       toast: (t, k) => this.ui.toast(t, k),
       intro: (h, b) => { this.unlockQuiet(); this.ui.intro(h, b); },
       result: (h, r, p) => { this.unlockQuiet(); this.scan.clear(); this.ui.result(h, r, p, this.course); },
-      finished: () => { this.unlockQuiet(); this.ui.finished(this.course); },
+      finished: () => { this.unlockQuiet(); this.ui.finished(this.course, this.playLog.all.stats(), this.playLog.slowS); },
       hideCards: () => this.ui.hideCards(),
     };
     this.course = new Course(game, island, courseUI);
@@ -143,6 +146,7 @@ class App {
     this.audio.ui('click');
     switch (a) {
       case 'start':
+        this.playLog = new PlayLog();
         this.mode = 'course';
         this.ui.hideCards();
         this.game.cine = null;
@@ -188,6 +192,7 @@ class App {
         const txt = JSON.stringify({
           game: 'keystone-isle', round: c.saved.rounds, par: c.coursePar, roundTime: +c.roundTime.toFixed(1),
           holes: c.records.map((r) => ({ n: r.n, par: r.par, total: r.total, strokes: r.strokes, penalties: r.penalties, pickedUp: r.pickedUp, time: +r.time.toFixed(1) })),
+          play: this.playSummary(),
           bench,
         });
         try { navigator.clipboard.writeText(txt).then(() => this.ui.toast('Round copied.', 'info'), () => this.ui.toast('Copy was refused; the times are on the card.', 'info')); }
@@ -201,6 +206,18 @@ class App {
         break;
       }
     }
+  }
+
+  /** how this round ran here: frame times in play (not a benchmark path), slow motion, quality */
+  playSummary(): Record<string, unknown> {
+    const L = this.playLog, r = this.game.renderer;
+    const qs: Record<string, number> = {};
+    for (const [k, v] of Object.entries(L.qualityS)) qs[k] = +v.toFixed(1);
+    return {
+      gpu: r.gpuName(), canvas: `${r.renderer.domElement.width}x${r.renderer.domElement.height}`, pixelRatio: +r.renderer.getPixelRatio().toFixed(2),
+      frames: L.all.stats(), shotFrames: L.action.stats(), slowMotionS: +L.slowS.toFixed(1), qualityS: qs,
+      holes: [...L.holes.entries()].sort((a, b) => a[0] - b[0]).map(([i, f]) => { const s = f.stats()!; return { n: i + 1, frames: s.frames, medianMs: s.medianMs, p95Ms: s.p95Ms, worstMs: s.worstMs }; }),
+    };
   }
 
   // ------------------------------------------------------- render quality
@@ -394,7 +411,11 @@ class App {
     }
     if (this.bench) this.benchFrame(wall);
     else this.autoQuality(wall);
-    if (this.mode === 'course' && !this.bench && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') this.course.clock(wall);
+    if (this.mode === 'course' && !this.bench && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') {
+      this.course.clock(wall);
+      const ph = this.course.phase;
+      this.playLog.add(wall, this.course.holeIdx, ph === 'firing' || ph === 'settle', this.slow < 0.999, WorldRenderer.QUALITY[g.renderer.quality].name);
+    }
     const watchable = this.mode !== 'title' && !this.ui.cardOpen && !this.bench && (g.firing.length > 0 || g.destruction.physics.activeCount > 0);
     const want = watchable && inp.key('KeyQ') ? 0.25 : 1;
     this.slow += (want - this.slow) * Math.min(1, dt * 8);

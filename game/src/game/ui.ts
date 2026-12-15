@@ -353,7 +353,7 @@ export class UI {
       </div>`);
   }
 
-  finished(course: Course): void {
+  finished(course: Course, frames?: { medianMs: number; p95Ms: number } | null, slowS = 0): void {
     const tp = course.toPar();
     const best = course.saved.bestTotal;
     const full = tp.played === course.island.holes.length;
@@ -362,7 +362,8 @@ export class UI {
       <div class="label great">${full ? `${tp.total} · ${fmtToPar(tp.total - tp.par)}` : 'Partial round'}</div>
       <p>${full ? this.verdict(tp.total - tp.par) : 'Some holes were skipped, so this round does not count for a best score.'}</p>
       ${this.cardTable(course)}
-      <div class="best">Round time <b>${fmtClock(course.roundTime)}</b> (pauses excluded)</div>
+      <div class="best">Round time <b>${fmtClock(course.roundTime)}</b> (pauses excluded${slowS >= 1 ? `; ${fmtClock(slowS)} of it in slow motion` : ''})</div>
+      ${frames ? `<div class="best">Frame time in play: median <b>${frames.medianMs} ms</b>, 95% under <b>${frames.p95Ms} ms</b></div>` : ''}
       ${best !== null ? `<div class="best">Best round: <b>${best}</b> (${fmtToPar(best - course.coursePar)})</div>` : ''}
       <div class="btns">
         <button data-a="free" class="primary">Free play the island</button>

@@ -277,10 +277,32 @@ person has been timed. The game measures it, though:
   clipboard. It holds:
   - the round number on this browser (`round: 1` is a first round);
   - per-hole strokes, penalties and wall time;
+  - `play`: how the round itself ran on that machine (`src/game/framelog.ts`):
+    - the WebGL renderer string, canvas size and pixel ratio;
+    - frame-time median, 95th and 99th percentiles, worst and mean, for
+      the whole round and for shots alone (firing and settling);
+    - median, 95th percentile and worst frame time for each hole;
+    - real seconds at each quality level;
+    - real seconds in slow motion, which count toward the round time.
+      Subtract them before comparing round length with the floor above.
   - the last frame benchmark run on that machine, if any.
 
+  The round-complete card also shows the median and 95th-percentile frame
+  time, and how much of the round was in slow motion.
+
   One pasted record from a first-time player answers both open questions:
-  round length and real-hardware frame time.
+  round length and real-hardware frame time. No benchmark run is needed.
+  - The frame record is a histogram: 0.5 ms bins below 100 ms and 5 ms bins
+    up to the loop's 1 s clamp. Unit test F1 pins its quantiles within
+    0.3 ms of exact below 100 ms and 2.6 ms above, with the worst frame
+    exact.
+  - In a headless check, hole 1 was played in real time with Q held for
+    4.3 s. The copied record was self-consistent:
+    - 63 frames with a 431.2 ms mean, summing to the 27.2 s hole clock;
+    - 27.2 s at High;
+    - 5.7 s in slow motion: the 4.3 s held, plus the ease in and out,
+      which at about 0.43 s per frame takes several frames.
+    - The renderer string named SwiftShader.
 
 ## Evidence
 

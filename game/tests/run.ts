@@ -7,6 +7,7 @@ import { analyzeStructure } from '../src/engine/structure';
 import { Destruction } from '../src/engine/destruction';
 import { bodyFromVoxels } from '../src/engine/rigid';
 import { extraTests } from './more';
+import { FrameLog } from '../src/game/framelog';
 
 let failures = 0;
 let passes = 0;
@@ -187,6 +188,25 @@ console.log('rigid bodies');
   check('R4 masonry block dropped 10 m fractures', d.stats.fractures >= 1 && bodies.length >= 3, `bodies=${bodies.length} voxels=${total}/2048 fractures=${d.stats.fractures}`);
   const settled = bodies.filter((q) => q.sleeping).length;
   check('R4 fragments settle within 5 s', settled >= bodies.length * 0.8, `${settled}/${bodies.length} asleep, active ${d.physics.activeCount}`);
+}
+
+console.log('frame log');
+{
+  // F1: histogram quantiles agree with exact sorted quantiles within the 0.25 ms bin half-width
+  let seed = 12345;
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const ms: number[] = [];
+  for (let i = 0; i < 20000; i++) ms.push(rnd() < 0.97 ? 6 + rnd() * 6 : 20 + rnd() * 120);
+  for (let i = 0; i < 300; i++) ms.push(150 + rnd() * 700); // a slow stretch in the coarse bins
+  ms.push(1000); // one frame at the loop's 1 s clamp
+  const f = new FrameLog();
+  for (const m of ms) f.add(m);
+  const st = f.stats()!;
+  const sorted = ms.slice().sort((a, b) => a - b);
+  const exact = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+  const err = Math.max(Math.abs(st.medianMs - exact(0.5)), Math.abs(st.p95Ms - exact(0.95)));
+  const errHi = Math.abs(st.p99Ms - exact(0.99));
+  check('F1 frame log quantiles: within 0.3 ms below 100 ms, 2.6 ms above; exact worst', err <= 0.3 && errHi <= 2.6 && st.worstMs === 1000 && st.frames === ms.length, JSON.stringify({ ...st, exact: [exact(0.5), exact(0.95), exact(0.99)].map((x) => +x.toFixed(2)) }));
 }
 
 extraTests();
