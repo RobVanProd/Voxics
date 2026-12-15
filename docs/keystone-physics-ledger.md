@@ -51,4 +51,33 @@ committed before its first measured run, with thresholds unchanged.
     par or better with no penalty. Holes may not be retuned within this
     attempt;
   - the physics step time is reported.
+- **Result: FAILED** (frozen at `5f1fd09`).
+  - The 20-seed sweep passes 15/20, against a baseline of 16/20. Max time to
+    all-asleep is 10.0 s.
+  - `dist/tests.mjs`: 16/17. R4 fails on the default seed (6/28 asleep).
+  - Holes still score par, but fragment counts rose sharply: hole 5 went
+    from 53 bodies to 247, hole 2 from 42 to 78.
+- **Diagnosis (read-only, physics untouched).** `prepare()` pre-applied each
+  contact's warm impulse in list order. Later contacts then read their
+  approach speed `vn0` from velocities already kicked by earlier warm starts.
+  That speed decides impacts, and impacts decide fracture.
+
+  | Seed | Impacts | Impacts that exist only because of the pre-applied impulses | Fractures (baseline) |
+  |---|---|---|---|
+  | 10 | 4,379 | 4,351 | 36 (1) |
+  | 11 | 1,076 | 1,035 | 33 (1) |
+  | 1 | 76 | 56 | 6 (1) |
+
+### Attempt 2: warm starting with pre-warm impact speeds (frozen before measurement)
+
+- **Hypothesis.** Same as attempt 1. The failure was an ordering error, not
+  the warm start itself.
+- **Change from attempt 1, and nothing else.** Two-pass prepare:
+  1. Compute every contact's basis, effective masses, approach speed `vn0`
+     and restitution bias from the velocities before any warm-start impulse
+     of that substep.
+  2. Then pre-apply the warm impulses.
+
+  This is the ordering Box2D uses: restitution velocity before `WarmStart`.
+- **Acceptance:** identical to attempt 1.
 - **Result:** pending.

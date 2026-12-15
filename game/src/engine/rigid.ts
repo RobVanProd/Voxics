@@ -389,6 +389,7 @@ export class Physics {
     this.collideBodies(dt);
     // solve
     for (const c of this.contacts) this.prepare(c, dt);
+    if (this.warmStart > 0) for (const c of this.contacts) this.warmStartContact(c);
     for (let it = 0; it < this.iterations; it++) for (const c of this.contacts) this.solve(c);
     // remember each contact's impulse (world space, sample owner's frame) for the next substep
     if (this.warmStart > 0) {
@@ -589,8 +590,14 @@ export class Physics {
     c.vn0 = vn;
     const e = vn < -2.0 ? a.restitution : 0;
     c.bias = -e * vn;
-    // warm start from the previous substep's impulse at this sample
-    if (this.warmStart > 0) {
+    void dt; tl = 0;
+  }
+
+  /** pre-apply the previous substep's impulse at this sample (after every contact's vn0 was taken) */
+  private warmStartContact(c: Contact): void {
+    const a = c.a;
+    const { nx, ny, nz } = c;
+    {
       const J = this.warm.get(c.kp)?.get(c.ks);
       if (J) {
         const k = c.sg * this.warmStart;
@@ -607,7 +614,6 @@ export class Physics {
         }
       }
     }
-    void dt; tl = 0;
   }
 
   private effMass(c: Contact, dx: number, dy: number, dz: number, bDyn: boolean): number {
