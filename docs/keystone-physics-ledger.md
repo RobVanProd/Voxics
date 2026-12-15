@@ -106,3 +106,28 @@ committed before its first measured run, with thresholds unchanged.
 - R4 stays a documented known limitation, with its threshold unchanged.
 - **What would change this.** A future cycle that may retune hole lines
   could re-run attempt 2 together with a re-verified course.
+
+### Attempt 3: warm-start only settling bodies (frozen before measurement)
+
+This is the final attempt for this case under the three-attempt rule. It
+was opened after the decision above, because the stop hook asked for further
+polish. It uses a narrower hypothesis that targets the two failure
+signatures, not the collapse.
+
+- **Hypothesis.** The non-converging bodies are slow: 0.05–0.35 m/s on
+  stacks. Hole outcomes are decided by fast collapse and by slow tip-release
+  pieces, which carry the `noSleep` grace window. So warm starting can be
+  confined to bodies that are already settling. That should give the stack
+  convergence of attempt 2 without moving the collapses that changed hole 2.
+- **Change from attempt 2, and nothing else.**
+  - **Settling body:** each body tracks `calmT`, the seconds it has
+    continuously had |v| < 0.5 m/s, |ω| < 0.5 rad/s and `noSleep` ≤ 0.
+  - **Gate:** a contact is warm-started only if its body `a` has
+    `calmT` ≥ 0.25 s, and its partner `b` is the world, sleeping, kinematic,
+    or also has `calmT` ≥ 0.25 s.
+  - **Kept from attempt 2:** the pre-warm `vn0` ordering, factor 0.9.
+  - Impulses are stored for all contacts. `warmStart` is on (0.9) for this
+    candidate.
+- **Acceptance:** identical to attempts 1 and 2. If it fails, warm starting
+  returns to off and this case is closed as a known limitation.
+- **Result:** pending.

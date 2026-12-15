@@ -63,6 +63,8 @@ export class Body {
   sleepTimer = 0;
   /** seconds during which the body may not fall asleep (slow overturns) */
   noSleep = 0;
+  /** seconds continuously slow (|v| < 0.5, |w| < 0.5, no grace window): a settling body */
+  calmT = 0;
   age = 0;
   kinematic = false;
   /** structure id of origin (scoring) */
@@ -268,9 +270,9 @@ export class Physics {
   private pool: Contact[] = [];
   iterations = 10;
   substeps = 2;
-  /** fraction of last substep's contact impulse pre-applied. 0 (off) by default: warm-start attempts 1
-   *  and 2 failed their pre-registered acceptance (docs/keystone-physics-ledger.md); kept for study */
-  warmStart = 0;
+  /** fraction of last substep's contact impulse pre-applied to settling bodies (attempt 3,
+   *  docs/keystone-physics-ledger.md); 0 disables warm starting */
+  warmStart = 0.9;
   private warm = new Map<number, Map<number, [number, number, number]>>();
   seaLevel = -1e9;
   sleepLinear = 0.12;
@@ -390,7 +392,13 @@ export class Physics {
     this.collideBodies(dt);
     // solve
     for (const c of this.contacts) this.prepare(c, dt);
-    if (this.warmStart > 0) for (const c of this.contacts) this.warmStartContact(c);
+    if (this.warmStart > 0) for (const c of this.contacts) {
+      // only bodies that are already settling; collapse and tip-release dynamics stay cold-started
+      const b = c.b;
+      if (c.a.calmT < 0.25) continue;
+      if (b && !b.sleeping && !b.kinematic && b.invMass > 0 && b.calmT < 0.25) continue;
+      this.warmStartContact(c);
+    }
     for (let it = 0; it < this.iterations; it++) for (const c of this.contacts) this.solve(c);
     // remember each contact's impulse (world space, sample owner's frame) for the next substep
     if (this.warmStart > 0) {
@@ -448,6 +456,7 @@ export class Physics {
       if (b.sleeping || b.kinematic || b.invMass === 0) continue;
       const v2 = b.vx * b.vx + b.vy * b.vy + b.vz * b.vz;
       const w2 = b.wx * b.wx + b.wy * b.wy + b.wz * b.wz;
+      b.calmT = b.noSleep <= 0 && v2 < 0.25 && w2 < 0.25 ? b.calmT + dt : 0;
       if (b.noSleep > 0) { b.noSleep -= dt; b.sleepTimer = 0; }
       else if (v2 < this.sleepLinear * this.sleepLinear && w2 < this.sleepAngular * this.sleepAngular && b.user.nContacts) {
         b.sleepTimer += dt;
