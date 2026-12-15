@@ -12,6 +12,7 @@ import { LoadScan, computeLoad } from './game/loadscan';
 import { MATERIALS } from './engine/materials';
 import { coastDistance } from './game/island/plan';
 import { caddieLines } from './game/caddie';
+import { timedRound } from './game/bot';
 
 const DT = 1 / 60;
 const SETTINGS = 'keystone-isle-settings';
@@ -241,7 +242,8 @@ class App {
 
   frame(now: number): void {
     const t0 = performance.now();
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const wall = Math.min(1, Math.max(0, (now - this.last) / 1000)); // real time, for the round clock
+    const dt = Math.min(0.1, wall);
     this.last = now;
     const g = this.game, inp = g.input;
     if (this.mode === 'title') {
@@ -251,6 +253,7 @@ class App {
       g.renderer.camera.position.copy(g.cine.pos);
       g.renderer.camera.lookAt(g.cine.look);
     }
+    if (this.mode === 'course' && this.ui.cardKind !== 'pause' && this.ui.cardKind !== 'help') this.course.clock(wall);
     this.acc += dt;
     let steps = 0;
     while (this.acc >= DT && steps < 4) {
@@ -304,6 +307,7 @@ class App {
     if (!this.vehicles.active && !this.ui.cardOpen && c.phase !== 'firing' && c.phase !== 'settle') {
       const nv = this.vehicles.nearest(p.x, p.y, p.z);
       if (nv) prompt = `<b>E</b> ${nv.spec.name}`;
+      else if (p.climbable) prompt = '<b>Space</b> climb out';
     }
     if (!g.input.locked && !this.ui.cardOpen && !this.vehicles.active) prompt = prompt || (g.input.lockFailed ? 'Hold the right mouse button to look around' : 'Click to look around');
     let pen = 0;
@@ -393,7 +397,9 @@ async function boot(): Promise<void> {
       }
       return out;
     },
-    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, phase: app.course.phase, mode: app.mode }; },
+    /** timed bot round: real controller, live state machine, game-time seconds (lower bound, no human time) */
+    timedRound(sprint = true) { return timedRound(game, app.course, island, { sprint, start: () => { if (app.mode !== 'course') app.action('start'); } }); },
+    stats() { return { fps: Math.round(game.fpsSmoothed), frameMs: +app.frameMs.toFixed(1), bodies: game.destruction.physics.bodies.length, active: game.destruction.physics.activeCount, tris: game.renderer.stats.triangles, phase: app.course.phase, mode: app.mode, roundTime: +app.course.roundTime.toFixed(1) }; },
   };
 }
 

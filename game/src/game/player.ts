@@ -1,5 +1,6 @@
 // First-person walker colliding with the voxel grid: axis-separated sweeps,
-// one-voxel step-up, swimming below sea level.
+// one-voxel step-up, swimming below sea level, and Space to climb out of the
+// water onto a ledge up to 3.75 m above it.
 
 import { VoxelWorld, INV_VS, VS } from '../engine/world';
 import { SEA } from './island/plan';
@@ -22,6 +23,8 @@ export class Player {
   eyeOffset = 0; // smooths step-ups
   bob = 0;
   noclip = false;
+  /** swimming with a ledge ahead that Space would climb onto */
+  climbable = false;
   extra: Pushable | null = null;
 
   constructor(private world: VoxelWorld) {}
@@ -59,6 +62,17 @@ export class Player {
     const accel = this.onGround ? 14 : this.swimming ? 4 : 2.5;
     this.vx += (wx * speed - this.vx) * Math.min(1, accel * dt);
     this.vz += (wz * speed - this.vz) * Math.min(1, accel * dt);
+    if (this.swimming && !this.noclip) {
+      const fx = wl > 0.2 ? wx / wl : -sy, fz = wl > 0.2 ? wz / wl : -cy;
+      const spot = this.climbSpot(fx, fz);
+      this.climbable = spot !== null;
+      if (spot && jump) { // pull yourself out onto the quay, jetty or rock
+        this.eyeOffset -= spot[1] - this.y;
+        this.x = spot[0]; this.y = spot[1]; this.z = spot[2];
+        this.vx = this.vy = this.vz = 0; this.swimming = false; this.onGround = true; this.climbable = false;
+        return;
+      }
+    } else this.climbable = false;
     if (this.swimming) {
       this.vy += (-1.2 - this.vy) * Math.min(1, 3 * dt);
       const surfaceY = SEA - 1.15;
@@ -114,6 +128,20 @@ export class Player {
     this.eyeOffset *= Math.exp(-dt * 14);
     const hs = Math.hypot(this.vx, this.vz);
     if (this.onGround && hs > 0.5) this.bob += dt * hs * 1.9; else this.bob *= 0.9;
+  }
+
+  /** a supported standing spot up to 3.75 m above the water just ahead in (dx, dz), or null */
+  climbSpot(dx: number, dz: number): [number, number, number] | null {
+    const base = Math.floor(this.y * INV_VS + 1e-4);
+    for (const reach of [0.45, 0.8]) {
+      const ax = this.x + dx * reach, az = this.z + dz * reach;
+      for (let up = 2; up <= 15; up++) {
+        const ny = (base + up) * VS;
+        if (ny + 0.9 < SEA) continue; // still in the water
+        if (!this.collides(ax, ny, az) && this.collides(ax, ny - 0.05, az)) return [ax, ny, az];
+      }
+    }
+    return null;
   }
 
   eyeY(): number {

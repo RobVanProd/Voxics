@@ -26,6 +26,8 @@ export interface HoleRecord {
   strokes: number;
   penalties: number;
   pickedUp: boolean;
+  /** wall-clock seconds spent on this hole (travel to it included, pauses excluded) */
+  time: number;
 }
 
 export interface CourseUI {
@@ -89,7 +91,7 @@ export class Course implements GameHooks {
   freeShots = 0;
 
   constructor(readonly game: Game, readonly island: Island, readonly ui: CourseUI) {
-    this.records = island.holes.map((h) => ({ n: h.n, par: h.par, total: null, label: '', strokes: 0, penalties: 0, pickedUp: false }));
+    this.records = island.holes.map((h) => ({ n: h.n, par: h.par, total: null, label: '', strokes: 0, penalties: 0, pickedUp: false, time: 0 }));
     this.saved = loadSaved(island.holes.length);
     game.hooks.push(this);
     game.destruction.events.bake = (b) => { for (const e of bakeEntries(b)) this.baked.push(e); };
@@ -109,6 +111,13 @@ export class Course implements GameHooks {
 
   get hole(): HoleSpec { return this.island.holes[this.holeIdx]; }
   get coursePar(): number { return this.island.holes.reduce((a, h) => a + h.par, 0); }
+  /** round clock: real seconds, called by the app only while the round runs and is not paused */
+  clock(dt: number): void {
+    if (this.phase === 'title' || this.phase === 'finished' || this.phase === 'free') return;
+    this.records[this.holeIdx].time += dt;
+  }
+  get roundTime(): number { return this.records.reduce((a, r) => a + r.time, 0); }
+
   get playing(): boolean { return this.phase === 'plan' || this.phase === 'firing' || this.phase === 'settle'; }
 
   /** running score relative to par over finished holes */
@@ -150,7 +159,7 @@ export class Course implements GameHooks {
   // ------------------------------------------------------------------ flow
 
   startCourse(): void {
-    for (const r of this.records) { r.total = null; r.label = ''; r.strokes = 0; r.penalties = 0; r.pickedUp = false; }
+    for (const r of this.records) { r.total = null; r.label = ''; r.strokes = 0; r.penalties = 0; r.pickedUp = false; r.time = 0; }
     this.holeIdx = 0;
     this.enterTravel();
     this.sound.ui?.('start');

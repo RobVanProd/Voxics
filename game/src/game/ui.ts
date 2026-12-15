@@ -359,6 +359,7 @@ export class UI {
       <div class="label great">${full ? `${tp.total} · ${fmtToPar(tp.total - tp.par)}` : 'Partial round'}</div>
       <p>${full ? this.verdict(tp.total - tp.par) : 'Some holes were skipped, so this round does not count for a best score.'}</p>
       ${this.cardTable(course)}
+      <div class="best">Round time <b>${fmtClock(course.roundTime)}</b> (pauses excluded)</div>
       ${best !== null ? `<div class="best">Best round: <b>${best}</b> (${fmtToPar(best - course.coursePar)})</div>` : ''}
       <div class="btns">
         <button data-a="free" class="primary">Free play the island</button>
@@ -388,6 +389,7 @@ export class UI {
       <tr><th>Hole</th>${hs.map((h, i) => `<th class="${i === course.holeIdx ? 'cur' : ''}">${h.n}</th>`).join('')}<th>Tot</th></tr>
       <tr><td class="l">Par</td>${hs.map((h) => `<td>${h.par}</td>`).join('')}<td>${course.coursePar}</td></tr>
       <tr><td class="l">Score</td>${course.records.map(cell).join('')}<td><b>${tp.played ? tp.total : ''}</b></td></tr>
+      <tr><td class="l">Time</td>${course.records.map((r) => `<td class="dim">${r.time >= 1 ? fmtClock(r.time) : ''}</td>`).join('')}<td class="dim">${course.roundTime >= 1 ? fmtClock(course.roundTime) : ''}</td></tr>
       <tr><td class="l">Best</td>${course.saved.holeBest.map((b) => `<td class="dim">${b ?? ''}</td>`).join('')}<td class="dim">${course.saved.bestTotal ?? ''}</td></tr>
     </table>`;
   }
@@ -423,6 +425,12 @@ export function showLoading(text: string, frac: number): void {
   let l = document.getElementById('loading');
   if (!l) { l = el('div', 'loading', document.body); l.id = 'loading'; }
   l.innerHTML = `<div class="logo">KEYSTONE ISLE</div><div class="bar"><i style="width:${Math.round(frac * 100)}%"></i></div><div class="lt">${esc(text)}</div>`;
+}
+
+/** m:ss */
+export function fmtClock(s: number): string {
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return `${m}:${r < 10 ? '0' : ''}${r}`;
 }
 
 export function clearLoading(): void { document.getElementById('loading')?.remove(); }
