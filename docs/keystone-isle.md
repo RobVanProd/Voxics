@@ -78,6 +78,16 @@ districts and a sea stack:
   - The layer costs 4 draw calls and casts no shadows. The shadow map is
     still only re-rendered when the world changes.
 
+**Heavy landings** (`Game.impactFeel`). When a body of 300+ voxels lands
+with an impulse over 40 kN·s, it kicks up a ring of dust tinted by the
+ground and shakes the camera, scaled by impulse and distance.
+- It is rate-limited per body, and nothing is spawned over water, where the
+  splash already plays.
+- It is visual only, with its own RNG. `game-check` rows and the timed round
+  (471.7 s, 44) are unchanged.
+- It does not make big structures break. They still land whole (see Known
+  weaknesses), but the landing now reads as heavy.
+
 Vehicles:
 
 | Vehicle | Where it starts |

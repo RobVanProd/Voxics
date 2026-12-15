@@ -73,7 +73,7 @@ class App {
       if (d < 40) this.ui.flashWhite(Math.min(0.35, 4 / Math.max(6, d)));
     };
     const ev = game.destruction.events;
-    ev.impact = (e) => this.audio.debris(e.x, e.y, e.z, e.speed, MATERIALS[e.wmat]?.sound ?? 'stone');
+    ev.impact = (e) => { this.audio.debris(e.x, e.y, e.z, e.speed, MATERIALS[e.wmat]?.sound ?? 'stone'); game.impactFeel(e); };
     ev.shatter = (x, y, z, n) => this.audio.glass(x, y, z, n);
     ev.splash = (x, y, z, s) => this.audio.splash(x, y, z, s);
     this.ui.onAction = (a, n) => this.action(a, n);

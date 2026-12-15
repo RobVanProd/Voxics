@@ -8,6 +8,9 @@ import { Input } from '../engine/input';
 import { WorldRenderer } from '../render/renderer';
 import { Water } from '../render/water';
 import { Ambient } from '../render/ambient';
+import { ImpactEvent } from '../engine/rigid';
+import { MATERIALS } from '../engine/materials';
+import { mulberry32 } from '../engine/noise';
 import { BodyRenderer, ParticleRenderer } from '../render/dynamic';
 import { Player } from './player';
 import { CLUBS, Club } from './clubs';
@@ -287,6 +290,39 @@ export class Game {
     this.previewRing.lookAt(a.px + a.nx, a.py + a.ny, a.pz + a.nz);
     this.previewRing.scale.setScalar(r * 0.9);
     (this.previewRing.material as THREE.MeshBasicMaterial).color.setHex(this.club.color);
+  }
+
+  private readonly feelRng = mulberry32(0xd057);
+  private feelCool = new Map<number, number>();
+
+  /**
+   * Weight for a heavy landing: when a large body hits, kick up a ring of
+   * dust tinted by the ground and shake the camera with distance. Visual
+   * only: it spawns into the dust renderer with its own RNG and changes no
+   * body, voxel or score. Rate-limited per body.
+   */
+  impactFeel(e: ImpactEvent): void {
+    const b = e.body, n = b.voxelCount;
+    if (n < 300 || e.impulse < 40000 || e.y < SEA + 0.4) return;
+    const now = this.time, last = this.feelCool.get(b.id) ?? -1;
+    if (now - last < 0.35) return;
+    this.feelCool.set(b.id, now);
+    if (this.feelCool.size > 256) this.feelCool.clear();
+    const k = Math.sqrt(e.impulse / 40000);
+    const count = Math.max(4, Math.min(36, Math.round(k * 6)));
+    const ring = 0.6 + Math.cbrt(n) * 0.07;
+    const c = MATERIALS[e.wmat]?.color ?? [150, 140, 125];
+    const cr = (c[0] / 255) * 0.45 + 0.4, cg = (c[1] / 255) * 0.45 + 0.37, cb = (c[2] / 255) * 0.45 + 0.33;
+    const R = this.feelRng;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + R() * 0.5;
+      const out = 1.5 + R() * 2.5 * Math.min(2, k * 0.5);
+      this.destruction.dust.spawn(e.x + Math.cos(a) * ring, e.y + 0.2, e.z + Math.sin(a) * ring,
+        Math.cos(a) * out, 0.4 + R() * 1.1, Math.sin(a) * out,
+        0.9 + R() * 0.8 * Math.min(2, k * 0.4), 2 + R() * 1.6, cr, cg, cb, 0.5);
+    }
+    const d = this.renderer.camera.position.distanceTo(new THREE.Vector3(e.x, e.y, e.z));
+    this.shake = Math.max(this.shake, Math.min(0.6, (k * 2.2) / Math.max(8, d)));
   }
 
   /** start the ambient layer: chimneys are Island.chimneys */
