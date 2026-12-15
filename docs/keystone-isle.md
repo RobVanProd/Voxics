@@ -82,13 +82,50 @@ The vehicles are arcade controllers, not rigid bodies. They do the following:
 
 Course par is 23. `T` skips travel to the next tee.
 
-Round length is an estimate, not a timed human playtest. The straight-line
-legs from the spawn through the nine tees total 543 m: about 2 minutes on
-foot at 4.6 m/s, or 70 s sprinting. Roads and the skiff leg to hole 2 add
-some of that back. The rest of a round is reading each structure, walking
-up to it (charges reach 7 m), and watching 23+ strokes settle (2.5–16 s
-each). We expect 15–25 minutes for a first round; a timed playtest would
-settle it.
+### Round length: what is measured and what is not
+
+A **timed course bot** (`__vx.timedRound()`, `game/src/game/bot.ts`) plays the
+nine holes through the live course state machine in game time.
+
+- **How it moves.** It drives the real `Player` controller along A* routes
+  over a layered walk grid at voxel resolution. The grid's footprint is the
+  same 3×3 columns that `Player.collides` tests.
+- **What it plays.** It sprints and plays each hole's first caddie line, with
+  no hesitation.
+- **To reproduce:** `make game`, then
+  `node tools/play.mjs dist/keystone-isle.html <outdir> tools/timed-round.json`
+  from `game/`.
+- **Result** (2026-12-15):
+
+  | Part of the round | Measured game time |
+  |---|---|
+  | Travel between tees | 82.6 s |
+  | Walking up to charges (7 m reach) | 12.7 s |
+  | Firing and settling | 97.6 s |
+  | **Total** | **192.8 s** |
+
+  - Navigation: 0 route failures and 1 re-plan.
+  - Two navigation assists, both on the hole-9 leg against debris bodies,
+    which the voxel walk grid does not see.
+  - All nine holes at par or better.
+
+Adding published Keystroke-Level Model times for the human steps:
+
+- **Operators:** M = 1.35 s mental preparation, P = 1.1 s point, K = 0.28 s
+  key.
+- **Reading:** 230 words per minute, over the actual 247 words of hole intros
+  and the result cards.
+- **Actions counted:** the decision, aim and click for each of 22 charges.
+- **KLM total:** 196.7 s.
+- **Player who already knows every answer:** about **6.5 minutes** per round.
+
+**The first-round time is not measured.** For the 15–20 minute target, a
+first-time player needs about 57–90 s per hole to find a line, misfire and
+replay. This is plausible, but no person has been timed.
+
+The game now measures it: the scorecard and the round-complete card show
+per-hole and round wall time, with pauses excluded. The first real round
+settles the question.
 
 ## Evidence
 
@@ -111,9 +148,34 @@ The headless checks below run the real `Destruction` loop and the same
   - R4 is the masonry-drop settle check. Measured over seeds 1..20, 16/20
     seeds meet its 80%-asleep-at-5 s threshold. Time until every fragment
     sleeps ranges from 3.0 to 9.8 s.
-  - Cause of the slow cases: fragments resting on each other with few
-    body-body contacts. This is a known game-grade limitation. The threshold
-    is unchanged.
+  - Cause: the cold-started sequential-impulse solve does not converge for
+    stacked fragments. More iterations help; more substeps do not.
+  - Two pre-registered warm-start attempts failed their acceptance; see
+    `docs/keystone-physics-ledger.md`. Warm starting is off by default, and
+    the baseline reproduces exactly. The threshold is unchanged.
+- **Swimming out.** The bot found that a swimmer could not leave the water
+  at the harbour quay or the Stack jetty. Space now climbs onto a supported
+  spot up to 3.75 m above, with a prompt.
+  - Verified with the controller from open water: the jetty from the east,
+    and the harbour quay at 3.3 m above the float height.
+  - The Stack stairs were walked from jetty to tee in 7.6 s.
+- **Render cost.** Per-frame mean draw calls and triangles, measured in
+  headless Chromium:
+
+  | View | Draw calls | Triangles | Frames that re-render shadows |
+  |---|---|---|---|
+  | Standing in plan view | 150 | 110k | 3% |
+  | Walking | 447 | 325k | 23% |
+  | Title orbit | 1,769 | 1.26M | — |
+  | Detonation | 1,078 | — | 100% |
+
+  - Plan view was 898 calls / 652k triangles before the shadow map was
+    cached, and the title orbit was 2,947 / 2.09M.
+  - Before caching, the shadow map was redrawn every frame and was 86% of
+    the draw calls at the hole-1 tee.
+  - **GPU frame time on real hardware is unmeasured.** Only a software
+    rasteriser is available here. Its timings show a 2.3–2.4× lower frame
+    cost with the cached shadow pass, but treat that as relative only.
 
 ## Physics honesty
 
@@ -142,7 +204,7 @@ aid, and the game's failure decisions never use it.
 | Input | Action |
 |---|---|
 | Mouse | Look (click to capture) |
-| WASD, Shift, Space | Walk, run, jump or swim |
+| WASD, Shift, Space | Walk, run, jump or swim; Space climbs out of the water |
 | Left click | Place charge |
 | F | Fire |
 | Z or right click | Remove last charge |

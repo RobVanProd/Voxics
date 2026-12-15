@@ -300,7 +300,7 @@ export class UI {
           <h3>Controls</h3>
           <table class="keys">
             <tr><td>Mouse</td><td>Look (click to capture)</td></tr>
-            <tr><td>WASD, Shift, Space</td><td>Walk, run, jump / swim</td></tr>
+            <tr><td>WASD, Shift, Space</td><td>Walk, run, jump / swim; Space climbs out of the water</td></tr>
             <tr><td>Left click</td><td>Place charge</td></tr>
             <tr><td>F</td><td>Fire all charges</td></tr>
             <tr><td>Z / right click</td><td>Remove last charge</td></tr>
