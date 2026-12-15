@@ -608,7 +608,7 @@ export function buildBackNine(b: Builder, t: Terrain): HoleSpec[] {
     holes.push({
       n: 17, name: 'Strand Pier', district: 'Coral Strand', par: 2, targetTag: 17,
       intro: 'The winter storm took the middle of the pier, and the pavilion at its head has stood alone since, on four piles. It goes into the sea. The lifeguard tower up the beach has the summer ahead of it.',
-      tip: 'Four piles, two a side. Take the pair on the side you want it to fall and it goes over that way, into the water. Jump the gap from the walkway.',
+      tip: 'Four piles, two a side. Cut the north pair down at the waterline and it goes over into the sea. Cut them high and it can sit down on the stumps and break up on the pier. Jump the gap from the walkway.',
       protect: [{ tag: TAG.extra(5), name: 'Lifeguard tower' }],
       green: { x0: 222, z0: 84, x1: 240, z1: 116, water: true, label: 'The sea round the pier head' },
       greenNeed: 0.5, downAt: 0.3,
