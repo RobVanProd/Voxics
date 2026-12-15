@@ -292,7 +292,10 @@ export class Destruction {
   fracture(b: Body, hx: number, hy: number, hz: number, severity: number): void {
     const n = b.voxelCount;
     if (n < 8 || b.noFracture) return;
-    const cells = Math.max(2, Math.min(12, Math.round((n / 180) * severity) + 2));
+    // near threshold a body splits into a few large pieces; the count grows
+    // with the impact energy beyond threshold (sev^2 - 1), and above sev = phi
+    // this is the original n/180*sev rule (candidate F2)
+    const cells = Math.max(2, Math.min(12, Math.round((n / 180) * Math.min(severity, severity * severity - 1)) + 2));
     const g = new Float64Array(3);
     b.toGrid(hx, hy, hz, g);
     // seeds: impact point plus random solid voxels, biased toward the impact
